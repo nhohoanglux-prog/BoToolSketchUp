@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
-# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (nhiều tầng, Flemish, dãy vòm, xem trước), đếm viên cần mua.
-# @version: 1.5.0
+# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (nhiều tầng, đan hở, xoi lỗ, dãy vòm, xem trước), đếm viên cần mua.
+# @version: 1.6.0
 # @date: 2026-12-05
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
@@ -22,7 +22,9 @@ module PhucBoTool
     end
 
     BONDS = { 'flemish' => 'xen dài ngắn cùng hàng (Flemish)', 'doc' => 'toàn dọc', '0' => 'toàn ngang',
-              '1' => '1 dọc 1 ngang (kiểu Anh)', '3' => '3 dọc 1 ngang', '5' => '5 dọc 1 ngang' }.freeze unless defined?(BONDS)
+              '1' => '1 dọc 1 ngang (kiểu Anh)', '3' => '3 dọc 1 ngang', '5' => '5 dọc 1 ngang',
+              'dan' => 'đan hở: 2 viên dọc + 1 viên ngang', 'luoi' => 'lưới lỗ vuông một lớp',
+              'xoi' => 'dải xoi lỗ thông gió' }.freeze unless defined?(BONDS)
 
     # các tầng (từ dưới lên): cao, kiểu xây, độ thụt mặt ngoài so với tầng dưới (mm thật)
     def self.tiers_of(p)
@@ -91,23 +93,61 @@ module PhucBoTool
       list
     end
 
-    # bề dày: số lớp và bề sâu viên cho hàng dọc (dai) và hàng ngang (ngang)
-    def self.types_for(thick, joint, l, w)
-      out = {}
-      { dai: [w, l, 'dọc'], ngang: [l, w, 'ngang'] }.each do |k, (dep, tl, name)|
-        n = [((thick + joint) / (dep + joint) - 1e-6).ceil, 1].max
-        depth = (thick - (n - 1) * joint) / n
-        raise 'Tường mỏng hơn mạch vữa, kiểm tra lại số liệu.' if depth <= 0.5
-        out[k] = { rings: n, depth: depth, tl: tl, name: name }
+    # kiểu có viên dọc và viên ngang xen nhau trong cùng một hàng
+    def self.mixed?(bond)
+      %w[flemish dan].include?(bond)
+    end
+
+    # kiểu hở: so le theo hàng (không so le theo lớp) để lỗ thông suốt bề dày
+    def self.open?(bond)
+      %w[dan luoi xoi].include?(bond)
+    end
+
+    # bề dày thật sự của một tầng: đan hở dày bằng chiều dài viên, lưới một lớp dày bằng chiều rộng viên
+    def self.tier_depth(bond, th, l, w)
+      return l if bond == 'dan'
+      return w if bond == 'luoi'
+      th
+    end
+
+    # bề dày: số lớp, bề sâu, vị trí từng lớp tính từ mặt trong (offs) và khe dọc theo tường (gap)
+    def self.types_for(th, joint, l, w, bond, gap)
+      if open?(bond)
+        raise 'Kiểu hở: khe hở phải lớn hơn 0.' unless gap > 0
+        limit = { 'dan' => w, 'luoi' => l * 0.5, 'xoi' => w * 0.8 }[bond]
+        raise "#{BONDS[bond].capitalize}: khe hở quá lớn, viên không đủ chỗ gối. Giảm khe hở." if gap >= limit
       end
-      out
+      case bond
+      when 'dan'
+        raise 'Đan hở cần viên dài ít nhất gấp đôi viên rộng.' if l < 2 * w
+        { dai: { rings: 2, depth: w, tl: l, name: 'dọc', offs: [0.0, l - w], gap: gap },
+          ngang: { rings: 1, depth: l, tl: w, name: 'ngang', offs: [0.0], gap: gap } }
+      when 'luoi'
+        { dai: { rings: 1, depth: w, tl: l, name: 'dọc', offs: [0.0], gap: gap } }
+      else
+        out = {}
+        { dai: [w, l, 'dọc'], ngang: [l, w, 'ngang'] }.each do |k, (dep, tl, name)|
+          n = [((th + joint) / (dep + joint) - 1e-6).ceil, 1].max
+          depth = (th - (n - 1) * joint) / n
+          raise 'Tường mỏng hơn mạch vữa, kiểm tra lại số liệu.' if depth <= 0.5
+          out[k] = { rings: n, depth: depth, tl: tl, name: name, offs: (0...n).map { |r| r * (depth + joint) },
+                     gap: bond == 'xoi' ? gap : joint }
+        end
+        out
+      end
     end
 
     # hàng thứ cl của một tầng gồm những loại viên nào
     def self.row_types(bond, cl)
-      return %i[dai ngang] if bond == 'flemish'
-      return [:dai] if bond == 'doc'
+      return %i[dai ngang] if mixed?(bond)
+      return [:dai] if %w[doc luoi].include?(bond)
+      return [:ngang] if bond == 'xoi'
       cl % (bond.to_i + 1) == bond.to_i ? [:ngang] : [:dai]
+    end
+
+    def self.gap_of(p)
+      v = p['gap'].to_s.tr(',', '.')
+      v.empty? ? 40.0 : v.to_f
     end
 
     def self.arch_warning(arch, pitch_real, brick_len)
@@ -138,6 +178,7 @@ module PhucBoTool
       raise 'Mạch cắt quá dày so với viên gạch.' unless [l, w, h].all? { |v| v > 0.5 }
       total_a = arc * Math::PI / 180
       closed = arc >= 359.999
+      gap = gap_of(p) / s
       rmid = ri + thick / 2
       marc = arch && { w: arch[:w] / s, h: arch[:h] / s, sp: arch[:sp] / s }
 
@@ -145,21 +186,21 @@ module PhucBoTool
       info = []
       course = 0
       tiers.each_with_index do |tier, ti|
-        th = thick - tier[:cum] / s
+        th = tier_depth(tier[:bond], thick - tier[:cum] / s, l, w)
         courses = ((tier[:h] / s + joint) / pitch_h + 1e-6).floor
         raise "Tầng #{ti + 1}: thấp hơn một hàng gạch." if courses < 1
-        types = types_for(th, joint, l, w)
+        types = types_for(th, joint, l, w, tier[:bond], gap)
         used = (0...courses).flat_map { |c| row_types(tier[:bond], c) }.uniq
         est = courses * types.values_at(*used).map { |t| t[:rings] }.max * (total_a * (ri + th) / (w + joint) + 2)
         raise "Khoảng #{est.round} viên, quá nặng. Giảm chiều cao, góc hoặc bán kính." if est > 40_000
         # so le trước–sau: các lớp trong một hàng dùng chung góc chia (theo lớp ngoài cùng), viên lớp trong gọt ngắn
         used.each do |key|
           ty = types[key]
-          ref = ri + (ty[:rings] - 1) * (ty[:depth] + joint)
-          ty[:step] = 2 * Math.atan(ty[:tl] / 2 / ref) + joint / ref
+          ref = ri + ty[:offs].last
+          ty[:step] = 2 * Math.atan(ty[:tl] / 2 / ref) + ty[:gap] / ref
         end
         period = used.map { |k| types[k][:step] }
-        period = tier[:bond] == 'flemish' ? period.sum : nil
+        period = mixed?(tier[:bond]) ? period.sum : nil
         count = nil
         if closed
           if period
@@ -180,10 +221,10 @@ module PhucBoTool
         used.each do |key|
           ty = types[key]
           ty[:body] = (0...ty[:rings]).map do |r|
-            inner = ri + r * (ty[:depth] + joint)
-            [ty[:step] - joint / inner, 2 * Math.atan(ty[:tl] / 2 / inner)].min
+            inner = ri + ty[:offs][r]
+            [ty[:step] - ty[:gap] / inner, 2 * Math.atan(ty[:tl] / 2 / inner)].min
           end
-          ty[:lens] = ty[:body].each_with_index.map { |b, r| 2 * (ri + r * (ty[:depth] + joint)) * Math.tan(b / 2) }
+          ty[:lens] = ty[:body].each_with_index.map { |b, r| 2 * (ri + ty[:offs][r]) * Math.tan(b / 2) }
           raise 'Bán kính quá nhỏ so với bề dày: viên lớp trong phải gọt quá nửa. Tăng bán kính.' if ty[:lens].min < ty[:tl] * 0.5
         end
 
@@ -194,19 +235,19 @@ module PhucBoTool
           keys.each do |key|
             ty = types[key]
             ty[:rings].times do |r|
-              inner = ri + r * (ty[:depth] + joint)
-              if tier[:bond] == 'flemish'
+              inner = ri + ty[:offs][r]
+              if mixed?(tier[:bond])
                 per = period
                 start = (course.odd? ? per / 2 : 0.0) + (key == :ngang ? types[:dai][:step] : 0.0)
                 cnt = count
               else
                 per = ty[:step]
-                start = (course + r).odd? ? per / 2 : 0.0 # lệch nửa viên giữa lớp trước và lớp sau
+                start = (course + (open?(tier[:bond]) ? 0 : r)).odd? ? per / 2 : 0.0 # lệch nửa viên giữa lớp trước và lớp sau
                 cnt = ty[:n]
               end
               slots(total_a, closed, start, per, ty[:body][r], cnt, holes).each do |s0, e0|
                 len = [2 * inner * Math.tan((e0 - s0) / 2), ty[:lens][r]].min
-                next if len < ty[:tl] * (tier[:bond] == 'flemish' ? 0.15 : 0.25) # Flemish cần viên chêm ở đầu tường
+                next if len < ty[:tl] * (mixed?(tier[:bond]) ? 0.15 : 0.25) # xen dài ngắn cần viên chêm ở đầu tường
                 list << { c: course, r: r, t: key, tier: ti, a: (s0 + e0) / 2, s0: s0, s1: e0, face: r == ty[:rings] - 1,
                           rm: inner + ty[:depth] / 2, len: len, w: ty[:depth], cut: len < ty[:lens][r] - 0.05 }
               end
@@ -311,6 +352,7 @@ module PhucBoTool
       raise 'Mạch vữa và mạch cắt không được âm.' if joint < 0 || kerf < 0
       tiers = tiers_of(p)
       arch = arch_of(p)
+      gap = gap_of(p)
       whole = (s - s.round).abs < 1e-6 && s >= 2
       mini = brick.map { |v| whole ? (v - (s.round - 1) * kerf) / s.round : v / s }
       raise 'Mạch cắt quá dày so với viên gạch.' unless mini.all? { |v| v > 0.5 }
@@ -341,7 +383,7 @@ module PhucBoTool
         inward = turn >= 0 ? 1 : -1
         course = 0
         tiers.each_with_index do |tier, ti|
-          th = thick - tier[:cum]
+          th = tier_depth(tier[:bond], thick - tier[:cum], l, w)
           # mặt trong cố định, tầng trên thụt mặt ngoài vào
           shift = case p['align']
                   when 'trong' then -th / 2
@@ -353,19 +395,19 @@ module PhucBoTool
           center.each_cons(2) { |a, b| st << st.last + Math.hypot(b[0] - a[0], b[1] - a[1]) }
           total = st.last
           lengths[pi] ||= total
-          types = types_for(th, joint, l, w)
+          types = types_for(th, joint, l, w, tier[:bond], gap)
           used = (0...tier[:courses]).flat_map { |k| row_types(tier[:bond], k) }.uniq
           used.each do |key|
             ty = types[key]
             ty[:lines] = (0...ty[:rings]).map do |r|
-              offset(center, -th / 2 + ty[:depth] / 2 + r * (ty[:depth] + joint), c[:closed])
+              offset(center, -th / 2 + ty[:depth] / 2 + ty[:offs][r], c[:closed])
             end
             ratio = ty[:lines].map { |ln| ln.each_cons(2).sum { |a, b| Math.hypot(b[0] - a[0], b[1] - a[1]) } / total }.max
-            ty[:step] = (ty[:tl] + joint) / ratio
+            ty[:step] = (ty[:tl] + ty[:gap]) / ratio
           end
           period = nil
           count = nil
-          if tier[:bond] == 'flemish'
+          if mixed?(tier[:bond])
             period = types[:dai][:step] + types[:ngang][:step]
             if c[:closed]
               count = [(total / period).ceil, 1].max
@@ -386,14 +428,14 @@ module PhucBoTool
             row_types(tier[:bond], cl).each do |key|
               ty = types[key]
               ty[:lines].each_with_index do |ln, r|
-                if tier[:bond] == 'flemish'
+                if mixed?(tier[:bond])
                   per = period
                   start = (course.odd? ? per / 2 : 0.0) + (key == :ngang ? types[:dai][:step] : 0.0)
                   cnt = count
                   body = ty[:step]
                 else
                   per = body = ty[:step]
-                  start = (course + r).odd? ? per / 2 : 0.0
+                  start = (course + (open?(tier[:bond]) ? 0 : r)).odd? ? per / 2 : 0.0
                   cnt = ty[:n]
                 end
                 face = r == (inward > 0 ? 0 : ty[:rings] - 1)
@@ -405,9 +447,9 @@ module PhucBoTool
                        end
                   dx = q1[0] - q0[0]
                   dy = q1[1] - q0[1]
-                  len = [Math.hypot(dx, dy) - joint, ty[:tl]].min
-                  next if len < ty[:tl] * (tier[:bond] == 'flemish' ? 0.15 : 0.25)
-                  list << { c: course, t: key, tier: ti, path: pi, face: face, s0: s0, s1: s1,
+                  len = [Math.hypot(dx, dy) - ty[:gap], ty[:tl]].min
+                  next if len < ty[:tl] * (mixed?(tier[:bond]) ? 0.15 : 0.25)
+                  list << { c: course, t: key, tier: ti, path: pi, face: face, s0: s0, s1: s1, gap: ty[:gap],
                             x: (q0[0] + q1[0]) / 2, y: (q0[1] + q1[1]) / 2, z: z0, a: Math.atan2(dy, dx),
                             len: len, w: ty[:depth], cut: len < ty[:tl] * 0.9 }
                 end
@@ -431,7 +473,7 @@ module PhucBoTool
     def self.path_preview(r)
       pi = r[:lengths].each_with_index.max_by { |v, _| v }[1]
       rows = r[:bricks].select { |b| b[:path] == pi && b[:face] }.map do |b|
-        [b[:s0].round(1), (b[:c] * r[:pitch_h]).round(1), [b[:s1] - b[:s0] - r[:joint], 1].max.round(1), r[:h].round(1),
+        [b[:s0].round(1), (b[:c] * r[:pitch_h]).round(1), [b[:s1] - b[:s0] - b[:gap], 1].max.round(1), r[:h].round(1),
          b[:t] == :ngang ? 1 : 0, b[:tier]]
       end
       { len: r[:lengths][pi].round(1), h: (r[:courses] * r[:pitch_h]).round(1), rows: rows.first(6000),
