@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- TuongGachCong v1.7.0: thêm kiểu "Rỗng xen hàng" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★.
 - TuongGachCong v1.6.0: thêm 3 kiểu hở theo ảnh Brick Studies: đan hở (2 viên dọc + 1 ngang), lưới lỗ vuông một lớp, dải xoi lỗ thông gió; ô chỉnh khe hở; 3 mẫu bấm sẵn.
 - TuongGachCong v1.5.0: xếp nhiều tầng (mỗi tầng một chiều cao, kiểu xây, độ thụt), thêm kiểu xen dài ngắn cùng hàng (Flemish), dãy vòm nhọn ở chân tường, hình xem trước mặt đứng ngay trong tool, 2 mẫu sẵn.
 - SoVoiNguoi v1.0.0: tool mới "So với người (mang vác)" trong nhóm Kiến thức kiến trúc › 324 Praxis: đo vật, so với người, ước tính cân nặng, số người khiêng, qua cửa, đặt hình người cạnh vật.

@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
-# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (nhiều tầng, đan hở, xoi lỗ, dãy vòm, xem trước), đếm viên cần mua.
-# @version: 1.6.0
+# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (rỗng xen hàng, đan hở, nhiều tầng, dãy vòm, xem trước), đếm viên cần mua.
+# @version: 1.7.0
 # @date: 2026-12-05
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
@@ -21,7 +21,7 @@ module PhucBoTool
       piece.permutation.map { |pm| (0..2).map { |i| ((stock[i] + kerf) / (pm[i] + kerf) + 1e-6).floor }.inject(:*) }.max
     end
 
-    BONDS = { 'flemish' => 'xen dài ngắn cùng hàng (Flemish)', 'doc' => 'toàn dọc', '0' => 'toàn ngang',
+    BONDS = { 'ro' => 'rỗng xen hàng: hàng dọc liền, hàng ngang thưa', 'flemish' => 'xen dài ngắn cùng hàng (Flemish)', 'doc' => 'toàn dọc', '0' => 'toàn ngang',
               '1' => '1 dọc 1 ngang (kiểu Anh)', '3' => '3 dọc 1 ngang', '5' => '5 dọc 1 ngang',
               'dan' => 'đan hở: 2 viên dọc + 1 viên ngang', 'luoi' => 'lưới lỗ vuông một lớp',
               'xoi' => 'dải xoi lỗ thông gió' }.freeze unless defined?(BONDS)
@@ -83,6 +83,10 @@ module PhucBoTool
           a += period
         end
       end
+      cut_holes(list, holes)
+    end
+
+    def self.cut_holes(list, holes)
       holes.each do |c, h|
         next if h <= 0
         list = list.flat_map do |s0, e0|
@@ -105,19 +109,24 @@ module PhucBoTool
 
     # bề dày thật sự của một tầng: đan hở dày bằng chiều dài viên, lưới một lớp dày bằng chiều rộng viên
     def self.tier_depth(bond, th, l, w)
-      return l if bond == 'dan'
+      return l if %w[dan ro].include?(bond)
       return w if bond == 'luoi'
       th
     end
 
     # bề dày: số lớp, bề sâu, vị trí từng lớp tính từ mặt trong (offs) và khe dọc theo tường (gap)
-    def self.types_for(th, joint, l, w, bond, gap)
+    def self.types_for(th, joint, l, w, bond, gap, wythes = 2)
       if open?(bond)
         raise 'Kiểu hở: khe hở phải lớn hơn 0.' unless gap > 0
         limit = { 'dan' => w, 'luoi' => l * 0.5, 'xoi' => w * 0.8 }[bond]
         raise "#{BONDS[bond].capitalize}: khe hở quá lớn, viên không đủ chỗ gối. Giảm khe hở." if gap >= limit
       end
       case bond
+      when 'ro'
+        raise 'Kiểu rỗng xen hàng cần viên dài ít nhất gấp đôi viên rộng.' if l < 2 * w
+        offs = wythes == 1 ? [l - w] : [0.0, l - w]
+        { dai: { rings: offs.size, depth: w, tl: l, name: 'dọc', offs: offs, gap: joint },
+          ngang: { rings: 1, depth: l, tl: w, name: 'ngang', offs: [0.0], gap: joint } }
       when 'dan'
         raise 'Đan hở cần viên dài ít nhất gấp đôi viên rộng.' if l < 2 * w
         { dai: { rings: 2, depth: w, tl: l, name: 'dọc', offs: [0.0, l - w], gap: gap },
@@ -140,9 +149,30 @@ module PhucBoTool
     # hàng thứ cl của một tầng gồm những loại viên nào
     def self.row_types(bond, cl)
       return %i[dai ngang] if mixed?(bond)
+      return cl.even? ? [:dai] : [:ngang] if bond == 'ro'
       return [:dai] if %w[doc luoi].include?(bond)
       return [:ngang] if bond == 'xoi'
       cl % (bond.to_i + 1) == bond.to_i ? [:ngang] : [:dai]
+    end
+
+    def self.wythes_of(p)
+      p['wythes'].to_s == '1' ? 1 : 2
+    end
+
+    # hàng ngang thưa: tim viên đặt đúng mạch hàng dọc; đầu tường hở thì đẩy viên vào cho nguyên
+    def self.headers(total, closed, start, period, body, count, holes)
+      return slots(total, closed, start, period, body, count, holes) if closed
+      list = []
+      c = start + body / 2
+      c -= period while c > 0
+      while c < total + body
+        if c > -body
+          s0 = [[c - body / 2, 0.0].max, total - body].min
+          list << [s0, s0 + body] if list.empty? || s0 >= list.last[1] - 1e-9
+        end
+        c += period
+      end
+      cut_holes(list, holes)
     end
 
     def self.gap_of(p)
@@ -189,7 +219,7 @@ module PhucBoTool
         th = tier_depth(tier[:bond], thick - tier[:cum] / s, l, w)
         courses = ((tier[:h] / s + joint) / pitch_h + 1e-6).floor
         raise "Tầng #{ti + 1}: thấp hơn một hàng gạch." if courses < 1
-        types = types_for(th, joint, l, w, tier[:bond], gap)
+        types = types_for(th, joint, l, w, tier[:bond], gap, wythes_of(p))
         used = (0...courses).flat_map { |c| row_types(tier[:bond], c) }.uniq
         est = courses * types.values_at(*used).map { |t| t[:rings] }.max * (total_a * (ri + th) / (w + joint) + 2)
         raise "Khoảng #{est.round} viên, quá nặng. Giảm chiều cao, góc hoặc bán kính." if est > 40_000
@@ -218,6 +248,10 @@ module PhucBoTool
             end
           end
         end
+        if tier[:bond] == 'ro' && used.include?(:ngang)
+          types[:ngang][:step] = types[:dai][:step]
+          types[:ngang][:n] = types[:dai][:n]
+        end
         used.each do |key|
           ty = types[key]
           ty[:body] = (0...ty[:rings]).map do |r|
@@ -245,7 +279,15 @@ module PhucBoTool
                 start = (course + (open?(tier[:bond]) ? 0 : r)).odd? ? per / 2 : 0.0 # lệch nửa viên giữa lớp trước và lớp sau
                 cnt = ty[:n]
               end
-              slots(total_a, closed, start, per, ty[:body][r], cnt, holes).each do |s0, e0|
+              spans = if tier[:bond] != 'ro'
+                        slots(total_a, closed, start, per, ty[:body][r], cnt, holes)
+                      elsif key == :dai
+                        slots(total_a, closed, 0.0, per, ty[:body][r], cnt, holes) # mạch các hàng thẳng cột
+                      else
+                        ref = ri + types[:dai][:offs].last
+                        headers(total_a, closed, -joint / ref / 2 - ty[:body][r] / 2, per, ty[:body][r], cnt, holes)
+                      end
+              spans.each do |s0, e0|
                 len = [2 * inner * Math.tan((e0 - s0) / 2), ty[:lens][r]].min
                 next if len < ty[:tl] * (mixed?(tier[:bond]) ? 0.15 : 0.25) # xen dài ngắn cần viên chêm ở đầu tường
                 list << { c: course, r: r, t: key, tier: ti, a: (s0 + e0) / 2, s0: s0, s1: e0, face: r == ty[:rings] - 1,
@@ -395,12 +437,13 @@ module PhucBoTool
           center.each_cons(2) { |a, b| st << st.last + Math.hypot(b[0] - a[0], b[1] - a[1]) }
           total = st.last
           lengths[pi] ||= total
-          types = types_for(th, joint, l, w, tier[:bond], gap)
+          types = types_for(th, joint, l, w, tier[:bond], gap, wythes_of(p))
           used = (0...tier[:courses]).flat_map { |k| row_types(tier[:bond], k) }.uniq
           used.each do |key|
             ty = types[key]
             ty[:lines] = (0...ty[:rings]).map do |r|
-              offset(center, -th / 2 + ty[:depth] / 2 + ty[:offs][r], c[:closed])
+              from_right = inward > 0 ? th - ty[:depth] - ty[:offs][r] : ty[:offs][r] # offs tính từ mặt trong
+              offset(center, -th / 2 + ty[:depth] / 2 + from_right, c[:closed])
             end
             ratio = ty[:lines].map { |ln| ln.each_cons(2).sum { |a, b| Math.hypot(b[0] - a[0], b[1] - a[1]) } / total }.max
             ty[:step] = (ty[:tl] + ty[:gap]) / ratio
@@ -422,6 +465,10 @@ module PhucBoTool
               ty[:step] = total / ty[:n]
             end
           end
+          if tier[:bond] == 'ro' && used.include?(:ngang)
+            types[:ngang][:step] = types[:dai][:step]
+            types[:ngang][:n] = types[:dai][:n]
+          end
           tier[:courses].times do |cl|
             z = course * pitch_h
             holes = openings(arch, z + brick[2] / 2, total, c[:closed])
@@ -438,8 +485,17 @@ module PhucBoTool
                   start = (course + (open?(tier[:bond]) ? 0 : r)).odd? ? per / 2 : 0.0
                   cnt = ty[:n]
                 end
-                face = r == (inward > 0 ? 0 : ty[:rings] - 1)
-                slots(total, c[:closed], start, per, body, cnt, holes).each do |s0, s1|
+                face = r == ty[:rings] - 1
+                piece_gap = ty[:gap]
+                spans = if tier[:bond] != 'ro'
+                          slots(total, c[:closed], start, per, body, cnt, holes)
+                        elsif key == :dai
+                          slots(total, c[:closed], 0.0, per, body, cnt, holes)
+                        else
+                          piece_gap = 0.0
+                          headers(total, c[:closed], -joint / 2 - ty[:tl] / 2, per, ty[:tl], cnt, holes)
+                        end
+                spans.each do |s0, s1|
                   pt = lambda { |v| at(ln, st, c[:closed] ? v % total : v) }
                   q0 = pt.call(s0)
                   q1 = if !c[:closed] && s1 >= total then ln.last
@@ -447,9 +503,9 @@ module PhucBoTool
                        end
                   dx = q1[0] - q0[0]
                   dy = q1[1] - q0[1]
-                  len = [Math.hypot(dx, dy) - ty[:gap], ty[:tl]].min
+                  len = [Math.hypot(dx, dy) - piece_gap, ty[:tl]].min
                   next if len < ty[:tl] * (mixed?(tier[:bond]) ? 0.15 : 0.25)
-                  list << { c: course, t: key, tier: ti, path: pi, face: face, s0: s0, s1: s1, gap: ty[:gap],
+                  list << { c: course, t: key, tier: ti, path: pi, face: face, s0: s0, s1: s1, gap: piece_gap,
                             x: (q0[0] + q1[0]) / 2, y: (q0[1] + q1[1]) / 2, z: z0, a: Math.atan2(dy, dx),
                             len: len, w: ty[:depth], cut: len < ty[:tl] * 0.9 }
                 end

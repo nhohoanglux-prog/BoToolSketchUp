@@ -30,6 +30,8 @@
 <div style="font-size:12px;color:#555">Chiều cao và độ thụt: mm thật. Thụt = mặt ngoài lùi vào so với tầng dưới.</div>
 <div id="tiers"></div>
 <label>Khe hở cho kiểu hở, mm thật <input id="gap" value="40"></label>
+<label>Rỗng xen hàng: hàng dọc <select id="wythes"><option value="2">2 lớp (trước và sau)</option><option value="1">1 lớp mặt ngoài</option></select></label>
+<button onclick="preset('ro')" style="font-weight:bold">★ Mẫu rỗng xen hàng</button>
 <button onclick="addTier()">+ Thêm tầng</button><button onclick="preset('kiln')">Mẫu lò gạch</button><button onclick="preset('flemish')">Mẫu tường sau ghế</button><button onclick="preset('dan')">Mẫu đan hở</button><button onclick="preset('luoi')">Mẫu lưới lỗ</button><button onclick="preset('xoi')">Mẫu dải xoi lỗ</button>
 <h3>Dãy vòm ở chân tường</h3>
 <label>Bật dãy vòm <input type="checkbox" id="aon" style="width:auto"></label>
@@ -48,8 +50,8 @@
 <div id="bar"><div id="fill"></div></div><div id="st"></div>
 <div id="out">Hình xem trước tự vẽ lại khi bạn đổi số. Bấm "Tính thử" để xem số viên, bấm "Dựng tường" để xếp gạch.</div>
 <script>
-var IDS=['radius','thick','angle','bl','bw','bh','joint','scale','kerf','align','gap'];
-var BONDS=[['3','3 dọc 1 ngang'],['flemish','Xen dài ngắn cùng hàng (Flemish)'],['5','5 dọc 1 ngang'],['1','1 dọc 1 ngang (Anh)'],['0','Toàn ngang'],['doc','Toàn dọc'],['dan','Đan hở: 2 dọc + 1 ngang'],['luoi','Lưới lỗ vuông một lớp'],['xoi','Dải xoi lỗ thông gió']];
+var IDS=['radius','thick','angle','bl','bw','bh','joint','scale','kerf','align','gap','wythes'];
+var BONDS=[['ro','Rỗng xen hàng (mẫu chính)'],['3','3 dọc 1 ngang'],['flemish','Xen dài ngắn cùng hàng (Flemish)'],['5','5 dọc 1 ngang'],['1','1 dọc 1 ngang (Anh)'],['0','Toàn ngang'],['doc','Toàn dọc'],['dan','Đan hở: 2 dọc + 1 ngang'],['luoi','Lưới lỗ vuông một lớp'],['xoi','Dải xoi lỗ thông gió']];
 var TIERS=[{h:'600',bond:'3',set:'0'}],T=null,LAST=null;
 function $(i){return document.getElementById(i)}
 function n(v){return String(v).replace(',','.')}
@@ -64,7 +66,9 @@ function renderTiers(){var box=$('tiers');box.innerHTML='';TIERS.forEach(functio
  box.appendChild(d)})}
 function addTier(){if(TIERS.length>=6)return;TIERS.push({h:'400',bond:'3',set:'50'});renderTiers();later()}
 function preset(k){
- if(k==='kiln'){TIERS=[{h:'800',bond:'3',set:'0'},{h:'600',bond:'3',set:'100'}];$('thick').value='600';$('aon').checked=true;$('aw').value='400';$('ah').value='500';$('asp').value='800'}
+ $('joint').value=k==='ro'?'3':'10';
+ if(k==='ro'){TIERS=[{h:'800',bond:'ro',set:'0'}];$('thick').value='180';$('radius').value='1500';$('angle').value='90';$('aon').checked=false}
+ else if(k==='kiln'){TIERS=[{h:'800',bond:'3',set:'0'},{h:'600',bond:'3',set:'100'}];$('thick').value='600';$('aon').checked=true;$('aw').value='400';$('ah').value='500';$('asp').value='800'}
  else if(k==='flemish'){TIERS=[{h:'1200',bond:'flemish',set:'0'}];$('thick').value='200';$('aon').checked=false}
  else if(k==='xoi'){TIERS=[{h:'600',bond:'doc',set:'0'},{h:'400',bond:'xoi',set:'0'},{h:'300',bond:'doc',set:'0'}];$('thick').value='180';$('gap').value='40';$('aon').checked=false}
  else{TIERS=[{h:'800',bond:k,set:'0'}];$('thick').value=k==='dan'?'180':'80';$('gap').value='40';$('radius').value='700';$('angle').value='180';$('aon').checked=false}
