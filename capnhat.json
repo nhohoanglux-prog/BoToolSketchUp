@@ -1,7 +1,7 @@
 {
-  "version": "1.1.0",
-  "date": "2026-11-26",
-  "notes": "Lúc cập nhật hiện đang tải bao nhiêu file (cả trên thanh trạng thái SketchUp).",
+  "version": "1.2.0",
+  "date": "2026-12-05",
+  "notes": "Tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật.",
   "tools": [
     {
       "id": "DoVatLieu",
@@ -53,6 +53,13 @@
       "notes": "Tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
     },
     {
+      "id": "TuLuu",
+      "name": "Tự lưu 5 phút",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Tự lưu 5 phút\": lưu bản sao có ngày giờ (tuỳ chọn lưu đè), không tự xoá."
+    },
+    {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
       "version": "1.8.0",
@@ -89,11 +96,21 @@
     "phuc_botool/tools/SoVoiNguoi/main.rb",
     "phuc_botool/tools/SuaLoiCat/dialog.html",
     "phuc_botool/tools/SuaLoiCat/main.rb",
+    "phuc_botool/tools/TuLuu/dialog.html",
+    "phuc_botool/tools/TuLuu/main.rb",
     "phuc_botool/tools/TuongGachCong/dialog.html",
     "phuc_botool/tools/TuongGachCong/main.rb",
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "Bộ Tool SketchUp v1.2.0: tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "TuLuu v1.0.0: tool mới \"Tự lưu 5 phút\": lưu bản sao có ngày giờ (tuỳ chọn lưu đè), không tự xoá."
+    },
     {
       "date": "2026-12-05",
       "text": "DoVatLieu v1.4.0: hàng nút vật liệu dùng gần đây (có ô màu), bấm để chọn nhanh."
@@ -125,14 +142,6 @@
     {
       "date": "2026-12-05",
       "text": "HuongVan v1.0.0: tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "GiamLag v1.0.0: tool mới \"Giảm lag\": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "SuaLoiCat v1.0.0: tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
     }
   ]
 }

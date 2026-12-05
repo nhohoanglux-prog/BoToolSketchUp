@@ -42,3 +42,4 @@ Chỉnh hướng vân 1.1: bấm "Kéo chuột chỉ hướng vân" rồi kéo t
 Đổ một vật liệu 1.2: bấm "Hút vật liệu" rồi bấm vào mặt mẫu.
 Đổ một vật liệu 1.3: gõ vào ô "Tìm vật liệu" để lọc nhanh.
 Đổ một vật liệu 1.4: bấm nút "Dùng gần đây" để chọn lại nhanh.
+Tự lưu: mở tool "Tự lưu 5 phút", bấm "Bật tự lưu".

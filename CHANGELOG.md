@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- Bộ Tool SketchUp v1.2.0: tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật.
+- TuLuu v1.0.0: tool mới "Tự lưu 5 phút": lưu bản sao có ngày giờ (tuỳ chọn lưu đè), không tự xoá.
 - DoVatLieu v1.4.0: hàng nút vật liệu dùng gần đây (có ô màu), bấm để chọn nhanh.
 - DoVatLieu v1.3.0: ô gõ tìm vật liệu (không cần dấu).
 - DoVatLieu v1.2.0: thêm nút "Hút vật liệu" (bấm vào mặt mẫu trong mô hình).

@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.1.0
-# @date: 2026-11-26
+# @version: 1.2.0
+# @date: 2026-12-05
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -233,6 +233,16 @@ module PhucBoTool
   end
 
   # khoá cố định (không dùng __FILE__ vì nạp lại sau cập nhật có thể khác dạng đường dẫn)
+  # tool Tự lưu đã bật thì chạy ngay khi mở SketchUp (hoặc sau khi cập nhật)
+  def self.autostart
+    path = File.join(ROOT, 'tools', 'TuLuu', 'main.rb')
+    return unless Sketchup.read_default('PhucTuLuu', 'on', false) == true && File.exist?(path)
+    load path
+    PhucBoTool::TuLuu.start
+  rescue StandardError, ScriptError => e
+    puts "Bộ Tool: không bật được tự lưu: #{e.message}"
+  end
+
   unless file_loaded?('phuc_botool/launcher')
     disable_old
     menu = UI.menu('Extensions').add_submenu('Bộ Tool SketchUp (Phúc)')
@@ -251,4 +261,5 @@ module PhucBoTool
     tb.show if tb.get_last_state != TB_HIDDEN
     file_loaded('phuc_botool/launcher')
   end
+  UI.start_timer(2, false) { autostart }
 end
