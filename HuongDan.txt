@@ -28,3 +28,5 @@ GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
 So với người (nhóm Kiến thức kiến trúc › 324 Praxis): chọn group/component, bấm "Đo", xem kích thước, cân nặng ước tính, số người khiêng, qua cửa; bấm "Đặt hình người cạnh vật" để so bằng mắt.
 
 Tường gạch cong 1.5: thêm nhiều tầng (cao, kiểu xây, độ thụt), kiểu Flemish, dãy vòm chân tường; hình xem trước nằm đầu bảng.
+
+Tường gạch cong 1.6: thêm kiểu đan hở, lưới lỗ vuông, dải xoi lỗ; ô "Khe hở"; 3 mẫu bấm sẵn.
