@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
+ body{font:13px Segoe UI,sans-serif;margin:12px;color:#222}
+ button{display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer}
+ .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
+ input[type=text]{width:60px;padding:4px}
+ label{display:block;margin:8px 0}
+ #st{font-weight:bold;font-size:15px}
+ #out,#info{margin-top:8px;line-height:1.5}
+</style></head><body>
+<div id="st">…</div>
+<label>Lưu mỗi <input type="text" id="min" value="5"> phút</label>
+<label><input type="checkbox" id="over"> Lưu đè thẳng lên file đang làm (không khuyên)</label>
+<button class="main" id="tg" onclick="send(!ON)">Bật tự lưu</button>
+<button onclick="send(ON)">Áp dụng thay đổi</button>
+<button onclick="sketchup.now()">Lưu ngay một bản</button>
+<button onclick="sketchup.dir()">Mở thư mục bản sao</button>
+<div id="info"></div><div id="out"></div>
+<script>
+var ON=false;function $(i){return document.getElementById(i)}
+function send(on){sketchup.set(JSON.stringify({on:on,minutes:$('min').value,overwrite:$('over').checked}))}
+function state(s){ON=s.on;$('st').textContent=s.on?'● Đang BẬT, mỗi '+s.minutes+' phút':'○ Đang TẮT';$('min').value=s.minutes;$('over').checked=s.overwrite;
+ $('tg').textContent=s.on?'Tắt tự lưu':'Bật tự lưu';$('info').textContent='Bản sao của file này: '+s.n+' bản, '+s.mb+' MB. Tool không tự xoá, bạn tự dọn khi đầy.';$('out').textContent=s.last}
+window.onload=function(){sketchup.ready()}
+</script></body></html>
