@@ -36,3 +36,4 @@ Tường gạch cong 1.8: dưới hình xem trước có bảng kích thước g
 Sửa lỗi cắt hình: khi hình bị cắt ngang, mở tool và bấm "Sửa lỗi cắt ngay".
 Giảm lag: bấm "Bật chế độ dựng nhẹ" khi dựng, bấm "Trả như cũ" trước khi xuất ảnh.
 Chỉnh hướng vân: chọn các mặt, nhập góc (hoặc lấy từ cạnh), bấm "Áp dụng".
+Chỉnh hướng vân 1.1: bấm "Kéo chuột chỉ hướng vân" rồi kéo trong mô hình.
