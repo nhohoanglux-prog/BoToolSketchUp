@@ -27,9 +27,9 @@
     {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "date": "2026-12-05",
-      "notes": "Thêm 3 kiểu hở theo ảnh Brick Studies: đan hở (2 viên dọc + 1 ngang), lưới lỗ vuông một lớp, dải xoi lỗ thông gió; ô chỉnh khe hở; 3 mẫu bấm sẵn."
+      "notes": "Thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
     },
     {
       "id": "XuatDAE",
@@ -57,6 +57,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "TuongGachCong v1.7.0: thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
+    },
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.6.0: thêm 3 kiểu hở theo ảnh Brick Studies: đan hở (2 viên dọc + 1 ngang), lưới lỗ vuông một lớp, dải xoi lỗ thông gió; ô chỉnh khe hở; 3 mẫu bấm sẵn."
@@ -92,10 +96,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.2.0: thêm ô \"Kiểu xây\" theo cách thợ xếp thật: 3 dọc 1 ngang (mặc định), 5 dọc 1 ngang, 1 dọc 1 ngang (kiểu Anh), toàn ngang (hợp tường cong), toàn dọc; hàng ngang quay đầu gạch ra mặt tường để khoá các lớp."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.1.0: gạch lớp trước và lớp sau so le đều nửa viên suốt đường cong (trước đây mạch bị trôi, có chỗ trùng); viên lớp trong được gọt ngắn hơn, tool ghi chiều dài viên từng lớp."
     }
   ]
 }
