@@ -2,7 +2,7 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau.
-# @version: 1.2.0
+# @version: 1.3.0
 # @date: 2026-12-05
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -181,7 +181,7 @@ module PhucBoTool
       return @dlg.bring_to_front if @dlg && @dlg.visible?
       @busy = false
       @dlg = UI::HtmlDialog.new(dialog_title: 'Đổ một vật liệu', preferences_key: 'PhucDoVatLieu',
-                                resizable: true, width: 380, height: 480)
+                                resizable: true, width: 380, height: 640)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
       @dlg.add_action_callback('ready') { |_c, _a| refresh }
       @dlg.add_action_callback('drop') do |_c, _a|

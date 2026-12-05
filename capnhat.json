@@ -6,9 +6,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "date": "2026-12-05",
-      "notes": "Thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
+      "notes": "Ô gõ tìm vật liệu (không cần dấu)."
     },
     {
       "id": "DoiTyLe",
@@ -96,6 +96,10 @@
   "news": [
     {
       "date": "2026-12-05",
+      "text": "DoVatLieu v1.3.0: ô gõ tìm vật liệu (không cần dấu)."
+    },
+    {
+      "date": "2026-12-05",
       "text": "DoVatLieu v1.2.0: thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
     },
     {
@@ -129,10 +133,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.7.0: thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
     }
   ]
 }
