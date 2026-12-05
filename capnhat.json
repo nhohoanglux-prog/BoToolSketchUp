@@ -48,6 +48,10 @@
       "text": "TuongGachCong v1.0.0: tool mới \"Tường gạch cong (mô hình)\" (bản demo): nhập tường thật (bán kính, bề dày 400, cao, góc cung, 360 là vòng tròn), gạch thật 180×80×40 và tỷ lệ (mặc định 1/3); tự tính viên cắt, gọt bề rộng cho khít bề dày, xếp so le theo đường cong, đếm viên nguyên, viên cắt ngắn và số gạch cần mua."
     },
     {
+      "date": "2026-12-05",
+      "text": "Hướng dẫn cài (HuongDan.txt): rút còn 5 bước, thêm mô tả tool Tường gạch cong."
+    },
+    {
       "date": "2026-11-26",
       "text": "MatBangXien v1.6.0: bớt nguy cơ SketchUp treo/sập với mô hình nặng: tự lưu file trước khi Dựng và trước khi Xuất (tắt được bằng ô \"Tự lưu file…\"); khi xuất thì ẩn tạm phần còn lại của mô hình, tắt bóng đổ, xuất xong hiện lại như cũ; trước khi Xuất PDF báo số mặt phải vẽ và hỏi lại, khuyên dùng PNG nét 1× vì an toàn hơn."
     },
@@ -66,10 +70,6 @@
     {
       "date": "2026-11-26",
       "text": "Bộ Tool SketchUp v1.0.0: bộ tool SketchUp giống bộ Photoshop: cài 1 file BoToolSketchUp.rbz, mở bảng (Extensions > Bộ Tool SketchUp hoặc nút trên thanh công cụ) là thấy mọi tool, có ô tìm kiếm (gõ không dấu được), chia nhóm, mô tả, phiên bản, bấm là chạy; nút \"⬇ Cập nhật\" tải bản mới của bảng và mọi tool về ngay, tool mới thêm sau cũng tự hiện."
-    },
-    {
-      "date": "2026-11-26",
-      "text": "MatBangXien v1.3.0: chuyển vào Bộ Tool SketchUp (mở từ bảng tool, cập nhật chung bằng nút của bảng); bản cài riêng cũ tự được tắt."
     }
   ]
 }

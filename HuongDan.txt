@@ -1,12 +1,10 @@
 ﻿BỘ TOOL SKETCHUP – HƯỚNG DẪN CÀI (làm một lần, SketchUp 2021 trở lên)
 
-1. Giải nén file zip này ra (chuột phải > Extract All).
-2. Mở SketchUp > Extensions > Extension Manager.
-   Đã cài "Mặt bằng xiên (Phúc)" riêng trước đây thì bấm Uninstall nó trước (không gỡ cũng được, bộ mới tự tắt nó).
+1. Giải nén file zip (chuột phải > Extract All).
+2. Mở SketchUp > Extensions > Extension Manager (có bản "Mặt bằng xiên (Phúc)" cài riêng thì Uninstall nó).
 3. Bấm "Install Extension", chọn file "BoToolSketchUp.rbz", bấm Yes.
-4. Mở bảng tool: Extensions > Bộ Tool SketchUp (Phúc) > Mở bảng tool,
-   hoặc bấm nút cờ lê xanh trên thanh công cụ "Bộ Tool SketchUp" (View > Toolbars nếu chưa thấy).
-   Kéo bảng sang cạnh màn hình cho tiện.
+4. Mở Extensions > Bộ Tool SketchUp (Phúc) > Mở bảng tool (hoặc nút cờ lê xanh trên thanh công cụ).
+5. Bấm tên tool để chạy. Có khung "Có bản mới" thì bấm "Cập nhật ngay", không cần cài lại.
 
 DÙNG
 - Gõ tìm tool (không dấu cũng được), bấm vào tool là chạy. Enter = chạy tool đầu tiên.
@@ -19,5 +17,7 @@ TOOL HIỆN CÓ
 - Mặt bằng xiên: biến mô hình thành ảnh mặt bằng xiên (axonometric), cắt ngang, phần cắt tô màu,
   nền đen hoặc kiểu vẽ tay, xuất PNG. Muốn ảnh có hạt: mở PNG trong Photoshop, chạy tool "Hạt ảnh".
   Lưu ý: phần cắt chỉ tô màu được ở khối kín; thấy phần trên thay vì phần dưới thì tick "Lật phía giữ lại".
+- Tường gạch cong (mô hình): thu nhỏ tường theo tỷ lệ, xếp gạch cong, tròn hoặc theo cạnh chân tường đã chọn,
+  đếm số gạch cần mua.
 
 GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
