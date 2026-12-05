@@ -55,7 +55,8 @@ Mô phỏng kiểm thử: Ruby thường + mock Sketchup::Http/UI (không nằm 
 ## Khi sửa tool / bảng
 1. Sửa code. Tăng @version + @date của tool đó; sửa bảng thì tăng @version + @date đầu launcher.rb.
 2. CHANGELOG.md thêm dòng vào đầu mục ngày: `- MatBangXien v1.4.0: ...` hoặc `- Bộ Tool SketchUp v1.1.0: ...`.
-3. `python3 dong_goi.py` → capnhat.json, BoToolSketchUp.rbz, /mnt/project-files/BoToolSketchUp.zip. Commit, push main.
+3. `python3 dong_goi.py` → capnhat.json, BoToolSketchUp.rbz, /mnt/project-files/BoToolSketchUp.zip (chưa có thư mục đó thì
+   truyền thư mục ra khác). Làm trên nhánh riêng, mở pull request, tự gộp vào main (người dùng yêu cầu 2026-12-05).
 4. Báo người dùng: mở bảng Bộ Tool là thấy "🔔 Có bản mới", bấm "⬇ Cập nhật ngay" (không cần tắt SketchUp).
    Chỉ gửi zip khi cài lần đầu hoặc khi đổi phuc_botool.rb (file nạp).
 5. Tự cập nhật CLAUDE.md + CHANGELOG.md sau mỗi việc, không cần nhắc.
@@ -101,3 +102,4 @@ hai đầu cung. plan() là Ruby thuần; đã thử bằng Ruby + mock, CHƯA c
 v1.1.0: người dùng yêu cầu gạch trước/sau so le -> mọi lớp chung góc chia theo lớp ngoài cùng, viên lớp trong gọt ngắn.
 v1.2.0: ô bond ('3' mặc định,'5','1','0'=toàn ngang,'doc'). Hàng ngang: hn=ceil lớp theo bề dày (400 thật -> 3 đoạn 42,2), rộng theo cung = viên đủ rộng.
 v1.3.0: build_selected: lấy cạnh đang chọn -> chains (ngắt ở ngã ba/góc >35°) -> path_plan (mm thật) dựng tại chỗ. Người dùng gửi ảnh: tường tròn lớn + 2 vách thẳng có cửa, muốn chọn khu vực rồi bấm tạo gạch. CHƯA xử lý: lanh tô trên cửa, khoá góc/giao tường.
+HuongDan.txt (2026-12-05): hướng dẫn cài rút còn 5 bước, thêm mô tả Tường gạch cong.
