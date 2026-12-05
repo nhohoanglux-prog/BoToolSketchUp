@@ -98,3 +98,5 @@ v1.0.0 (2026-12-05, bản demo): nhập số liệu tường thật, chia cho t�
 (viên thật - (n-1)·mạch cắt)/n (180×80×40, cắt 1 mm -> 59,3×26×12,7; 27 viên/viên thật); bề dày: số lớp = ceil, gọt
 bề rộng cho khít (400 thật -> 5 lớp rộng 24). Viên chữ nhật đặt tiếp tuyến, góc tính ở mặt trong, so le, cắt ngắn ở
 hai đầu cung. plan() là Ruby thuần; đã thử bằng Ruby + mock, CHƯA chạy trên SketchUp thật. Chờ phản hồi người dùng.
+v1.1.0: người dùng yêu cầu gạch trước/sau so le -> mọi lớp chung góc chia theo lớp ngoài cùng, viên lớp trong gọt ngắn.
+v1.2.0: ô bond ('3' mặc định,'5','1','0'=toàn ngang,'doc'). Hàng ngang: hn=ceil lớp theo bề dày (400 thật -> 3 đoạn 42,2), rộng theo cung = viên đủ rộng.

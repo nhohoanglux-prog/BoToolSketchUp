@@ -21,6 +21,7 @@
 <label>Rộng <input id="bw" value="80"></label>
 <label>Cao <input id="bh" value="40"></label>
 <label>Mạch vữa thật <input id="joint" value="10"></label>
+<label>Kiểu xây <select id="bond"><option value="3" selected>3 dọc 1 ngang</option><option value="5">5 dọc 1 ngang</option><option value="1">1 dọc 1 ngang (kiểu Anh)</option><option value="0">Toàn ngang (hợp tường cong)</option><option value="doc">Toàn dọc</option></select></label>
 <h3>Mô hình</h3>
 <label>Tỷ lệ 1 / <input id="scale" value="3"></label>
 <label>Mạch cắt của lưỡi <input id="kerf" value="1"></label>
@@ -28,7 +29,7 @@
 <div id="bar"><div id="fill"></div></div><div id="st"></div>
 <div id="out">Bấm "Tính thử" để xem số viên, bấm "Dựng tường" để xếp gạch.</div>
 <script>
-var IDS=['radius','thick','height','angle','bl','bw','bh','joint','scale','kerf'];
+var IDS=['radius','thick','height','angle','bl','bw','bh','joint','scale','kerf','bond'];
 function $(i){return document.getElementById(i)}
 function params(){var p={};IDS.forEach(function(i){p[i]=$(i).value.replace(',','.')});return p}
 function setParams(p){IDS.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i]})}

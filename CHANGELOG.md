@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- TuongGachCong v1.2.0: thêm ô "Kiểu xây" theo cách thợ xếp thật: 3 dọc 1 ngang (mặc định), 5 dọc 1 ngang, 1 dọc 1 ngang (kiểu Anh), toàn ngang (hợp tường cong), toàn dọc; hàng ngang quay đầu gạch ra mặt tường để khoá các lớp.
+- TuongGachCong v1.1.0: gạch lớp trước và lớp sau so le đều nửa viên suốt đường cong (trước đây mạch bị trôi, có chỗ trùng); viên lớp trong được gọt ngắn hơn, tool ghi chiều dài viên từng lớp.
 - TuongGachCong v1.0.0: tool mới "Tường gạch cong (mô hình)" (bản demo): nhập tường thật (bán kính, bề dày 400, cao, góc cung, 360 là vòng tròn), gạch thật 180×80×40 và tỷ lệ (mặc định 1/3); tự tính viên cắt, gọt bề rộng cho khít bề dày, xếp so le theo đường cong, đếm viên nguyên, viên cắt ngắn và số gạch cần mua.
 
 ## 2026-11-26

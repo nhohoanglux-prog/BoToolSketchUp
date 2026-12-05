@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
-# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cắt từ viên thật theo đường cong hoặc vòng tròn, đếm viên cần mua.
-# @version: 1.0.0
+# @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (3 dọc 1 ngang...), đếm viên cần mua.
+# @version: 1.2.0
 # @date: 2026-12-05
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
@@ -53,30 +53,61 @@ module PhucBoTool
       est = courses * rings * (total_a * (ri + thick) / (l + joint) + 2)
       raise "Khoảng #{est.round} viên, quá nặng. Giảm chiều cao, góc hoặc bán kính." if est > 20_000
 
+      # kiểu xây: số hàng dọc giữa hai hàng ngang (0 = toàn ngang, 'doc' = toàn dọc)
+      bond = (p['bond'] || '3').to_s
+      raise 'Kiểu xây không hợp lệ.' unless %w[doc 0 1 3 5].include?(bond)
+      # hàng ngang: viên quay đầu ra mặt tường, chiều dài nằm theo bề dày (gọt cho khít)
+      hn = [((thick + joint) / (l + joint) - 1e-6).ceil, 1].max
+      hd = (thick - (hn - 1) * joint) / hn
+      types = { dai: { rings: rings, depth: rw, tl: l, name: 'dọc' }, ngang: { rings: hn, depth: hd, tl: w, name: 'ngang' } }
+      is_header = lambda { |c| bond != 'doc' && c % (bond.to_i + 1) == bond.to_i }
+      used = (0...courses).map { |c| is_header.call(c) ? :ngang : :dai }.uniq
+      # so le trước–sau: các lớp trong một hàng dùng chung góc chia (theo lớp ngoài cùng), viên lớp trong gọt ngắn
+      used.each do |key|
+        ty = types[key]
+        ref = ri + (ty[:rings] - 1) * (ty[:depth] + joint)
+        step = 2 * Math.atan(ty[:tl] / 2 / ref) + joint / ref
+        if full_circle
+          cnt = (2 * Math::PI / step).floor
+          raise 'Bán kính quá nhỏ để xếp vòng tròn.' if cnt < 3
+          ty[:n] = cnt
+          step = 2 * Math::PI / cnt
+        end
+        ty[:step] = step
+        ty[:lens] = (0...ty[:rings]).map do |r|
+          inner = ri + r * (ty[:depth] + joint)
+          [2 * inner * Math.tan((step - joint / inner) / 2), ty[:tl]].min
+        end
+        raise 'Bán kính quá nhỏ so với bề dày: viên lớp trong phải gọt quá nửa. Tăng bán kính.' if ty[:lens].min < ty[:tl] * 0.5
+      end
+
       list = []
       courses.times do |c|
-        rings.times do |r|
-          inner = ri + r * (rw + joint)
-          b = 2 * Math.atan(l / 2 / inner) # góc viên gạch chiếm, tính ở mặt trong
-          step = b + joint / inner
-          shift = (c + r).odd? ? step / 2 : 0.0 # xếp so le
+        key = is_header.call(c) ? :ngang : :dai
+        ty = types[key]
+        step = ty[:step]
+        ty[:rings].times do |r|
+          inner = ri + r * (ty[:depth] + joint)
+          rm = inner + ty[:depth] / 2
+          full = ty[:lens][r]
+          b = 2 * Math.atan(full / 2 / inner) # góc viên gạch chiếm, tính ở mặt trong
+          shift = (c + r).odd? ? step / 2 : 0.0 # lệch nửa viên giữa lớp trước và lớp sau
           if full_circle
-            cnt = (2 * Math::PI / step).floor
-            next if cnt < 3
-            real = 2 * Math::PI / cnt
-            cnt.times do |i|
-              list << { c: c, a: i * real + (shift > 0 ? real / 2 : 0), rm: inner + rw / 2, len: l, w: rw, cut: false }
+            ty[:n].times do |i|
+              list << { c: c, r: r, t: key, a: i * step + shift, rm: rm, len: full, w: ty[:depth], cut: false }
             end
           else
-            a = -shift
-            while a < total_a - 1e-9
+            k = shift > 0 ? -1 : 0
+            loop do
+              a = k * step + shift
+              k += 1
+              break if a >= total_a - 1e-9
               s0 = [a, 0.0].max
               e0 = [a + b, total_a].min
-              a += step
               next if e0 <= s0
-              len = [2 * inner * Math.tan((e0 - s0) / 2), l].min
-              next if len < min_len
-              list << { c: c, a: (s0 + e0) / 2, rm: inner + rw / 2, len: len, w: rw, cut: len < l - 0.05 }
+              len = [2 * inner * Math.tan((e0 - s0) / 2), full].min
+              next if len < ty[:tl] * 0.25
+              list << { c: c, r: r, t: key, a: (s0 + e0) / 2, rm: rm, len: len, w: ty[:depth], cut: len < full - 0.05 }
             end
           end
         end
@@ -85,7 +116,7 @@ module PhucBoTool
       per = yield_per_brick(brick, [l, w, h], kerf)
       raise 'Viên mini lớn hơn viên gạch thật.' if per < 1
       cuts = list.count { |x| x[:cut] }
-      { bricks: list, l: l, w: w, h: h, rw: rw, rings: rings, courses: courses, pitch_h: pitch_h,
+      { bricks: list, bond: bond, types: types.select { |k, _| used.include?(k) }, l: l, w: w, h: h, rw: rw, rings: rings, courses: courses, pitch_h: pitch_h,
         joint: joint, ri: ri, thick: thick, height: courses * pitch_h - joint, per: per,
         full: list.size - cuts, cuts: cuts, buy: (list.size * 1.2 / per).ceil,
         sag: l * l / (8 * ri) }
@@ -94,8 +125,13 @@ module PhucBoTool
     def self.summary(r, s)
       t = "Tỷ lệ 1/#{fmt(s)}. Tường mô hình: bán kính trong #{fmt(r[:ri])} mm, dày #{fmt(r[:thick])} mm, cao #{fmt(r[:height])} mm. "
       t << "Viên cắt #{fmt(r[:l])} × #{fmt(r[:w])} × #{fmt(r[:h])} mm"
-      t << ", gọt rộng còn #{fmt(r[:rw])} mm" if r[:rw] < r[:w] - 0.05
-      t << ". #{r[:rings]} lớp theo bề dày, #{r[:courses]} hàng. "
+      kieu = { 'doc' => 'toàn dọc', '0' => 'toàn ngang', '1' => '1 dọc 1 ngang (kiểu Anh)',
+               '3' => '3 dọc 1 ngang', '5' => '5 dọc 1 ngang' }[r[:bond]]
+      t << ". Kiểu xây: #{kieu}, #{r[:courses]} hàng. "
+      r[:types].each_value do |ty|
+        t << "Hàng #{ty[:name]}: #{ty[:rings]} lớp theo bề dày, mỗi viên sâu #{fmt(ty[:depth])} mm, " \
+             "dài theo cung (trong → ngoài) #{ty[:lens].map { |x| fmt(x) }.join(' / ')} mm. "
+      end
       t << "#{r[:full]} viên nguyên + #{r[:cuts]} viên cắt ngắn. "
       t << "1 viên thật cắt được #{r[:per]} viên, nên mua #{r[:buy]} viên (đã cộng 20% hao vỡ)."
       t << ' LƯU Ý: bán kính nhỏ, mạch ngoài hở lớn; nên tăng bán kính.' if r[:sag] > r[:joint]
