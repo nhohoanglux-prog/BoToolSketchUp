@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
+ body{font:13px Segoe UI,sans-serif;margin:12px;color:#222}
+ button{display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer}
+ .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
+ .red{color:#b3261e;margin-top:16px}
+ label{display:block;margin:8px 0}
+ #out{margin-top:10px;line-height:1.5}
+</style></head><body>
+<label><input type="checkbox" id="text" checked> Chữ ghi chú (thạch cao, in 3d…)</label>
+<label><input type="checkbox" id="dim" checked> Đường kích thước (2450 mm…)</label>
+<label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
+<label><input type="radio" name="scope" value="all"> Cả mô hình</label>
+<button class="main" onclick="go('off')">Tắt ghi chú</button>
+<button class="main" onclick="go('on')">Bật ghi chú</button>
+<button class="red" onclick="go('erase')">Xoá hẳn ghi chú…</button>
+<div id="out">Chọn phương án (kéo khung bao cả ghi chú nằm bên ngoài), rồi bấm nút.</div>
+<script>
+function $(i){return document.getElementById(i)}
+function go(a){sketchup.apply(JSON.stringify({act:a,text:$('text').checked,dim:$('dim').checked,scope:document.querySelector('[name=scope]:checked').value}))}
+function show(t){$('out').textContent=t}
+</script></body></html>
