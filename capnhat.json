@@ -27,9 +27,9 @@
     {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "date": "2026-12-05",
-      "notes": "Bảng tính hiện cạnh gốc, cạnh mini và tỷ lệ 1/? của từng cạnh viên gạch."
+      "notes": "Xếp nhiều tầng (mỗi tầng một chiều cao, kiểu xây, độ thụt), thêm kiểu xen dài ngắn cùng hàng (Flemish), dãy vòm nhọn ở chân tường, hình xem trước mặt đứng ngay trong tool, 2 mẫu sẵn."
     },
     {
       "id": "XuatDAE",
@@ -57,6 +57,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "TuongGachCong v1.5.0: xếp nhiều tầng (mỗi tầng một chiều cao, kiểu xây, độ thụt), thêm kiểu xen dài ngắn cùng hàng (Flemish), dãy vòm nhọn ở chân tường, hình xem trước mặt đứng ngay trong tool, 2 mẫu sẵn."
+    },
     {
       "date": "2026-12-05",
       "text": "SoVoiNguoi v1.0.0: tool mới \"So với người (mang vác)\" trong nhóm Kiến thức kiến trúc › 324 Praxis: đo vật, so với người, ước tính cân nặng, số người khiêng, qua cửa, đặt hình người cạnh vật."
@@ -92,10 +96,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.0.0: tool mới \"Tường gạch cong (mô hình)\" (bản demo): nhập tường thật (bán kính, bề dày 400, cao, góc cung, 360 là vòng tròn), gạch thật 180×80×40 và tỷ lệ (mặc định 1/3); tự tính viên cắt, gọt bề rộng cho khít bề dày, xếp so le theo đường cong, đếm viên nguyên, viên cắt ngắn và số gạch cần mua."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "Hướng dẫn cài (HuongDan.txt): rút còn 5 bước, thêm mô tả tool Tường gạch cong."
     }
   ]
 }
