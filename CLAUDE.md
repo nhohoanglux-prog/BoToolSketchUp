@@ -103,3 +103,12 @@ v1.1.0: người dùng yêu cầu gạch trước/sau so le -> mọi lớp chung
 v1.2.0: ô bond ('3' mặc định,'5','1','0'=toàn ngang,'doc'). Hàng ngang: hn=ceil lớp theo bề dày (400 thật -> 3 đoạn 42,2), rộng theo cung = viên đủ rộng.
 v1.3.0: build_selected: lấy cạnh đang chọn -> chains (ngắt ở ngã ba/góc >35°) -> path_plan (mm thật) dựng tại chỗ. Người dùng gửi ảnh: tường tròn lớn + 2 vách thẳng có cửa, muốn chọn khu vực rồi bấm tạo gạch. CHƯA xử lý: lanh tô trên cửa, khoá góc/giao tường.
 HuongDan.txt (2026-12-05): hướng dẫn cài rút còn 5 bước, thêm mô tả Tường gạch cong.
+
+## Cách người dùng gọi (2026-12-05)
+"Bộ Tool SketchUp" = KHUNG (bảng: tìm không dấu, nhóm, mô tả, phiên bản/ngày, nút Cập nhật, cài 1 file .rbz) + các TOOL.
+Khi liệt kê phải nói cả khung. "Diễn họa mặt cắt trắng đen" = Mặt bằng xiên. Gu thứ hai: vẽ tay (nền giấy, nét chì
+mảnh phân cấp, xoay 45°, cắt đậm, người + cây, bút bi xanh).
+MatBangXien v1.7.0: preset chi/butbi đặt rot 45, dir xd; ref đặt rot 0, dir xp.
+CHƯA làm: nét run kiểu tay, vân giấy và hạt ngay trong SketchUp (đang dùng tool Photoshop HatAnh), tự thêm người/cây;
+TuongGachCong chưa khoá góc, chưa xếp trên cửa.
+XuatDAE v1.0.0: model.export với selectionset_only (khoá theo ruby.sketchup.com/file.exporter_options.html), CHƯA chạy thật.

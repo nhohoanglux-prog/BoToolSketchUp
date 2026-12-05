@@ -137,10 +137,10 @@
 
 <script>
 var PRESETS = [
-  { id: 'ref',  name: 'Như ref: nền đen, phần cắt trắng', bg: '#111111', line: '#bdbdbd', fillOn: true, fill: '#ffffff', cut: '#ffffff', mode: 1, profile: 1, cutw: 2, depth: 0, fog: false },
+  { id: 'ref',  name: 'Như ref: nền đen, phần cắt trắng', bg: '#111111', line: '#bdbdbd', fillOn: true, fill: '#ffffff', cut: '#ffffff', mode: 1, profile: 1, cutw: 2, depth: 0, fog: false, rot: 0, dir: 'xp' },
   { id: 'den2', name: 'Nền đen, nét mảnh nhạt hơn',       bg: '#0b0b0b', line: '#8a8a8a', fillOn: true, fill: '#ffffff', cut: '#ffffff', mode: 1, profile: 1, cutw: 2, depth: 0, fog: true },
-  { id: 'chi',  name: 'Vẽ tay chì: nền giấy, nét đen mảnh, cắt đậm', bg: '#f7f6f2', line: '#3a3a3a', fillOn: true, fill: '#ffffff', cut: '#111111', mode: 1, profile: 2, cutw: 4, depth: 3, fog: true },
-  { id: 'butbi', name: 'Bút bi xanh: nền giấy, nét xanh, cắt đậm', bg: '#f7f6f2', line: '#34479a', fillOn: true, fill: '#ffffff', cut: '#1b2a6b', mode: 1, profile: 2, cutw: 5, depth: 2, fog: false },
+  { id: 'chi',  name: 'Vẽ tay chì: nền giấy, nét đen mảnh, cắt đậm', bg: '#f7f6f2', line: '#3a3a3a', fillOn: true, fill: '#ffffff', cut: '#111111', mode: 1, profile: 2, cutw: 4, depth: 3, fog: true, rot: 45, dir: 'xd' },
+  { id: 'butbi', name: 'Bút bi xanh: nền giấy, nét xanh, cắt đậm', bg: '#f7f6f2', line: '#34479a', fillOn: true, fill: '#ffffff', cut: '#1b2a6b', mode: 1, profile: 2, cutw: 5, depth: 2, fog: false, rot: 45, dir: 'xd' },
   { id: 'giay', name: 'Mặt bằng giấy: nền trắng, cắt đen', bg: '#ffffff', line: '#555555', fillOn: true, fill: '#111111', cut: '#000000', mode: 1, profile: 2, cutw: 3, depth: 2, fog: false },
   { id: 'xanh', name: 'Nền xanh đêm, cắt trắng',          bg: '#0e1a2b', line: '#8fa8c4', fillOn: true, fill: '#ffffff', cut: '#ffffff', mode: 1, profile: 2, cutw: 3, depth: 2, fog: false },
   { id: 'net',  name: 'Chỉ nét trắng, không tô phần cắt', bg: '#111111', line: '#e0e0e0', fillOn: false, fill: '#ffffff', cut: '#ffffff', mode: 1, profile: 2, cutw: 4, depth: 2, fog: false },
@@ -253,6 +253,8 @@ function applyPreset(id) {
   $('mode').value = String(p.mode);
   $('fillOn').checked = p.fillOn;
   $('fog').checked = p.fog;
+  if (p.rot !== undefined) $('rot').value = p.rot;
+  if (p.dir) dir = p.dir;
 }
 
 // đổi thông số: cập nhật bản xiên (nếu bật "Tự cập nhật"), chờ 0,4 giây cho đỡ giật
