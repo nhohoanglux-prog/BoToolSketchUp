@@ -7,42 +7,88 @@
  input{width:90px;padding:3px 5px}
  button{padding:7px 12px;margin:10px 6px 0 0;cursor:pointer}
  #out{margin-top:10px;background:#f4f4f4;padding:8px;border-radius:4px;line-height:1.5;white-space:pre-wrap}
+ #pv{position:sticky;top:0;z-index:2;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px}
+ #pvt{font-size:12px;color:#555;margin-bottom:4px}
+ canvas{width:100%;display:block}
+ .tier{display:flex;gap:4px;align-items:center;margin:4px 0}
+ .tier input{width:52px}.tier select{flex:1;min-width:0;padding:3px}.tier button{margin:0;padding:3px 8px}
  #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
  #fill{height:100%;width:0;background:#2b6cd4}
  #st{font-size:12px;margin-top:4px}
 </style></head><body>
+<div id="pv"><div id="pvt">Xem trước mặt ngoài (khai triển phẳng)</div><canvas id="cv"></canvas></div>
 <h3>Tường thật (mm)</h3>
 <label>Bán kính mặt trong <input id="radius" value="1500"></label>
 <label>Bề dày tường <input id="thick" value="400"></label>
-<label>Chiều cao <input id="height" value="600"></label>
 <label>Góc cung (độ, 360 = tròn) <input id="angle" value="90"></label>
 <h3>Gạch thật đem cắt (mm)</h3>
 <label>Dài <input id="bl" value="180"></label>
 <label>Rộng <input id="bw" value="80"></label>
 <label>Cao <input id="bh" value="40"></label>
 <label>Mạch vữa thật <input id="joint" value="10"></label>
-<label>Kiểu xây <select id="bond"><option value="3" selected>3 dọc 1 ngang</option><option value="5">5 dọc 1 ngang</option><option value="1">1 dọc 1 ngang (kiểu Anh)</option><option value="0">Toàn ngang (hợp tường cong)</option><option value="doc">Toàn dọc</option></select></label>
+<h3>Các tầng (từ dưới lên)</h3>
+<div style="font-size:12px;color:#555">Chiều cao và độ thụt: mm thật. Thụt = mặt ngoài lùi vào so với tầng dưới.</div>
+<div id="tiers"></div>
+<button onclick="addTier()">+ Thêm tầng</button><button onclick="preset('kiln')">Mẫu lò gạch</button><button onclick="preset('flemish')">Mẫu tường sau ghế</button>
+<h3>Dãy vòm ở chân tường</h3>
+<label>Bật dãy vòm <input type="checkbox" id="aon" style="width:auto"></label>
+<label>Rộng một vòm <input id="aw" value="400"></label>
+<label>Cao vòm <input id="ah" value="500"></label>
+<label>Khoảng cách tim vòm <input id="asp" value="800"></label>
 <h3>Mô hình</h3>
 <label>Tỷ lệ 1 / <input id="scale" value="3"></label>
 <label>Mạch cắt của lưỡi <input id="kerf" value="1"></label>
 <button onclick="send('calc')">Tính thử</button><button id="go" onclick="send('build')">Dựng tường</button>
 <h3>Xếp ngay trên mô hình của bạn</h3>
 <label>Đường đã chọn là <select id="align"><option value="ngoai" selected>mặt ngoài tường</option><option value="trong">mặt trong tường</option><option value="tim">tim tường</option></select></label>
-<div style="font-size:12px;color:#555">Chọn các cạnh chân tường, nhập bề dày và chiều cao thật ở trên, rồi bấm nút.</div>
+<div style="font-size:12px;color:#555">Chọn các cạnh chân tường, nhập bề dày và các tầng ở trên, rồi bấm nút.</div>
 <button id="sel" onclick="send('selected')">Xếp theo đường đã chọn</button>
+<button onclick="send('pvsel')">Xem trước theo đường đã chọn</button>
 <div id="bar"><div id="fill"></div></div><div id="st"></div>
-<div id="out">Bấm "Tính thử" để xem số viên, bấm "Dựng tường" để xếp gạch.</div>
+<div id="out">Hình xem trước tự vẽ lại khi bạn đổi số. Bấm "Tính thử" để xem số viên, bấm "Dựng tường" để xếp gạch.</div>
 <script>
-var IDS=['radius','thick','height','angle','bl','bw','bh','joint','scale','kerf','bond','align'];
+var IDS=['radius','thick','angle','bl','bw','bh','joint','scale','kerf','align'];
+var BONDS=[['3','3 dọc 1 ngang'],['flemish','Xen dài ngắn cùng hàng (Flemish)'],['5','5 dọc 1 ngang'],['1','1 dọc 1 ngang (Anh)'],['0','Toàn ngang'],['doc','Toàn dọc']];
+var TIERS=[{h:'600',bond:'3',set:'0'}],T=null,LAST=null;
 function $(i){return document.getElementById(i)}
-function params(){var p={};IDS.forEach(function(i){p[i]=$(i).value.replace(',','.')});return p}
-function setParams(p){IDS.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i]})}
+function n(v){return String(v).replace(',','.')}
+function params(){var p={};IDS.forEach(function(i){p[i]=n($(i).value)});p.tiers=TIERS;p.arch={on:$('aon').checked,w:n($('aw').value),h:n($('ah').value),sp:n($('asp').value)};return p}
+function renderTiers(){var box=$('tiers');box.innerHTML='';TIERS.forEach(function(t,i){
+ var d=document.createElement('div');d.className='tier';
+ d.innerHTML='<b>'+(i+1)+'</b> cao <input data-k="h"> <select data-k="bond"></select> thụt <input data-k="set"> <button>×</button>';
+ var s=d.querySelector('select');BONDS.forEach(function(b){var o=document.createElement('option');o.value=b[0];o.textContent=b[1];s.appendChild(o)});
+ ['h','bond','set'].forEach(function(k){var e=d.querySelector('[data-k="'+k+'"]');e.value=t[k];e.oninput=e.onchange=function(){t[k]=n(e.value);later()}});
+ if(i===0)d.querySelector('[data-k="set"]').disabled=true;
+ var x=d.querySelector('button');x.disabled=TIERS.length===1;x.onclick=function(){TIERS.splice(i,1);renderTiers();later()};
+ box.appendChild(d)})}
+function addTier(){if(TIERS.length>=6)return;TIERS.push({h:'400',bond:'3',set:'50'});renderTiers();later()}
+function preset(k){
+ if(k==='kiln'){TIERS=[{h:'800',bond:'3',set:'0'},{h:'600',bond:'3',set:'100'}];$('thick').value='600';$('aon').checked=true;$('aw').value='400';$('ah').value='500';$('asp').value='800'}
+ else{TIERS=[{h:'1200',bond:'flemish',set:'0'}];$('thick').value='200';$('aon').checked=false}
+ renderTiers();later()}
+function later(){clearTimeout(T);T=setTimeout(function(){send('calc')},400)}
+function setParams(p){IDS.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i]});
+ if(p.tiers&&p.tiers.length)TIERS=p.tiers;else if(p.height)TIERS=[{h:p.height,bond:p.bond||'3',set:'0'}];
+ if(p.arch){$('aon').checked=!!p.arch.on;$('aw').value=p.arch.w;$('ah').value=p.arch.h;$('asp').value=p.arch.sp}
+ renderTiers();later()}
 function send(a){sketchup[a](JSON.stringify(params()))}
 function showText(t){$('out').textContent=t}
+function draw(d){LAST=d;var c=$('cv'),g=c.getContext('2d'),W=c.clientWidth||400;
+ if(!d){c.width=W;c.height=1;return}
+ var sec=60,k=Math.min((W-sec-8)/d.len,200/d.h),H=Math.ceil(d.h*k)+2;
+ c.width=W*2;c.height=H*2;c.style.height=H+'px';g.scale(2,2);
+ g.fillStyle='#e9e2d6';g.fillRect(0,0,d.len*k,H);
+ var col=['#b25434','#8f3f27','#c4704a'];
+ d.rows.forEach(function(b){g.fillStyle=b[4]?'#7c3520':col[(b[5]%2)*2];g.fillRect(b[0]*k,H-1-(b[1]+b[3])*k,Math.max(b[2]*k,.6),Math.max(b[3]*k,.6))});
+ var y=H-1,x=d.len*k+8,max=d.tiers[0][1];
+ d.tiers.forEach(function(t){var th=t[0]*k,w=t[1]/max*(sec-4);y-=th;g.fillStyle='#c9a190';g.fillRect(x,y,w,th);g.strokeStyle='#7c3520';g.strokeRect(x,y,w,th)});
+}
 function lock(v){$('go').disabled=v;$('sel').disabled=v}
 function progStart(n){lock(true);$('fill').style.width='2%';$('st').textContent='Đang dựng '+n+' hàng gạch…'}
 function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';$('st').textContent='Hàng '+i+'/'+n}
 function progDone(t){lock(false);$('fill').style.width='100%';$('st').textContent='✓ Xong';showText(t)}
 function progFail(t){lock(false);$('st').textContent='✕ Chưa làm được';showText(t)}
-window.onload=function(){sketchup.ready()}
+IDS.concat(['aon','aw','ah','asp']).forEach(function(i){$(i).addEventListener('change',later)});
+window.onload=function(){renderTiers();later();sketchup.ready()}
+window.onresize=function(){draw(LAST)}
 </script></body></html>

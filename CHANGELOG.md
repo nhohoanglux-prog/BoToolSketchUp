@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- TuongGachCong v1.5.0: xếp nhiều tầng (mỗi tầng một chiều cao, kiểu xây, độ thụt), thêm kiểu xen dài ngắn cùng hàng (Flemish), dãy vòm nhọn ở chân tường, hình xem trước mặt đứng ngay trong tool, 2 mẫu sẵn.
 - SoVoiNguoi v1.0.0: tool mới "So với người (mang vác)" trong nhóm Kiến thức kiến trúc › 324 Praxis: đo vật, so với người, ước tính cân nặng, số người khiêng, qua cửa, đặt hình người cạnh vật.
 - DoiTyLe v1.0.0: tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc).
 - TuongGachCong v1.4.0: bảng tính hiện cạnh gốc, cạnh mini và tỷ lệ 1/? của từng cạnh viên gạch.
