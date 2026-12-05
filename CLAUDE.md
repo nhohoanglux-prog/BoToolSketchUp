@@ -125,3 +125,4 @@ HuongVan v1.1.0 (2026-12-05): NGƯỜI DÙNG ĐÃ CHẠY v1.0.0 trên SketchUp t
 DoVatLieu v1.0.0 (2026-12-05): người dùng muốn áp 1 vật liệu cho toàn bộ vật chọn/mô hình có nhiều group, component. Gán face.material (+back), instance.material; chia đợt 3000 mặt. CHƯA chạy trên SketchUp thật.
 LỖI người dùng báo (2026-12-05): các phương án là bản copy, đổ vật liệu 1 cái đổi cả 4. Sửa: phuc_botool/tach_rieng.rb (chỉ make_unique definition còn dùng ngoài vùng chọn); DoVatLieu v1.1.0 mặc định bật, HuongVan v1.2.0 luôn tách. Tool đổi vật liệu mới phải dùng TachRieng. CHƯA chạy trên SketchUp thật.
 DoVatLieu v1.2.0 (2026-12-05): người dùng thấy tìm tên vật liệu lâu -> Dropper (hút mặt đang nhìn, thừa hưởng vật liệu group). CHƯA chạy trên SketchUp thật.
+DoVatLieu v1.3.0 (2026-12-05): thêm ô tìm vật liệu không dấu. Đã thử Chromium, CHƯA chạy trên SketchUp thật.

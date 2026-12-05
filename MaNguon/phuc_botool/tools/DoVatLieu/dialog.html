@@ -5,12 +5,16 @@
  .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
  select{width:100%;padding:6px;margin-top:4px}
  label{display:block;margin:8px 0}
+ #find{width:100%;box-sizing:border-box;padding:7px;margin-top:4px}
+ #now{margin-top:4px;font-weight:bold}
  #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
  #fill{height:100%;width:0;background:#2b6cd4}
  #out{margin-top:10px;line-height:1.5}
 </style></head><body>
 <button class="main" onclick="sketchup.drop()">💧 Hút vật liệu từ mô hình</button>
-<label>Vật liệu <select id="mat"></select></label>
+<label>Tìm vật liệu <input type="text" id="find" placeholder="Gõ tên, không cần dấu. Ví dụ: go, thach cao"></label>
+<select id="mat" size="7"></select>
+<div id="now"></div>
 <button onclick="sketchup.ready()">Làm mới danh sách (lấy vật liệu đang cầm)</button>
 <label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
 <label><input type="radio" name="scope" value="all"> Cả mô hình</label>
@@ -22,13 +26,22 @@
 <div id="out">Bấm "Hút vật liệu", bấm vào mặt mẫu, chọn vật cần đổ, rồi bấm "Đổ vật liệu".</div>
 <script>
 function $(i){return document.getElementById(i)}
-function fill(list,cur){var s=$('mat'),old=s.value;s.innerHTML='';[['','(Vật liệu mặc định, xoá màu)']].concat(list).forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});
- s.value=cur||old;if(s.selectedIndex<0||(!s.value&&list.length))s.value=list.length?list[0][0]:''}
-function go(){sketchup.apply(JSON.stringify({material:$('mat').value,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
+var ALL=[];
+function plain(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()}
+function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).filter(Boolean);
+ var list=[['','(Vật liệu mặc định, xoá màu)']].concat(ALL).filter(function(m){var n=plain(m[1]);return words.every(function(w){return n.indexOf(w)>=0})});
+ s.innerHTML='';list.forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});
+ var i=-1;list.forEach(function(m,k){if(m[0]===keep)i=k});
+ if(i<0){i=list.findIndex(function(m){return m[0]!==''});if(i<0&&words.length&&list.length)i=0}
+ s.selectedIndex=i;$('now').textContent=i<0?(words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'):'Sẽ đổ: '+list[i][1]}
+function fill(list,cur){var s=$('mat'),old=s.selectedIndex<0?null:s.value;ALL=list;$('find').value='';draw(cur||old)}
+function go(){if($('mat').selectedIndex<0){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:$('mat').value,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
 function show(t){$('out').textContent=t}
 function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}
 function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang đổ '+i+'/'+n+' mặt…')}
 function progDone(t){$('go').disabled=false;$('fill').style.width='100%';show('✓ '+t)}
 function progFail(t){$('go').disabled=false;show('✕ '+t)}
+$('find').oninput=function(){draw($('mat').value)}
+$('mat').onchange=function(){draw($('mat').value)}
 window.onload=function(){sketchup.ready()}
 </script></body></html>
