@@ -18,6 +18,13 @@
       "notes": "Tool mới \"Giảm lag\": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ."
     },
     {
+      "id": "HuongVan",
+      "name": "Chỉnh hướng vân",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
+    },
+    {
       "id": "MatBangXien",
       "name": "Mặt bằng xiên",
       "version": "1.7.0",
@@ -64,6 +71,8 @@
     "phuc_botool/tools/DoiTyLe/main.rb",
     "phuc_botool/tools/GiamLag/dialog.html",
     "phuc_botool/tools/GiamLag/main.rb",
+    "phuc_botool/tools/HuongVan/dialog.html",
+    "phuc_botool/tools/HuongVan/main.rb",
     "phuc_botool/tools/MatBangXien/dialog.html",
     "phuc_botool/tools/MatBangXien/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
@@ -75,6 +84,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "HuongVan v1.0.0: tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
+    },
     {
       "date": "2026-12-05",
       "text": "GiamLag v1.0.0: tool mới \"Giảm lag\": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ."
@@ -110,10 +123,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.4.0: bảng tính hiện cạnh gốc, cạnh mini và tỷ lệ 1/? của từng cạnh viên gạch."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "XuatDAE v1.0.0: tool mới \"Xuất khối chọn ra DAE\" (nhóm Xuất file): chọn khối rồi bấm, xuất riêng phần đang chọn, không cần chép sang file mới; hỏi có kèm ảnh vật liệu không."
     }
   ]
 }

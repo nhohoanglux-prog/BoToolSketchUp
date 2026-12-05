@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- HuongVan v1.0.0: tool mới "Chỉnh hướng vân": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu.
 - GiamLag v1.0.0: tool mới "Giảm lag": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ.
 - SuaLoiCat v1.0.0: tool mới "Sửa lỗi cắt hình": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene.
 - TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập.
