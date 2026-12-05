@@ -122,3 +122,4 @@ SuaLoiCat v1.0.0 (2026-12-05): người dùng gửi ảnh trục đo bị cắt 
 GiamLag v1.0.0 (2026-12-05): người dùng bị khựng sau 4-5 thao tác với mô hình khu trường; nguyên nhân CHƯA rõ (đã hỏi MB, Statistics, cấu hình, thao tác nào). Lưu trạng thái cũ vào attribute PhucGiamLag của model; không xoá, không purge. CHƯA chạy trên SketchUp thật.
 HuongVan v1.0.0 (2026-12-05): người dùng gửi ảnh nền gỗ các mảng lệch vân. Dùng face.position_material 3 cặp điểm tính trong toạ độ thế giới, gốc chiếu từ gốc toạ độ. CHƯA chạy trên SketchUp thật.
 HuongVan v1.1.0 (2026-12-05): NGƯỜI DÙNG ĐÃ CHẠY v1.0.0 trên SketchUp thật (áp dụng 16470 mặt, vân gỗ cùng hướng). Yêu cầu kéo theo hướng muốn -> DragTool. Phần kéo CHƯA chạy trên SketchUp thật.
+DoVatLieu v1.0.0 (2026-12-05): người dùng muốn áp 1 vật liệu cho toàn bộ vật chọn/mô hình có nhiều group, component. Gán face.material (+back), instance.material; chia đợt 3000 mặt. CHƯA chạy trên SketchUp thật.
