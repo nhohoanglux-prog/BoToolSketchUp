@@ -92,3 +92,9 @@ RenderMode 1 (Hidden Line: mặt tô màu nền) + SectionCutFilled/SectionDefau
 camera song song từ trên, view.zoom; xuất view.write_image, nhiều cao độ ";" → mỗi cao độ 1 PNG. "Trả lại như cũ"
 khôi phục rendering options + camera + mặt cắt đang bật. Hộp thoại UI::HtmlDialog dialog.html (ES5), lưu thông số
 Sketchup.write_default('PhucMatBangXien','params'). Hạt ảnh làm bằng tool Photoshop HatAnh.jsx.
+
+## Tool "Tường gạch cong" (tools/TuongGachCong, module PhucBoTool::TuongGachCong)
+v1.0.0 (2026-12-05, bản demo): nhập số liệu tường thật, chia cho tỷ lệ (mặc định 1/3). Tỷ lệ nguyên: viên mini =
+(viên thật - (n-1)·mạch cắt)/n (180×80×40, cắt 1 mm -> 59,3×26×12,7; 27 viên/viên thật); bề dày: số lớp = ceil, gọt
+bề rộng cho khít (400 thật -> 5 lớp rộng 24). Viên chữ nhật đặt tiếp tuyến, góc tính ở mặt trong, so le, cắt ngắn ở
+hai đầu cung. plan() là Ruby thuần; đã thử bằng Ruby + mock, CHƯA chạy trên SketchUp thật. Chờ phản hồi người dùng.

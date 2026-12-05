@@ -5,6 +5,6 @@ Bộ Tool SketchUp của Phúc: một bảng tool (giống Tool Launcher của b
 - Cài: tải `BoToolSketchUp.rbz`, SketchUp > Extensions > Extension Manager > Install Extension. Xem `HuongDan.txt`.
 - Mã nguồn: `MaNguon/` (đúng cấu trúc thư mục Plugins của SketchUp). Mỗi tool một thư mục `MaNguon/phuc_botool/tools/<Id>/`.
 
-Tool hiện có: Mặt bằng xiên (plan oblique / axonometric).
+Tool hiện có: Mặt bằng xiên (plan oblique / axonometric), Tường gạch cong (mô hình).
 
 Tool Photoshop nằm ở kho riêng: nhohoanglux-prog/BoToolPhotoshop.

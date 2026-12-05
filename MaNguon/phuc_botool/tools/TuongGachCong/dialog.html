@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+ body{font:13px Segoe UI,Arial,sans-serif;margin:12px;color:#222}
+ h3{font-size:13px;margin:12px 0 4px}
+ label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+ input{width:90px;padding:3px 5px}
+ button{padding:7px 12px;margin:10px 6px 0 0;cursor:pointer}
+ #out{margin-top:10px;background:#f4f4f4;padding:8px;border-radius:4px;line-height:1.5;white-space:pre-wrap}
+ #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
+ #fill{height:100%;width:0;background:#2b6cd4}
+ #st{font-size:12px;margin-top:4px}
+</style></head><body>
+<h3>Tường thật (mm)</h3>
+<label>Bán kính mặt trong <input id="radius" value="1500"></label>
+<label>Bề dày tường <input id="thick" value="400"></label>
+<label>Chiều cao <input id="height" value="600"></label>
+<label>Góc cung (độ, 360 = tròn) <input id="angle" value="90"></label>
+<h3>Gạch thật đem cắt (mm)</h3>
+<label>Dài <input id="bl" value="180"></label>
+<label>Rộng <input id="bw" value="80"></label>
+<label>Cao <input id="bh" value="40"></label>
+<label>Mạch vữa thật <input id="joint" value="10"></label>
+<h3>Mô hình</h3>
+<label>Tỷ lệ 1 / <input id="scale" value="3"></label>
+<label>Mạch cắt của lưỡi <input id="kerf" value="1"></label>
+<button onclick="send('calc')">Tính thử</button><button id="go" onclick="send('build')">Dựng tường</button>
+<div id="bar"><div id="fill"></div></div><div id="st"></div>
+<div id="out">Bấm "Tính thử" để xem số viên, bấm "Dựng tường" để xếp gạch.</div>
+<script>
+var IDS=['radius','thick','height','angle','bl','bw','bh','joint','scale','kerf'];
+function $(i){return document.getElementById(i)}
+function params(){var p={};IDS.forEach(function(i){p[i]=$(i).value.replace(',','.')});return p}
+function setParams(p){IDS.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i]})}
+function send(a){sketchup[a](JSON.stringify(params()))}
+function showText(t){$('out').textContent=t}
+function progStart(n){$('go').disabled=true;$('fill').style.width='2%';$('st').textContent='Đang dựng '+n+' hàng gạch…'}
+function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';$('st').textContent='Hàng '+i+'/'+n}
+function progDone(t){$('go').disabled=false;$('fill').style.width='100%';$('st').textContent='✓ Xong';showText(t)}
+function progFail(t){$('go').disabled=false;$('st').textContent='✕ Chưa làm được';showText(t)}
+window.onload=function(){sketchup.ready()}
+</script></body></html>
