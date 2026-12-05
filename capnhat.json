@@ -6,9 +6,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-05",
-      "notes": "Sửa lỗi đổ một phương án làm các bản copy khác đổi theo (mặc định chỉ đổi vật đang chọn)."
+      "notes": "Thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
     },
     {
       "id": "DoiTyLe",
@@ -96,6 +96,10 @@
   "news": [
     {
       "date": "2026-12-05",
+      "text": "DoVatLieu v1.2.0: thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
+    },
+    {
+      "date": "2026-12-05",
       "text": "DoVatLieu v1.1.0: sửa lỗi đổ một phương án làm các bản copy khác đổi theo (mặc định chỉ đổi vật đang chọn)."
     },
     {
@@ -129,10 +133,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.7.0: thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.6.0: thêm 3 kiểu hở theo ảnh Brick Studies: đan hở (2 viên dọc + 1 ngang), lưới lỗ vuông một lớp, dải xoi lỗ thông gió; ô chỉnh khe hở; 3 mẫu bấm sẵn."
     }
   ]
 }

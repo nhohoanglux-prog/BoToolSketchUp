@@ -9,6 +9,7 @@
  #fill{height:100%;width:0;background:#2b6cd4}
  #out{margin-top:10px;line-height:1.5}
 </style></head><body>
+<button class="main" onclick="sketchup.drop()">💧 Hút vật liệu từ mô hình</button>
 <label>Vật liệu <select id="mat"></select></label>
 <button onclick="sketchup.ready()">Làm mới danh sách (lấy vật liệu đang cầm)</button>
 <label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
@@ -18,7 +19,7 @@
 <label><input type="checkbox" id="unique" checked> Chỉ đổi vật đang chọn, các bản copy khác giữ nguyên</label>
 <button class="main" id="go" onclick="go()">Đổ vật liệu</button>
 <div id="bar"><div id="fill"></div></div>
-<div id="out">Cầm vật liệu bằng thùng sơn (hoặc chọn trong danh sách), chọn vật, rồi bấm nút xanh.</div>
+<div id="out">Bấm "Hút vật liệu", bấm vào mặt mẫu, chọn vật cần đổ, rồi bấm "Đổ vật liệu".</div>
 <script>
 function $(i){return document.getElementById(i)}
 function fill(list,cur){var s=$('mat'),old=s.value;s.innerHTML='';[['','(Vật liệu mặc định, xoá màu)']].concat(list).forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});

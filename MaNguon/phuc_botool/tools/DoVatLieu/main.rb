@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Đổ một vật liệu
 # @group: Diễn họa
-# @desc: Áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau.
-# @version: 1.1.0
+# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau.
+# @version: 1.2.0
 # @date: 2026-12-05
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -114,6 +114,52 @@ module PhucBoTool
       end
     end
 
+    # ---------- hút vật liệu ----------
+    # vật liệu đang nhìn thấy dưới con trỏ: [có trúng mặt?, vật liệu hoặc nil]
+    def self.material_at(view, x, y)
+      ph = view.pick_helper
+      ph.do_pick(x, y)
+      face = ph.picked_face
+      return [false, nil] unless face
+      i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
+      return [false, nil] unless i
+      tr = ph.transformation_at(i)
+      front = face.normal.transform(tr).dot(view.camera.direction) <= 0
+      mat = front ? face.material : face.back_material
+      mat ||= ph.path_at(i)[0...-1].reverse.map(&:material).compact.first
+      [true, mat]
+    end
+
+    def self.picked(mat)
+      return report('Mặt này đang dùng vật liệu mặc định, bấm vào mặt khác.') unless mat
+      Sketchup.active_model.materials.current = mat
+      refresh
+      report("Đã hút \"#{mat.display_name}\". Giờ chọn vật cần đổ rồi bấm \"Đổ vật liệu\".")
+      true
+    end
+
+    class Dropper
+      def activate
+        Sketchup.status_text = 'Hút vật liệu: bấm vào mặt có vật liệu bạn muốn. Esc để thôi.'
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        hit, mat = DoVatLieu.material_at(view, x, y)
+        view.tooltip = hit ? (mat ? mat.display_name : 'Vật liệu mặc định') : ''
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        hit, mat = DoVatLieu.material_at(view, x, y)
+        return unless hit
+        # hút xong trả về công cụ chọn, vùng chọn cũ giữ nguyên
+        Sketchup.active_model.select_tool(nil) if DoVatLieu.picked(mat) == true
+      end
+
+      def onCancel(_reason, _view)
+        Sketchup.active_model.select_tool(nil)
+      end
+    end
+
     def self.refresh
       mats = Sketchup.active_model.materials
       names = mats.map { |m| [m.name, m.display_name] }.sort_by { |_, d| plain(d) }
@@ -138,6 +184,10 @@ module PhucBoTool
                                 resizable: true, width: 380, height: 480)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
       @dlg.add_action_callback('ready') { |_c, _a| refresh }
+      @dlg.add_action_callback('drop') do |_c, _a|
+        Sketchup.active_model.select_tool(Dropper.new)
+        report('Đưa chuột vào mô hình và bấm vào mặt có vật liệu bạn muốn.')
+      end
       @dlg.add_action_callback('apply') do |_c, json|
         begin
           apply(JSON.parse(json))
