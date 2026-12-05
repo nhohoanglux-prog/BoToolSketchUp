@@ -74,6 +74,13 @@
       "notes": "Tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
     },
     {
+      "id": "SuaThanhGo",
+      "name": "Sửa 1 thanh gỗ",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Sửa 1 thanh gỗ\": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá."
+    },
+    {
       "id": "TuLuu",
       "name": "Tự lưu 5 phút",
       "version": "1.1.0",
@@ -132,6 +139,8 @@
     "phuc_botool/tools/SuaLoiCat/dialog.html",
     "phuc_botool/tools/SuaLoiCat/icon.svg",
     "phuc_botool/tools/SuaLoiCat/main.rb",
+    "phuc_botool/tools/SuaThanhGo/icon.svg",
+    "phuc_botool/tools/SuaThanhGo/main.rb",
     "phuc_botool/tools/TuLuu/dialog.html",
     "phuc_botool/tools/TuLuu/icon.svg",
     "phuc_botool/tools/TuLuu/main.rb",
@@ -142,6 +151,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "SuaThanhGo v1.0.0: tool mới \"Sửa 1 thanh gỗ\": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá."
+    },
     {
       "date": "2026-12-05",
       "text": "Bộ Tool SketchUp v1.3.0: mỗi tool có icon màu riêng (tools/<Id>/icon.svg)."
@@ -177,10 +190,6 @@
     {
       "date": "2026-12-05",
       "text": "DoVatLieu v1.3.0: ô gõ tìm vật liệu (không cần dấu)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "DoVatLieu v1.2.0: thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
     }
   ]
 }
