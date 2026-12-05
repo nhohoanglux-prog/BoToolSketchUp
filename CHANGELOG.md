@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- DoiTyLe v1.0.0: tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc).
+- TuongGachCong v1.4.0: bảng tính hiện cạnh gốc, cạnh mini và tỷ lệ 1/? của từng cạnh viên gạch.
 - XuatDAE v1.0.0: tool mới "Xuất khối chọn ra DAE" (nhóm Xuất file): chọn khối rồi bấm, xuất riêng phần đang chọn, không cần chép sang file mới; hỏi có kèm ảnh vật liệu không.
 - MatBangXien v1.7.0: chọn kiểu "Vẽ tay chì" hoặc "Bút bi xanh" thì tự xoay mặt bằng 45° và đổ thẳng xuống; chọn lại "Như ref" thì trả về xoay 0°, đổ xuống phải.
 - TuongGachCong v1.3.0: thêm nút "Xếp theo đường đã chọn": chọn các cạnh chân tường (cong, thẳng, vòng tròn) trong mô hình, tool xếp gạch so le ngay tại chỗ theo bề dày và chiều cao đã nhập; tường cũ giữ nguyên.

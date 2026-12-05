@@ -112,3 +112,4 @@ MatBangXien v1.7.0: preset chi/butbi đặt rot 45, dir xd; ref đặt rot 0, di
 CHƯA làm: nét run kiểu tay, vân giấy và hạt ngay trong SketchUp (đang dùng tool Photoshop HatAnh), tự thêm người/cây;
 TuongGachCong chưa khoá góc, chưa xếp trên cửa.
 XuatDAE v1.0.0: model.export với selectionset_only (khoá theo ruby.sketchup.com/file.exporter_options.html), CHƯA chạy thật.
+DoiTyLe v1.0.0 (2026-12-05): người dùng muốn nhập cạnh a gốc + đo cạnh a hiện tại -> biết 1/? và scale vật (group/component) về 1/N. CHƯA chạy trên SketchUp thật. TuongGachCong v1.4.0 hiện tỷ lệ từng cạnh viên mini.

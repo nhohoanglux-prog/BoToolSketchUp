@@ -2,7 +2,7 @@
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
 # @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (3 dọc 1 ngang...), đếm viên cần mua.
-# @version: 1.3.0
+# @version: 1.4.0
 # @date: 2026-12-05
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
@@ -116,7 +116,7 @@ module PhucBoTool
       per = yield_per_brick(brick, [l, w, h], kerf)
       raise 'Viên mini lớn hơn viên gạch thật.' if per < 1
       cuts = list.count { |x| x[:cut] }
-      { bricks: list, bond: bond, types: types.select { |k, _| used.include?(k) }, l: l, w: w, h: h, rw: rw, rings: rings, courses: courses, pitch_h: pitch_h,
+      { bricks: list, stock: brick, bond: bond, types: types.select { |k, _| used.include?(k) }, l: l, w: w, h: h, rw: rw, rings: rings, courses: courses, pitch_h: pitch_h,
         joint: joint, ri: ri, thick: thick, height: courses * pitch_h - joint, per: per,
         full: list.size - cuts, cuts: cuts, buy: (list.size * 1.2 / per).ceil,
         sag: l * l / (8 * ri) }
@@ -323,6 +323,7 @@ module PhucBoTool
       t << "Viên cắt #{fmt(r[:l])} × #{fmt(r[:w])} × #{fmt(r[:h])} mm"
       kieu = { 'doc' => 'toàn dọc', '0' => 'toàn ngang', '1' => '1 dọc 1 ngang (kiểu Anh)',
                '3' => '3 dọc 1 ngang', '5' => '5 dọc 1 ngang' }[r[:bond]]
+      t << ' (cạnh gốc → cạnh mini: ' + r[:stock].zip([r[:l], r[:w], r[:h]]).map { |a, b| "#{fmt(a)} → #{fmt(b)} = 1/#{format('%.2f', a / b).tr('.', ',')}" }.join('; ') + ')'
       t << ". Kiểu xây: #{kieu}, #{r[:courses]} hàng. "
       r[:types].each_value do |ty|
         t << "Hàng #{ty[:name]}: #{ty[:rings]} lớp theo bề dày, mỗi viên sâu #{fmt(ty[:depth])} mm, " \

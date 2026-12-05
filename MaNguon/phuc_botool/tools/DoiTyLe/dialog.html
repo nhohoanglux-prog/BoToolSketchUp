@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+ body{font:13px Segoe UI,Arial,sans-serif;margin:12px;color:#222}
+ h3{font-size:13px;margin:12px 0 4px}
+ label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+ input[type=text]{width:100px;padding:3px 5px}
+ button{padding:6px 10px;margin:6px 6px 0 0;cursor:pointer}
+ .box{margin-top:8px;background:#eef3fc;padding:8px;border-radius:4px;line-height:1.6}
+ #out{margin-top:10px;background:#f4f4f4;padding:8px;border-radius:4px;line-height:1.5}
+</style></head><body>
+<h3>1. Cạnh a</h3>
+<label>Kích thước gốc (thật), mm <input type="text" id="orig" value="180" oninput="calc()"></label>
+<label>Kích thước hiện tại, mm <input type="text" id="cur" value="180" oninput="calc()"></label>
+<button onclick="sketchup.measure()">Đo từ phần đang chọn</button>
+<div id="pick"></div>
+<div class="box" id="now"></div>
+<h3>2. Muốn scale về</h3>
+<label>Tỷ lệ 1 / <input type="text" id="n" value="3" oninput="calc()"></label>
+<div class="box" id="next"></div>
+<h3>3. Chọn vật (group/component) rồi bấm</h3>
+<label>Giữ bản gốc, tạo bản thu nhỏ bên cạnh <input type="checkbox" id="keep" checked></label>
+<button onclick="apply()">Scale vật đang chọn</button>
+<div id="out">Chọn 1 cạnh rồi bấm "Đo", hoặc gõ tay số mm.</div>
+<script>
+function $(i){return document.getElementById(i)}
+function num(i){return parseFloat($(i).value.replace(',','.'))}
+function f(v){return String(Math.round(v*100)/100).replace('.',',')}
+function calc(){
+ var o=num('orig'),c=num('cur'),n=num('n');
+ if(o>0&&c>0){$('now').innerHTML='Hiện đang tỷ lệ <b>1/'+f(o/c)+'</b> (bằng '+f(c/o*100)+'% kích thước gốc)'}
+ else{$('now').textContent='Nhập kích thước lớn hơn 0.'}
+ if(o>0&&c>0&&n>0){$('next').innerHTML='Cạnh a sẽ là <b>'+f(o/n)+' mm</b>; vật được nhân '+f(o/n/c)+' lần'}
+ else{$('next').textContent='Nhập số N lớn hơn 0.'}
+}
+function use(v){$('cur').value=v;calc()}
+function measured(m){
+ var p=$('pick');p.innerHTML='';
+ if(m.edge!==undefined){use(m.edge);done('Đã đo cạnh: '+f(m.edge)+' mm. Giờ chọn cả vật để scale.');return}
+ [['x','Trục đỏ'],['y','Trục xanh lá'],['z','Chiều cao']].forEach(function(k){
+  var b=document.createElement('button');b.textContent=k[1]+': '+f(m[k[0]]);
+  b.onclick=function(){use(m[k[0]])};p.appendChild(b)});
+ done('Bấm vào chiều bạn coi là cạnh a.');
+}
+function apply(){sketchup.apply(JSON.stringify({orig:$('orig').value.replace(',','.'),cur:$('cur').value.replace(',','.'),n:$('n').value.replace(',','.'),keep:$('keep').checked}))}
+function done(t,cur){$('out').textContent=t;if(cur){use(cur)}}
+function setParams(p){$('orig').value=p.orig;$('n').value=p.n;$('keep').checked=p.keep;calc()}
+window.onload=function(){calc();sketchup.ready()}
+</script></body></html>

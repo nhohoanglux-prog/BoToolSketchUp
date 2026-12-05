@@ -22,3 +22,5 @@ TOOL HIỆN CÓ
 - Xuất khối chọn ra DAE: chọn khối rồi bấm, xuất riêng phần đang chọn ra file .dae.
 
 GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
+
+Đổi tỷ lệ 1/N (nhóm Mô hình): nhập kích thước gốc cạnh a, đo cạnh a hiện tại, nhập N, chọn group/component rồi bấm "Scale vật đang chọn".
