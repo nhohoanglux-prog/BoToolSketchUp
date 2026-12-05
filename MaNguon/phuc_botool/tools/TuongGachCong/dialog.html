@@ -10,6 +10,9 @@
  #pv{position:sticky;top:0;z-index:2;background:#fff;border:1px solid #ddd;border-radius:4px;padding:6px}
  #pvt{font-size:12px;color:#555;margin-bottom:4px}
  canvas{width:100%;display:block}
+ #dm table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+ #dm td,#dm th{border:1px solid #ddd;padding:2px 5px;text-align:right}
+ #dm td:first-child,#dm th:first-child{text-align:left}
  .tier{display:flex;gap:4px;align-items:center;margin:4px 0}
  .tier input{width:52px}.tier select{flex:1;min-width:0;padding:3px}.tier button{margin:0;padding:3px 8px}
  #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
@@ -17,6 +20,7 @@
  #st{font-size:12px;margin-top:4px}
 </style></head><body>
 <div id="pv"><div id="pvt">Xem trước mặt ngoài (khai triển phẳng)</div><canvas id="cv"></canvas></div>
+<div id="dm"></div>
 <h3>Tường thật (mm)</h3>
 <label>Bán kính mặt trong <input id="radius" value="1500"></label>
 <label>Bề dày tường <input id="thick" value="400"></label>
@@ -25,7 +29,7 @@
 <label>Dài <input id="bl" value="180"></label>
 <label>Rộng <input id="bw" value="80"></label>
 <label>Cao <input id="bh" value="40"></label>
-<label>Mạch vữa thật <input id="joint" value="10"></label>
+<label>Mạch vữa thật, ngang và đứng <input id="joint" value="10"></label>
 <h3>Các tầng (từ dưới lên)</h3>
 <div style="font-size:12px;color:#555">Chiều cao và độ thụt: mm thật. Thụt = mặt ngoài lùi vào so với tầng dưới.</div>
 <div id="tiers"></div>
@@ -80,7 +84,26 @@ function setParams(p){IDS.forEach(function(i){if(p[i]!==undefined)$(i).value=p[i
  renderTiers();later()}
 function send(a){sketchup[a](JSON.stringify(params()))}
 function showText(t){$('out').textContent=t}
-function draw(d){LAST=d;var c=$('cv'),g=c.getContext('2d'),W=c.clientWidth||400;
+function num(v){return String(Math.round(v*10)/10).replace('.',',')}
+function table(head,rows){return '<table><tr><th>'+head.join('</th><th>')+'</th></tr>'+rows.map(function(r){return '<tr><td>'+r.join('</td><td>')+'</td></tr>'}).join('')+'</table>'}
+function detail(m){var c=document.createElement('canvas');$('dm').appendChild(c);
+ var W=$('dm').clientWidth||400,P=m.l+m.j,k=(W-90)/(2*m.l+m.j),h=m.h*k,j=Math.max(m.j*k,2),H=Math.ceil(2*h+j+56),x0=8,y1=24,y2=y1+h+j;
+ c.width=W*2;c.height=H*2;c.style.height=H+'px';var g=c.getContext('2d');g.scale(2,2);g.font='11px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ function box(x,y,w){g.fillStyle='#b25434';g.fillRect(x,y,w,h)}
+ function dim(a,b,y,t){g.strokeStyle='#222';g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.moveTo(a,y-4);g.lineTo(a,y+4);g.moveTo(b,y-4);g.lineTo(b,y+4);g.stroke();g.fillStyle='#222';g.fillText(t,(a+b)/2,y-8)}
+ box(x0,y2,m.l*k);box(x0+P*k,y2,m.l*k);
+ var mid=x0+(m.l+m.j/2)*k,hw=m.w*k;box(mid-hw/2,y1,hw);if(m.ro){box(mid-hw/2-P*k,y1,hw);box(mid-hw/2+P*k,y1,hw)}
+ g.clearRect(0,0,x0,H);
+ dim(mid-hw/2,mid+hw/2,18,'ngang '+num(m.w));
+ if(m.ro)dim(mid+hw/2,mid-hw/2+P*k,18,'lỗ '+num(P-m.w));
+ dim(x0,x0+m.l*k,y2+h+18,'dọc '+num(m.l));
+ dim(x0+m.l*k,x0+P*k,y2+h+36,'mạch '+num(m.j));
+ var xr=x0+(2*m.l+m.j)*k+10;g.textAlign='left';g.fillStyle='#222';g.fillText('cao '+num(m.h),xr,y2+h/2);g.fillText('mạch '+num(m.j),xr,y1+h+j/2)}
+function showDims(m){var b=$('dm');b.innerHTML='';if(!m)return;
+ b.innerHTML='<h3>Kích thước gạch và vữa (mm)</h3>';detail(m);
+ b.insertAdjacentHTML('beforeend',table(['Hạng mục','Mô hình','Thật'],m.rows));
+ b.insertAdjacentHTML('beforeend','<h3>Bảng cắt gạch (dài, mm)</h3>'+table(['Loại viên','Mô hình','Thật','Số viên'],m.cut)+(m.more?'<div style="font-size:12px">Còn '+m.more+' viên cắt lẻ cỡ khác.</div>':''))}
+function draw(d){LAST=d;showDims(d&&d.dims);var c=$('cv'),g=c.getContext('2d'),W=c.clientWidth||400;
  if(!d){c.width=W;c.height=1;return}
  var sec=60,k=Math.min((W-sec-8)/d.len,200/d.h),H=Math.ceil(d.h*k)+2;
  c.width=W*2;c.height=H*2;c.style.height=H+'px';g.scale(2,2);
