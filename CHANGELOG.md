@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- DoVatLieu v1.1.0: sửa lỗi đổ một phương án làm các bản copy khác đổi theo (mặc định chỉ đổi vật đang chọn).
+- HuongVan v1.2.0: chỉnh vân trên vật đang chọn không còn làm đổi các bản copy khác.
 - DoVatLieu v1.0.0: tool mới "Đổ một vật liệu" cho vật đang chọn hoặc cả mô hình, đi sâu group/component, chừa cây người.
 - HuongVan v1.1.0: kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt.
 - HuongVan v1.0.0: tool mới "Chỉnh hướng vân": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu.
