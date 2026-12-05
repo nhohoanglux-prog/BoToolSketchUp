@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
+ body{font:13px Segoe UI,sans-serif;margin:12px;color:#222}
+ button{display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer}
+ .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
+ #out{margin-top:10px;line-height:1.5}
+</style></head><body>
+<button class="main" onclick="sketchup.fix()">Sửa lỗi cắt ngay</button>
+<button onclick="sketchup.undo()">Trả góc nhìn cũ</button>
+<button onclick="sketchup.scene()">Lưu góc nhìn vào scene đang chọn</button>
+<button onclick="sketchup.section()">Tắt / bật mặt cắt</button>
+<button onclick="sketchup.stray()">Chọn vật lạc xa</button>
+<div id="out">Khi hình bị cắt, bấm nút xanh. Xoay, zoom tiếp mà bị lại thì bấm thêm lần nữa.</div>
+<script>function show(t){document.getElementById('out').textContent=t}</script>
+</body></html>

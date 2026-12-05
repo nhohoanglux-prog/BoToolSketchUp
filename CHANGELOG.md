@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- SuaLoiCat v1.0.0: tool mới "Sửa lỗi cắt hình": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene.
 - TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập.
 - TuongGachCong v1.7.0: thêm kiểu "Rỗng xen hàng" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★.
 - TuongGachCong v1.6.0: thêm 3 kiểu hở theo ảnh Brick Studies: đan hở (2 viên dọc + 1 ngang), lưới lỗ vuông một lớp, dải xoi lỗ thông gió; ô chỉnh khe hở; 3 mẫu bấm sẵn.

@@ -25,6 +25,13 @@
       "notes": "Tool mới \"So với người (mang vác)\" trong nhóm Kiến thức kiến trúc › 324 Praxis: đo vật, so với người, ước tính cân nặng, số người khiêng, qua cửa, đặt hình người cạnh vật."
     },
     {
+      "id": "SuaLoiCat",
+      "name": "Sửa lỗi cắt hình",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
+    },
+    {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
       "version": "1.8.0",
@@ -52,11 +59,17 @@
     "phuc_botool/tools/MatBangXien/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
     "phuc_botool/tools/SoVoiNguoi/main.rb",
+    "phuc_botool/tools/SuaLoiCat/dialog.html",
+    "phuc_botool/tools/SuaLoiCat/main.rb",
     "phuc_botool/tools/TuongGachCong/dialog.html",
     "phuc_botool/tools/TuongGachCong/main.rb",
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "SuaLoiCat v1.0.0: tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
+    },
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
@@ -92,10 +105,6 @@
     {
       "date": "2026-12-05",
       "text": "MatBangXien v1.7.0: chọn kiểu \"Vẽ tay chì\" hoặc \"Bút bi xanh\" thì tự xoay mặt bằng 45° và đổ thẳng xuống; chọn lại \"Như ref\" thì trả về xoay 0°, đổ xuống phải."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.3.0: thêm nút \"Xếp theo đường đã chọn\": chọn các cạnh chân tường (cong, thẳng, vòng tròn) trong mô hình, tool xếp gạch so le ngay tại chỗ theo bề dày và chiều cao đã nhập; tường cũ giữ nguyên."
     }
   ]
 }
