@@ -35,3 +35,4 @@ Tường gạch cong 1.7: bấm "★ Mẫu rỗng xen hàng" để có kiểu h�
 Tường gạch cong 1.8: dưới hình xem trước có bảng kích thước gạch, mạch vữa và bảng cắt.
 Sửa lỗi cắt hình: khi hình bị cắt ngang, mở tool và bấm "Sửa lỗi cắt ngay".
 Giảm lag: bấm "Bật chế độ dựng nhẹ" khi dựng, bấm "Trả như cũ" trước khi xuất ảnh.
+Chỉnh hướng vân: chọn các mặt, nhập góc (hoặc lấy từ cạnh), bấm "Áp dụng".
