@@ -21,6 +21,10 @@
   .tool .ds { color: #555; margin-top: 1px; }
   .tool .vr { color: #999; font-size: 10.5px; margin-top: 2px; }
   .new { background: #e5484d; color: #fff; font-size: 9.5px; font-weight: 700; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
+  .del { margin-left: auto; align-self: center; flex: none; background: #fdecec; border-color: #e5a3a3; color: #b3261e; }
+  .tool > div { min-width: 0; }
+  .gone { display: flex; align-items: center; gap: 6px; padding: 4px 7px; margin: 2px 0; background: #eee; border-radius: 6px; color: #666; }
+  .gone span { flex: 1; }
   .empty { color: #888; text-align: center; padding: 20px 6px; }
   #upd { display: none; margin: 6px 6px 0; background: #fff4d6; border: 1px solid #e3b341; border-radius: 6px; padding: 6px 8px; }
   #upd ul { margin: 3px 0 6px; padding-left: 16px; }
@@ -47,12 +51,16 @@
 <div id="msg"></div>
 <div class="bottom">
   <span class="v" id="ver">Bộ Tool SketchUp</span>
+  <button id="btnEdit" onclick="toggleEdit()" title="Xoá tool khỏi bảng hoặc lấy lại">✎ Sửa</button>
   <button id="btnUpd" onclick="sketchup.check('')" title="Kiểm tra bản mới trên GitHub">⬇ Cập nhật</button>
 </div>
 
 <script>
 var DATA = { tools: [] };
 var collapsed = {};
+var EDIT = false;
+var BIN = false;
+function toggleEdit() { EDIT = !EDIT; $('btnEdit').textContent = EDIT ? '✔ Xong' : '✎ Sửa'; $('btnEdit').className = EDIT ? 'main' : ''; render(); }
 try { collapsed = JSON.parse(localStorage.getItem('bt.collapsed') || '{}'); } catch (e) { collapsed = {}; }
 
 function $(id) { return document.getElementById(id); }
@@ -70,6 +78,7 @@ function render() {
   var words = q ? q.split(/\s+/) : [];
   var groups = {}, order = [];
   DATA.tools.forEach(function (t) {
+    if (t.hidden) return;
     var hay = plain(t.name + ' ' + t.group + ' ' + t.desc + ' ' + t.id);
     for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return;
     if (!groups[t.group]) { groups[t.group] = []; order.push(t.group); }
@@ -86,10 +95,17 @@ function render() {
         '<span class="ic">' + (t.svg ? '<img width="32" height="32" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
         '<div><div class="nm">' + esc(t.name) + (t.isNew ? '<span class="new">MỚI</span>' : '') + '</div>' +
         '<div class="ds">' + esc(t.desc) + '</div>' +
-        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div></div>';
+        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
     });
   });
   if (!h) h = '<div class="empty">' + (DATA.tools.length ? 'Không có tool nào khớp "' + esc($('q').value) + '".' : 'Chưa có tool nào.') + '</div>';
+  var gone = DATA.tools.filter(function (t) { return t.hidden; });
+  if (!q && (gone.length || EDIT)) {
+    var open = BIN || EDIT;
+    h += '<div class="grp" data-bin="1">' + (open ? '▾ ' : '▸ ') + '🗑 Thùng rác <span class="n">(' + gone.length + '/30)</span></div>';
+    if (open) gone.forEach(function (t) { h += '<div class="gone"><span>' + esc(t.name) + '</span><button data-back="' + esc(t.id) + '">↩ Lấy lại</button></div>'; });
+    if (open && !gone.length) h += '<div class="empty">Thùng rác đang trống.</div>';
+  }
   $('list').innerHTML = h;
 }
 
@@ -111,15 +127,19 @@ function showMsg(t, isErr) { var m = $('msg'); m.textContent = t || ''; m.classN
 
 $('q').addEventListener('input', render);
 $('q').addEventListener('keydown', function (e) {
-  if (e.key == 'Enter') { var first = document.querySelector('.tool'); if (first) sketchup.run(first.getAttribute('data-id')); }
+  if (e.key == 'Enter') { var first = document.querySelector('.tool'); if (first && !EDIT) sketchup.run(first.getAttribute('data-id')); }
   if (e.key == 'Escape') { $('q').value = ''; render(); }
 });
 $('list').addEventListener('click', function (e) {
   var el = e.target;
   while (el && el != this) {
+    if (el.getAttribute('data-bin')) { BIN = !BIN; render(); return; }
+    if (el.getAttribute('data-del')) { sketchup.hide(el.getAttribute('data-del')); return; }
+    if (el.getAttribute('data-back')) { sketchup.unhide(el.getAttribute('data-back')); return; }
+    if (el.className == 'tool' && EDIT) return;
     if (el.className == 'tool') { sketchup.run(el.getAttribute('data-id')); return; }
     if (el.className == 'grp') {
-      var g = el.getAttribute('data-g'); collapsed[g] = !collapsed[g];
+      var g = el.getAttribute('data-g'); if (!g) return; collapsed[g] = !collapsed[g];
       try { localStorage.setItem('bt.collapsed', JSON.stringify(collapsed)); } catch (er) { }
       render(); return;
     }
