@@ -50,6 +50,7 @@ Mô phỏng kiểm thử: Ruby thường + mock Sketchup::Http/UI (không nằm 
    # @module: PhucBoTool::<Id>
    ```
    Không đăng ký menu/extension riêng trong tool (bảng lo). Không dùng hằng số VERSION (đọc @version từ file).
+   BẮT BUỘC vẽ icon riêng tools/<Id>/icon.svg (48x48, nền màu bo góc, hình trắng/vàng đúng việc tool làm); dong_goi.py chặn nếu thiếu.
 2. CHANGELOG.md thêm `- <Id> v1.0.0: ...` (thiếu thì dong_goi.py báo lỗi).
 
 ## Khi sửa tool / bảng
@@ -131,3 +132,5 @@ TuLuu v1.0.0 + khung v1.2.0 (2026-12-05): người dùng xin tự lưu 5 phút. 
 GhiChu v1.0.0 (2026-12-05): người dùng nhiều note trong các phương án, muốn tắt/bật/xoá từng cái. Dùng TachRieng với bộ lọc has_notes?; xoá phải xác nhận. CHƯA chạy trên SketchUp thật.
 TuLuu v1.1.0 (2026-12-05): người dùng muốn mỗi lần lưu tên file có giờ và đè file cũ. Hiểu: một bản <tên>_MoiNhat_<giờ>.skp (đổi tên bản cũ rồi ghi đè), kích hoạt cả khi Ctrl+S; file gốc không đổi tên. Đã hỏi lại. CHƯA chạy trên SketchUp thật.
 Scale2Diem v1.0.0 (2026-12-05): người dùng muốn scale ảnh (ảnh chụp có thước) bằng cách pick 2 điểm rồi nhập kích thước. Tool class Picker, chỉ scale vật được bấm (Image/Group/Component, hoặc vùng chọn chứa nó), phóng đều quanh điểm 1. Đã thử Ruby mock, CHƯA chạy trên SketchUp thật.
+Khung v1.3.0 (2026-12-05): người dùng yêu cầu mỗi tool tự có icon đại diện -> tools/<Id>/icon.svg, launcher hiện bằng img data URI.
+ChayFileRb v1.0.0 (2026-12-05): người dùng ngại mở Ruby Console + dán đường dẫn, muốn quăng file .rb vào tool là chạy. Kéo thả (FileReader, chép vào %APPDATA%/BoToolSketchUp/file_da_chay) + chọn file + chạy file mới nhất Downloads (hỏi xác nhận). Kéo thả trong HtmlDialog CHƯA kiểm chứng trên SketchUp thật.

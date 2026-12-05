@@ -1,8 +1,15 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "date": "2026-12-05",
-  "notes": "Tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật.",
+  "notes": "Mỗi tool có icon màu riêng (tools/<Id>/icon.svg).",
   "tools": [
+    {
+      "id": "ChayFileRb",
+      "name": "Chạy file .rb (kéo thả)",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Chạy file .rb (kéo thả)\": thả file vào bảng là chạy, hiện kết quả và lỗi."
+    },
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
@@ -96,30 +103,53 @@
     "phuc_botool/launcher.html",
     "phuc_botool/launcher.rb",
     "phuc_botool/tach_rieng.rb",
+    "phuc_botool/tools/ChayFileRb/dialog.html",
+    "phuc_botool/tools/ChayFileRb/icon.svg",
+    "phuc_botool/tools/ChayFileRb/main.rb",
     "phuc_botool/tools/DoVatLieu/dialog.html",
+    "phuc_botool/tools/DoVatLieu/icon.svg",
     "phuc_botool/tools/DoVatLieu/main.rb",
     "phuc_botool/tools/DoiTyLe/dialog.html",
+    "phuc_botool/tools/DoiTyLe/icon.svg",
     "phuc_botool/tools/DoiTyLe/main.rb",
     "phuc_botool/tools/GhiChu/dialog.html",
+    "phuc_botool/tools/GhiChu/icon.svg",
     "phuc_botool/tools/GhiChu/main.rb",
     "phuc_botool/tools/GiamLag/dialog.html",
+    "phuc_botool/tools/GiamLag/icon.svg",
     "phuc_botool/tools/GiamLag/main.rb",
     "phuc_botool/tools/HuongVan/dialog.html",
+    "phuc_botool/tools/HuongVan/icon.svg",
     "phuc_botool/tools/HuongVan/main.rb",
     "phuc_botool/tools/MatBangXien/dialog.html",
+    "phuc_botool/tools/MatBangXien/icon.svg",
     "phuc_botool/tools/MatBangXien/main.rb",
+    "phuc_botool/tools/Scale2Diem/icon.svg",
     "phuc_botool/tools/Scale2Diem/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
+    "phuc_botool/tools/SoVoiNguoi/icon.svg",
     "phuc_botool/tools/SoVoiNguoi/main.rb",
     "phuc_botool/tools/SuaLoiCat/dialog.html",
+    "phuc_botool/tools/SuaLoiCat/icon.svg",
     "phuc_botool/tools/SuaLoiCat/main.rb",
     "phuc_botool/tools/TuLuu/dialog.html",
+    "phuc_botool/tools/TuLuu/icon.svg",
     "phuc_botool/tools/TuLuu/main.rb",
     "phuc_botool/tools/TuongGachCong/dialog.html",
+    "phuc_botool/tools/TuongGachCong/icon.svg",
     "phuc_botool/tools/TuongGachCong/main.rb",
+    "phuc_botool/tools/XuatDAE/icon.svg",
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "Bộ Tool SketchUp v1.3.0: mỗi tool có icon màu riêng (tools/<Id>/icon.svg)."
+    },
+    {
+      "date": "2026-12-05",
+      "text": "ChayFileRb v1.0.0: tool mới \"Chạy file .rb (kéo thả)\": thả file vào bảng là chạy, hiện kết quả và lỗi."
+    },
     {
       "date": "2026-12-05",
       "text": "Scale2Diem v1.0.0: tool mới \"Scale ảnh theo 2 điểm\": bấm 2 điểm trên ảnh/group, gõ kích thước thật (mm/cm/m)."
@@ -151,14 +181,6 @@
     {
       "date": "2026-12-05",
       "text": "DoVatLieu v1.2.0: thêm nút \"Hút vật liệu\" (bấm vào mặt mẫu trong mô hình)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "DoVatLieu v1.1.0: sửa lỗi đổ một phương án làm các bản copy khác đổi theo (mặc định chỉ đổi vật đang chọn)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "HuongVan v1.2.0: chỉnh vân trên vật đang chọn không còn làm đổi các bản copy khác."
     }
   ]
 }

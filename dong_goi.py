@@ -34,6 +34,7 @@ for tid in sorted(os.listdir(tdir)):
     f = os.path.join(tdir, tid, 'main.rb')
     if not os.path.isfile(f): continue
     h = header(f)
+    assert os.path.isfile(os.path.join(tdir, tid, 'icon.svg')), 'Thiếu icon.svg riêng cho tool %s' % tid
     for k in ('name', 'group', 'desc', 'version', 'date', 'module'):
         assert h.get(k), 'Thiếu @%s trong %s' % (k, f)
     tools.append({'id': tid, 'name': h['name'], 'version': h['version'], 'date': h['date'], 'notes': note_for(tid, h['version'])})

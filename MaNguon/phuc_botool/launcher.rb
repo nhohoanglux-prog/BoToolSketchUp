@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.2.0
+# @version: 1.3.0
 # @date: 2026-12-05
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -203,11 +203,17 @@ module PhucBoTool
     @dlg.execute_script(code) if @dlg && @dlg.visible?
   end
 
+  # icon riêng của tool: tools/<Id>/icon.svg
+  def self.tool_svg(t)
+    f = File.join(File.dirname(t['file']), 'icon.svg')
+    File.file?(f) ? File.read(f, encoding: 'UTF-8') : ''
+  end
+
   def self.send_list
     nid = new_ids
     list = tools.map do |t|
       { id: t['id'], name: t['name'], group: t['group'] || 'Khác', desc: t['desc'].to_s, version: t['version'].to_s,
-        date: t['date'].to_s, icon: t['icon'].to_s, isNew: nid.include?(t['id']) }
+        date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']) }
     end
     js("setList(#{{ version: version, date: date, tools: list }.to_json})")
   end
