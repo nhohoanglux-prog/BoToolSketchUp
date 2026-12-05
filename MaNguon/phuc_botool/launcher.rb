@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.3.0
+# @version: 1.4.0
 # @date: 2026-12-05
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -54,6 +54,63 @@ module PhucBoTool
 
   def self.set_new_ids(list)
     Sketchup.write_default(PREF, 'new', list.uniq.to_json)
+  end
+
+  # ---------- thùng rác tool ----------
+  # Xoá = đưa vào thùng rác (chỉ ẩn). Thùng giữ tối đa TRASH_MAX; quá thì tool cũ nhất bị loại hẳn khỏi bộ:
+  # thư mục được CHUYỂN vào phuc_botool/_to_delete (người dùng tự xoá), cập nhật không tải lại nữa.
+  TRASH_MAX = 30 unless defined?(TRASH_MAX)
+
+  def self.id_list(key)
+    Sketchup.read_default(PREF, key, '').to_s.split(',')
+  end
+
+  # thứ tự: xoá trước đứng trước
+  def self.hidden_ids
+    id_list('hidden')
+  end
+
+  def self.gone_ids
+    id_list('gone')
+  end
+
+  def self.set_hidden(id, on)
+    list = hidden_ids - [id]
+    if on
+      list << id
+      extra = list.size - TRASH_MAX
+      if extra > 0
+        old = list.first(extra)
+        q = "Thùng rác đã đủ #{TRASH_MAX} tool.\nTool cũ nhất (#{old.join(', ')}) sẽ bị loại hẳn, không còn nút Lấy lại. Tiếp tục?"
+        return send_list unless UI.messagebox(q, MB_YESNO) == IDYES
+        old.each { |o| list.delete(o) if purge(o) }
+      end
+    end
+    Sketchup.write_default(PREF, 'hidden', list.join(','))
+    if on && id == 'TuLuu' && Sketchup.read_default('PhucTuLuu', 'on', false) == true
+      UI.messagebox("Đã bỏ vào thùng rác, nhưng Tự lưu VẪN ĐANG BẬT.\nMuốn tắt: lấy tool lại, mở nó và bấm Tắt tự lưu.")
+    end
+    send_list
+  end
+
+  def self.purge(id, time = Time.now)
+    dir = File.join(ROOT, 'tools', id)
+    if File.directory?(dir)
+      bin = File.join(ROOT, '_to_delete')
+      FileUtils.mkdir_p(bin)
+      File.rename(dir, File.join(bin, "#{id}_#{time.strftime('%Y%m%d_%H%M%S')}"))
+    end
+    Sketchup.write_default(PREF, 'gone', (gone_ids | [id]).join(','))
+    true
+  rescue StandardError => e
+    UI.messagebox("Chưa chuyển được tool #{id}: #{e.message}")
+    false
+  end
+
+  # file thuộc tool đã loại hẳn thì không tải lại
+  def self.wanted_files(files)
+    gone = gone_ids
+    files.reject { |f| gone.any? { |id| f.start_with?("phuc_botool/tools/#{id}/") } }
   end
 
   # ---------- chạy tool ----------
@@ -110,7 +167,9 @@ module PhucBoTool
     end
     local = {}
     tools.each { |t| local[t['id']] = t['version'] }
+    gone = gone_ids
     (info['tools'] || []).each do |t|
+      next if gone.include?(t['id'])
       next unless local[t['id']].nil? || newer?(t['version'], local[t['id']])
       items << { 'name' => t['name'], 'version' => t['version'], 'notes' => t['notes'].to_s, 'id' => t['id'],
                  'isNew' => local[t['id']].nil? }
@@ -148,7 +207,7 @@ module PhucBoTool
   def self.do_update
     info = @pending
     return check_update(false) unless info
-    files = info['files'] || []
+    files = wanted_files(info['files'] || [])
     return js("showMsg(#{'Danh sách file cập nhật trống.'.to_json}, true)") if files.empty?
     plugins = File.dirname(ROOT)
     got = {}
@@ -211,9 +270,10 @@ module PhucBoTool
 
   def self.send_list
     nid = new_ids
+    hidden = hidden_ids
     list = tools.map do |t|
       { id: t['id'], name: t['name'], group: t['group'] || 'Khác', desc: t['desc'].to_s, version: t['version'].to_s,
-        date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']) }
+        date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']), hidden: hidden.include?(t['id']) }
     end
     js("setList(#{{ version: version, date: date, tools: list }.to_json})")
   end
@@ -232,6 +292,8 @@ module PhucBoTool
       check_update(true)
     end
     @dlg.add_action_callback('run') { |_c, id| run(id.to_s) }
+    @dlg.add_action_callback('hide') { |_c, id| set_hidden(id.to_s, true) }
+    @dlg.add_action_callback('unhide') { |_c, id| set_hidden(id.to_s, false) }
     @dlg.add_action_callback('check') { |_c, _a| check_update(false) }
     @dlg.add_action_callback('doupdate') { |_c, _a| do_update }
     @dlg.add_action_callback('openfolder') { |_c, _a| UI.openURL('file:///' + File.join(ROOT, 'tools').tr('\\', '/')) }

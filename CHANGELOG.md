@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- Bộ Tool SketchUp v1.4.0: nút "✎ Sửa" để xoá tool vào "🗑 Thùng rác" (giữ 30 tool, lấy lại được; quá 30 thì tool cũ nhất chuyển vào _to_delete).
 - SuaThanhGo v1.0.0: tool mới "Sửa 1 thanh gỗ": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá.
 - Bộ Tool SketchUp v1.3.0: mỗi tool có icon màu riêng (tools/<Id>/icon.svg).
 - ChayFileRb v1.0.0: tool mới "Chạy file .rb (kéo thả)": thả file vào bảng là chạy, hiện kết quả và lỗi.
