@@ -24,3 +24,5 @@ TOOL HIỆN CÓ
 GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
 
 Đổi tỷ lệ 1/N (nhóm Mô hình): nhập kích thước gốc cạnh a, đo cạnh a hiện tại, nhập N, chọn group/component rồi bấm "Scale vật đang chọn".
+
+So với người (nhóm Kiến thức kiến trúc › 324 Praxis): chọn group/component, bấm "Đo", xem kích thước, cân nặng ước tính, số người khiêng, qua cửa; bấm "Đặt hình người cạnh vật" để so bằng mắt.

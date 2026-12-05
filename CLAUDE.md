@@ -113,3 +113,4 @@ CHƯA làm: nét run kiểu tay, vân giấy và hạt ngay trong SketchUp (đan
 TuongGachCong chưa khoá góc, chưa xếp trên cửa.
 XuatDAE v1.0.0: model.export với selectionset_only (khoá theo ruby.sketchup.com/file.exporter_options.html), CHƯA chạy thật.
 DoiTyLe v1.0.0 (2026-12-05): người dùng muốn nhập cạnh a gốc + đo cạnh a hiện tại -> biết 1/? và scale vật (group/component) về 1/N. CHƯA chạy trên SketchUp thật. TuongGachCong v1.4.0 hiện tỷ lệ từng cạnh viên mini.
+SoVoiNguoi v1.0.0 (2026-12-05): người dùng muốn so mô hình với người thật để lo mang vác, di chuyển; muốn nằm trong mục "Kiến thức kiến trúc", mục nhỏ "324 Praxis" -> đặt bằng @group "Kiến thức kiến trúc › 324 Praxis" (khung chưa có nhóm lồng nhau). Nguồn: Vinmec (chiều cao 2019-2020), HSE (25/16 kg); khối lượng riêng, cỡ cửa là giả định. CHƯA chạy trên SketchUp thật.
