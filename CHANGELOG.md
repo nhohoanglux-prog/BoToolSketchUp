@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- XuatDAE v1.0.0: tool mới "Xuất khối chọn ra DAE" (nhóm Xuất file): chọn khối rồi bấm, xuất riêng phần đang chọn, không cần chép sang file mới; hỏi có kèm ảnh vật liệu không.
+- MatBangXien v1.7.0: chọn kiểu "Vẽ tay chì" hoặc "Bút bi xanh" thì tự xoay mặt bằng 45° và đổ thẳng xuống; chọn lại "Như ref" thì trả về xoay 0°, đổ xuống phải.
 - TuongGachCong v1.3.0: thêm nút "Xếp theo đường đã chọn": chọn các cạnh chân tường (cong, thẳng, vòng tròn) trong mô hình, tool xếp gạch so le ngay tại chỗ theo bề dày và chiều cao đã nhập; tường cũ giữ nguyên.
 - TuongGachCong v1.2.0: thêm ô "Kiểu xây" theo cách thợ xếp thật: 3 dọc 1 ngang (mặc định), 5 dọc 1 ngang, 1 dọc 1 ngang (kiểu Anh), toàn ngang (hợp tường cong), toàn dọc; hàng ngang quay đầu gạch ra mặt tường để khoá các lớp.
 - TuongGachCong v1.1.0: gạch lớp trước và lớp sau so le đều nửa viên suốt đường cong (trước đây mạch bị trôi, có chỗ trùng); viên lớp trong được gọt ngắn hơn, tool ghi chiều dài viên từng lớp.

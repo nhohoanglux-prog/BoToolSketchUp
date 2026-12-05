@@ -2,8 +2,8 @@
 # @name: Mặt bằng xiên
 # @group: Diễn họa
 # @desc: Biến mô hình thành ảnh mặt bằng xiên kiểu axonometric: cắt ngang, phần cắt tô màu, nền đen hoặc vẽ tay, xuất PNG.
-# @version: 1.6.0
-# @date: 2026-11-26
+# @version: 1.7.0
+# @date: 2026-12-05
 # @icon: layers
 # @module: PhucBoTool::MatBangXien
 #

@@ -19,5 +19,6 @@ TOOL HIỆN CÓ
   Lưu ý: phần cắt chỉ tô màu được ở khối kín; thấy phần trên thay vì phần dưới thì tick "Lật phía giữ lại".
 - Tường gạch cong (mô hình): thu nhỏ tường theo tỷ lệ, xếp gạch cong, tròn hoặc theo cạnh chân tường đã chọn,
   đếm số gạch cần mua.
+- Xuất khối chọn ra DAE: chọn khối rồi bấm, xuất riêng phần đang chọn ra file .dae.
 
 GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
