@@ -2,11 +2,12 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-05
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
 require 'json'
+load File.join(File.dirname(__FILE__), '..', '..', 'tach_rieng.rb')
 
 module PhucBoTool
   module DoVatLieu
@@ -36,7 +37,6 @@ module PhucBoTool
             out[:trees] += 1
             next
           end
-          e.make_unique if opt[:unique] && e.definition.instances.size > 1
           out[:objects][e] = true
           d = e.definition
           next if out[:seen][d]
@@ -65,12 +65,15 @@ module PhucBoTool
       name = mat ? mat.display_name : 'mặc định'
       where = whole ? 'CẢ MÔ HÌNH' : 'các vật đang chọn'
       return report('Đã huỷ.') unless UI.messagebox("Đổ vật liệu \"#{name}\" cho #{where}? Vật liệu cũ trên các mặt sẽ bị thay (Ctrl+Z để hoàn tác).", MB_YESNO) == IDYES
-      opt = { keep: p['keep'], unique: p['unique'] && !whole }
+      opt = { keep: p['keep'] }
+      unique = p['unique'] && !whole
       @busy = true
       js('progStart()')
       model.start_operation('Đổ một vật liệu', true)
       later do
+        split = unique ? PhucBoTool::TachRieng.run(list) : 0
         found = collect(list, opt, empty_result)
+        found[:split] = split
         faces = found[:faces].keys
         found[:objects].keys.each { |o| o.material = mat }
         paint(model, faces, mat, p['back'], 0, found, name)
@@ -92,6 +95,7 @@ module PhucBoTool
         model.commit_operation
         @busy = false
         t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size} group/component."
+        t << " Đã tách riêng #{found[:split]} group/component để bản copy khác không đổi." if found[:split].to_i > 0
         t << " Bỏ qua #{found[:trees]} cây, người." if found[:trees] > 0
         t << " Bỏ qua #{found[:locked]} vật đang khoá." if found[:locked] > 0
         js("progDone(#{t.to_json})")

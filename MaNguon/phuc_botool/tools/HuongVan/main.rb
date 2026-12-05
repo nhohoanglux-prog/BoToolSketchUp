@@ -2,11 +2,12 @@
 # @name: Chỉnh hướng vân
 # @group: Diễn họa
 # @desc: Kéo chuột chỉ hướng, cho vân vật liệu trên các mặt đang chọn chạy cùng một hướng và liền mạch.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-05
 # @icon: rotate-cw
 # @module: PhucBoTool::HuongVan
 require 'json'
+load File.join(File.dirname(__FILE__), '..', '..', 'tach_rieng.rb')
 
 module PhucBoTool
   module HuongVan
@@ -56,7 +57,13 @@ module PhucBoTool
     end
 
     def self.selected_faces
-      collect(Sketchup.active_model.selection.to_a, Geom::Transformation.new, nil, [], {})
+      model = Sketchup.active_model
+      list = model.selection.to_a
+      # tách khỏi các bản copy khác trước khi sửa, để chỉ vật đang chọn thay đổi
+      model.start_operation('Tách riêng vùng chọn', true)
+      PhucBoTool::TachRieng.run(list)
+      model.commit_operation
+      collect(list, Geom::Transformation.new, nil, [], {})
     end
 
     # các mặt cần vẽ lại: [face, tr, vật liệu, mặt trước?]
