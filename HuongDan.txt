@@ -45,3 +45,4 @@ Chỉnh hướng vân 1.1: bấm "Kéo chuột chỉ hướng vân" rồi kéo t
 Tự lưu: mở tool "Tự lưu 5 phút", bấm "Bật tự lưu".
 Ghi chú: chọn phương án, bấm "Tắt" hoặc "Bật".
 Tự lưu 1.1: bản sao "_MoiNhat_" có giờ trong tên, lần lưu sau đè lên bản đó.
+Scale ảnh theo 2 điểm: mở tool, bấm 2 điểm trên ảnh, gõ kích thước thật.
