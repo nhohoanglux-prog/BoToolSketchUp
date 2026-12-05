@@ -83,7 +83,7 @@ function render() {
     if (closed) return;
     groups[g].sort(function (a, b) { return a.name.localeCompare(b.name, 'vi'); }).forEach(function (t) {
       h += '<div class="tool" data-id="' + esc(t.id) + '" title="Bấm để chạy">' +
-        '<span class="ic">' + window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 20) + '</span>' +
+        '<span class="ic">' + (t.svg ? '<img width="32" height="32" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
         '<div><div class="nm">' + esc(t.name) + (t.isNew ? '<span class="new">MỚI</span>' : '') + '</div>' +
         '<div class="ds">' + esc(t.desc) + '</div>' +
         '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div></div>';
