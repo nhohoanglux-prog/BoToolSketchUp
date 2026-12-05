@@ -27,9 +27,9 @@
     {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "date": "2026-12-05",
-      "notes": "Thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
+      "notes": "Thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
     },
     {
       "id": "XuatDAE",
@@ -57,6 +57,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
+    },
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.7.0: thêm kiểu \"Rỗng xen hàng\" (hàng viên dọc liền nhau, hàng viên ngang đặt thưa, mạch thẳng cột), chọn 1 hoặc 2 lớp dọc, nút mẫu ★."
@@ -92,10 +96,6 @@
     {
       "date": "2026-12-05",
       "text": "TuongGachCong v1.3.0: thêm nút \"Xếp theo đường đã chọn\": chọn các cạnh chân tường (cong, thẳng, vòng tròn) trong mô hình, tool xếp gạch so le ngay tại chỗ theo bề dày và chiều cao đã nhập; tường cũ giữ nguyên."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.2.0: thêm ô \"Kiểu xây\" theo cách thợ xếp thật: 3 dọc 1 ngang (mặc định), 5 dọc 1 ngang, 1 dọc 1 ngang (kiểu Anh), toàn ngang (hợp tường cong), toàn dọc; hàng ngang quay đầu gạch ra mặt tường để khoá các lớp."
     }
   ]
 }

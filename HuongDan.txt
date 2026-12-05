@@ -32,3 +32,4 @@ Tường gạch cong 1.5: thêm nhiều tầng (cao, kiểu xây, độ thụt),
 Tường gạch cong 1.6: thêm kiểu đan hở, lưới lỗ vuông, dải xoi lỗ; ô "Khe hở"; 3 mẫu bấm sẵn.
 
 Tường gạch cong 1.7: bấm "★ Mẫu rỗng xen hàng" để có kiểu hàng dọc liền, hàng ngang thưa.
+Tường gạch cong 1.8: dưới hình xem trước có bảng kích thước gạch, mạch vữa và bảng cắt.

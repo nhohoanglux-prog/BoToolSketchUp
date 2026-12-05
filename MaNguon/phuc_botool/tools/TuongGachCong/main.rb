@@ -2,7 +2,7 @@
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
 # @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (rỗng xen hàng, đan hở, nhiều tầng, dãy vòm, xem trước), đếm viên cần mua.
-# @version: 1.7.0
+# @version: 1.8.0
 # @date: 2026-12-05
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
@@ -204,7 +204,7 @@ module PhucBoTool
       whole = (s - s.round).abs < 1e-6 && s >= 2
       n = s.round
       l, w, h = brick.map { |v| whole ? (v - (n - 1) * kerf) / n : v / s }
-      pitch_h = brick[2] / s + joint
+      pitch_h = h + joint # mạch ngang đúng bằng số nhập
       raise 'Mạch cắt quá dày so với viên gạch.' unless [l, w, h].all? { |v| v > 0.5 }
       total_a = arc * Math::PI / 180
       closed = arc >= 359.999
@@ -304,10 +304,10 @@ module PhucBoTool
       per = yield_per_brick(brick, [l, w, h], kerf)
       raise 'Viên mini lớn hơn viên gạch thật.' if per < 1
       cuts = list.count { |x| x[:cut] }
-      { bricks: list, stock: brick, tiers: info, l: l, w: w, h: h, courses: course, pitch_h: pitch_h,
+      { bricks: list, s: s, stock: brick, tiers: info, l: l, w: w, h: h, courses: course, pitch_h: pitch_h,
         joint: joint, ri: ri, thick: thick, height: course * pitch_h - joint, per: per,
         full: list.size - cuts, cuts: cuts, buy: (list.size * 1.2 / per).ceil,
-        sag: l * l / (8 * ri), warn: arch_warning(arch, brick[2] + p['joint'].to_f, brick[0]),
+        sag: l * l / (8 * ri), warn: arch_warning(arch, pitch_h * s, brick[0]),
         face_len: total_a * (ri + thick), total_a: total_a }
     end
 
@@ -319,7 +319,27 @@ module PhucBoTool
          b[:t] == :ngang ? 1 : 0, b[:tier]]
       end
       { len: r[:face_len].round(1), h: r[:height].round(1), rows: rows.first(6000),
-        tiers: r[:tiers].map { |t| [t[:courses] * r[:pitch_h], t[:thick].round(1)] } }
+        tiers: r[:tiers].map { |t| [t[:courses] * r[:pitch_h], t[:thick].round(1)] },
+        dims: dims(r, [r[:l], r[:w], r[:h]], r[:joint], r[:s], 1.0) }
+    end
+
+    # kích thước gạch + vữa; k = 1 nếu r tính bằng mm mô hình, k = tỷ lệ nếu r tính bằng mm thật
+    def self.dims(r, mini, joint, s, k)
+      l, w, h = mini
+      j = joint / k
+      ro = r[:tiers].any? { |t| t[:bond] == 'ro' }
+      rows = [['Viên gạch: dài', l], ['Viên gạch: rộng', w], ['Viên gạch: cao', h], ['Mạch vữa (ngang và đứng)', j],
+              ['Một hàng = cao + mạch', h + j]]
+      rows += [['Nhịp một viên dọc = dài + mạch', l + j], ['Lỗ giữa hai viên ngang', l + j - w]] if ro
+      long = lambda { |b| b[:t] == :ngang ? b[:w] : b[:len] } # viên ngang: chiều dài đâm vào tường
+      groups = r[:bricks].group_by { |b| [b[:t] == :ngang ? 'ngang' : 'dọc', (long.call(b) / k).round(1)] }
+      cut = groups.map { |(name, _), a| [name, long.call(a[0]) / k, a.size] }.sort_by { |x| -x[2] }
+      { s: s, l: l, w: w, h: h, j: j, ro: ro, rows: rows.map { |n, v| [n, fmt(v), fmt(v * s)] },
+        cut: cut.first(8).map { |n, len, c| [n, fmt(len), fmt(len * s), c] }, more: cut.drop(8).inject(0) { |a, x| a + x[2] } }
+    end
+
+    def self.dim_text(d)
+      'Gạch mini ' + [d[:l], d[:w], d[:h]].map { |v| fmt(v) }.join(' × ') + " mm, mạch vữa #{fmt(d[:j])} mm (thật #{fmt(d[:j] * d[:s])} mm). "
     end
 
     # ---------- xếp theo đường đã chọn (kích thước thật, mm) ----------
@@ -399,7 +419,7 @@ module PhucBoTool
       mini = brick.map { |v| whole ? (v - (s.round - 1) * kerf) / s.round : v / s }
       raise 'Mạch cắt quá dày so với viên gạch.' unless mini.all? { |v| v > 0.5 }
       l, w, h = mini.map { |v| v * s }
-      pitch_h = brick[2] + joint
+      pitch_h = h + joint # mạch ngang đúng bằng số nhập
       tiers.each_with_index do |t, i|
         t[:courses] = ((t[:h] + joint) / pitch_h + 1e-6).floor
         raise "Tầng #{i + 1}: thấp hơn một hàng gạch." if t[:courses] < 1
@@ -520,7 +540,7 @@ module PhucBoTool
       raise 'Không xếp được viên nào: đường chọn quá ngắn.' if list.empty?
       per = yield_per_brick(brick, mini, kerf)
       cuts = list.count { |x| x[:cut] }
-      { bricks: list, h: h, pitch_h: pitch_h, courses: courses, tiers: tiers, paths: paths.size, lengths: lengths,
+      { bricks: list, s: s, mini: mini, h: h, pitch_h: pitch_h, courses: courses, tiers: tiers, paths: paths.size, lengths: lengths,
         joint: joint, warn: arch_warning(arch, pitch_h, brick[0]),
         full: list.size - cuts, cuts: cuts, per: per, buy: (list.size * 1.2 / per).ceil }
     end
@@ -533,11 +553,13 @@ module PhucBoTool
          b[:t] == :ngang ? 1 : 0, b[:tier]]
       end
       { len: r[:lengths][pi].round(1), h: (r[:courses] * r[:pitch_h]).round(1), rows: rows.first(6000),
-        tiers: r[:tiers].map { |t| [t[:courses] * r[:pitch_h], t[:thick].round(1)] } }
+        tiers: r[:tiers].map { |t| [t[:courses] * r[:pitch_h], t[:thick].round(1)] },
+        dims: dims(r, r[:mini], r[:joint], r[:s], r[:s]) }
     end
 
     def self.path_summary(r, s)
-      t = "Đã xếp theo #{r[:paths]} đường, #{r[:tiers].size} tầng, #{r[:courses]} hàng, kích thước thật trong mô hình. " \
+      t = dim_text(dims(r, r[:mini], r[:joint], s, s))
+      t << "Đã xếp theo #{r[:paths]} đường, #{r[:tiers].size} tầng, #{r[:courses]} hàng, kích thước thật trong mô hình. " \
           "#{r[:full]} viên nguyên + #{r[:cuts]} viên cắt ngắn. Làm mô hình 1/#{fmt(s)}: mua khoảng #{r[:buy]} viên gạch thật " \
           '(đã cộng 20% hao vỡ). Tường cũ vẫn giữ nguyên, bạn ẩn đi để xem gạch. Chỗ hai tường giao nhau có thể chồng viên.'
       t << " #{r[:warn]}" if r[:warn]
@@ -584,6 +606,7 @@ module PhucBoTool
         t << ", thụt #{fmt(tier[:set])} mm" if tier[:set] > 0
         t << ' (' + tier[:types].values.map { |ty| "viên #{ty[:name]}: #{ty[:rings]} lớp, sâu #{fmt(ty[:depth])}, dài trong → ngoài #{ty[:lens].map { |x| fmt(x) }.join(' / ')}" }.join('; ') + '). '
       end
+      t << "Mạch vữa #{fmt(r[:joint])} mm trên mô hình (thật #{fmt(r[:joint] * s)} mm). "
       t << "#{r[:full]} viên nguyên + #{r[:cuts]} viên cắt ngắn. "
       t << "1 viên thật cắt được #{r[:per]} viên, nên mua #{r[:buy]} viên (đã cộng 20% hao vỡ)."
       t << ' LƯU Ý: bán kính nhỏ, mạch ngoài hở lớn; nên tăng bán kính.' if r[:sag] > r[:joint]
