@@ -39,3 +39,4 @@ Chỉnh hướng vân: chọn các mặt, nhập góc (hoặc lấy từ cạnh)
 Chỉnh hướng vân 1.1: bấm "Kéo chuột chỉ hướng vân" rồi kéo trong mô hình.
 Đổ một vật liệu: chọn vật, chọn vật liệu, bấm "Đổ vật liệu".
 Đổ một vật liệu và Chỉnh hướng vân: các bản copy không được chọn giữ nguyên.
+Đổ một vật liệu 1.2: bấm "Hút vật liệu" rồi bấm vào mặt mẫu.
