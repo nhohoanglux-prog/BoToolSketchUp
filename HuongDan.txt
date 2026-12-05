@@ -47,3 +47,4 @@ Ghi chú: chọn phương án, bấm "Tắt" hoặc "Bật".
 Tự lưu 1.1: bản sao "_MoiNhat_" có giờ trong tên, lần lưu sau đè lên bản đó.
 Scale ảnh theo 2 điểm: mở tool, bấm 2 điểm trên ảnh, gõ kích thước thật.
 Chạy file .rb: mở tool "Chạy file .rb", kéo file thả vào bảng.
+Sửa 1 thanh gỗ: mở tool, bấm vào thanh sai, gõ số mới.
