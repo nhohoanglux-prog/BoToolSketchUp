@@ -20,9 +20,9 @@
     {
       "id": "HuongVan",
       "name": "Chỉnh hướng vân",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-05",
-      "notes": "Tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
+      "notes": "Kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt."
     },
     {
       "id": "MatBangXien",
@@ -86,6 +86,10 @@
   "news": [
     {
       "date": "2026-12-05",
+      "text": "HuongVan v1.1.0: kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt."
+    },
+    {
+      "date": "2026-12-05",
       "text": "HuongVan v1.0.0: tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
     },
     {
@@ -119,10 +123,6 @@
     {
       "date": "2026-12-05",
       "text": "DoiTyLe v1.0.0: tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.4.0: bảng tính hiện cạnh gốc, cạnh mini và tỷ lệ 1/? của từng cạnh viên gạch."
     }
   ]
 }

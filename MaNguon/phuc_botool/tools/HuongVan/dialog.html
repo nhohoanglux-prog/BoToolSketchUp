@@ -6,14 +6,16 @@
  label{display:block;margin:8px 0}
  #out{margin-top:10px;line-height:1.5}
 </style></head><body>
+<button class="main" onclick="drag()">✋ Kéo chuột chỉ hướng vân</button>
 <label>Góc vân trên mặt bằng (độ, 0 = theo trục đỏ) <input type="text" id="angle" value="0"></label>
 <button onclick="sketchup.edge()">Lấy góc từ cạnh đang chọn</button>
 <label><input type="checkbox" id="same"> Gộp về một vật liệu (lấy của mặt lớn nhất)</label>
-<button class="main" onclick="go()">Áp dụng cho mặt đang chọn</button>
+<button onclick="go()">Áp dụng cho mặt đang chọn</button>
 <button onclick="turn()">Xoay thêm 90° và áp dụng</button>
-<div id="out">Chọn các mặt cần chỉnh (giữ Ctrl để chọn thêm) rồi bấm nút xanh.</div>
+<div id="out">Chọn các mặt cần chỉnh, bấm nút xanh, rồi kéo chuột trong mô hình. Không chọn gì thì chỉnh mặt ở chỗ bắt đầu kéo.</div>
 <script>
 var A=document.getElementById('angle');
+function drag(){sketchup.drag(JSON.stringify({same:document.getElementById('same').checked}))}
 function go(){sketchup.apply(JSON.stringify({angle:A.value,same:document.getElementById('same').checked}))}
 function setAngle(v){A.value=v}
 function turn(){A.value=((parseFloat(A.value.replace(',','.'))||0)+90)%360;go()}

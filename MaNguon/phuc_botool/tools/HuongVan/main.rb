@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Chỉnh hướng vân
 # @group: Diễn họa
-# @desc: Cho vân vật liệu trên các mặt đang chọn chạy cùng một hướng và liền mạch.
-# @version: 1.0.0
+# @desc: Kéo chuột chỉ hướng, cho vân vật liệu trên các mặt đang chọn chạy cùng một hướng và liền mạch.
+# @version: 1.1.0
 # @date: 2026-12-05
 # @icon: rotate-cw
 # @module: PhucBoTool::HuongVan
@@ -20,12 +20,15 @@ module PhucBoTool
       n < 1e-9 ? nil : a.map { |v| v / n }
     end
 
-    # n: pháp tuyến (hướng ra phía được sơn), point: một điểm trên mặt, deg: góc trên mặt bằng,
+    def self.dir_of(deg)
+      a = deg * Math::PI / 180
+      [Math.cos(a), Math.sin(a), 0.0]
+    end
+
+    # n: pháp tuyến (hướng ra phía được sơn), point: một điểm trên mặt, want: hướng vân mong muốn,
     # tw/th: khổ một ô ảnh. Trả về 3 điểm thế giới ứng với uv (0,0), (1,0), (0,1).
     # Gốc là hình chiếu của gốc toạ độ lên mặt phẳng nên các mặt đồng phẳng nối vân liền nhau.
-    def self.mapping(n, point, deg, tw, th)
-      a = deg * Math::PI / 180
-      want = [Math.cos(a), Math.sin(a), 0.0]
+    def self.mapping(n, point, want, tw, th)
       k = dot(want, n)
       u = unit((0..2).map { |i| want[i] - n[i] * k })
       u ||= [0.0, 0.0, 1.0] # mặt đứng vuông góc với hướng chọn: cho vân chạy đứng
@@ -67,7 +70,7 @@ module PhucBoTool
       list
     end
 
-    def self.paint(face, tr, mat, front, deg)
+    def self.paint(face, tr, mat, front, want)
       local = face.normal.axes # hai trục nằm trên mặt và pháp tuyến
       x = local[0].transform(tr).to_a.map(&:to_f)
       y = local[1].transform(tr).to_a.map(&:to_f)
@@ -75,7 +78,7 @@ module PhucBoTool
       n = n.map { |v| -v } if mirrored?(tr)
       n = n.map { |v| -v } unless front
       point = face.vertices[0].position.transform(tr).to_a.map(&:to_f)
-      pts = mapping(n, point, deg, mat.texture.width.to_f, mat.texture.height.to_f)
+      pts = mapping(n, point, want, mat.texture.width.to_f, mat.texture.height.to_f)
       inv = tr.inverse
       pairs = []
       pts.zip([[0, 0], [1, 0], [0, 1]]).each do |p, uv|
@@ -90,19 +93,24 @@ module PhucBoTool
 
     def self.apply(p)
       deg = p['angle'].to_s.tr(',', '.').to_f
-      list = jobs(selected_faces)
-      return report('Chưa có mặt nào dùng vật liệu có ảnh vân trong vùng chọn. Chọn các mặt (hoặc group chứa chúng) rồi bấm lại.') if list.empty?
-      one = nil
-      if p['same']
-        one = list.max_by { |f, _, _, _| f.area }[2]
+      @same = p['same']
+      run(jobs(selected_faces), dir_of(deg), "góc #{deg.round(1)}°")
+    end
+
+    def self.run(list, want, label)
+      return report('Chưa có mặt nào dùng vật liệu có ảnh vân. Chọn các mặt (hoặc group chứa chúng) rồi làm lại.') if list.empty?
+      if list.size > 500 && UI.messagebox("Sắp xoay vân #{list.size} mặt (có thể gồm cả thạch cao, màu khác). Tiếp tục?", MB_YESNO) != IDYES
+        return report('Đã huỷ. Chỉ chọn những mặt cần chỉnh rồi làm lại.')
       end
+      one = nil
+      one = list.max_by { |f, _, _, _| f.area }[2] if @same
       model = Sketchup.active_model
       model.start_operation('Chỉnh hướng vân', true)
       done = 0
       failed = 0
       list.each do |f, tr, mat, front|
         begin
-          paint(f, tr, one || mat, front, deg)
+          paint(f, tr, one || mat, front, want)
           done += 1
         rescue ArgumentError, RuntimeError
           failed += 1
@@ -110,13 +118,122 @@ module PhucBoTool
       end
       model.commit_operation
       names = list.map { |j| (one || j[2]).display_name }.uniq
-      t = "Đã xoay vân #{done} mặt về góc #{deg.round(1)}° (#{names.first(4).join(', ')})."
+      t = "Đã xoay vân #{done} mặt theo #{label} (#{names.first(4).join(', ')})."
       t << " #{failed} mặt không chỉnh được." if failed > 0
-      t << ' Chưa vừa ý thì bấm +90° hoặc Ctrl+Z.'
+      t << ' Chưa vừa ý thì kéo lại hoặc Ctrl+Z.'
       report(t)
     rescue StandardError => e
       Sketchup.active_model.abort_operation
       report("Lỗi: #{e.message}")
+    end
+
+    # ---------- kéo chuột để chỉ hướng ----------
+    def self.drag(p)
+      @same = p['same']
+      Sketchup.active_model.select_tool(DragTool.new)
+      report('Kéo chuột trong mô hình theo hướng vân bạn muốn (hoặc bấm điểm đầu rồi bấm điểm cuối). Phím Esc để huỷ, phím cách để thoát.')
+    end
+
+    # mặt đang nằm dưới con trỏ, kèm phép biến đổi và vật liệu thừa hưởng
+    def self.face_at(view, x, y)
+      ph = view.pick_helper
+      ph.do_pick(x, y)
+      face = ph.picked_face
+      return nil unless face
+      i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
+      return nil unless i
+      parents = ph.path_at(i)[0...-1]
+      return nil if parents.any? { |e| e.respond_to?(:locked?) && e.locked? }
+      [face, ph.transformation_at(i), parents.reverse.map(&:material).compact.first]
+    end
+
+    def self.dragged(from, to, under)
+      want = unit((to - from).to_a.map(&:to_f))
+      return report('Đường kéo ngắn quá, kéo lại.') unless want
+      faces = selected_faces
+      faces = [under].compact if faces.empty?
+      deg = (Math.atan2(want[1], want[0]) * 180 / Math::PI) % 360
+      @dlg.execute_script("setAngle(#{deg.round(2)})") if @dlg && @dlg.visible?
+      run(jobs(faces), want, "hướng vừa kéo (#{deg.round(1)}°)")
+    end
+
+    class DragTool
+      def activate
+        @point = Sketchup::InputPoint.new
+        @first = Sketchup::InputPoint.new
+        reset
+        Sketchup.status_text = 'Kéo theo hướng vân. Chưa chọn mặt nào thì chỉnh mặt ở điểm bắt đầu kéo.'
+      end
+
+      def reset
+        @start = nil
+        @under = nil
+        @down = nil
+      end
+
+      def deactivate(view)
+        view.invalidate
+      end
+
+      def resume(view)
+        view.invalidate
+      end
+
+      def onCancel(_reason, view)
+        reset
+        view.invalidate
+      end
+
+      def onMouseMove(_flags, x, y, view)
+        @start ? @point.pick(view, x, y, @first) : @point.pick(view, x, y)
+        view.tooltip = @point.tooltip
+        view.invalidate
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        return finish(view) if @start
+        @point.pick(view, x, y)
+        return unless @point.valid?
+        @first.copy!(@point)
+        @start = @point.position
+        @under = HuongVan.face_at(view, x, y)
+        @down = [x, y]
+      end
+
+      def onLButtonUp(_flags, x, y, view)
+        return unless @start && @down
+        moved = Math.hypot(x - @down[0], y - @down[1])
+        @down = nil
+        return if moved < 10 # chỉ bấm: chờ điểm thứ hai
+        @point.pick(view, x, y, @first)
+        finish(view)
+      end
+
+      def finish(view)
+        from = @start
+        to = @point.position
+        under = @under
+        reset
+        HuongVan.dragged(from, to, under)
+        view.invalidate
+      end
+
+      def getExtents
+        box = Geom::BoundingBox.new
+        box.add(@start, @point.position) if @start
+        box
+      end
+
+      def draw(view)
+        @point.draw(view) if @point.valid? && @point.display?
+        return unless @start
+        to = @point.position
+        view.line_width = 4
+        view.drawing_color = 'blue'
+        view.draw(GL_LINES, [@start, to])
+        view.draw_points([to], 14, 2, 'blue')
+        view.draw_text(view.screen_coords(to), '  hướng vân')
+      end
     end
 
     def self.from_edge
@@ -141,6 +258,7 @@ module PhucBoTool
                                 resizable: true, width: 360, height: 420)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
       @dlg.add_action_callback('apply') { |_c, json| apply(JSON.parse(json)) }
+      @dlg.add_action_callback('drag') { |_c, json| drag(JSON.parse(json)) }
       @dlg.add_action_callback('edge') { |_c, _a| from_edge }
       @dlg.show
     end
