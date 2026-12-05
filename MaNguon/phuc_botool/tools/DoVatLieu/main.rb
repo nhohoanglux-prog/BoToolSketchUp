@@ -2,7 +2,7 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau.
-# @version: 1.3.0
+# @version: 1.4.0
 # @date: 2026-12-05
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -94,6 +94,8 @@ module PhucBoTool
       else
         model.commit_operation
         @busy = false
+        remember(mat)
+        show_recent
         t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size} group/component."
         t << " Đã tách riêng #{found[:split]} group/component để bản copy khác không đổi." if found[:split].to_i > 0
         t << " Bỏ qua #{found[:trees]} cây, người." if found[:trees] > 0
@@ -133,6 +135,7 @@ module PhucBoTool
     def self.picked(mat)
       return report('Mặt này đang dùng vật liệu mặc định, bấm vào mặt khác.') unless mat
       Sketchup.active_model.materials.current = mat
+      remember(mat)
       refresh
       report("Đã hút \"#{mat.display_name}\". Giờ chọn vật cần đổ rồi bấm \"Đổ vật liệu\".")
       true
@@ -160,11 +163,39 @@ module PhucBoTool
       end
     end
 
+    # ---------- vật liệu dùng gần đây (nhớ qua các lần mở SketchUp) ----------
+    def self.recent
+      raw = Sketchup.read_default('PhucDoVatLieu', 'recent', '').to_s
+      raw.empty? ? [] : JSON.parse(raw.unpack1('m').force_encoding('UTF-8'))
+    rescue JSON::ParserError, ArgumentError
+      []
+    end
+
+    def self.remember(mat)
+      return unless mat
+      list = ([mat.name] + (recent - [mat.name])).first(30)
+      # mã hoá để tên có dấu hoặc dấu nháy không làm hỏng chỗ lưu
+      Sketchup.write_default('PhucDoVatLieu', 'recent', [list.to_json].pack('m0'))
+    end
+
+    # tối đa 8 vật liệu gần đây còn có trong mô hình này: [tên, tên hiện, màu]
+    def self.recent_items(mats)
+      recent.map { |n| mats[n] }.compact.first(8).map do |m|
+        c = m.color
+        [m.name, m.display_name, format('#%02x%02x%02x', c.red, c.green, c.blue)]
+      end
+    end
+
+    def self.show_recent
+      js("recents(#{recent_items(Sketchup.active_model.materials).to_json})")
+    end
+
     def self.refresh
       mats = Sketchup.active_model.materials
       names = mats.map { |m| [m.name, m.display_name] }.sort_by { |_, d| plain(d) }
       cur = mats.current ? mats.current.name : ''
       js("fill(#{names.to_json}, #{cur.to_json})")
+      show_recent
     end
 
     def self.report(text)
@@ -181,7 +212,7 @@ module PhucBoTool
       return @dlg.bring_to_front if @dlg && @dlg.visible?
       @busy = false
       @dlg = UI::HtmlDialog.new(dialog_title: 'Đổ một vật liệu', preferences_key: 'PhucDoVatLieu',
-                                resizable: true, width: 380, height: 640)
+                                resizable: true, width: 380, height: 700)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
       @dlg.add_action_callback('ready') { |_c, _a| refresh }
       @dlg.add_action_callback('drop') do |_c, _a|

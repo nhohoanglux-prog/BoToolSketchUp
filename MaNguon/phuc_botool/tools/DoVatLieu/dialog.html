@@ -7,11 +7,14 @@
  label{display:block;margin:8px 0}
  #find{width:100%;box-sizing:border-box;padding:7px;margin-top:4px}
  #now{margin-top:4px;font-weight:bold}
+ #rec button{display:inline-flex;align-items:center;width:auto;margin:3px 4px 0 0;padding:4px 8px;font-size:12px}
+ #rec i{width:14px;height:14px;border:1px solid #888;border-radius:3px;margin-right:5px}
  #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
  #fill{height:100%;width:0;background:#2b6cd4}
  #out{margin-top:10px;line-height:1.5}
 </style></head><body>
 <button class="main" onclick="sketchup.drop()">💧 Hút vật liệu từ mô hình</button>
+<div id="rec"></div>
 <label>Tìm vật liệu <input type="text" id="find" placeholder="Gõ tên, không cần dấu. Ví dụ: go, thach cao"></label>
 <select id="mat" size="7"></select>
 <div id="now"></div>
@@ -35,6 +38,9 @@ function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).fil
  if(i<0){i=list.findIndex(function(m){return m[0]!==''});if(i<0&&words.length&&list.length)i=0}
  s.selectedIndex=i;$('now').textContent=i<0?(words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'):'Sẽ đổ: '+list[i][1]}
 function fill(list,cur){var s=$('mat'),old=s.selectedIndex<0?null:s.value;ALL=list;$('find').value='';draw(cur||old)}
+function recents(list){var b=$('rec');b.innerHTML=list.length?'<div>Dùng gần đây</div>':'';
+ list.forEach(function(m){var x=document.createElement('button'),i=document.createElement('i');i.style.background=m[2];x.appendChild(i);x.appendChild(document.createTextNode(m[1]));
+  x.onclick=function(){$('find').value='';draw(m[0])};b.appendChild(x)})}
 function go(){if($('mat').selectedIndex<0){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:$('mat').value,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
 function show(t){$('out').textContent=t}
 function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}

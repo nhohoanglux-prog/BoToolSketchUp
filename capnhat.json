@@ -6,9 +6,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "date": "2026-12-05",
-      "notes": "Ô gõ tìm vật liệu (không cần dấu)."
+      "notes": "Hàng nút vật liệu dùng gần đây (có ô màu), bấm để chọn nhanh."
     },
     {
       "id": "DoiTyLe",
@@ -96,6 +96,10 @@
   "news": [
     {
       "date": "2026-12-05",
+      "text": "DoVatLieu v1.4.0: hàng nút vật liệu dùng gần đây (có ô màu), bấm để chọn nhanh."
+    },
+    {
+      "date": "2026-12-05",
       "text": "DoVatLieu v1.3.0: ô gõ tìm vật liệu (không cần dấu)."
     },
     {
@@ -129,10 +133,6 @@
     {
       "date": "2026-12-05",
       "text": "SuaLoiCat v1.0.0: tool mới \"Sửa lỗi cắt hình\": lùi camera, tắt/bật mặt cắt, chọn vật lạc xa, trả góc nhìn, lưu scene."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuongGachCong v1.8.0: thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
     }
   ]
 }
