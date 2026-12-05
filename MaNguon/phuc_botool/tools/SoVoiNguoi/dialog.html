@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+ body{font:13px Segoe UI,Arial,sans-serif;margin:12px;color:#222}
+ h3{font-size:13px;margin:12px 0 4px}
+ label{display:flex;justify-content:space-between;align-items:center;margin:4px 0}
+ input,select{width:130px;padding:3px 5px;box-sizing:border-box}
+ button{padding:7px 12px;margin:6px 6px 0 0;cursor:pointer}
+ #res{margin-top:8px;background:#eef3fc;padding:8px;border-radius:4px;line-height:1.6}
+ #msg{margin-top:8px;color:#555}
+ details{margin-top:12px;font-size:12px;line-height:1.5;color:#444}
+</style></head><body>
+<button onclick="sketchup.measure()">1. Đo vật đang chọn</button>
+<h3>2. Thông số</h3>
+<label>Xem vật ở tỷ lệ 1 / <input id="n" value="1" oninput="calc()"></label>
+<label>Người so sánh <select id="person" onchange="calc()"><option value="1681">Nam 1,68 m</option><option value="1562">Nữ 1,56 m</option></select></label>
+<label>Vật liệu <select id="mat" onchange="pickMat()"><option value="1800">Gạch nung</option><option value="700">Gỗ MDF</option><option value="1190">Mica</option><option value="1240">Nhựa PLA đặc</option><option value="30">Xốp</option></select></label>
+<label>Khối lượng riêng, kg/m³ <input id="rho" value="1800" oninput="calc()"></label>
+<label>Cân nặng đã biết, kg <input id="kg" placeholder="để trống = tự tính" oninput="calc()"></label>
+<label>Chia thành mấy mảnh <input id="parts" value="1" oninput="calc()"></label>
+<label>Cửa rộng, mm <input id="dw" value="800" oninput="calc()"></label>
+<label>Cửa cao, mm <input id="dh" value="2100" oninput="calc()"></label>
+<div id="res">Chọn group/component rồi bấm "Đo".</div>
+<button onclick="place()">3. Đặt hình người cạnh vật</button>
+<div id="msg"></div>
+<details><summary>Kiến thức dùng để tính (nguồn)</summary>
+<p>• Chiều cao trung bình thanh niên Việt Nam: nam 168,1 cm, nữ 156,2 cm (điều tra 2019–2020 của Viện Dinh dưỡng, đăng lại trên Vinmec).</p>
+<p>• Mức tham khảo nâng, ôm sát người ngang thắt lưng: nam 25 kg, nữ 16 kg; ngang đầu hoặc cổ chân còn 10 và 7 kg (HSE Anh). Đây không phải ngưỡng an toàn tuyệt đối.</p>
+<p>• Số người khiêng = cân nặng chia mức trên, làm tròn lên: ước tính thô. Khiêng chung cần đánh giá kỹ hơn.</p>
+<p>• Khối lượng riêng và cửa 800 × 2100 là số giả định, bạn sửa theo thực tế. Qua cửa chỉ xét khung bao, chưa xét xoay chéo.</p>
+</details>
+<script>
+var M=null;
+function $(i){return document.getElementById(i)}
+function num(i){return parseFloat($(i).value.replace(',','.'))}
+function f(v,d){var k=Math.pow(10,d===undefined?0:d);return String(Math.round(v*k)/k).replace('.',',')}
+function pickMat(){$('rho').value=$('mat').value;calc()}
+function measured(m){M=m;calc();note('Đã đo.')}
+function note(t){$('msg').textContent=t}
+function calc(){
+ if(!M)return;
+ var n=num('n'),H=num('person'),rho=num('rho'),parts=Math.max(1,Math.round(num('parts'))||1);
+ if(!(n>0)){$('res').textContent='Nhập N lớn hơn 0.';return}
+ var x=M.x/n,y=M.y/n,z=M.z/n,s=[x,y,z].sort(function(a,b){return a-b});
+ var t='Kích thước: <b>'+f(x)+' × '+f(y)+' × '+f(z)+' mm</b><br>';
+ t+='Cao bằng <b>'+f(z/H*100)+'%</b> người; chiều dài nhất bằng '+f(s[2]/H,2)+' lần người.<br>';
+ var kg=num('kg');
+ if(!(kg>0)){kg=(M.vol&&rho>0)?M.vol/Math.pow(n,3)*1e-9*rho:NaN}
+ if(isNaN(kg)){t+='<b>Chưa tính được cân nặng</b>: vật không phải khối kín (Solid). Hãy nhập cân nặng.<br>'}
+ else{var p=kg/parts;
+  t+='Nặng khoảng <b>'+f(kg,1)+' kg</b>'+(parts>1?', mỗi mảnh trung bình '+f(p,1)+' kg':'')+'.<br>';
+  t+='Mỗi mảnh cần khoảng <b>'+Math.max(1,Math.ceil(p/25))+' nam</b> hoặc <b>'+Math.max(1,Math.ceil(p/16))+' nữ</b>.<br>'}
+ var ok=s[0]<=num('dw')&&s[1]<=num('dh');
+ t+=ok?'✓ Khung bao lọt qua cửa.':'✕ <b>Không lọt cửa</b> khi để nguyên: cần chia mảnh.';
+ if(parts>1&&!ok)t+=' (Kích thước từng mảnh phải đo riêng.)';
+ $('res').innerHTML=t;
+}
+function place(){sketchup.place(JSON.stringify({person:$('person').value,n:$('n').value.replace(',','.')}))}
+</script></body></html>
