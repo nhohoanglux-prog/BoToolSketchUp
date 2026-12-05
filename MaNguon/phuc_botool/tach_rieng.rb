@@ -12,10 +12,11 @@ module PhucBoTool
     end
 
     # đi từ trên xuống, chỉ nhân bản những definition còn dùng ở ngoài vùng chọn; trả về số lần tách
-    def self.run(selection)
+    # need (không bắt buộc): chỉ tách những definition mà need trả về true
+    def self.run(selection, need = nil)
       roots = {}
       selection.to_a.each { |e| roots[e] = true }
-      state = { memo: {}, copies: {}, seen: {}, count: 0 }
+      state = { memo: {}, copies: {}, seen: {}, count: 0, need: need }
       walk(selection.to_a, roots, state)
       state[:count]
     end
@@ -25,6 +26,7 @@ module PhucBoTool
         next unless e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
         next if e.locked?
         old = e.definition
+        next if st[:need] && !st[:need].call(old)
         unless private_def?(old, roots, st[:memo])
           if e.is_a?(Sketchup::ComponentInstance) && st[:copies][old]
             e.definition = st[:copies][old]

@@ -128,3 +128,4 @@ DoVatLieu v1.2.0 (2026-12-05): người dùng thấy tìm tên vật liệu lâu
 DoVatLieu v1.3.0 (2026-12-05): thêm ô tìm vật liệu không dấu. Đã thử Chromium, CHƯA chạy trên SketchUp thật.
 DoVatLieu v1.4.0 (2026-12-05): thêm vật liệu dùng gần đây (write_default base64, tối đa 8 hiện). CHƯA chạy trên SketchUp thật.
 TuLuu v1.0.0 + khung v1.2.0 (2026-12-05): người dùng xin tự lưu 5 phút. Mặc định save_copy vào <tên>_TuLuu/, tuỳ chọn model.save; không xoá bản cũ; launcher.autostart bật lại khi mở SketchUp. CHƯA chạy trên SketchUp thật.
+GhiChu v1.0.0 (2026-12-05): người dùng nhiều note trong các phương án, muốn tắt/bật/xoá từng cái. Dùng TachRieng với bộ lọc has_notes?; xoá phải xác nhận. CHƯA chạy trên SketchUp thật.

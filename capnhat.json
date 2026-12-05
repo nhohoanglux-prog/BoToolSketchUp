@@ -18,6 +18,13 @@
       "notes": "Tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc)."
     },
     {
+      "id": "GhiChu",
+      "name": "Ghi chú: tắt, bật, xoá",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới tắt, bật, xoá chữ ghi chú và đường kích thước theo vật đang chọn hoặc cả mô hình."
+    },
+    {
       "id": "GiamLag",
       "name": "Giảm lag",
       "version": "1.0.0",
@@ -86,6 +93,8 @@
     "phuc_botool/tools/DoVatLieu/main.rb",
     "phuc_botool/tools/DoiTyLe/dialog.html",
     "phuc_botool/tools/DoiTyLe/main.rb",
+    "phuc_botool/tools/GhiChu/dialog.html",
+    "phuc_botool/tools/GhiChu/main.rb",
     "phuc_botool/tools/GiamLag/dialog.html",
     "phuc_botool/tools/GiamLag/main.rb",
     "phuc_botool/tools/HuongVan/dialog.html",
@@ -103,6 +112,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "GhiChu v1.0.0: tool mới tắt, bật, xoá chữ ghi chú và đường kích thước theo vật đang chọn hoặc cả mô hình."
+    },
     {
       "date": "2026-12-05",
       "text": "Bộ Tool SketchUp v1.2.0: tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật."
@@ -138,10 +151,6 @@
     {
       "date": "2026-12-05",
       "text": "HuongVan v1.1.0: kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "HuongVan v1.0.0: tool mới \"Chỉnh hướng vân\": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu."
     }
   ]
 }
