@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- DoVatLieu v1.0.0: tool mới "Đổ một vật liệu" cho vật đang chọn hoặc cả mô hình, đi sâu group/component, chừa cây người.
 - HuongVan v1.1.0: kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt.
 - HuongVan v1.0.0: tool mới "Chỉnh hướng vân": xoay vân các mặt đang chọn về cùng góc, nối liền mạch, lấy góc từ cạnh, gộp vật liệu.
 - GiamLag v1.0.0: tool mới "Giảm lag": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ.

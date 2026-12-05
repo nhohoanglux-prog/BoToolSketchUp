@@ -4,6 +4,13 @@
   "notes": "Lúc cập nhật hiện đang tải bao nhiêu file (cả trên thanh trạng thái SketchUp).",
   "tools": [
     {
+      "id": "DoVatLieu",
+      "name": "Đổ một vật liệu",
+      "version": "1.0.0",
+      "date": "2026-12-05",
+      "notes": "Tool mới \"Đổ một vật liệu\" cho vật đang chọn hoặc cả mô hình, đi sâu group/component, chừa cây người."
+    },
+    {
       "id": "DoiTyLe",
       "name": "Đổi tỷ lệ 1/N",
       "version": "1.0.0",
@@ -67,6 +74,8 @@
     "phuc_botool/icons.js",
     "phuc_botool/launcher.html",
     "phuc_botool/launcher.rb",
+    "phuc_botool/tools/DoVatLieu/dialog.html",
+    "phuc_botool/tools/DoVatLieu/main.rb",
     "phuc_botool/tools/DoiTyLe/dialog.html",
     "phuc_botool/tools/DoiTyLe/main.rb",
     "phuc_botool/tools/GiamLag/dialog.html",
@@ -84,6 +93,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-05",
+      "text": "DoVatLieu v1.0.0: tool mới \"Đổ một vật liệu\" cho vật đang chọn hoặc cả mô hình, đi sâu group/component, chừa cây người."
+    },
     {
       "date": "2026-12-05",
       "text": "HuongVan v1.1.0: kéo chuột trong mô hình để chỉ hướng vân; hỏi lại khi sắp chỉnh hơn 500 mặt."
@@ -119,10 +132,6 @@
     {
       "date": "2026-12-05",
       "text": "SoVoiNguoi v1.0.0: tool mới \"So với người (mang vác)\" trong nhóm Kiến thức kiến trúc › 324 Praxis: đo vật, so với người, ước tính cân nặng, số người khiêng, qua cửa, đặt hình người cạnh vật."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "DoiTyLe v1.0.0: tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc)."
     }
   ]
 }

@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
+ body{font:13px Segoe UI,sans-serif;margin:12px;color:#222}
+ button{display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer}
+ button:disabled{opacity:.5}
+ .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
+ select{width:100%;padding:6px;margin-top:4px}
+ label{display:block;margin:8px 0}
+ #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
+ #fill{height:100%;width:0;background:#2b6cd4}
+ #out{margin-top:10px;line-height:1.5}
+</style></head><body>
+<label>Vật liệu <select id="mat"></select></label>
+<button onclick="sketchup.ready()">Làm mới danh sách (lấy vật liệu đang cầm)</button>
+<label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
+<label><input type="radio" name="scope" value="all"> Cả mô hình</label>
+<label><input type="checkbox" id="keep" checked> Chừa cây và người</label>
+<label><input type="checkbox" id="back" checked> Đổ cả mặt sau</label>
+<label><input type="checkbox" id="unique"> Không đổi các bản sao nằm ngoài vùng chọn (file nặng thêm)</label>
+<button class="main" id="go" onclick="go()">Đổ vật liệu</button>
+<div id="bar"><div id="fill"></div></div>
+<div id="out">Cầm vật liệu bằng thùng sơn (hoặc chọn trong danh sách), chọn vật, rồi bấm nút xanh.</div>
+<script>
+function $(i){return document.getElementById(i)}
+function fill(list,cur){var s=$('mat'),old=s.value;s.innerHTML='';[['','(Vật liệu mặc định, xoá màu)']].concat(list).forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});
+ s.value=cur||old;if(s.selectedIndex<0||(!s.value&&list.length))s.value=list.length?list[0][0]:''}
+function go(){sketchup.apply(JSON.stringify({material:$('mat').value,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
+function show(t){$('out').textContent=t}
+function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}
+function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang đổ '+i+'/'+n+' mặt…')}
+function progDone(t){$('go').disabled=false;$('fill').style.width='100%';show('✓ '+t)}
+function progFail(t){$('go').disabled=false;show('✕ '+t)}
+window.onload=function(){sketchup.ready()}
+</script></body></html>
