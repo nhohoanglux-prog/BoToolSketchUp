@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-05
+- TuLuu v1.1.0: mặc định giữ một bản sao tên có giờ, đè bản cũ; mỗi lần Ctrl+S cũng cập nhật bản này.
 - GhiChu v1.0.0: tool mới tắt, bật, xoá chữ ghi chú và đường kích thước theo vật đang chọn hoặc cả mô hình.
 - Bộ Tool SketchUp v1.2.0: tự khởi động tool Tự lưu khi mở SketchUp nếu đang bật.
 - TuLuu v1.0.0: tool mới "Tự lưu 5 phút": lưu bản sao có ngày giờ (tuỳ chọn lưu đè), không tự xoá.
