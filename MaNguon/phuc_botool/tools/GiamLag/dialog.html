@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
+ body{font:13px Segoe UI,sans-serif;margin:12px;color:#222}
+ .big{display:block;width:100%;margin:6px 0;padding:9px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer}
+ .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
+ #out{margin:10px 0;line-height:1.5}
+ table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+ td,th{border:1px solid #ddd;padding:3px 5px;text-align:left;word-break:break-word}
+ td button{font-size:11px;margin-right:3px}
+</style></head><body>
+<button class="big main" onclick="sketchup.light()">1. Bật chế độ dựng nhẹ</button>
+<button class="big" onclick="sketchup.trees()">2. Ẩn cây và người</button>
+<button class="big" onclick="sketchup.scan()">3. Soi thứ nặng nhất</button>
+<button class="big" onclick="sketchup.restore()">Trả như cũ</button>
+<div id="out">Tool không xoá và không sửa hình khối. Dựng xong, trước khi xuất ảnh thì bấm "Trả như cũ".</div>
+<div id="res"></div>
+<script>
+function show(t){document.getElementById('out').textContent=t}
+function vn(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
+function cell(tr,t){var d=tr.insertCell();d.textContent=t;return d}
+function btn(td,label,fn){var b=document.createElement('button');b.textContent=label;b.onclick=fn;td.appendChild(b)}
+function make(title,heads){var box=document.getElementById('res'),h=document.createElement('b');h.textContent=title;box.appendChild(h);
+ var t=document.createElement('table'),r=t.insertRow();heads.forEach(function(x){var th=document.createElement('th');th.textContent=x;r.appendChild(th)});box.appendChild(t);return t}
+function table(rows,big){document.getElementById('res').innerHTML='';
+ var t=make('Component nặng nhất (theo tổng số mặt)',['Tên','Số bản','Tổng mặt','']);
+ rows.forEach(function(x){var r=t.insertRow();cell(r,x.name);cell(r,vn(x.n));cell(r,vn(x.total));var d=r.insertCell();btn(d,'Chọn',function(){sketchup.pick(x.name)});btn(d,'Ẩn',function(){sketchup.hide(x.name)})});
+ var m=make('Ảnh vật liệu lớn hơn 2048 điểm ảnh',['Vật liệu','Kích thước ảnh']);
+ if(!big.length){var r=m.insertRow();cell(r,'Không có');cell(r,'')}
+ big.forEach(function(x){var r=m.insertRow();cell(r,x[0]);cell(r,x[1]+' × '+x[2])})}
+</script></body></html>
