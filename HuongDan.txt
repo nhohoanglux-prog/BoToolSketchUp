@@ -56,3 +56,4 @@ Xoá tool khỏi bảng: bấm "Sửa", bấm "Xoá"; vào Thùng rác (giữ 30
 Đổ một vật liệu: có ô "Chỉ đổ người, giữ nguyên mọi thứ khác"; mỗi lần đổ tự lưu bản dự phòng trong thư mục <tên file>_TruocKhiDo.
 Mọi bảng của Bộ Tool có nút "↩ Hoàn tác" ở góc trên phải (dùng khi Ctrl+Z không ăn); bảng đang mở phải đóng và mở lại sau khi cập nhật.
 Báo cáo vật liệu (chỉ đọc): mở file đã lưu, bấm tool, gõ nhãn goc hoặc loi; file .txt báo cáo nằm cạnh file .skp.
+Khôi phục vật liệu từ báo cáo: mở file cần sửa (đã lưu), bấm tool, chọn file …_BaoCao_goc.json của bản gốc; tool tự lưu bản dự phòng trước khi làm.
