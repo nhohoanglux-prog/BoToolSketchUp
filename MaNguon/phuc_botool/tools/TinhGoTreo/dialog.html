@@ -117,7 +117,7 @@
 <div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button> <button class="main" onclick="exportDrawing()">Xuất bản vẽ lắp (A3, PDF)</button></div>
 <div class="note" id="qmsg"></div>
 <details id="chkd" open><summary>Bảng số đo để đối chiếu với mô hình dựng ra</summary><div id="chk"></div></details>
-<button class="main" onclick="build()">Dựng vào mô hình</button>
+<button class="main" onclick="build()">Dựng vào mô hình</button> <button onclick="build(true)" title="Mỗi chi tiết nằm phẳng, xếp thẳng một hàng trước khối đế, có tên và số đo">Dàn phẳng từng cấu kiện</button>
 <label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="bf" checked>kèm khung đỡ</label>
 <label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="bs" checked>đặt kế bên khối đế</label>
 <label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="dm" checked>ghi số đo lên mô hình</label>
@@ -524,7 +524,7 @@ function loadState(o){
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  calc();
 }
-function build(){
+function build(flat){
  var any=last&&last.faces.length,wantBars=$('bf').checked&&lastFr;
  if(!any&&!wantBars){note('Chưa có gì để dựng.');return}
  var p=params(),out=[],bars=[];
@@ -532,7 +532,7 @@ function build(){
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
  if(wantBars){bars=lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});var nl=bbN();if(nl>1){var sb=[];bars.forEach(function(b){var tt=num('st'),alongX=Math.abs(b.dx-lastFr.bw)<1e-6;for(var i=0;i<nl;i++){var c={x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,kind:b.kind,ln:(i+1)+'/'+nl};if(alongX){c.x=b.x+i*tt;c.dx=tt}else{c.y=b.y+i*tt;c.dy=tt}sb.push(c)}});bars=sb}}
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:$('lay_on').checked?layers():[],dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list.filter(function(s){return wantBars||String(s.c).indexOf('khung')<0}):[],vd:num('vd')||4,ct:matCols().ct,ck:matCols().ck}));
+ sketchup[flat===true?'buildFlat':'build'](JSON.stringify({outerW:last?last.outer.W:0,N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:$('lay_on').checked?layers():[],dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list.filter(function(s){return wantBars||String(s.c).indexOf('khung')<0}):[],vd:num('vd')||4,ct:matCols().ct,ck:matCols().ck}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>
