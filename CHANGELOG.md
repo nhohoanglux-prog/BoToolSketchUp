@@ -3,7 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
-- Bộ Tool SketchUp v1.7.1: mục "🗑 Thùng rác" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn. LuuGiaoDien v1.2.1: file xuất cho Claude có thêm danh sách tool đã xoá (thùng rác + đã loại hẳn).
+- Bộ Tool SketchUp v1.7.1: mục "🗑 Thùng rác" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn.
+- LuuGiaoDien v1.2.1: file xuất cho Claude có thêm danh sách tool đã xoá (thùng rác + đã loại hẳn).
 - LuuGiaoDien v1.2.0: sửa lỗi mất chữ (UI.inputbox làm mất dấu tiếng Việt trong danh sách chọn) bằng bảng riêng; thêm nút "Xuất cho Claude đọc": một file chữ gom phiên bản SketchUp, tool, extension, thanh công cụ/khay/phím tắt (bỏ giấy phép, thay tên người dùng).
 - Bộ Tool SketchUp v1.7.0: tự cập nhật khi mở SketchUp (ô "Tự cập nhật khi mở SketchUp", mặc định bật): 5 giây sau khi mở tự kiểm tra GitHub, có bản mới thì tải và nạp luôn, không cần bấm; báo bằng thanh trạng thái và một dòng khi mở bảng. Lỗi mạng thì im lặng.
 - Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên "Thanh Tool" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô "Tự đóng bảng khi chạy tool" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm.
