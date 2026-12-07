@@ -30,6 +30,7 @@
  label.req span.l::after{content:" *";color:#d9822b;font-weight:700}
  input.miss{outline:2px solid #c0392b;background:#fdecea}
  .reqnote{background:#fff8ec;border-left:3px solid #d9822b;padding:5px 8px;font-size:11px;margin:6px 0}
+ .tg input{display:none}.tg span{display:inline-block;border:1px solid #aaa;border-radius:14px;padding:3px 10px;cursor:pointer;background:#fff}.tg input:checked+span{background:#2a7fb8;color:#fff;border-color:#2a7fb8}.tg{margin:2px 3px 2px 0}
  .inl{display:flex;align-items:center;gap:6px;margin:3px 0;flex-wrap:wrap}.inl .l{flex:1;min-width:120px}
  .cnt.inl{border-left:3px solid #2a7fb8;padding-left:6px;background:#eef6fc;border-radius:2px}
  .legend span{display:inline-block;width:11px;height:11px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #555}
@@ -53,14 +54,9 @@
 <label class="req"><span class="l">Tấm mặt trên</span><select class="w" id="topm" onchange="calc()"><option value="in">Lọt trong 4 vách (cao đúng số nhập)</option><option value="over">Trùm lên (cao thêm 1 dày tấm)</option></select></label>
 <label id="recrow" class="req"><span class="l">Thụt mặt trên xuống, mm (hố để chèn lớp khác)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
 <div id="layrow" class="inl" style="margin-left:9px">Lớp chèn (mm): foamex <input type="text" id="l1" value="0" style="width:38px" oninput="calc()"> thạch cao <input type="text" id="l2" value="0" style="width:38px" oninput="calc()"> <span id="laychk" class="note" style="flex-basis:100%"></span></div>
-<div class="chk"><b>Ốp lên mặt:</b>
- <label><input type="checkbox" id="f_top" checked onchange="calc()">Trên</label>
- <label><input type="checkbox" id="f_front" checked onchange="calc()">Trước</label>
- <label><input type="checkbox" id="f_back" checked onchange="calc()">Sau</label>
- <label><input type="checkbox" id="f_left" checked onchange="calc()">Trái</label>
- <label><input type="checkbox" id="f_right" checked onchange="calc()">Phải</label>
- <label><input type="checkbox" id="f_bottom" onchange="calc()">Đáy</label>
-</div>
+<div class="chk"><b>Chi tiết nào dựng (bấm để bật/tắt; rê chuột xem gợi ý):</b><br><label class="tg" title="Nắp hộp. Cần nếu muốn đặt/đỡ vật lên trên."><input type="checkbox" id="f_top" checked onchange="calc()"><span>Mặt trên</span></label><label class="tg" title="Vách trước (theo Dài). Cần để hộp kín."><input type="checkbox" id="f_front" checked onchange="calc()"><span>Vách trước</span></label><label class="tg" title="Vách sau (theo Dài). Cần để hộp kín."><input type="checkbox" id="f_back" checked onchange="calc()"><span>Vách sau</span></label><label class="tg" title="Vách trái (theo Rộng). Cần để hộp kín."><input type="checkbox" id="f_left" checked onchange="calc()"><span>Vách trái</span></label><label class="tg" title="Vách phải (theo Rộng). Cần để hộp kín."><input type="checkbox" id="f_right" checked onchange="calc()"><span>Vách phải</span></label><label class="tg" title="Đáy. Thường KHÔNG cần nếu đặt sát sàn hoặc đã có khung đỡ; cần khi muốn hộp kín hoàn toàn."><input type="checkbox" id="f_bottom" onchange="calc()"><span>Đáy</span></label><br><label class="tg" title="2 thanh dài ở biên khung: nên có nếu dùng khung đỡ."><input type="checkbox" id="bar_rail" checked onchange="calc()"><span>Thanh biên</span></label><label class="tg" title="Thanh nối giữa 2 thanh biên: số lượng theo kết quả kiểm tra chịu lực, bỏ thì khung yếu hơn bảng tính."><input type="checkbox" id="bar_cross" checked onchange="calc()"><span>Thanh đỡ chạy ngang</span></label><label class="tg" title="Chỉ có khi đã nhập lớp chèn ở trên."><input type="checkbox" id="lay_on" checked onchange="calc()"><span>Lớp chèn (foamex, thạch cao)</span></label></div>
+<div class="inl"><span class="l">Màu/vật liệu TẤM trong SketchUp</span><select id="tm" onchange="calc()"><option value="type">Theo loại tấm đã chọn</option><option value="custom">Chọn màu</option></select><input type="color" id="tc" value="#deb887" onchange="document.getElementById('tm').value='custom'"></div>
+<div class="inl"><span class="l">Màu/vật liệu KHUNG trong SketchUp</span><select id="km" onchange="calc()"><option value="type">Theo loại gỗ khung</option><option value="same">Giống tấm</option><option value="custom">Chọn màu</option></select><input type="color" id="kc" value="#b8924f" onchange="document.getElementById('km').value='custom'"></div>
 <label class="req"><span class="l">Thanh đỡ: rộng × cao, mm</span><span><input type="text" id="bb" value="50" style="width:56px" oninput="calc()"> <input type="text" id="bh" value="100" style="width:56px" oninput="calc()"></span></label>
 <label class="req"><span class="l">Khoảng cách giữa tim các thanh đỡ, mm</span><input type="text" id="sp" value="400" oninput="calc()"></label>
 <label class="req"><span class="l" title="Thanh đỡ vuông góc với 2 thanh dài ở biên. Chọn Lưới để có thêm thanh dài ở giữa.">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (theo cạnh ngắn)</option><option value="x">Đỡ chạy ngang (X)</option><option value="y">Đỡ chạy dọc (Y)</option><option value="grid">Lưới ngang + dọc</option></select></label>
@@ -146,6 +142,7 @@ fill('preset',SHEETS);fill('mat',MATS);fill('wood',WOODS);
 function pickSheet(){var s=SHEETS[+$('preset').value];if(s.sl){$('sl').value=s.sl;$('sw').value=s.sw;$('st').value=s.st}calc()}
 function custom(){$('preset').value=SHEETS.length-1}
 function pickMat(){var m=MATS[+$('mat').value];if(m.rho)$('rho').value=m.rho;calc()}
+function matCols(){var tt=$('tm').value==='custom'?$('tc').value:(MATS[+$('mat').value].c||'');var kk=$('km').value==='same'?tt:($('km').value==='custom'?$('kc').value:(WOODS[+$('wood').value].c||''));return {ct:tt,ck:kk}}
 function pickWood(){var w=WOODS[+$('wood').value];if(w.fmk){$('fmk').value=w.fmk;$('fvk').value=w.fvk;$('E').value=w.E;$('rhoK').value=w.rho}calc()}
 function measured(b){raw=b;setDims();calc();note(b.own?('Đã đo theo trục riêng của khối'+(Math.abs(b.rot)>0.05?(', khối đang xoay '+b.rot+'°'):'')+'.'):'Chọn nhiều vật nên đo theo trục X, Y, Z của mô hình (hộp bao). Muốn đo đúng hướng nghiêng: gộp thành MỘT group rồi đo lại.')}
 function setDims(){if(!raw)return;var n=num('N')||1;$('L').value=Math.round(raw.x*n);$('W').value=Math.round(raw.y*n);$('H').value=Math.round(raw.z*n)}
@@ -367,9 +364,9 @@ function result(p,r,fr){
  $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','lim','nh','vd','vs','vm'],o={};
+ var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
- o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
 }
@@ -377,7 +374,7 @@ function loadState(o){
  if(!o)return;
  if(o.vmode)$('vmode').value=o.vmode;
  for(var k in o){if(k==='f'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
- ['rot','expl','bf','bs','dm','vit'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
+ ['rot','expl','bf','bs','dm','vit','bar_rail','bar_cross','lay_on'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  calc();
 }
@@ -388,8 +385,8 @@ function build(){
  if(last)for(var i=0;i<last.faces.length;i++){var f=last.faces[i],t=[];
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
- if(wantBars)bars=lastFr.bars;
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:layers(),dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list:[],vd:num('vd')||4,ct:MATS[+$('mat').value].c||'',ck:WOODS[+$('wood').value].c||''}));
+ if(wantBars)bars=lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});
+ sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:$('lay_on').checked?layers():[],dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list.filter(function(s){return wantBars||String(s.c).indexOf('khung')<0}):[],vd:num('vd')||4,ct:matCols().ct,ck:matCols().ck}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>

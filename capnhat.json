@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.11.0",
+      "version": "2.12.0",
       "date": "2026-12-07",
-      "notes": "Danh sách 'Loại tấm' và 'Gỗ làm khung' có đủ các loại gỗ và ván trong trang Tra gỗ (MDF, HDF, ván ép, MFC, OSB, cao su, thông, sồi, tần bì, óc chó, teak, merbau, poplar, balsa, basswood, thông ngâm tẩm): chọn là điền khối lượng riêng của loại đó và dựng vật liệu theo màu loại đó. Loại chưa có khối lượng riêng (gỗ ghép thanh, gỗ nhựa) để tự nhập. Gỗ khung ngoài C24/C16: lấy độ bền theo C16 (thận trọng), vì chưa có cấp riêng."
+      "notes": "(1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.12.0: (1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.11.0: danh sách 'Loại tấm' và 'Gỗ làm khung' có đủ các loại gỗ và ván trong trang Tra gỗ (MDF, HDF, ván ép, MFC, OSB, cao su, thông, sồi, tần bì, óc chó, teak, merbau, poplar, balsa, basswood, thông ngâm tẩm): chọn là điền khối lượng riêng của loại đó và dựng vật liệu theo màu loại đó. Loại chưa có khối lượng riêng (gỗ ghép thanh, gỗ nhựa) để tự nhập. Gỗ khung ngoài C24/C16: lấy độ bền theo C16 (thận trọng), vì chưa có cấp riêng."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.5.0: (1) ô SỐ THANH NGANG (chạy theo Dài X) và SỐ THANH DỌC (chạy theo Rộng Y), tính cả thanh biên, tối thiểu 2, 0 = tự tính; thay cho ô 'Số thanh đỡ' của v2.4.0; khi đã gõ thì bỏ qua ô hướng và khoảng cách tim. (2) Mục 'Liên kết: vít': tính số vít, chiều dài (khoảng 2,5 lần dày tấm, làm tròn lên cỡ thông dụng), khoảng cách, theo 4 loại mối (cạnh đứng giáp mí, mép tấm trên/đáy xuống tấm vách, tấm trên xuống khung, tấm vách vào khung), kèm cách liên kết (khoan mồi, chìm đầu, keo) và dựng vít (thân trụ đơn giản, group 'Vít') vào mô hình, tối đa 1200 con."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.4.0: nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
     }
   ]
 }
