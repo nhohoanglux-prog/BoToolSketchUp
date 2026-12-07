@@ -80,11 +80,19 @@
   function plan(p) {
     var dims = { L: p.L, W: p.W, H: p.H }, sheet = { sl: p.sl, sw: p.sw };
     var faces = [], pieces = [], areaFace = 0;
+    // ghép thực tế (mối nối giáp mí): mặt trên/đáy và trước/sau phủ qua mép dày của tấm trái/phải/trước/sau,
+    // tấm trái/phải nằm giữa trước-sau và cao bằng khối; mỗi tấm nhô ra ngoài khối đúng bằng độ dày st.
+    var st = p.st > 0 ? p.st : 0, F = p.faces;
+    var eL = F.left ? st : 0, eR = F.right ? st : 0, eF = F.front ? st : 0, eB = F.back ? st : 0;
+    var outer = { L: p.L + eL + eR, W: p.W + eF + eB, H: p.H + (F.top ? st : 0) + (F.bottom ? st : 0) };
     FACES.forEach(function (f) {
       if (!p.faces[f.id]) return;
-      var a = dims[f.a], b = dims[f.b];
+      var a = dims[f.a], b = dims[f.b], ou = 0, ov = 0;
+      if (f.id === 'top' || f.id === 'bottom') { a = p.L + eL + eR; b = p.W + eF + eB; ou = -eL; ov = -eF; }
+      else if (f.id === 'front' || f.id === 'back') { a = p.L + eL + eR; ou = -eL; }
       if (!(a > 0 && b > 0)) return;
       var lay = layoutFace(a, b, sheet, p.gap);
+      lay.tiles.forEach(function (t) { t.gu = t.u + ou; t.gv = t.v + ov; });
       lay.id = f.id; lay.name = f.name; lay.a = a; lay.b = b;
       faces.push(lay);
       areaFace += a * b;
@@ -95,7 +103,7 @@
     pieces.forEach(function (q) { areaPieces += q.len * q.wid; });
     var areaSheets = sheets.length * sheet.sl * sheet.sw;
     var vol = areaPieces * p.st / 1e9; // m3
-    return { faces: faces, pieces: pieces.length, sheets: sheets, nSheets: sheets.length,
+    return { outer: outer, faces: faces, pieces: pieces.length, sheets: sheets, nSheets: sheets.length,
              areaFace: areaFace / 1e6, areaPieces: areaPieces / 1e6, areaSheets: areaSheets / 1e6,
              waste: areaSheets > 0 ? 1 - areaPieces / areaSheets : 0,
              vol: vol, mass: vol * p.rho };

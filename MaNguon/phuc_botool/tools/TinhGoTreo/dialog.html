@@ -159,7 +159,7 @@ function isoSvg(p,fr,r){
  var bs=[],lift=$('expl').checked?Math.max(p.st*3,fr?fr.bh*1.2:150):0,top=null;
  if(fr)fr.bars.forEach(function(b){bs.push({x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,c:['#d9b77e','#b8924f','#c9a465']})});
  for(var i=0;i<r.faces.length;i++)if(r.faces[i].id==='top')top=r.faces[i];
- if(top)top.tiles.forEach(function(t){bs.push({x:t.u,y:t.v,z:p.H+lift,dx:t.w,dy:t.h,dz:p.st,op:0.42,c:t.full?['#f5c518','#d9a900','#e6b800']:['#ff9f1c','#e08500','#f09000']})});
+ if(top)top.tiles.forEach(function(t){bs.push({x:t.gu,y:t.gv,z:p.H+lift,dx:t.w,dy:t.h,dz:p.st,op:0.42,c:t.full?['#f5c518','#d9a900','#e6b800']:['#ff9f1c','#e08500','#f09000']})});
  if(!bs.length)return '<div class="note">Chưa có khung hoặc mặt trên để vẽ.</div>';
  var all=[],ox=[[0,0,0],[p.L,0,0],[p.L,p.W,0],[0,p.W,0],[0,0,p.H],[p.L,0,p.H],[p.L,p.W,p.H],[0,p.W,p.H]];
  ox.forEach(function(q){all.push(P(q[0],q[1],q[2]))});
@@ -204,6 +204,7 @@ function result(p,r,fr){
  var h='<table>';
  if(r.faces.length){
   h+='<tr><td>Tấm khổ cần mua</td><td class="n">'+r.nSheets+' tấm</td><td class="c">'+r.pieces+' mảnh cắt, hao hụt '+f1(r.waste*100)+'% (xếp theo hàng, thợ khéo có thể ít hơn).</td></tr>';
+  h+='<tr><td>Kích thước ngoài sau khi ốp</td><td class="n">'+f0(r.outer.L)+' × '+f0(r.outer.W)+' × '+f0(r.outer.H)+'</td><td class="c">Dài × rộng × cao, mm. Tính cả độ dày '+f1(p.st)+' mm của từng tấm: mặt trên/đáy và trước/sau phủ qua mép, tấm trái/phải nằm giữa.</td></tr>';
   h+='<tr><td>Khối lượng tấm ốp</td><td class="n">'+f1(r.mass)+' kg</td><td class="c">'+f2(r.areaFace)+' m² mặt × dày '+f1(p.st)+' mm × '+f0(p.rho)+' kg/m³.</td></tr>';
  }else h+='<tr><td colspan="3">Chưa tick mặt nào để ốp.</td></tr>';
  if(!fr){h+='<tr><td colspan="3"><span class="bad">Chưa tính được khung đỡ:</span> thanh đỡ phải hẹp hơn nửa cạnh ngắn của khối, khoảng cách &gt; 0.</td></tr></table>';$('res').innerHTML=h;return}
@@ -244,7 +245,7 @@ function build(){
  if(!any&&!wantBars){note('Chưa có gì để dựng.');return}
  var p=params(),out=[],bars=[];
  if(last)for(var i=0;i<last.faces.length;i++){var f=last.faces[i],t=[];
-  for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.u,v:a.v,w:a.w,h:a.h})}
+  for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
  if(wantBars)bars=lastFr.bars;
  sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars}));
