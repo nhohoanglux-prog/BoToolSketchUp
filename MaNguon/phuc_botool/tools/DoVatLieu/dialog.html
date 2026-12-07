@@ -9,6 +9,8 @@
  #mat div:hover{background:#eef3fb}
  #mat div.sel{background:#2b6cd4;color:#fff}
  #mat i,#now i{width:30px;height:20px;border:1px solid #777;border-radius:3px;margin-right:8px;flex:none;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%)}
+ #pbox{margin:0 0 8px 22px}
+ #pbox button{margin:2px 0}
  #now{display:flex;align-items:center}
  #now i{width:44px;height:28px}
  label{display:block;margin:8px 0}
@@ -37,7 +39,10 @@
 <details><summary>🎨 Thư viện mẫu: thép, phun sơn, phun hạt, màu</summary>
 <div class="note" style="margin:6px 0;color:#555">Bấm một ô màu = thêm vào mô hình và chọn sẵn để đổ. Màu ước lượng bằng mắt, chỉnh lại trong Materials nếu cần.</div>
 <div id="lib"></div></details>
-<label><input type="checkbox" id="keep" checked> Chừa cây và người</label>
+<label><input type="checkbox" id="keep" checked> Chừa cây (và người nếu không bật đổ màu riêng)</label>
+<label><input type="checkbox" id="ppl"> Nhận diện hình người, đổ màu riêng</label>
+<div id="pbox" style="display:none">Màu cho người: <select id="pmat"></select>
+<button onclick="sketchup.count(JSON.stringify({scope:document.querySelector('[name=scope]:checked').value}))">🔍 Đếm thử người nhận diện được</button></div>
 <label><input type="checkbox" id="back" checked> Đổ cả mặt sau</label>
 <label><input type="checkbox" id="unique" checked> Chỉ đổi vật đang chọn, các bản copy khác giữ nguyên</label>
 <button class="main" id="go" onclick="go()">Đổ vật liệu</button>
@@ -60,17 +65,23 @@ function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).fil
  var n=$('now');n.innerHTML='';
  if(i<0){n.textContent=words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'}
  else{var c2=document.createElement('i');if(list[i][2])c2.style.backgroundColor=list[i][2];n.appendChild(c2);n.appendChild(document.createTextNode('Sẽ đổ: '+list[i][1]+(list[i][3]?' (có ảnh vân, ô màu là màu trung bình)':'')))}}
-function fill(list,cur){var old=SEL;ALL=list;$('find').value='';draw(cur||old)}
+function fill(list,cur){var old=SEL;ALL=list;$('find').value='';draw(cur||old);fillP()}
 function recents(list){var b=$('rec');b.innerHTML=list.length?'<div>Dùng gần đây</div>':'';
  list.forEach(function(m){var x=document.createElement('button'),i=document.createElement('i');i.style.background=m[2];x.appendChild(i);x.appendChild(document.createTextNode(m[1]));
   x.onclick=function(){$('find').value='';draw(m[0])};b.appendChild(x)})}
+function fillP(){var s=$('pmat'),old=s.selectedIndex<0?null:s.value;s.innerHTML='';
+ ALL.forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});
+ var k=-1;ALL.forEach(function(m,i){if(m[0]===old)k=i});
+ if(k<0)ALL.forEach(function(m,i){if(k<0&&/dat nung/.test(plain(m[1])))k=i});
+ s.selectedIndex=k}
+$('ppl').onchange=function(){$('pbox').style.display=this.checked?'block':'none'}
 function presets(g){var b=$('lib');b.innerHTML='';
  g.forEach(function(x){var h=document.createElement('div');h.className='pg';h.textContent=x[0];
   var a=document.createElement('button');a.textContent='➕ Thêm cả nhóm';a.onclick=function(){sketchup.presetgroup(JSON.stringify({group:x[0]}))};h.appendChild(a);b.appendChild(h);
   var c=document.createElement('div');c.className='chips';
   x[1].forEach(function(m){var t=document.createElement('button'),i=document.createElement('i');i.style.background=m[1];t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
    t.onclick=function(){sketchup.preset(JSON.stringify({name:m[0]}))};c.appendChild(t)});b.appendChild(c)})}
-function go(){if(SEL===null){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
+function go(){if(SEL===null){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked,people:$('ppl').checked,pmaterial:$('pmat').selectedIndex<0?'':$('pmat').value}))}
 function show(t){$('out').textContent=t}
 function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}
 function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang đổ '+i+'/'+n+' mặt…')}
