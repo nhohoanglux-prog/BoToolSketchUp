@@ -663,7 +663,7 @@ function calc(){
  ss+=timberCut(fr);
  $('svgSheets').innerHTML=ss;
  renderQuote();
- sketchup.save(JSON.stringify(saveState()));
+ persist();
 }
 var lastScr=null;
 function screwCheck(p,fr,r,s){
@@ -771,7 +771,7 @@ function qcRender(){
   h+='<tr><td>'+I('t',80)+'</td><td>'+I('l',52)+'</td><td>'+I('w',52)+'</td><td>'+I('d',36)+'</td><td>'+I('n',30)+'</td><td>'+I('ro',44)+'</td><td>'+I('g',70)+'</td><td id="qc_v'+i+'">'+c.v.toFixed(4)+'</td><td id="qc_k'+i+'">'+f1(c.kg)+'</td><td id="qc_m'+i+'">'+money(c.tien)+'</td><td><button onclick="qcDel('+i+')">×</button></td></tr>'});
  $('qcT').innerHTML=h;qcSum()}
 function qcSum(){var V=0,K=0,M=0;QC.forEach(function(r,i){var c=qcVal(r);V+=c.v;K+=c.kg;M+=c.tien;if($('qc_v'+i)){$('qc_v'+i).textContent=c.v.toFixed(4);$('qc_k'+i).textContent=f1(c.kg);$('qc_m'+i).textContent=money(c.tien)}});
- $('qcSum').innerHTML='<b>TỔNG: '+V.toFixed(4)+' m³ · '+f1(K)+' kg · '+money(M)+' đ</b>';try{sketchup.save(JSON.stringify(saveState()))}catch(e){}}
+ $('qcSum').innerHTML='<b>TỔNG: '+V.toFixed(4)+' m³ · '+f1(K)+' kg · '+money(M)+' đ</b>';persist()}
 function qcSet(i,k,v){QC[i][k]=k==='t'?v:(parseFloat(String(v).replace(',','.'))||0);qcSum()}
 function qcAdd(){var p=QC[QC.length-1]||{ro:750,g:0};QC.push({t:'Chi tiết '+(QC.length+1),l:0,w:0,d:18,n:1,ro:p.ro,g:p.g});qcRender()}
 function qcDel(i){QC.splice(i,1);qcRender()}
@@ -783,8 +783,10 @@ function qcTableHtml(){if(!QC.length)return '';var V=0,K=0,M=0;
  var h='<h2>Bảng tính khối lượng và tiền (số nhập tay)</h2><table><tr><th>Tên</th><th>Dài</th><th>Rộng</th><th>Dày</th><th>SL</th><th>KLR kg/m³</th><th>Đơn giá đ/m³</th><th>m³</th><th>kg</th><th>Tiền (đ)</th></tr>';
  QC.forEach(function(r){var c=qcVal(r);V+=c.v;K+=c.kg;M+=c.tien;h+='<tr><td>'+esc(r.t)+'</td><td>'+f0(r.l)+'</td><td>'+f0(r.w)+'</td><td>'+f1(r.d)+'</td><td>'+r.n+'</td><td>'+f0(r.ro)+'</td><td>'+money(r.g)+'</td><td>'+c.v.toFixed(4)+'</td><td>'+f1(c.kg)+'</td><td>'+money(c.tien)+'</td></tr>'});
  return h+'<tr><td colspan="7"><b>TỔNG</b></td><td><b>'+V.toFixed(4)+'</b></td><td><b>'+f1(K)+'</b></td><td><b>'+money(M)+'</b></td></tr></table>'}
+var LOADED=false;
+function persist(){if(LOADED){try{sketchup.save(JSON.stringify(saveState()))}catch(e){}}}
 function saveState(){
- var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','bmk','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
+ var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','bmk','qp_sheet','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.qc=QC;
@@ -792,13 +794,15 @@ function saveState(){
  return o;
 }
 function loadState(o){
- if(!o)return;
+ if(!o){LOADED=true;return}
  if(o.vmode)$('vmode').value=o.vmode;
  for(var k in o){if(k==='f'||k==='qc'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
  ['rot','expl','bf','bs','dm','vit','bar_rail','bar_cross','lay_on'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  if(o.qc&&o.qc.length)QC=o.qc;
+ if(o.qp_sheet)$('qp_sheet').dataset.u='1';
  qcRender();
+ LOADED=true;
  calc();
 }
 function build(flat){

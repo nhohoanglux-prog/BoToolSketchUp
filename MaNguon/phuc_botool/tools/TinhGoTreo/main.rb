@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.21.0
+# @version: 2.21.1
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -587,7 +587,7 @@ module PhucBoTool
       @dlg.add_action_callback('exportQuote') { |_c, json| guard { export_quote(JSON.parse(json)) } }
       @dlg.add_action_callback('ready') do |_c, _a|
         s = load_state
-        js("loadState(#{s})") if s && !s.empty?
+        js("loadState(#{s && !s.empty? ? s : 'null'})")
       end
       @dlg.show
     end
