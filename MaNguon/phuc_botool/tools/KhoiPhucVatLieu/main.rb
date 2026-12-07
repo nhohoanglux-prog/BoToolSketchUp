@@ -2,7 +2,7 @@
 # @name: Khôi phục vật liệu từ báo cáo
 # @group: Kiểm tra
 # @desc: Lấy file báo cáo của bản gốc (tool Báo cáo vật liệu), trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu. Tự lưu bản dự phòng trước, hỏi xác nhận trước khi chạy.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-07
 # @icon: refresh-cw
 # @module: PhucBoTool::KhoiPhucVatLieu
@@ -101,15 +101,34 @@ module PhucBoTool
       r = UI.inputbox(['Chỉ sửa các mặt đang dùng vật liệu (tên chính xác):'], ["Color_0002 '1"], 'Khôi phục vật liệu')
       return unless r
       wrong = r[0].to_s
+      rep_total = data['faces'].size
+      rep_wrong = data['faces'].count { |f| f[2] == wrong }
+      if rep_total > 0 && rep_wrong * 5 > rep_total
+        return UI.messagebox("Báo cáo bạn chọn (#{File.basename(file)}) có #{rep_wrong}/#{rep_total} mặt dùng \"#{wrong}\".\n" \
+                             "Đây có vẻ là báo cáo của BẢN LỖI, không phải bản gốc.\n" \
+                             "Hãy chọn file báo cáo của bản gốc (ngày 2026.12.01, tên có chữ \"g_c\").")
+      end
       idx = index(data)
       jobs, st = plan(model, idx, wrong)
+      cur_wrong = 0
+      cur_groups = 0
+      each_group(model) do |_n, fs|
+        w = fs.count { |f| mname(f.material) == wrong || mname(f.back_material) == wrong }
+        cur_wrong += w
+        cur_groups += 1 if w > 0
+      end
+      info = "Báo cáo gốc: #{File.basename(file)}, #{rep_total} mặt, #{idx.size} kiểu nhóm dùng được.\n" \
+             "Mô hình đang mở: #{cur_wrong} mặt dùng \"#{wrong}\" trong #{cur_groups} nhóm.\n"
       miss = st[:missing_mat].keys
-      txt = "Sẽ khôi phục #{jobs.size} mặt trong #{st[:groups]} nhóm về vật liệu trong bản gốc.\n" \
+      txt = info + "Sẽ khôi phục #{jobs.size} mặt trong #{st[:groups]} nhóm về vật liệu trong bản gốc.\n" \
             "#{st[:nomatch]} mặt đang dùng \"#{wrong}\" nhưng nhóm đã đổi hình so với bản gốc nên GIỮ NGUYÊN.\n"
       txt += "Thiếu #{miss.size} vật liệu trong mô hình (các mặt đó sẽ để mặc định): #{miss.first(6).join(', ')}\n" unless miss.empty?
       txt += "\nTool tự lưu bản dự phòng rồi mới làm. Tiếp tục?"
       if jobs.empty?
-        UI.messagebox('Không có mặt nào để khôi phục.')
+        UI.messagebox(info + "Không có mặt nào để khôi phục.\n" \
+                      "#{st[:nomatch]} mặt đang dùng \"#{wrong}\" không có nhóm cùng hình dạng trong báo cáo gốc.\n" \
+                      "Nếu số mặt trên là 0: tên vật liệu nhầm không đúng, hoặc mô hình này đã được sửa vật liệu.\n" \
+                      "Hãy gửi mình ảnh hộp thoại này.")
         return
       end
       return unless UI.messagebox(txt, MB_YESNO) == IDYES

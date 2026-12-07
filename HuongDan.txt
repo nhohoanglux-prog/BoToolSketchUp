@@ -57,3 +57,4 @@ Xoá tool khỏi bảng: bấm "Sửa", bấm "Xoá"; vào Thùng rác (giữ 30
 Mọi bảng của Bộ Tool có nút "↩ Hoàn tác" ở góc trên phải (dùng khi Ctrl+Z không ăn); bảng đang mở phải đóng và mở lại sau khi cập nhật.
 Báo cáo vật liệu (chỉ đọc): mở file đã lưu, bấm tool, gõ nhãn goc hoặc loi; file .txt báo cáo nằm cạnh file .skp.
 Khôi phục vật liệu từ báo cáo: mở file cần sửa (đã lưu), bấm tool, chọn file …_BaoCao_goc.json của bản gốc; tool tự lưu bản dự phòng trước khi làm.
+Khôi phục vật liệu v1.1.0: khi chọn file báo cáo phải chọn file của BẢN GỐC (ngày 2026.12.01, tên có chữ g_c), không chọn file bản lỗi.
