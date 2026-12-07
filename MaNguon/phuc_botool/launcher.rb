@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.6.0
+# @version: 1.7.0
 # @date: 2026-12-07
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -17,6 +17,7 @@ module PhucBoTool
   PREF = 'PhucBoTool'.freeze unless defined?(PREF)
   @dlg = nil unless defined?(@dlg)
   @bar = nil unless defined?(@bar)
+  @auto_done = false unless defined?(@auto_done)
   @reqs = [] unless defined?(@reqs)
   @loaded = {} unless defined?(@loaded)
   @pending = nil unless defined?(@pending)
@@ -155,6 +156,23 @@ module PhucBoTool
     Sketchup.write_default(PREF, 'autohide', on ? true : false)
   end
 
+  def self.autoupdate?
+    Sketchup.read_default(PREF, 'autoupdate', true) != false
+  end
+
+  def self.set_autoupdate(on)
+    Sketchup.write_default(PREF, 'autoupdate', on ? true : false)
+  end
+
+  # mở SketchUp là tự kiểm tra, có bản mới thì tải và nạp luôn (mỗi lần mở SketchUp chỉ thử 1 lần; lỗi mạng thì im lặng)
+  def self.auto_update
+    return if @auto_done || !autoupdate?
+    @auto_done = true
+    check_update(true) { do_update(true) }
+  rescue StandardError => e
+    puts "Bộ Tool: tự cập nhật lỗi: #{e.message}"
+  end
+
   # chạy tool từ bảng xong thì đóng bảng cho đỡ chật (bật/tắt bằng ô trong bảng); thanh tool nhỏ không bị đóng
   def self.close_panel_after_run
     return unless autohide?
@@ -231,7 +249,7 @@ module PhucBoTool
     items
   end
 
-  def self.check_update(quiet)
+  def self.check_update(quiet, &after)
     js('setChecking(true)')
     latest_base do |base|
       http_get(base + 'capnhat.json') do |body|
@@ -251,6 +269,7 @@ module PhucBoTool
             info['items'] = items
             @pending = info
             js("showUpdate(#{items.to_json})")
+            after.call if after
           end
         end
       end
@@ -258,7 +277,7 @@ module PhucBoTool
   end
 
   # tải hết rồi mới ghi đè, xong nạp lại ngay
-  def self.do_update
+  def self.do_update(auto = false)
     info = @pending
     return check_update(false) unless info
     files = wanted_files(info['files'] || [])
@@ -294,8 +313,15 @@ module PhucBoTool
         @loaded = {} # lần bấm tool sau sẽ nạp code mới
         begin; load File.join(ROOT, 'launcher.rb'); rescue StandardError, ScriptError => e; puts e.message; end
         @dlg.set_file(File.join(ROOT, 'launcher.html')) if @dlg && @dlg.visible?
-        UI.messagebox("Đã cập nhật Bộ Tool SketchUp (#{info['items'].map { |i| "#{i['name']} v#{i['version']}" }.join(', ')}).\n" \
-                      'Tool đang mở thì đóng hộp thoại tool rồi bấm lại. Nếu thấy lạ, tắt mở lại SketchUp.')
+        names = info['items'].map { |i| "#{i['name']} v#{i['version']}" }.join(', ')
+        if auto
+          # tự cập nhật: không bật hộp thoại chặn, chỉ ghi thanh trạng thái + dòng báo khi mở bảng
+          Sketchup.status_text = "Bộ Tool SketchUp đã tự cập nhật: #{names}"
+          Sketchup.write_default(PREF, 'autonote', "Đã tự cập nhật: #{names}")
+        else
+          UI.messagebox("Đã cập nhật Bộ Tool SketchUp (#{names}).\n" \
+                        'Tool đang mở thì đóng hộp thoại tool rồi bấm lại. Nếu thấy lạ, tắt mở lại SketchUp.')
+        end
       end
     end
   end
@@ -330,7 +356,7 @@ module PhucBoTool
         date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']), hidden: hidden.include?(t['id']),
         pinned: pin_ids.include?(t['id']) }
     end
-    js("setList(#{{ version: version, date: date, tools: list, autohide: autohide? }.to_json})")
+    js("setList(#{{ version: version, date: date, tools: list, autohide: autohide?, autoupdate: autoupdate? }.to_json})")
   end
 
   def self.show
@@ -344,8 +370,14 @@ module PhucBoTool
     @dlg.set_file(File.join(ROOT, 'launcher.html'))
     @dlg.add_action_callback('ready') do |_c, _a|
       send_list
+      note = Sketchup.read_default(PREF, 'autonote', '').to_s
+      unless note.empty?
+        js("showMsg(#{note.to_json}, false)")
+        Sketchup.write_default(PREF, 'autonote', '')
+      end
       check_update(true)
     end
+    @dlg.add_action_callback('autoupd') { |_c, a| set_autoupdate(a.to_s == '1') }
     @dlg.add_action_callback('run') { |_c, id| run(id.to_s, true) }
     @dlg.add_action_callback('pin') { |_c, a| i, on = a.to_s.split('|'); set_pin(i, on == '1') }
     @dlg.add_action_callback('autohide') { |_c, a| set_autohide(a.to_s == '1') }
@@ -389,5 +421,6 @@ module PhucBoTool
     file_loaded('phuc_botool/launcher')
   end
   UI.start_timer(2, false) { autostart }
+  UI.start_timer(5, false) { auto_update }
   UI.start_timer(2.5, false) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
 end

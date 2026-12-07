@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- Bộ Tool SketchUp v1.7.0: tự cập nhật khi mở SketchUp (ô "Tự cập nhật khi mở SketchUp", mặc định bật): 5 giây sau khi mở tự kiểm tra GitHub, có bản mới thì tải và nạp luôn, không cần bấm; báo bằng thanh trạng thái và một dòng khi mở bảng. Lỗi mạng thì im lặng.
 - Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên "Thanh Tool" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô "Tự đóng bảng khi chạy tool" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm.
 - LuuGiaoDien v1.0.0: tool mới "Lưu giao diện SketchUp": lưu thanh công cụ, khay Tray, phím tắt (đăng ký Windows đã lọc bỏ phần nhạy cảm + 2 file json) thành thư mục kèm NapGiaoDien.bat để chép sang máy khác.
 - DoiTyLe v1.1.0: thêm khung "⚡ Nhanh": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước.

@@ -53,6 +53,7 @@
 </div>
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
 <div id="msg"></div>
+<div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
 <div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">▭ Thanh Tool</button></div>
 <div class="bottom">
   <span class="v" id="ver">Bộ Tool SketchUp</span>
@@ -75,6 +76,7 @@ function plain(s) { return String(s || '').toLowerCase().normalize('NFD').replac
 function setList(d) {
   DATA = d;
   $('auto').checked = d.autohide !== false;
+  $('autoupd').checked = d.autoupdate !== false;
   $('ver').textContent = 'Bộ Tool SketchUp v' + d.version + ' · ' + d.date;
   render();
 }

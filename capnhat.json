@@ -1,7 +1,7 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "date": "2026-12-07",
-  "notes": "(1) ghim tool 📌 lên \"Thanh Tool\" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô \"Tự đóng bảng khi chạy tool\" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm.",
+  "notes": "Tự cập nhật khi mở SketchUp (ô \"Tự cập nhật khi mở SketchUp\", mặc định bật): 5 giây sau khi mở tự kiểm tra GitHub, có bản mới thì tải và nạp luôn, không cần bấm; báo bằng thanh trạng thái và một dòng khi mở bảng. Lỗi mạng thì im lặng.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -184,6 +184,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "Bộ Tool SketchUp v1.7.0: tự cập nhật khi mở SketchUp (ô \"Tự cập nhật khi mở SketchUp\", mặc định bật): 5 giây sau khi mở tự kiểm tra GitHub, có bản mới thì tải và nạp luôn, không cần bấm; báo bằng thanh trạng thái và một dòng khi mở bảng. Lỗi mạng thì im lặng."
+    },
+    {
+      "date": "2026-12-07",
       "text": "Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên \"Thanh Tool\" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô \"Tự đóng bảng khi chạy tool\" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm."
     },
     {
@@ -217,10 +221,6 @@
     {
       "date": "2026-12-07",
       "text": "KhoiPhucVatLieu v1.0.0: tool mới \"Khôi phục vật liệu từ báo cáo\": chọn file …_BaoCao_goc.json của bản gốc, trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu (so hình dạng từng nhóm); tự lưu bản dự phòng, hỏi xác nhận, nhóm đã đổi hình so với bản gốc giữ nguyên."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "BaoCaoVatLieu v1.0.0: tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
     }
   ]
 }
