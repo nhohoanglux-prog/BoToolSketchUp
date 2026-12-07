@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "date": "2026-12-07",
-      "notes": "Gọn lại và thêm KHUNG ĐỠ. Hình trục đo sắp tấm + thanh biên + thanh đỡ (có tách lớp), kết quả rút còn tấm cần mua, khối lượng, số thanh, kiểm tra uốn/cắt/võng, lực mỗi móc; thông số gỗ/hệ số gom vào mục nâng cao, sơ đồ cắt chi tiết thu gọn; nút dựng cả tấm lẫn khung vào mô hình. SỬA LỖI ĐO: bỏ kích thước, chữ, đường dựng khỏi hộp bao (trước đó ra 3202×2740 thay vì 2400×1200); sửa chữ chồng '0×0' trên sơ đồ cắt và bỏ dấu chấm phân cách nghìn."
+      "notes": "Tấm gỗ trong hình trục đo thành màu vàng hơi trong suốt (cam nhạt cho mảnh cắt) để thấy thanh đỡ bên dưới."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.0.1: tấm gỗ trong hình trục đo thành màu vàng hơi trong suốt (cam nhạt cho mảnh cắt) để thấy thanh đỡ bên dưới."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.0.0: gọn lại và thêm KHUNG ĐỠ. Hình trục đo sắp tấm + thanh biên + thanh đỡ (có tách lớp), kết quả rút còn tấm cần mua, khối lượng, số thanh, kiểm tra uốn/cắt/võng, lực mỗi móc; thông số gỗ/hệ số gom vào mục nâng cao, sơ đồ cắt chi tiết thu gọn; nút dựng cả tấm lẫn khung vào mô hình. SỬA LỖI ĐO: bỏ kích thước, chữ, đường dựng khỏi hộp bao (trước đó ra 3202×2740 thay vì 2400×1200); sửa chữ chồng '0×0' trên sơ đồ cắt và bỏ dấu chấm phân cách nghìn."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "Bộ Tool SketchUp v1.7.0: tự cập nhật khi mở SketchUp (ô \"Tự cập nhật khi mở SketchUp\", mặc định bật): 5 giây sau khi mở tự kiểm tra GitHub, có bản mới thì tải và nạp luôn, không cần bấm; báo bằng thanh trạng thái và một dòng khi mở bảng. Lỗi mạng thì im lặng."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên \"Thanh Tool\" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô \"Tự đóng bảng khi chạy tool\" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm."
     }
   ]
 }

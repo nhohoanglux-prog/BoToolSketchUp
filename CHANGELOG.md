@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- TinhGoTreo v2.0.1: tấm gỗ trong hình trục đo thành màu vàng hơi trong suốt (cam nhạt cho mảnh cắt) để thấy thanh đỡ bên dưới.
 - TinhGoTreo v2.0.0: gọn lại và thêm KHUNG ĐỠ. Hình trục đo sắp tấm + thanh biên + thanh đỡ (có tách lớp), kết quả rút còn tấm cần mua, khối lượng, số thanh, kiểm tra uốn/cắt/võng, lực mỗi móc; thông số gỗ/hệ số gom vào mục nâng cao, sơ đồ cắt chi tiết thu gọn; nút dựng cả tấm lẫn khung vào mô hình. SỬA LỖI ĐO: bỏ kích thước, chữ, đường dựng khỏi hộp bao (trước đó ra 3202×2740 thay vì 2400×1200); sửa chữ chồng '0×0' trên sơ đồ cắt và bỏ dấu chấm phân cách nghìn.
 - TinhGoTreo v1.1.0: đo và dựng theo TRỤC RIÊNG của khối (group/component đang chọn), nên khối xoay nghiêng vẫn ra đúng 2400×1200… thay vì hộp bao phình ra theo trục mô hình; các tấm dựng xoay đúng hướng khối. Chọn nhiều vật vẫn đo theo trục mô hình và có báo trong tool.
 - TinhGoTreo v1.0.0: tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool.

@@ -73,7 +73,7 @@
 <h3>3. Hình sắp gỗ</h3>
 <label><span class="l">Tách lớp (nâng tấm lên để thấy khung)</span><input type="checkbox" id="expl" checked onchange="calc()"></label>
 <div id="iso"></div>
-<div class="legend note"><span style="background:#d9b77e"></span>thanh đỡ<span style="background:#cfe8c4"></span>tấm nguyên<span style="background:#ffd9a8"></span>mảnh cắt<span style="background:#fff;border-style:dashed"></span>khối đế. Hình chỉ vẽ khung và tấm mặt trên.</div>
+<div class="legend note"><span style="background:#d9b77e"></span>thanh đỡ<span style="background:#f9dc7a"></span>tấm nguyên (vàng trong)<span style="background:#ffc77a"></span>mảnh cắt<span style="background:#fff;border-style:dashed"></span>khối đế. Hình chỉ vẽ khung và tấm mặt trên.</div>
 
 <h3>4. Kết quả</h3>
 <div id="res"></div>
@@ -141,10 +141,11 @@ function rectSvg(w,h,items,fs){
 function P(x,y,z){return [(x-y)*0.866,(x+y)*0.5-z]}
 function pts(a){return a.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')}
 function boxSvg(b,c){
+ var op=b.op||1;
  var x=b.x,y=b.y,z=b.z,X=x+b.dx,Y=y+b.dy,Z=z+b.dz,o='';
- o+='<polygon points="'+pts([P(x,y,Z),P(X,y,Z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[0]+'"/>';
- o+='<polygon points="'+pts([P(X,y,z),P(X,Y,z),P(X,Y,Z),P(X,y,Z)])+'" fill="'+c[1]+'"/>';
- o+='<polygon points="'+pts([P(x,Y,z),P(X,Y,z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[2]+'"/>';
+ o+='<polygon points="'+pts([P(x,y,Z),P(X,y,Z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[0]+'" fill-opacity="'+op+'"/>';
+ o+='<polygon points="'+pts([P(X,y,z),P(X,Y,z),P(X,Y,Z),P(X,y,Z)])+'" fill="'+c[1]+'" fill-opacity="'+op+'"/>';
+ o+='<polygon points="'+pts([P(x,Y,z),P(X,Y,z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[2]+'" fill-opacity="'+op+'"/>';
  return '<g stroke="#444" stroke-width="0.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">'+o+'</g>';
 }
 // sắp xếp vẽ: hộp xa vẽ trước (khác nhau theo trục nào thì hộp nhỏ hơn theo trục đó ở xa hơn)
@@ -158,7 +159,7 @@ function isoSvg(p,fr,r){
  var bs=[],lift=$('expl').checked?Math.max(p.st*3,fr?fr.bh*1.2:150):0,top=null;
  if(fr)fr.bars.forEach(function(b){bs.push({x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,c:['#d9b77e','#b8924f','#c9a465']})});
  for(var i=0;i<r.faces.length;i++)if(r.faces[i].id==='top')top=r.faces[i];
- if(top)top.tiles.forEach(function(t){bs.push({x:t.u,y:t.v,z:p.H+lift,dx:t.w,dy:t.h,dz:p.st,c:t.full?['#d8ecd0','#b9d3ae','#c8e0bd']:['#ffe6c4','#e0c49a','#ecd3ae']})});
+ if(top)top.tiles.forEach(function(t){bs.push({x:t.u,y:t.v,z:p.H+lift,dx:t.w,dy:t.h,dz:p.st,op:0.42,c:t.full?['#f5c518','#d9a900','#e6b800']:['#ff9f1c','#e08500','#f09000']})});
  if(!bs.length)return '<div class="note">Chưa có khung hoặc mặt trên để vẽ.</div>';
  var all=[],ox=[[0,0,0],[p.L,0,0],[p.L,p.W,0],[0,p.W,0],[0,0,p.H],[p.L,0,p.H],[p.L,p.W,p.H],[0,p.W,p.H]];
  ox.forEach(function(q){all.push(P(q[0],q[1],q[2]))});
