@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: dàn tấm gỗ lên các mặt (số tấm, hao hụt, sơ đồ cắt, khối lượng) và kiểm tra dầm khung treo vật nặng. Có ô nhập khổ tấm.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -28,14 +28,37 @@ module PhucBoTool
       js("note(#{e.message.to_json})")
     end
 
-    # đo vùng chọn theo trục mô hình; nhớ góc nhỏ nhất (inch) để dựng tấm đúng chỗ
+    # đo theo TRỤC RIÊNG của khối (group/component đang chọn), kể cả khi khối bị xoay nghiêng.
+    # Chọn nhiều vật hoặc hình rời thì đo theo trục X, Y, Z của mô hình (hộp bao).
+    # @box = góc nhỏ nhất trong toạ độ riêng của khối (inch, đã nhân tỷ lệ) + khung (xoay + vị trí) để dựng tấm đúng hướng.
     def self.measure
       list = Sketchup.active_model.selection.to_a.select { |e| e.respond_to?(:bounds) }
       raise 'Chưa chọn vật. Chọn group hoặc component (hình rời thì Make Group trước).' if list.empty?
-      b = Geom::BoundingBox.new
-      list.each { |e| b.add(e.bounds) }
-      @box = { ox: b.min.x.to_f, oy: b.min.y.to_f, oz: b.min.z.to_f }
-      { x: (b.width.to_f * 25.4).round(2), y: (b.height.to_f * 25.4).round(2), z: (b.depth.to_f * 25.4).round(2) }
+      inst = list.size == 1 ? list.first : nil
+      inst = nil unless inst.respond_to?(:definition) && inst.respond_to?(:transformation)
+      rot = 0.0
+      if inst
+        t = inst.transformation
+        sx = t.xscale
+        sy = t.yscale
+        sz = t.zscale
+        lb = inst.definition.bounds
+        frame = Geom::Transformation.axes(t.origin, t.xaxis.normalize, t.yaxis.normalize, t.zaxis.normalize)
+        @box = { ox: lb.min.x.to_f * sx, oy: lb.min.y.to_f * sy, oz: lb.min.z.to_f * sz, frame: frame }
+        dx = lb.width.to_f * sx
+        dy = lb.height.to_f * sy
+        dz = lb.depth.to_f * sz
+        rot = Math.atan2(t.xaxis.y, t.xaxis.x) * 180.0 / Math::PI
+      else
+        b = Geom::BoundingBox.new
+        list.each { |e| b.add(e.bounds) }
+        @box = { ox: b.min.x.to_f, oy: b.min.y.to_f, oz: b.min.z.to_f, frame: nil }
+        dx = b.width.to_f
+        dy = b.height.to_f
+        dz = b.depth.to_f
+      end
+      { x: (dx * 25.4).round(2), y: (dy * 25.4).round(2), z: (dz * 25.4).round(2),
+        own: !inst.nil?, rot: rot.round(1) }
     end
 
     # điểm trong không gian mô hình (inch) của toạ độ (u, v) trên mỗi mặt; out = hướng ra ngoài
@@ -73,6 +96,7 @@ module PhucBoTool
       Sketchup.status_text = "Đang dựng #{total} tấm gỗ…"
       wrap = model.active_entities.add_group
       wrap.name = 'Ốp gỗ (tool Tính gỗ)'
+      frame = @box[:frame]
       count = 0
       p['faces'].each do |f|
         mp, out = mapper(f['id'], o, d)
@@ -90,6 +114,7 @@ module PhucBoTool
           count += 1
         end
       end
+      wrap.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''

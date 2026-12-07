@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-07",
-      "notes": "Tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool."
+      "notes": "Đo và dựng theo TRỤC RIÊNG của khối (group/component đang chọn), nên khối xoay nghiêng vẫn ra đúng 2400×1200… thay vì hộp bao phình ra theo trục mô hình; các tấm dựng xoay đúng hướng khối. Chọn nhiều vật vẫn đo theo trục mô hình và có báo trong tool."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v1.1.0: đo và dựng theo TRỤC RIÊNG của khối (group/component đang chọn), nên khối xoay nghiêng vẫn ra đúng 2400×1200… thay vì hộp bao phình ra theo trục mô hình; các tấm dựng xoay đúng hướng khối. Chọn nhiều vật vẫn đo theo trục mô hình và có báo trong tool."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v1.0.0: tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "LuuGiaoDien v1.0.0: tool mới \"Lưu giao diện SketchUp\": lưu thanh công cụ, khay Tray, phím tắt (đăng ký Windows đã lọc bỏ phần nhạy cảm + 2 file json) thành thư mục kèm NapGiaoDien.bat để chép sang máy khác."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "DoiTyLe v1.1.0: thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
     }
   ]
 }

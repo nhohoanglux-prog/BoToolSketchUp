@@ -124,7 +124,7 @@ function pickSheet(){var s=SHEETS[+$('preset').value];if(s.sl){$('sl').value=s.s
 function custom(){$('preset').value=SHEETS.length-1}
 function pickMat(){var m=MATS[+$('mat').value];if(m.rho)$('rho').value=m.rho;calc()}
 function pickWood(){var w=WOODS[+$('wood').value];if(w.fmk){$('fmk').value=w.fmk;$('fvk').value=w.fvk;$('E').value=w.E;$('rhoK').value=w.rho}calc()}
-function measured(b){raw=b;setDims();calc()}
+function measured(b){raw=b;setDims();calc();note(b.own?('Đã đo theo trục riêng của khối'+(Math.abs(b.rot)>0.05?(', khối đang xoay '+b.rot+'°'):'')+'.'):'Chọn nhiều vật nên đo theo trục X, Y, Z của mô hình (hộp bao). Muốn đo đúng hướng nghiêng: gộp thành MỘT group rồi đo lại.')}
 function setDims(){if(!raw)return;var n=num('N')||1;$('L').value=Math.round(raw.x*n);$('W').value=Math.round(raw.y*n);$('H').value=Math.round(raw.z*n);$('bL').value=Math.round(raw.x*n)}
 function onN(){setDims();calc()}
 function note(t){$('msg').textContent=t||''}
