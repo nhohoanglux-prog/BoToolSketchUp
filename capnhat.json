@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.17.0",
+      "version": "2.18.0",
       "date": "2026-12-07",
-      "notes": "Người dùng hỏi 'cả đống thanh cần dùng mà chỉ liệt kê mặt trên cùng, các thanh khác cắt từ đâu' (ảnh sơ đồ cắt chỉ có mặt trên, 1 tấm). LỖI: sơ đồ cắt và số tấm chỉ tính tấm ốp, thanh khung ghép không được xếp. Sửa: thanh khung ghép bị tách thành dải (số lớp × số thanh, dài = chiều dài thanh, rộng = cao thanh) rồi xếp CHUNG với tấm ốp (Tinh.plan nhận p.extra; màu vàng 'khung'); số tấm, hao hụt và tiền tấm (mục A) đã gồm dải khung, các dòng thanh khung ở mục B ghi 'đã tính trong tiền tấm' (trước đó tính theo diện tích dải, nay bỏ để khỏi tính 2 lần); khung gỗ nguyên thì hiện bảng chiều dài cưa. Khối lượng tấm ốp không còn cộng dải khung (khung tính riêng). Cách xếp theo hàng đơn giản (giả định). Thử node+jsdom (ví dụ 2400×1200×100: 3 tấm thay vì 1), CHƯA chạy trên SketchUp thật."
+      "notes": "Người dùng: 'từ mô hình đó vẽ dàn ra từng cấu kiện phẳng ra trên SU thẳng hàng luôn'. Nút 'Dàn phẳng từng cấu kiện' (build_flat trong main.rb, dùng chung dữ liệu với nút Dựng): mỗi tấm, mỗi thanh (dải ghép từng lớp), lớp chèn nằm phẳng trên mặt đất, xếp một hàng thẳng đặt phía trước khối đế (theo hướng khối), cách nhau và chừa chỗ cho nhãn, có số đo dài + rộng (Dimension) và nhãn chữ 3D (số thứ tự, tên, dài x rộng x dày); đổ vật liệu như bản dựng. Thanh: dài = cạnh dài, rộng = chiều cao thanh, dày = cạnh nhỏ (khớp dải cắt trong sơ đồ cắt). Thử Ruby mock (5 chi tiết, kích thước đúng), CHƯA chạy trên SketchUp thật (add_3d_text, Dimension chưa kiểm)."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.18.0: người dùng: 'từ mô hình đó vẽ dàn ra từng cấu kiện phẳng ra trên SU thẳng hàng luôn'. Nút 'Dàn phẳng từng cấu kiện' (build_flat trong main.rb, dùng chung dữ liệu với nút Dựng): mỗi tấm, mỗi thanh (dải ghép từng lớp), lớp chèn nằm phẳng trên mặt đất, xếp một hàng thẳng đặt phía trước khối đế (theo hướng khối), cách nhau và chừa chỗ cho nhãn, có số đo dài + rộng (Dimension) và nhãn chữ 3D (số thứ tự, tên, dài x rộng x dày); đổ vật liệu như bản dựng. Thanh: dài = cạnh dài, rộng = chiều cao thanh, dày = cạnh nhỏ (khớp dải cắt trong sơ đồ cắt). Thử Ruby mock (5 chi tiết, kích thước đúng), CHƯA chạy trên SketchUp thật (add_3d_text, Dimension chưa kiểm)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.17.0: người dùng hỏi 'cả đống thanh cần dùng mà chỉ liệt kê mặt trên cùng, các thanh khác cắt từ đâu' (ảnh sơ đồ cắt chỉ có mặt trên, 1 tấm). LỖI: sơ đồ cắt và số tấm chỉ tính tấm ốp, thanh khung ghép không được xếp. Sửa: thanh khung ghép bị tách thành dải (số lớp × số thanh, dài = chiều dài thanh, rộng = cao thanh) rồi xếp CHUNG với tấm ốp (Tinh.plan nhận p.extra; màu vàng 'khung'); số tấm, hao hụt và tiền tấm (mục A) đã gồm dải khung, các dòng thanh khung ở mục B ghi 'đã tính trong tiền tấm' (trước đó tính theo diện tích dải, nay bỏ để khỏi tính 2 lần); khung gỗ nguyên thì hiện bảng chiều dài cưa. Khối lượng tấm ốp không còn cộng dải khung (khung tính riêng). Cách xếp theo hàng đơn giản (giả định). Thử node+jsdom (ví dụ 2400×1200×100: 3 tấm thay vì 1), CHƯA chạy trên SketchUp thật."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.12.0: (1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.11.0: danh sách 'Loại tấm' và 'Gỗ làm khung' có đủ các loại gỗ và ván trong trang Tra gỗ (MDF, HDF, ván ép, MFC, OSB, cao su, thông, sồi, tần bì, óc chó, teak, merbau, poplar, balsa, basswood, thông ngâm tẩm): chọn là điền khối lượng riêng của loại đó và dựng vật liệu theo màu loại đó. Loại chưa có khối lượng riêng (gỗ ghép thanh, gỗ nhựa) để tự nhập. Gỗ khung ngoài C24/C16: lấy độ bền theo C16 (thận trọng), vì chưa có cấp riêng."
     }
   ]
 }

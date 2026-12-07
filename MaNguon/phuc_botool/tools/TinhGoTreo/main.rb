@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.17.0
+# @version: 2.18.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -327,6 +327,97 @@ module PhucBoTool
       js("note(#{e.message.to_json})")
     end
 
+    # Dàn phẳng: mỗi chi tiết (tấm, thanh, lớp chèn) nằm phẳng trên mặt đất, xếp thẳng một hàng, kèm tên + kích thước
+    def self.build_flat(p)
+      raise 'Bấm "Đo vật đang chọn" trước, để biết đặt hàng chi tiết ở đâu.' unless @box
+      n = p['N'].to_f
+      n = 1.0 if n <= 0
+      k = 1.0 / 25.4 / n
+      d = [p['L'].to_f * k, p['W'].to_f * k, p['H'].to_f * k]
+      sh = p['shift'] || [0, 0, 0]
+      o = [@box[:ox] + sh[0].to_f * k, @box[:oy] + sh[1].to_f * k, @box[:oz] + sh[2].to_f * k]
+      thick = p['st'].to_f * k
+      raise 'Nhập độ dày tấm lớn hơn 0.' unless thick > 0
+      items = [] # {name, l, w, t, mat} đơn vị mm cỡ thật
+      p['faces'].each do |f|
+        f['tiles'].each_with_index do |t, i|
+          items << { name: format('%s - tấm %02d', f['name'], i + 1), l: t['w'].to_f, w: t['h'].to_f, t: p['st'].to_f, mat: :tam }
+        end
+      end
+      (p['bars'] || []).each_with_index do |b, i|
+        dx = b['dx'].to_f
+        dy = b['dy'].to_f
+        items << { name: format('%s %02d%s', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, b['ln'] ? " lớp #{b['ln']}" : ''),
+                   l: [dx, dy].max, w: b['dz'].to_f, t: [dx, dy].min, mat: :khung }
+      end
+      if p['topIn']
+        (p['layers'] || []).each do |ly|
+          next unless ly['t'].to_f > 0
+          items << { name: ly['name'].to_s, l: p['L'].to_f, w: p['W'].to_f, t: ly['t'].to_f, mat: :lop }
+        end
+      end
+      raise 'Chưa có chi tiết nào để dàn.' if items.empty?
+      raise "Có #{items.size} chi tiết, quá nhiều (tối đa #{MAX_TILES})." if items.size > MAX_TILES
+      model = Sketchup.active_model
+      model.start_operation('Dàn phẳng các cấu kiện', true)
+      @op_open = true
+      Sketchup.status_text = "Đang dàn #{items.size} chi tiết…"
+      mats = model.materials
+      m_tam = mats['Gỗ tấm (tool Tính gỗ)'] || mats.add('Gỗ tấm (tool Tính gỗ)')
+      m_tam.color = hex_color(p['ct'], [222, 184, 135]) if m_tam.texture.nil?
+      m_kh = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
+      m_kh.color = hex_color(p['ck'], [184, 146, 79]) if m_kh.texture.nil?
+      m_lop = mats['Lớp chèn (tool Tính gỗ)'] || mats.add('Lớp chèn (tool Tính gỗ)')
+      m_lop.color = Sketchup::Color.new(235, 235, 228) if m_lop.texture.nil?
+      row = model.active_entities.add_group
+      row.name = 'Dàn phẳng cấu kiện (tool Tính gỗ)'
+      gapx = 80.0 * k
+      txth = 28.0 * k
+      x = 0.0
+      pt = ->(a, b, c) { Geom::Point3d.new(a, b, c) }
+      items.each_with_index do |it, i|
+        l = it[:l] * k
+        w = it[:w] * k
+        t = it[:t] * k
+        g = row.entities.add_group
+        g.name = format('%02d. %s (%d x %d x %s mm)', i + 1, it[:name], it[:l].round, it[:w].round, it[:t].round(1))
+        add_box(g.entities, [x, 0, 0], [x + l, w, t])
+        g.material = it[:mat] == :khung ? m_kh : (it[:mat] == :lop ? m_lop : m_tam)
+        # số đo ngay trên hình (dài, rộng)
+        begin
+          row.entities.add_dimension_linear(pt.call(x, w, t), pt.call(x + l, w, t), Geom::Vector3d.new(0, txth * 1.6, 0))
+          row.entities.add_dimension_linear(pt.call(x, 0, t), pt.call(x, w, t), Geom::Vector3d.new(-txth * 1.6, 0, 0))
+        rescue StandardError
+          nil
+        end
+        # nhãn dưới chi tiết
+        begin
+          tg = row.entities.add_group
+          tg.name = "Nhãn #{i + 1}"
+          tg.entities.add_3d_text(format('%02d  %s', i + 1, it[:name]), 0, 'Arial', false, false, txth, 0.0, 0.0, true, 0.0)
+          tg.transform!(Geom::Transformation.translation([x, -txth * 3.4, 0]))
+          tg2 = row.entities.add_group
+          tg2.name = "Nhãn kích thước #{i + 1}"
+          tg2.entities.add_3d_text(format('%d x %d x %s mm', it[:l].round, it[:w].round, it[:t].round(1)), 0, 'Arial', false, false, txth, 0.0, 0.0, true, 0.0)
+          tg2.transform!(Geom::Transformation.translation([x, -txth * 5.2, 0]))
+        rescue StandardError
+          nil
+        end
+        x += [l, 600.0 * k].max + gapx # chừa chỗ cho nhãn khi chi tiết hẹp
+      end
+      outer_w = p['outerW'].to_f > 0 ? p['outerW'].to_f * k : d[1]
+      row.transform!(Geom::Transformation.translation([o[0], o[1] - outer_w - 1200.0 * k, o[2]]))
+      row.transform!(@box[:frame]) if @box[:frame]
+      model.commit_operation
+      @op_open = false
+      Sketchup.status_text = ''
+      js("note(#{"Đã dàn phẳng #{items.size} chi tiết thành một hàng, đặt phía trước khối đế, mỗi chi tiết có tên và số đo (dài, rộng). Bấm Hoàn tác để bỏ.".to_json})")
+    rescue StandardError => e
+      abort_if_open(Sketchup.active_model)
+      Sketchup.status_text = ''
+      js("note(#{e.message.to_json})")
+    end
+
 
     # ---- Xuất báo giá: .xlsx (tự ghi zip kiểu stored, không cần gem) và trang HTML để in thành PDF ----
     def self.zip_store(files)
@@ -469,6 +560,7 @@ module PhucBoTool
       @dlg.set_file(File.join(DIR, 'dialog.html'))
       @dlg.add_action_callback('measure') { |_c, _a| guard { js("measured(#{measure.to_json})") } }
       @dlg.add_action_callback('build') { |_c, json| guard { build(JSON.parse(json)) } }
+      @dlg.add_action_callback('buildFlat') { |_c, json| guard { build_flat(JSON.parse(json)) } }
       @dlg.add_action_callback('save') { |_c, json| save(json) }
       @dlg.add_action_callback('openDrawing') { |_c, html| guard { open_drawing(html) } }
       @dlg.add_action_callback('exportQuote') { |_c, json| guard { export_quote(JSON.parse(json)) } }
