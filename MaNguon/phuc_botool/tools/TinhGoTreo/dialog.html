@@ -131,8 +131,8 @@ var SHEETS=[
  {n:'Ván 1220 × 2440 × 9',sl:2440,sw:1220,st:9},
  {n:'Ván 1830 × 2440 × 18',sl:2440,sw:1830,st:18},
  {n:'Tự nhập',sl:0,sw:0,st:0}];
-var MATS=[{n:'MDF (680–840, lấy 750)',rho:750},{n:'Ván ép (ước lượng 600)',rho:600},{n:'Tự nhập',rho:0}];
-var WOODS=[{n:'Gỗ cấp C24 (EN 338)',fmk:24,fvk:4,E:11000,rho:420},{n:'Gỗ cấp C16 (EN 338, thận trọng hơn)',fmk:16,fvk:3.2,E:8000,rho:370},{n:'Tự nhập',fmk:0,fvk:0,E:0,rho:0}];
+var MATS=[{n:'MDF (680–840, lấy 750)',rho:750,c:'#B58F63'},{n:'Ván ép (ước lượng 600)',rho:600,c:'#DDBB86'},{n:'Ván HDF (850)',rho:850,c:'#8A5E3A'},{n:'Ván dăm phủ melamine (MFC, Okal) (680)',rho:680,c:'#F2F2EE'},{n:'Ván OSB (670)',rho:670,c:'#C99A5B'},{n:'Cao su (ghép thanh) (595)',rho:595,c:'#D9B98A'},{n:'Gỗ thông (radiata) (515)',rho:515,c:'#E3C28D'},{n:'Sồi trắng (755)',rho:755,c:'#CDAA78'},{n:'Tần bì (675)',rho:675,c:'#E4CFA3'},{n:'Óc chó (walnut) (610)',rho:610,c:'#6B4A35'},{n:'Teak (giá tỵ) (655)',rho:655,c:'#B07A3C'},{n:'Merbau (815)',rho:815,c:'#8A4B2A'},{n:'Poplar (455)',rho:455,c:'#DCD0A8'},{n:'Balsa (150)',rho:150,c:'#F0E1C4'},{n:'Basswood (415)',rho:415,c:'#EFDDB8'},{n:'Thông ngâm tẩm (ngoài trời) (515)',rho:515,c:'#9DAA7E'},{n:'Gỗ ghép thanh (thông, keo, sồi) (chưa có khối lượng riêng, tự nhập)',rho:0,c:'#D9B27C'},{n:'Gỗ nhựa ngoài trời (WPC) (chưa có khối lượng riêng, tự nhập)',rho:0,c:'#8B6B4F'},{n:'Tự nhập',rho:0,c:''}];
+var WOODS=[{n:'Gỗ cấp C24 (EN 338)',fmk:24,fvk:4,E:11000,rho:420,c:'#C9A56B'},{n:'Gỗ cấp C16 (EN 338, thận trọng hơn)',fmk:16,fvk:3.2,E:8000,rho:370,c:'#C9A56B'},{n:'Gỗ thông (radiata) (515; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:515,c:'#E3C28D'},{n:'Thông ngâm tẩm (ngoài trời) (515; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:515,c:'#9DAA7E'},{n:'Cao su (ghép thanh) (595; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:595,c:'#D9B98A'},{n:'Sồi trắng (755; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:755,c:'#CDAA78'},{n:'Tần bì (675; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:675,c:'#E4CFA3'},{n:'Óc chó (walnut) (610; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:610,c:'#6B4A35'},{n:'Teak (giá tỵ) (655; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:655,c:'#B07A3C'},{n:'Merbau (815; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:815,c:'#8A4B2A'},{n:'Poplar (455; độ bền lấy theo C16, thận trọng, chưa có cấp riêng)',fmk:16,fvk:3.2,E:8000,rho:455,c:'#DCD0A8'},{n:'Tự nhập',fmk:0,fvk:0,E:0,rho:0,c:''}];
 var FCOL={top:'#d8ecd0',front:'#cfe3f7',back:'#e3d6f3',left:'#f7e5c9',right:'#f3d3d3',bottom:'#dddddd'};
 var raw=null,last=null,lastFr=null;
 function $(i){return document.getElementById(i)}
@@ -389,7 +389,7 @@ function build(){
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
  if(wantBars)bars=lastFr.bars;
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:layers(),dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list:[],vd:num('vd')||4}));
+ sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:layers(),dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list:[],vd:num('vd')||4,ct:MATS[+$('mat').value].c||'',ck:WOODS[+$('wood').value].c||''}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>

@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.10.0",
+      "version": "2.11.0",
       "date": "2026-12-07",
-      "notes": "THÊM 4 HÌNH KIỂU GÓC GIAO ngay trong tool (bấm hình để chọn): A tấm trên trùm lên vách; B tấm lọt, vách ngang (theo Dài) chạy suốt; C tấm lọt, vách dọc (theo Rộng) chạy suốt; D như B và thụt mặt trên 14 mm. Kiểu C là chức năng mới: tấm trái/phải dài ra che đầu tấm trước/sau, vít cạnh đứng đổi chiều theo. Hình là vẽ minh họa, không phải ảnh chụp."
+      "notes": "Danh sách 'Loại tấm' và 'Gỗ làm khung' có đủ các loại gỗ và ván trong trang Tra gỗ (MDF, HDF, ván ép, MFC, OSB, cao su, thông, sồi, tần bì, óc chó, teak, merbau, poplar, balsa, basswood, thông ngâm tẩm): chọn là điền khối lượng riêng của loại đó và dựng vật liệu theo màu loại đó. Loại chưa có khối lượng riêng (gỗ ghép thanh, gỗ nhựa) để tự nhập. Gỗ khung ngoài C24/C16: lấy độ bền theo C16 (thận trọng), vì chưa có cấp riêng."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.11.0: danh sách 'Loại tấm' và 'Gỗ làm khung' có đủ các loại gỗ và ván trong trang Tra gỗ (MDF, HDF, ván ép, MFC, OSB, cao su, thông, sồi, tần bì, óc chó, teak, merbau, poplar, balsa, basswood, thông ngâm tẩm): chọn là điền khối lượng riêng của loại đó và dựng vật liệu theo màu loại đó. Loại chưa có khối lượng riêng (gỗ ghép thanh, gỗ nhựa) để tự nhập. Gỗ khung ngoài C24/C16: lấy độ bền theo C16 (thận trọng), vì chưa có cấp riêng."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.10.0: THÊM 4 HÌNH KIỂU GÓC GIAO ngay trong tool (bấm hình để chọn): A tấm trên trùm lên vách; B tấm lọt, vách ngang (theo Dài) chạy suốt; C tấm lọt, vách dọc (theo Rộng) chạy suốt; D như B và thụt mặt trên 14 mm. Kiểu C là chức năng mới: tấm trái/phải dài ra che đầu tấm trước/sau, vít cạnh đứng đổi chiều theo. Hình là vẽ minh họa, không phải ảnh chụp."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.4.0: nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.3.1: SỬA LỖI góc ghép sai (tấm trái/phải/trước/sau bị đẩy ngược vào trong khối, hở bậc và lệch ở góc, người dùng gửi ảnh): mỗi tấm và thanh giờ dựng bằng hộp 6 mặt, mặt trước hướng ra ngoài, không còn dùng pushpull. Toạ độ các tấm kiểm lại: khớp phẳng ở mọi góc (top/front/back/left/right, dày 18)."
     }
   ]
 }
