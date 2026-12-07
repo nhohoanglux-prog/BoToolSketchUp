@@ -2,8 +2,8 @@
 # @name: Mặt bằng xiên
 # @group: Diễn họa
 # @desc: Biến mô hình thành ảnh mặt bằng xiên kiểu axonometric: cắt ngang, phần cắt tô màu, nền đen hoặc vẽ tay, xuất PNG.
-# @version: 1.7.0
-# @date: 2026-12-05
+# @version: 1.7.1
+# @date: 2026-12-07
 # @icon: layers
 # @module: PhucBoTool::MatBangXien
 #
@@ -439,7 +439,9 @@ module PhucBoTool
       }]
       run_steps(fmt == 'pdf' ? 'Xuất PDF' : 'Xuất PNG', steps) do
         size = fmt == 'pdf' ? 'PDF vector' : "#{w} x #{h} px"
-        UI.start_timer(0.2, false) do
+        tid = nil
+        tid = UI.start_timer(0.2, false) do
+          UI.stop_timer(tid)
           r = UI.messagebox("Đã xuất #{files.size} file (#{size}):\n#{files.join("\n")}\n\nMở thư mục chứa file?", MB_YESNO)
           UI.openURL('file:///' + File.dirname(files[0]).tr('\\', '/')) if r == IDYES
         end

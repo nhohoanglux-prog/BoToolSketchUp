@@ -2,7 +2,7 @@
 # @name: Xuất khối chọn ra DAE
 # @group: Xuất file
 # @desc: Chọn khối rồi bấm: xuất riêng phần đang chọn ra file .dae, không cần chép sang file mới.
-# @version: 1.1.0
+# @version: 1.1.1
 # @date: 2026-12-07
 # @icon: file-output
 # @module: PhucBoTool::XuatDAE
@@ -27,7 +27,18 @@ module PhucBoTool
       path += '.dae' unless path.downcase.end_with?('.dae')
       textures = UI.messagebox("Kèm ảnh vật liệu?\nCó: tạo thêm thư mục ảnh cạnh file .dae.\nKhông: chỉ một file .dae, dễ gửi.", MB_YESNO) == IDYES
       Sketchup.status_text = 'Đang xuất DAE, khối nặng có thể mất vài chục giây…'
-      UI.start_timer(0.1, false) { export(model, path, textures) }
+      return if @busy
+      @busy = true
+      tid = nil
+      # SketchUp có thể gọi lại hàm hẹn giờ khi bên trong có hộp thoại: dừng hẹn giờ ngay + khoá chạy lại
+      tid = UI.start_timer(0.1, false) do
+        UI.stop_timer(tid)
+        begin
+          export(model, path, textures)
+        ensure
+          @busy = false
+        end
+      end
     end
 
     # thử lần lượt: đủ tuỳ chọn -> chỉ giữ vùng chọn -> xuất ra thư mục tạm tên không dấu rồi chép về
