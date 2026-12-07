@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.8.0",
+      "version": "2.9.0",
       "date": "2026-12-07",
-      "notes": "(1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
+      "notes": "SỬA LỖI v2.8.0 (bảng 'số đo để đối chiếu' bị mất khi làm gọn, dialog không tính ra kết quả). (1) Số Dài/Rộng/Cao nhập là kích thước NGOÀI của hộp gỗ (đã gồm độ dày tấm; chọn được 'khối bên trong' như cũ): nhập 2400×1200×100 ra đúng 2400×1200×100, không còn 2436/118. (2) Ô 'Thụt mặt trên xuống' nổi bật (viền cam) + ô 'Lớp chèn: foamex, thạch cao' (dày mm): báo vừa khít/còn trống/vượt so với hố thụt, bỏ trống ô thụt thì lấy bằng tổng lớp; dựng thêm group 'Lớp chèn' (từng lớp một khối). (3) Kiểm tra VÍT theo mô hình Johansen kiểu EN 1995-1-1 (nhổ hoặc cắt, chọn nhóm vít): % sử dụng, số vít tối thiểu, SỐ AN TOÀN thực và số cần đạt = hệ số tải × γM / kmod, kèm cơ sở và giả định. (4) Vít vẽ có ĐẦU tròn nhô ra mặt tấm nên nhìn thấy."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.9.0: SỬA LỖI v2.8.0 (bảng 'số đo để đối chiếu' bị mất khi làm gọn, dialog không tính ra kết quả). (1) Số Dài/Rộng/Cao nhập là kích thước NGOÀI của hộp gỗ (đã gồm độ dày tấm; chọn được 'khối bên trong' như cũ): nhập 2400×1200×100 ra đúng 2400×1200×100, không còn 2436/118. (2) Ô 'Thụt mặt trên xuống' nổi bật (viền cam) + ô 'Lớp chèn: foamex, thạch cao' (dày mm): báo vừa khít/còn trống/vượt so với hố thụt, bỏ trống ô thụt thì lấy bằng tổng lớp; dựng thêm group 'Lớp chèn' (từng lớp một khối). (3) Kiểm tra VÍT theo mô hình Johansen kiểu EN 1995-1-1 (nhổ hoặc cắt, chọn nhóm vít): % sử dụng, số vít tối thiểu, SỐ AN TOÀN thực và số cần đạt = hệ số tải × γM / kmod, kèm cơ sở và giả định. (4) Vít vẽ có ĐẦU tròn nhô ra mặt tấm nên nhìn thấy."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.8.0: (1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.2.0: chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.1.0: tính độ dày từng tấm khi ghép thực tế: mỗi tấm nhô ra ngoài khối đúng bằng độ dày, mặt trên/đáy và trước/sau phủ qua mép tấm kế bên, tấm trái/phải nằm giữa (hết hở góc); số tấm, diện tích, khối lượng, hình trục đo và phần dựng vào mô hình đều theo kích thước đã cộng dày; có dòng 'Kích thước ngoài sau khi ốp'."
     }
   ]
 }

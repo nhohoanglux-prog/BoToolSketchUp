@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.8.0
+# @version: 2.9.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -106,22 +106,33 @@ module PhucBoTool
       end
     end
 
-    # Vít đơn giản: thân trụ 8 cạnh, bắt đầu ở mặt ngoài tấm (s), đi vào theo hướng a (vector đơn vị trục)
+    # Vít: ĐẦU tròn nhô khỏi mặt tấm (nhìn thấy) + thân trụ 8 cạnh đi vào theo hướng a (vector đơn vị trục)
+    # s = điểm ở mặt ngoài tấm; len = chiều dài phần thân (mm đã đổi sang inch); r = bán kính thân
     def self.add_screw(ents, s, a, len, r)
       u, v = if a[0] != 0 then [[0, 1, 0], [0, 0, 1]] elsif a[1] != 0 then [[1, 0, 0], [0, 0, 1]] else [[1, 0, 0], [0, 1, 0]] end
       n = 8
-      ring = lambda do |t|
+      hh = r * 1.3
+      rh = r * 2.0
+      ring = lambda do |t, rad|
         (0...n).map do |i|
           th = 2 * Math::PI * i / n
-          c = Math.cos(th) * r
-          sn = Math.sin(th) * r
+          c = Math.cos(th) * rad
+          sn = Math.sin(th) * rad
           Geom::Point3d.new(s[0] + a[0] * t + u[0] * c + v[0] * sn, s[1] + a[1] * t + u[1] * c + v[1] * sn, s[2] + a[2] * t + u[2] * c + v[2] * sn)
         end
       end
-      r0 = ring.call(0.0)
-      r1 = ring.call(len)
+      h1 = ring.call(-hh, rh)
+      h0 = ring.call(0.0, rh)
+      s0 = ring.call(0.0, r)
+      s1 = ring.call(len, r)
       mid = Geom::Point3d.new(s[0] + a[0] * len / 2, s[1] + a[1] * len / 2, s[2] + a[2] * len / 2)
-      faces = [r0, r1] + (0...n).map { |i| [r0[i], r0[(i + 1) % n], r1[(i + 1) % n], r1[i]] }
+      faces = [h1, s1]
+      (0...n).each do |i|
+        j = (i + 1) % n
+        faces << [h1[i], h1[j], h0[j], h0[i]]  # cạnh đầu vít
+        faces << [h0[i], h0[j], s0[j], s0[i]]  # vành dưới đầu vít
+        faces << [s0[i], s0[j], s1[j], s1[i]]  # thân
+      end
       faces.each do |pts|
         f = ents.add_face(pts)
         cen = Geom::Point3d.new(pts.sum(&:x) / pts.size, pts.sum(&:y) / pts.size, pts.sum(&:z) / pts.size)
@@ -188,7 +199,8 @@ module PhucBoTool
       n = 1.0 if n <= 0
       k = 1.0 / 25.4 / n # mm cỡ thật -> inch trong mô hình
       d = [p['L'].to_f * k, p['W'].to_f * k, p['H'].to_f * k]
-      o = [@box[:ox], @box[:oy], @box[:oz]]
+      sh = p['shift'] || [0, 0, 0] # số nhập là kích thước NGOÀI: khối bên trong lùi vào bằng bề dày các tấm
+      o = [@box[:ox] + sh[0].to_f * k, @box[:oy] + sh[1].to_f * k, @box[:oz] + sh[2].to_f * k]
       thick = p['st'].to_f * k
       raise 'Nhập độ dày tấm lớn hơn 0.' unless thick > 0
       bars = p['bars'] || []
@@ -252,6 +264,23 @@ module PhucBoTool
           count += 1
         end
       end
+      lay = p['layers'] || []
+      if p['topIn'] && !lay.empty?
+        lg = wrap.entities.add_group
+        lg.name = 'Lớp chèn (foamex, thạch cao)'
+        zc = o[2] + d[2] - (p['rec'].to_f * k)
+        lay.each do |ly|
+          t = ly['t'].to_f * k
+          next unless t > 0
+          gl = lg.entities.add_group
+          gl.name = format('%s dày %s mm', ly['name'], ly['t'].to_f.round(1))
+          add_box(gl.entities, [o[0], o[1], zc], [o[0] + d[0], o[1] + d[1], zc + t])
+          mm = model.materials[ly['name'] + ' (tool Tính gỗ)'] || model.materials.add(ly['name'] + ' (tool Tính gỗ)')
+          mm.color = ly['name'] == 'Foamex' ? Sketchup::Color.new(245, 245, 240) : Sketchup::Color.new(225, 225, 220)
+          gl.material = mm
+          zc += t
+        end
+      end
       if p['dims'] # số đo kiểm tra: kích thước tool dựng ra, do SketchUp đo từ hình thật
         begin
           add_dims(wrap, tbs, thick)
@@ -273,7 +302,8 @@ module PhucBoTool
       end
       if p['beside'] # đặt cụm kế bên khối đế (dọc trục X riêng của khối), không chồng lên
         gap = [d[0] * 0.1, 100.0 * k].max
-        wrap.transform!(Geom::Transformation.translation([d[0] + thick * 2 + gap, 0, 0]))
+        wide = p['outerL'].to_f > 0 ? p['outerL'].to_f * k : d[0] + thick * 2
+        wrap.transform!(Geom::Transformation.translation([wide + gap, 0, 0]))
       end
       wrap.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
       model.commit_operation

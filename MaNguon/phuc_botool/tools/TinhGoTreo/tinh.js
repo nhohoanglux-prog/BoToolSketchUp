@@ -222,6 +222,30 @@
     return res;
   }
 
+  // ---- sức chịu của 1 vít/đinh nhỏ (d <= 6 mm) theo mô hình Johansen kiểu EN 1995-1-1 cho đinh ----
+  // o: {d (mm), t1 (dày chi tiết bị bắt, mm), t2 (chiều sâu vào chi tiết nhận, mm), rho1, rho2 (kg/m3), fu (MPa), panel ('pb'|'ply'|'wood')}
+  // Trả về Rk (N, giá trị đặc trưng). Chưa tính hiệu ứng dây (Fax/4) nên thiên về an toàn.
+  function screwRk(o) {
+    var d = o.d, t1 = o.t1, t2 = o.t2;
+    if (!(d > 0 && t1 > 0 && t2 > 0)) return null;
+    var fh1 = o.panel === 'pb' ? 65 * Math.pow(d, -0.7) * Math.pow(t1, 0.1)
+            : (o.panel === 'ply' ? 0.11 * o.rho1 * Math.pow(d, -0.3) : 0.082 * o.rho1 * Math.pow(d, -0.3));
+    var fh2 = 0.082 * o.rho2 * Math.pow(d, -0.3);
+    var My = 0.3 * o.fu * Math.pow(d, 2.6);                 // N.mm
+    var fax = 20e-6 * o.rho2 * o.rho2;                      // N/mm2, đinh trơn
+    var Fax = fax * d * t2;
+    var b = fh2 / fh1, r = t2 / t1, M = [];
+    M.push(['a', fh1 * t1 * d]);
+    M.push(['b', fh2 * t2 * d]);
+    M.push(['c', fh1 * t1 * d / (1 + b) * (Math.sqrt(b + 2 * b * b * (1 + r + r * r) + b * b * b * r * r) - b * (1 + r))]);
+    M.push(['d', 1.05 * fh1 * t1 * d / (2 + b) * (Math.sqrt(2 * b * (1 + b) + 4 * b * (2 + b) * My / (fh1 * d * t1 * t1)) - b)]);
+    M.push(['e', 1.05 * fh1 * t2 * d / (1 + 2 * b) * (Math.sqrt(2 * b * b * (1 + b) + 4 * b * (1 + 2 * b) * My / (fh1 * d * t2 * t2)) - b)]);
+    M.push(['f', 1.15 * Math.sqrt(2 * b / (1 + b)) * Math.sqrt(2 * My * fh1 * d)]);
+    var best = M[0], i;
+    for (i = 1; i < M.length; i++) if (M[i][1] < best[1]) best = M[i];
+    return { fh1: fh1, fh2: fh2, My: My, fax: fax, Fax: Fax, Fv: best[1], mode: best[0] };
+  }
+
   // dầm đơn giản trên 2 gối. q: {b,h,L,n,mode('point'|'udl'),E,fmd,fvd,rhoK,total(kg trừ dầm),dyn,kload,limit}
   function beam(q) {
     var I = q.b * Math.pow(q.h, 3) / 12, Wm = q.b * q.h * q.h / 6;
@@ -250,6 +274,6 @@
     return best;
   }
 
-  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, frame: frame, screws: screws, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
+  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, frame: frame, screws: screws, screwRk: screwRk, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tinh = api;
 })(this);

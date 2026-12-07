@@ -40,6 +40,7 @@
 <button class="main" onclick="sketchup.measure()">Đo vật đang chọn</button>
 <div class="note">Chọn MỘT group/component (hình rời thì Make Group trước). Đo theo trục riêng của khối, xoay nghiêng vẫn đúng.</div>
 <label class="req"><span class="l">Mô hình vẽ ở tỷ lệ 1 / N (1 = cỡ thật)</span><input type="text" id="N" value="1" oninput="onN()"></label>
+<label><span class="l">Số Dài/Rộng/Cao bên dưới là</span><select class="w" id="szm" onchange="calc()"><option value="out">Kích thước NGOÀI của hộp gỗ</option><option value="in">Kích thước khối bên trong (ốp thêm ra ngoài)</option></select></label>
 <label class="req"><span class="l">Dài (X), mm cỡ thật</span><input type="text" id="L" value="1200" oninput="calc()"></label>
 <label class="req"><span class="l">Rộng (Y), mm cỡ thật</span><input type="text" id="W" value="800" oninput="calc()"></label>
 <label class="req"><span class="l">Cao (Z), mm cỡ thật</span><input type="text" id="H" value="500" oninput="calc()"></label>
@@ -48,7 +49,8 @@
 <label class="req"><span class="l">Khổ tấm</span><select class="w" id="preset" onchange="pickSheet()"></select></label>
 <label class="req"><span class="l">Dài × rộng × dày tấm, mm</span><span><input type="text" id="sl" value="2440" style="width:56px" oninput="custom();calc()"> <input type="text" id="sw" value="1220" style="width:56px" oninput="custom();calc()"> <input type="text" id="st" value="18" style="width:40px" oninput="custom();calc()"></span></label>
 <label class="req"><span class="l">Tấm mặt trên</span><select class="w" id="topm" onchange="calc()"><option value="in">Lọt trong 4 vách (cao đúng số nhập)</option><option value="over">Trùm lên (cao thêm 1 dày tấm)</option></select></label>
-<label id="recrow"><span class="l">Thụt mặt trên xuống, mm (chừa chỗ foamex, thạch cao)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
+<label id="recrow" class="req"><span class="l">Thụt mặt trên xuống, mm (hố để chèn lớp khác)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
+<div id="layrow" class="inl" style="margin-left:9px">Lớp chèn (mm): foamex <input type="text" id="l1" value="0" style="width:38px" oninput="calc()"> thạch cao <input type="text" id="l2" value="0" style="width:38px" oninput="calc()"> <span id="laychk" class="note" style="flex-basis:100%"></span></div>
 <div class="chk"><b>Ốp lên mặt:</b>
  <label><input type="checkbox" id="f_top" checked onchange="calc()">Trên</label>
  <label><input type="checkbox" id="f_front" checked onchange="calc()">Trước</label>
@@ -86,6 +88,7 @@
 
 <h3>Liên kết: vít</h3>
 <div class="inl"><label style="display:inline-flex;margin:0"><input type="checkbox" id="vit" checked onchange="calc()">Dựng vít</label> ⌀<input type="text" id="vd" value="4" style="width:34px" oninput="calc()"> cách<input type="text" id="vs" value="150" style="width:44px" oninput="calc()"> đầu<input type="text" id="vm" value="20" style="width:34px" oninput="calc()"> mm</div>
+<div class="inl" id="vchk" style="display:none">Kiểm vít: <select id="vgrp" onchange="calc()" style="max-width:190px"></select> <select id="vmode" onchange="calc()"><option value="nho">chịu NHỔ</option><option value="cat">chịu CẮT</option></select></div>
 <div id="scr"></div>
 
 <h3>3. Hình sắp gỗ</h3>
@@ -146,8 +149,25 @@ function measured(b){raw=b;setDims();calc();note(b.own?('Đã đo theo trục ri
 function setDims(){if(!raw)return;var n=num('N')||1;$('L').value=Math.round(raw.x*n);$('W').value=Math.round(raw.y*n);$('H').value=Math.round(raw.z*n)}
 function onN(){setDims();calc()}
 function note(t){$('msg').textContent=t||''}
+// Số nhập (Dài/Rộng/Cao) là kích thước NGOÀI của hộp gỗ (mặc định) hoặc kích thước khối bên trong.
+// Ra kích thước KHỐI BÊN TRONG mà phần còn lại của tool dùng, kèm độ lệch gốc.
+function layers(){var a=[];if(num('l1')>0)a.push({name:'Foamex',t:num('l1')});if(num('l2')>0)a.push({name:'Thạch cao',t:num('l2')});return a}
+function layerNote(p){
+ if($('topm').value!=='in'){return ''}
+ var s=num('l1')+num('l2'),r=p.rec;
+ if(!(s>0))return r>0?'Hố chèn sâu '+f0(r)+' mm, chưa nhập lớp nào.':'Chưa thụt: mặt trên ngang mép vách. Nhập "Thụt" (hoặc độ dày lớp chèn) để chừa hố.';
+ var diff=r-s;
+ return diff===0?'<span class="ok">Hố sâu '+f0(r)+' mm = foamex '+f0(num('l1'))+' + thạch cao '+f0(num('l2'))+': các lớp vừa khít, tổng cao đúng '+f0(num('H'))+' mm.</span>':(diff>0?'Hố sâu '+f0(r)+' mm, lớp chèn '+f0(s)+' mm: còn trống '+f0(diff)+' mm dưới mép vách.':'<span class="bad">Lớp chèn '+f0(s)+' mm dày hơn hố '+f0(r)+' mm: vượt '+f0(-diff)+' mm, tăng ô Thụt.</span>');
+}
+function recEff(){var r=num('rec');return r>0?r:num('l1')+num('l2')}
+function inner(){
+ var st=num('st'),out=$('szm').value==='out',c=function(i){return $(i).checked},topIn=$('topm').value==='in';
+ var eL=out&&c('f_left')?st:0,eR=out&&c('f_right')?st:0,eF=out&&c('f_front')?st:0,eB=out&&c('f_back')?st:0,eBt=out&&c('f_bottom')?st:0,eT=(out&&c('f_top')&&!topIn)?st:0;
+ return {L:num('L')-eL-eR,W:num('W')-eF-eB,H:num('H')-eBt-eT,sh:[eL,eF,eBt],oL:num('L')+(out?0:(c('f_left')?st:0)+(c('f_right')?st:0))};
+}
 function params(){
- return {topIn:$('topm').value==='in',rec:num('rec'),L:num('L'),W:num('W'),H:num('H'),sl:num('sl'),sw:num('sw'),st:num('st'),gap:num('gap'),kerf:num('kerf'),
+ var q=inner();
+ return {topIn:$('topm').value==='in',rec:recEff(),L:q.L,W:q.W,H:q.H,sl:num('sl'),sw:num('sw'),st:num('st'),gap:num('gap'),kerf:num('kerf'),
   rotate:$('rot').checked,rho:num('rho'),faces:{top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked}};
 }
 // vẽ chữ chỉ khi ô đủ rộng; ô viền tấm (nolabel) không có chữ
@@ -203,19 +223,21 @@ function missing(){
 }
 function calc(){
  note('');
- $('recrow').style.display=$('topm').value==='in'?'flex':'none';$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
+ $('recrow').style.display=$('layrow').style.display=$('topm').value==='in'?'flex':'none';$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
  var mis=missing(),p=params(),r;
+ if(!mis.length&&!(p.L>0&&p.W>0&&p.H>0)){last=null;lastFr=null;$('res').innerHTML='<div class="box warn">Kích thước ngoài nhỏ hơn bề dày các tấm: tăng Dài/Rộng/Cao hoặc bỏ bớt mặt ốp.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';return}
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  try{
   if(!(p.sl>0&&p.sw>0&&p.st>0))throw new Error('Nhập khổ tấm lớn hơn 0.');
   r=Tinh.plan(p);
  }catch(e){last=null;$('res').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  last=r;
- var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?num('rec')+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')});
+ var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')});
  lastFr=fr;
  $('iso').innerHTML=isoSvg(p,fr,r);
  result(p,r,fr);
- $('scr').innerHTML=screwHtml(p,fr);
+ $('laychk').innerHTML=layerNote(p);
+ $('scr').innerHTML=screwHtml(p,fr,r);
  $('chk').innerHTML=chkHtml(p,r,fr);
  var sf='';
  for(var i=0;i<r.faces.length;i++){var f=r.faces[i],items=[],fs=Math.max(f.a,f.b)/26;
@@ -231,17 +253,52 @@ function calc(){
  sketchup.save(JSON.stringify(saveState()));
 }
 var lastScr=null;
-function screwHtml(p,fr){
+function screwCheck(p,fr,r,s){
+ var sel=$('vgrp'),prev=sel.value,keys=Object.keys(s.byClass),h='',i;
+ for(i=0;i<keys.length;i++)h+='<option value="'+esc(keys[i])+'">'+esc(keys[i].split(' (')[0])+' ('+s.byClass[keys[i]].n+')</option>';
+ sel.innerHTML=h;
+ var pick=keys.indexOf(prev)>=0?prev:(keys.filter(function(k){return k.indexOf('trên xuống khung')>=0})[0]||keys[0]);
+ sel.value=pick;$('vchk').style.display='flex';
+ var g=s.byClass[pick],n=g.n,d=num('vd')||4,nho=$('vmode').value==='nho';
+ var rk=Tinh.screwRk({d:d,t1:p.st,t2:g.len-p.st,rho1:num('rho'),rho2:num('rhoK'),fu:400,panel:'pb'});
+ if(!rk)return '<div class="note bad">Vít quá ngắn so với độ dày tấm, không kiểm được.</div>';
+ var q=qOf(p,r,fr),kmod=num('kmod'),gM=num('gM'),Ed=q.total*q.dyn*q.kload*Tinh.G,Es=q.total*q.dyn*Tinh.G;
+ var Rk=nho?rk.Fax:rk.Fv,Rd=kmod*Rk/gM,per=Ed/n,u=per/Rd,nmin=Math.ceil(Ed/Rd),SF=n*Rk/Es,need=q.kload*gM/kmod;
+ var ok=u<=1;
+ return '<div class="box '+(ok?'':'warn')+'"><b>Vít '+(nho?'chịu NHỔ':'chịu CẮT')+': '+f0(u*100)+'% '+st(u)+'</b>, cần ít nhất '+nmin+' vít (đang có '+n+')<br>'+
+  'Tải tính toán '+f0(Ed)+' N chia '+n+' vít = '+f0(per)+' N/vít; sức chịu thiết kế '+f0(Rd)+' N/vít (Rk '+f0(Rk)+' × kmod '+f2(kmod)+' / γM '+f2(gM)+').<br>'+
+  '<b>Số an toàn thực của vít: '+f1(SF)+'</b> (sức chịu đặc trưng / tải sử dụng), cần ≥ '+f2(need)+' (= hệ số tải '+f2(q.kload)+' × γM '+f2(gM)+' / kmod '+f2(kmod)+').'+
+  '<details><summary>Cơ sở tính (đọc trước khi tin)</summary><div class="note">Mô hình Johansen kiểu EN 1995-1-1 cho đinh/vít d ≤ 6 mm: sức chịu cắt Fv,Rk = min của 6 kiểu phá hoại (a–f), chưa tính hiệu ứng dây nên thiên về an toàn; sức chịu nhổ Fax,Rk = fax,k × d × chiều sâu vào gỗ nhận. fh gỗ nhận = 0,082·ρk·d^-0,3; fh tấm = 65·d^-0,7·t^0,1 (công thức tấm dăm/OSB, mình áp cho MDF: GIẢ ĐỊNH); fax,k = 20·10⁻⁶·ρk² (đinh trơn: nhớ của mình, vít có ren thường cao hơn nhưng cần số của nhà sản xuất); My,Rk = 0,3·fu·d^2,6 với fu = 400 MPa (GIẢ ĐỊNH). γM = 1,3 cho mối nối (EN 1995-1-1 bảng 2.3). Chưa kiểm: kéo xuyên đầu vít qua tấm, khoảng cách tối thiểu mép/vít, tải lệch tâm, vít chia tải không đều. Tải treo lâu dài lên đinh trơn chịu nhổ là điều EC5 không khuyến khích: nên dùng vít có ren, chốt hoặc bu lông; treo trên đầu người cần kỹ sư xác nhận. 3,25 là số ĐỦ THEO CÁCH TÍNH này, không phải bảo đảm; mình đề nghị thêm hệ số động 2–3 khi có rung lắc hoặc người kéo (đề xuất của mình, không phải tiêu chuẩn).</div></details></div>';
+}
+function screwHtml(p,fr,r){
  lastScr=null;
- if(!$('vit').checked){return ''}
+ if(!$('vit').checked){$('vchk').style.display='none';return ''}
  var s=Tinh.screws({L:p.L,W:p.W,H:p.H,st:p.st,faces:p.faces,topIn:p.topIn,rec:p.rec},fr,{sp:num('vs'),m:num('vm')});
- if(!s.list.length)return '<div class="note">Chưa có mối nào cần vít.</div>';
+ if(!s.list.length){$('vchk').style.display='none';return '<div class="note">Chưa có mối nào cần vít.</div>'}
  lastScr=s;
+ var chk=screwCheck(p,fr,r,s);
  var lens={};for(var k0 in s.byClass)lens[s.byClass[k0].len]=1;
  var h='<details><summary><b>'+s.list.length+' vít ⌀'+f1(num('vd'))+'</b>, dài '+Object.keys(lens).join(' / ')+' mm (bấm xem chi tiết)</summary><table>';
  for(var k in s.byClass)h+='<tr><td>'+esc(k)+'</td><td class="n">'+s.byClass[k].n+'</td><td class="c">dài '+s.byClass[k].len+'</td></tr>';
  h+='</table><div class="note">Khoan mồi, khoét chìm đầu, bôi keo rồi bắt vít; vít đầu tiên cách đầu mối ≥ 15–20 mm. Vít vào đầu tấm (thớ cắt ngang) bám yếu: ở góc thêm keo hoặc chốt gỗ. Dài vít ≈ 2,5 × dày tấm, khoảng 2/3 nằm trong chi tiết nhận (Bob Vila, McFeely\'s). Khoảng cách, đường kính, vị trí là giả định của mình; chưa kiểm chịu nhổ. Trong mô hình vít chỉ là thân trụ.</div></details>';
- return h;
+ return chk+h;
+}
+function chkHtml(p,r,fr){
+ var N=num('N')||1;
+ function row(n,a,b){return '<tr><td>'+esc(n)+'</td><td class="n">'+a+'</td><td class="c">'+b+'</td></tr>'}
+ var h='<table><tr><th>Chi tiết</th><th>Số đo (mm cỡ thật)</th><th>Ghi chú</th></tr>';
+ h+=row('Khoảng trống bên trong',f0(p.L)+' × '+f0(p.W)+' × '+f0(p.H),'Dài × Rộng × Cao phần rỗng bên trong các tấm.');
+ if(r.faces.length){
+  h+=row('Kích thước ngoài hộp gỗ',f0(r.outer.L)+' × '+f0(r.outer.W)+' × '+f0(r.outer.H),'Phải trùng 3 số đo Dài/Rộng/Cao trong group "Số đo kiểm tra"'+(N===1?'':' (mô hình chia '+N+')')+'.');
+  for(var i=0;i<r.faces.length;i++){var f=r.faces[i],cnt={};
+   f.tiles.forEach(function(t){var k=f0(t.w)+' × '+f0(t.h);cnt[k]=(cnt[k]||0)+1});
+   var s=[];for(var k in cnt)s.push(cnt[k]+' tấm '+k);
+   h+=row('Mặt '+f.name,s.join('; '),'dày '+f0(p.st)+' mm; mặt rộng '+f0(f.a)+' × '+f0(f.b));}
+ }
+ if(fr){var bc={};fr.bars.forEach(function(b){var k=f0(Math.max(b.dx,b.dy))+' × '+f0(fr.bw)+' × '+f0(fr.bh);bc[k]=(bc[k]||0)+1});
+  var s2=[];for(var k2 in bc)s2.push(bc[k2]+' thanh '+k2);
+  h+=row('Khung đỡ',s2.join('; '),'dài × rộng × cao; cách tim '+f0(fr.step)+' mm');}
+ return h+'</table><div class="note">Nếu số đo SketchUp ghi trong mô hình khác bảng này là tool dựng sai.</div>';
 }
 function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
 function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')}}
@@ -292,14 +349,15 @@ function result(p,r,fr){
  $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','lim','nh','vd','vs','vm'],o={};
+ var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
- o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.topm=$('topm').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
 }
 function loadState(o){
  if(!o)return;
+ if(o.vmode)$('vmode').value=o.vmode;
  for(var k in o){if(k==='f'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
  ['rot','expl','bf','bs','dm','vit'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
@@ -313,7 +371,7 @@ function build(){
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
  if(wantBars)bars=lastFr.bars;
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,topIn:$('topm').value==='in',rec:num('rec'),dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list:[],vd:num('vd')||4}));
+ sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:layers(),dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list:[],vd:num('vd')||4}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>
