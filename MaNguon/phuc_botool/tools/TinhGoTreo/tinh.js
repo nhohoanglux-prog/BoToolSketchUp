@@ -84,7 +84,7 @@
     // tấm trái/phải nằm giữa trước-sau và cao bằng khối; mỗi tấm nhô ra ngoài khối đúng bằng độ dày st.
     var st = p.st > 0 ? p.st : 0, F = p.faces;
     var eL = F.left ? st : 0, eR = F.right ? st : 0, eF = F.front ? st : 0, eB = F.back ? st : 0;
-    var topIn = !!p.topIn, rec = p.rec > 0 ? p.rec : 0;
+    var topIn = !!p.topIn, rec = p.rec > 0 ? p.rec : 0, run = p.run === 'y' ? 'y' : 'x';
     var outer = { L: p.L + eL + eR, W: p.W + eF + eB, H: p.H + ((F.top && !topIn) ? st : 0) + (F.bottom ? st : 0) };
     FACES.forEach(function (f) {
       if (!p.faces[f.id]) return;
@@ -92,6 +92,10 @@
       if (f.id === 'top' && topIn) { a = p.L; b = p.W; ou = 0; ov = 0; }
       else if (f.id === 'top' || f.id === 'bottom') { a = p.L + eL + eR; b = p.W + eF + eB; ou = -eL; ov = -eF; }
       else if (f.id === 'front' || f.id === 'back') { a = p.L + eL + eR; ou = -eL; }
+      if (run === 'y') { // kiểu C: tấm trái/phải chạy suốt, đầu tấm trước/sau bị che
+        if (f.id === 'left' || f.id === 'right') { a = p.W + eF + eB; ou = -eF; }
+        else if (f.id === 'front' || f.id === 'back') { a = p.L; ou = 0; }
+      }
       if (!(a > 0 && b > 0)) return;
       var lay = layoutFace(a, b, sheet, p.gap);
       lay.tiles.forEach(function (t) { t.gu = t.u + ou; t.gv = t.v + ov; });
@@ -178,6 +182,16 @@
     }
     var zs = spread(m, H - m, sp), i, k;
     // 1. mối giáp mí ở 4 cạnh đứng: vít xuyên tấm trước/sau vào đầu tấm trái/phải
+    if (p.run === 'y') {
+      ['left', 'right'].forEach(function (fid) {
+        if (!F[fid]) return;
+        [['front', -st / 2], ['back', W + st / 2]].forEach(function (s) {
+          if (!F[s[0]]) return;
+          for (i = 0; i < zs.length; i++)
+            add('Cạnh đứng (tấm trái/phải vít vào đầu tấm trước/sau)', fid === 'left' ? -st : L + st, s[1], zs[i], fid === 'left' ? 1 : -1, 0, 0, L - 5);
+        });
+      });
+    } else
     ['front', 'back'].forEach(function (fid) {
       if (!F[fid]) return;
       [['left', -st / 2], ['right', L + st / 2]].forEach(function (s) {
