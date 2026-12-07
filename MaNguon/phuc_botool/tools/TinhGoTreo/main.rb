@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.15.1
+# @version: 2.15.2
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -370,7 +370,7 @@ module PhucBoTool
       n = last + 1
       rows << [[5, 'Cộng', 1], [6, q['sub'].to_f.round, 3, "SUM(G#{first}:G#{last})"]]
       rows << [[5, "VAT #{q['vatPct']}%", 0], [6, q['vat'].to_f.round, 3, "G#{n}*#{q['vatPct'].to_f}/100"]] if q['vatPct'].to_f > 0
-      rows << [[5, 'TỔNG (đồng)', 1], [6, q['total'].to_f.round, 3, q['vatPct'].to_f > 0 ? "G#{n}+G#{n + 1}" : "G#{n}"]]
+      rows << [[5, "#{q['label'] || 'TỔNG'} (đồng)", 1], [6, q['total'].to_f.round, 3, q['vatPct'].to_f > 0 ? "G#{n}+G#{n + 1}" : "G#{n}"]]
       rows << []
       q['kgs'].to_a.each { |x| rows << [[5, "Khối lượng #{x['ten'].downcase} (kg)", 0], [6, x['kg'].to_f.round(1), 0]] }
       rows << [[5, 'TỔNG KHỐI LƯỢNG (kg)', 1], [6, q['kg'].to_f.round(1), 1]]
@@ -418,7 +418,7 @@ module PhucBoTool
         @media print{body{margin:10mm}}</style></head><body><h1>#{e.call(q['title'])}</h1><div>Ngày #{e.call(q['date'])}. Giá chưa VAT trừ khi có dòng VAT.</div>
         <table><tr><th>STT</th><th>Linh kiện</th><th>Kích thước</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th></tr>#{body}
         <tr><td colspan=5 class=n><b>Cộng</b></td><td class=n><b>#{mn.call(q['sub'])}</b></td><td></td></tr>#{vat}
-        <tr><td colspan=5 class=n><b>TỔNG (đồng)</b></td><td class=n><b>#{mn.call(q['total'])}</b></td><td></td></tr>#{kgrows}<tr><td colspan=5 class=n><b>TỔNG KHỐI LƯỢNG (kg)</b></td><td class=n><b>#{q['kg'].to_f.round(1)}</b></td><td>Chưa tính vít, foamex, thạch cao</td></tr></table>#{miss}
+        <tr><td colspan=5 class=n><b>#{e.call(q['label'] || 'TỔNG')} (đồng)</b></td><td class=n><b>#{mn.call(q['total'])}</b></td><td></td></tr>#{kgrows}<tr><td colspan=5 class=n><b>TỔNG KHỐI LƯỢNG (kg)</b></td><td class=n><b>#{q['kg'].to_f.round(1)}</b></td><td>Chưa tính vít, foamex, thạch cao</td></tr></table>#{miss}
         <p style="color:#777;font-size:12px">Lập bằng tool Tính gỗ (Bộ Tool SketchUp). Đơn giá do người dùng nhập hoặc lấy từ bảng giá có ghi nguồn; khối lượng và kích thước tính từ mô hình.</p>
         <script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>
       HTML
