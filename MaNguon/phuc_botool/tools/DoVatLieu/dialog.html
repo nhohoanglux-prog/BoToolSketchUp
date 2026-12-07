@@ -4,6 +4,13 @@
  button:disabled{opacity:.5}
  .main{background:#2b6cd4;border-color:#2b6cd4;color:#fff;font-weight:bold}
  select{width:100%;padding:6px;margin-top:4px}
+ #mat{height:240px;overflow:auto;border:1px solid #aaa;border-radius:4px;margin-top:4px}
+ #mat div{display:flex;align-items:center;padding:3px 6px;cursor:pointer}
+ #mat div:hover{background:#eef3fb}
+ #mat div.sel{background:#2b6cd4;color:#fff}
+ #mat i,#now i{width:30px;height:20px;border:1px solid #777;border-radius:3px;margin-right:8px;flex:none;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%)}
+ #now{display:flex;align-items:center}
+ #now i{width:44px;height:28px}
  label{display:block;margin:8px 0}
  #find{width:100%;box-sizing:border-box;padding:7px;margin-top:4px}
  #now{margin-top:4px;font-weight:bold}
@@ -12,15 +19,24 @@
  #bar{height:8px;background:#e6e6e6;border-radius:4px;margin-top:10px;overflow:hidden}
  #fill{height:100%;width:0;background:#2b6cd4}
  #out{margin-top:10px;line-height:1.5}
+ details{margin:8px 0;border:1px solid #ccc;border-radius:4px;padding:6px 8px}
+ summary{cursor:pointer;font-weight:bold}
+ .pg{margin:8px 0 2px;font-weight:bold}
+ .pg button{display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 8px;font-size:12px;font-weight:normal}
+ .chips button{display:inline-flex;align-items:center;width:auto;margin:3px 4px 0 0;padding:3px 8px;font-size:12px}
+ .chips i{width:14px;height:14px;border:1px solid #888;border-radius:3px;margin-right:5px}
 </style></head><body>
 <button class="main" onclick="sketchup.drop()">💧 Hút vật liệu từ mô hình</button>
 <div id="rec"></div>
 <label>Tìm vật liệu <input type="text" id="find" placeholder="Gõ tên, không cần dấu. Ví dụ: go, thach cao"></label>
-<select id="mat" size="7"></select>
+<div id="mat"></div>
 <div id="now"></div>
 <button onclick="sketchup.ready()">Làm mới danh sách (lấy vật liệu đang cầm)</button>
 <label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
 <label><input type="radio" name="scope" value="all"> Cả mô hình</label>
+<details><summary>🎨 Thư viện mẫu: thép, phun sơn, phun hạt, màu</summary>
+<div class="note" style="margin:6px 0;color:#555">Bấm một ô màu = thêm vào mô hình và chọn sẵn để đổ. Màu ước lượng bằng mắt, chỉnh lại trong Materials nếu cần.</div>
+<div id="lib"></div></details>
 <label><input type="checkbox" id="keep" checked> Chừa cây và người</label>
 <label><input type="checkbox" id="back" checked> Đổ cả mặt sau</label>
 <label><input type="checkbox" id="unique" checked> Chỉ đổi vật đang chọn, các bản copy khác giữ nguyên</label>
@@ -31,23 +47,35 @@
 function $(i){return document.getElementById(i)}
 var ALL=[];
 function plain(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()}
+var SEL=null;
 function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).filter(Boolean);
- var list=[['','(Vật liệu mặc định, xoá màu)']].concat(ALL).filter(function(m){var n=plain(m[1]);return words.every(function(w){return n.indexOf(w)>=0})});
- s.innerHTML='';list.forEach(function(m){var o=document.createElement('option');o.value=m[0];o.textContent=m[1];s.appendChild(o)});
+ var list=[['','(Vật liệu mặc định, xoá màu)','',0]].concat(ALL).filter(function(m){var n=plain(m[1]);return words.every(function(w){return n.indexOf(w)>=0})});
  var i=-1;list.forEach(function(m,k){if(m[0]===keep)i=k});
  if(i<0){i=list.findIndex(function(m){return m[0]!==''});if(i<0&&words.length&&list.length)i=0}
- s.selectedIndex=i;$('now').textContent=i<0?(words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'):'Sẽ đổ: '+list[i][1]}
-function fill(list,cur){var s=$('mat'),old=s.selectedIndex<0?null:s.value;ALL=list;$('find').value='';draw(cur||old)}
+ SEL=i<0?null:list[i][0];
+ s.innerHTML='';list.forEach(function(m,k){var d=document.createElement('div'),c=document.createElement('i');
+  if(m[2])c.style.backgroundColor=m[2];d.appendChild(c);d.appendChild(document.createTextNode(m[1]+(m[3]?'  ▦':'')));
+  if(k===i)d.className='sel';d.onclick=function(){$('find').value='';draw(m[0])};s.appendChild(d)});
+ var sel=s.querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest'});
+ var n=$('now');n.innerHTML='';
+ if(i<0){n.textContent=words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'}
+ else{var c2=document.createElement('i');if(list[i][2])c2.style.backgroundColor=list[i][2];n.appendChild(c2);n.appendChild(document.createTextNode('Sẽ đổ: '+list[i][1]+(list[i][3]?' (có ảnh vân, ô màu là màu trung bình)':'')))}}
+function fill(list,cur){var old=SEL;ALL=list;$('find').value='';draw(cur||old)}
 function recents(list){var b=$('rec');b.innerHTML=list.length?'<div>Dùng gần đây</div>':'';
  list.forEach(function(m){var x=document.createElement('button'),i=document.createElement('i');i.style.background=m[2];x.appendChild(i);x.appendChild(document.createTextNode(m[1]));
   x.onclick=function(){$('find').value='';draw(m[0])};b.appendChild(x)})}
-function go(){if($('mat').selectedIndex<0){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:$('mat').value,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
+function presets(g){var b=$('lib');b.innerHTML='';
+ g.forEach(function(x){var h=document.createElement('div');h.className='pg';h.textContent=x[0];
+  var a=document.createElement('button');a.textContent='➕ Thêm cả nhóm';a.onclick=function(){sketchup.presetgroup(JSON.stringify({group:x[0]}))};h.appendChild(a);b.appendChild(h);
+  var c=document.createElement('div');c.className='chips';
+  x[1].forEach(function(m){var t=document.createElement('button'),i=document.createElement('i');i.style.background=m[1];t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
+   t.onclick=function(){sketchup.preset(JSON.stringify({name:m[0]}))};c.appendChild(t)});b.appendChild(c)})}
+function go(){if(SEL===null){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked}))}
 function show(t){$('out').textContent=t}
 function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}
 function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang đổ '+i+'/'+n+' mặt…')}
 function progDone(t){$('go').disabled=false;$('fill').style.width='100%';show('✓ '+t)}
 function progFail(t){$('go').disabled=false;show('✕ '+t)}
-$('find').oninput=function(){draw($('mat').value)}
-$('mat').onchange=function(){draw($('mat').value)}
+$('find').oninput=function(){draw(SEL)}
 window.onload=function(){sketchup.ready()}
 </script></body></html>
