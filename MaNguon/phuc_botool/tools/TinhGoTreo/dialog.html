@@ -107,7 +107,7 @@
 <label><span class="l">Giá 1 tấm khổ, đ/tấm</span><input type="text" id="qp_sheet" placeholder="chưa tra" oninput="this.dataset.u=1;renderQuote()"></label>
 <label><span class="l">Khung nguyên thanh, đ/m³</span><input type="text" id="qp_m3" placeholder="chưa tra" oninput="renderQuote()"></label>
 <label><span class="l">Hao hụt khi cắt dải khung từ tấm, %</span><input type="text" id="qp_hh" value="15" oninput="renderQuote()"></label>
-<label><span class="l">Vít, đ/con</span><input type="text" id="qp_vit" placeholder="chưa tra" oninput="renderQuote()"></label>
+<label><span class="l" title="Để trống = tự ước: 60.000 đ/kg vít gỗ đen 4 mm chia số con/kg theo chiều dài vít. Giá 1 kg: siêu thị ốc vít 65.000; Kim khí Hiệp Thảo 58.000; Daisan 57.750. Số con/kg: Chiaki ghi M4x35 khoảng 594 con/kg, các cỡ khác suy luận theo tỉ lệ chiều dài.">Vít, đ/con (trống = tự ước)</span><input type="text" id="qp_vit" placeholder="tự ước ≈130 (vít 45)" oninput="renderQuote()"></label>
 <label><span class="l">Foamex, đ/m²</span><input type="text" id="qp_l1" placeholder="chưa tra" oninput="renderQuote()"></label>
 <label><span class="l">Thạch cao, đ/m²</span><input type="text" id="qp_l2" placeholder="chưa tra" oninput="renderQuote()"></label>
 <label><span class="l">Lớp khác, đ/m²</span><input type="text" id="qp_l3" placeholder="chưa tra" oninput="renderQuote()"></label>
@@ -160,7 +160,7 @@ function infoHtml(id){var w=WINFO[id];if(!w)return '<div class="note">Loại nà
 function curId(selId,arr){var i=$(selId).selectedIndex;return arr[i]?arr[i].id:null}
 function updInfo(){if(!$('inf_mat'))return;var a=curId('mat',MATS),b=curId('wood',WOODS);$('inf_mat').innerHTML=a?infoHtml(a):'<div class="note">Chọn một loại tấm có sẵn để xem thông tin.</div>';$('inf_wood').innerHTML=b?infoHtml(b):'<div class="note">Chọn một loại gỗ có sẵn để xem thông tin.</div>';$('inf_mat_t').textContent=a&&WINFO[a]?WINFO[a].ten:'loại tấm';$('inf_wood_t').textContent=b&&WINFO[b]?WINFO[b].ten:'gỗ khung'}
 
-var DEFP={mdf:410000,vanep:795000},lastQuote=null;
+var DEFP={mdf:410000,vanep:795000},lastQuote=null,VITKG=60000,VITK35=594*35;
 function money(x){return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')}
 function buildQuote(){
  var p=params(),rows=[],sub=0,miss=[],opt=[],stt=0,n,sheetPrice=num('qp_sheet');
@@ -183,8 +183,8 @@ function buildQuote(){
    R(ten,f0(g.len)+' × '+f0(bw)+' × '+f0(g.h)+' mm',g.n,'thanh',dg,tt,gc)})}
  if($('lay_on').checked&&layers().length&&$('topm').value==='in'){G('C. Lớp chèn trong hố mặt trên');
   layers().forEach(function(l,i){var pr=num(i===0?'qp_l1':(i===1?'qp_l2':'qp_l3')),ar=p.L*p.W/1e6;if(!(pr>0))opt.push(l.name);R(l.name,f0(p.L)+' × '+f0(p.W)+' × '+f0(l.t)+' mm',1,'tấm',pr>0?pr*ar:null,pr>0?pr*ar:0,f2(ar)+' m² × '+money(pr||0)+' đ/m²')})}
- if($('vit').checked&&lastScr){G('D. Vít');if(!(num('qp_vit')>0))opt.push('vít');
-  Object.keys(lastScr.byClass).forEach(function(k){var c=lastScr.byClass[k],pr=num('qp_vit');R(k.split(' (')[0],'Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm',c.n,'con',pr>0?pr:null,pr>0?pr*c.n:0,'')})}
+ if($('vit').checked&&lastScr){G('D. Vít');
+  Object.keys(lastScr.byClass).forEach(function(k){var c=lastScr.byClass[k],own=num('qp_vit')>0,pr=own?num('qp_vit'):Math.round(VITKG*c.len/VITK35);R(k.split(' (')[0],'Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm',c.n,'con',pr,pr*c.n,own?'giá bạn nhập':'giá ước: '+money(VITKG)+' đ/kg ÷ '+Math.round(VITK35/c.len)+' con/kg (suy luận)')})}
  var cong=num('qp_cong');if(cong>0){G('E. Khác');R('Công / chi phí khác','',1,'khoản',cong,cong,'');}
  var kgs=[{ten:'Tấm ốp',kg:last.mass||0}],kb=0;
  if($('bf').checked&&lastFr){var rk=($('bmk').value==='sheet')?num('rho'):num('rhoK');lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){kb+=Math.max(b.dx,b.dy)*lastFr.bw*b.dz/1e9*rk});kgs.push({ten:'Khung đỡ',kg:kb})}

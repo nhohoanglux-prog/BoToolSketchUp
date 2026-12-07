@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.15.2",
+      "version": "2.15.3",
       "date": "2026-12-07",
-      "notes": "Người dùng: 'tính giá vít, hoặc chỉ ghi là giá gỗ'. Không tìm được giá vít ở TP.HCM có nguồn nên không điền số; khung tổng tự đổi nhãn 'TỔNG GIÁ GỖ (chưa gồm vít, foamex, ...)' khi các mục phụ chưa có giá, chỉ cảnh báo đỏ khi thiếu giá tấm/khung; Excel và PDF dùng cùng nhãn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
+      "notes": "Người dùng: 'kèm giá ốc vít luôn'. Ô 'Vít, đ/con' để trống thì tự ước: 60.000 đ/kg (vít gỗ đen 4 mm, 1 kg: siêu thị ốc vít 65.000, Kim khí Hiệp Thảo 58.000, Daisan 57.750, tra 07/12/2026) chia số con/kg (Chiaki ghi M4x35 khoảng 594 con/kg; cỡ khác tính theo tỉ lệ chiều dài là SUY LUẬN), vít 45 mm khoảng 130 đ/con; bảng ghi rõ 'giá ước'. Nhập số vào ô thì dùng số của bạn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.15.3: người dùng: 'kèm giá ốc vít luôn'. Ô 'Vít, đ/con' để trống thì tự ước: 60.000 đ/kg (vít gỗ đen 4 mm, 1 kg: siêu thị ốc vít 65.000, Kim khí Hiệp Thảo 58.000, Daisan 57.750, tra 07/12/2026) chia số con/kg (Chiaki ghi M4x35 khoảng 594 con/kg; cỡ khác tính theo tỉ lệ chiều dài là SUY LUẬN), vít 45 mm khoảng 130 đ/con; bảng ghi rõ 'giá ước'. Nhập số vào ô thì dùng số của bạn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.15.2: người dùng: 'tính giá vít, hoặc chỉ ghi là giá gỗ'. Không tìm được giá vít ở TP.HCM có nguồn nên không điền số; khung tổng tự đổi nhãn 'TỔNG GIÁ GỖ (chưa gồm vít, foamex, ...)' khi các mục phụ chưa có giá, chỉ cảnh báo đỏ khi thiếu giá tấm/khung; Excel và PDF dùng cùng nhãn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.9.1: ĐẦU VÍT CHÌM, mặt trên ngang mép gỗ, không lồi ra (trước đó đầu nhô 1,3 lần bán kính). Đầu vít nằm sâu vào trong tấm; chỉ cao hơn mặt gỗ 0,05 lần bán kính (khoảng 0,1 mm) để mặt không nhấp nháy."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.9.0: SỬA LỖI v2.8.0 (bảng 'số đo để đối chiếu' bị mất khi làm gọn, dialog không tính ra kết quả). (1) Số Dài/Rộng/Cao nhập là kích thước NGOÀI của hộp gỗ (đã gồm độ dày tấm; chọn được 'khối bên trong' như cũ): nhập 2400×1200×100 ra đúng 2400×1200×100, không còn 2436/118. (2) Ô 'Thụt mặt trên xuống' nổi bật (viền cam) + ô 'Lớp chèn: foamex, thạch cao' (dày mm): báo vừa khít/còn trống/vượt so với hố thụt, bỏ trống ô thụt thì lấy bằng tổng lớp; dựng thêm group 'Lớp chèn' (từng lớp một khối). (3) Kiểm tra VÍT theo mô hình Johansen kiểu EN 1995-1-1 (nhổ hoặc cắt, chọn nhóm vít): % sử dụng, số vít tối thiểu, SỐ AN TOÀN thực và số cần đạt = hệ số tải × γM / kmod, kèm cơ sở và giả định. (4) Vít vẽ có ĐẦU tròn nhô ra mặt tấm nên nhìn thấy."
     }
   ]
 }
