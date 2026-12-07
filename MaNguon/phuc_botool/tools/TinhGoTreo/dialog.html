@@ -114,6 +114,12 @@
 <label><span class="l">Công / chi phí khác, đ</span><input type="text" id="qp_cong" value="0" oninput="renderQuote()"></label>
 <label><span class="l">VAT, %</span><input type="text" id="qp_vat" value="0" oninput="renderQuote()"></label>
 <div id="quote"></div>
+<details open><summary><b>Bảng tính nhanh: nhập 3 số đo, khối lượng riêng, đơn giá</b></summary>
+<div class="note">Mỗi dòng một chi tiết. Khối lượng = dài × rộng × dày × số lượng × khối lượng riêng. Tiền = thể tích × đơn giá (đ/m³). Bảng này in kèm trong bản vẽ lắp.</div>
+<table class="inf" id="qcT" style="font-size:12px"></table>
+<div style="margin:4px 0"><button onclick="qcAdd()">+ Thêm dòng</button> <button onclick="qcFill()" title="Lấy các tấm và thanh tool đang tính">Lấy từ tool</button></div>
+<div id="qcSum" class="box"></div>
+</details>
 <div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button> <button class="main" onclick="exportDrawing()">Xuất bản vẽ lắp (A3, PDF)</button> <button class="main" onclick="exportCheck()" title="File Excel có công thức tính lại từ số bạn nhập, đặt cạnh số tool ra">Xuất Excel kiểm tra</button></div>
 <div class="note" id="qmsg"></div>
 <details id="chkd" open><summary>Bảng số đo để đối chiếu với mô hình dựng ra</summary><div id="chk"></div></details>
@@ -511,7 +517,7 @@ function drawingHtml(){
  var seq='<h2>Trình tự lắp gợi ý (suy luận của Claude, chưa kiểm thực tế)</h2><ol style="margin:4px 0 0 18px;padding:0">'+(bars.length?(lam?'<li>Cắt dải khung từ tấm theo sơ đồ cắt, dán chồng '+nl+' lớp cho mỗi thanh, ép khô keo.</li>':'<li>Cắt các thanh khung gỗ nguyên theo chiều dài ở bảng cấu kiện.</li>')+'<li>Ghép khung: các thanh biên và thanh đỡ vuông góc, đo đường chéo để kiểm vuông.</li>':'')+'<li>Cắt các tấm ốp theo sơ đồ cắt, mài mép.</li><li>Bắt các vách vào nhau và vào khung theo kiểu góc đã chọn.</li><li>Đặt tấm mặt trên'+(rec>0?', chừa hố sâu '+f0(rec)+' mm để chèn lớp':'')+'.</li>'+(lays.length?'<li>Chèn các lớp theo thứ tự từ dưới lên: '+esc(lays.map(function(l){return l.name+' '+f1(l.t)+' mm'}).join(', '))+'.</li>':'')+'<li>Bắt vít theo bảng vít, kiểm lại kích thước ngoài.</li></ol>';
  var pg2='<div class="pg pg2"><div class="bd"></div><div class="bd2"></div><div style="position:relative;padding:4mm 4mm"><div style="font-size:18px;font-weight:bold">BẢN VẼ LẮP GỖ TREO: SƠ ĐỒ CẮT VÀ LIÊN KẾT</div><div style="font-size:12px">Ngoài '+f0(Lo)+' × '+f0(Wo)+' × '+f0(Ho)+' mm · Ngày '+date+'</div>'+
   '<h2>Sơ đồ cắt trên tấm '+f0(p.sl)+' × '+f0(p.sw)+' × '+f0(st)+' ('+last.nSheets+' tấm, hao hụt '+f1(last.waste*100)+'%)</h2><div class="sg">'+sheetsBW()+'</div><div style="font-size:11px;margin-top:4px">Khe cưa '+f0(num('kerf'))+' mm, mảnh '+($('rot').checked?'có':'không')+' xoay. Nhóm trên tấm: mặt trên, trước/sau, trái/phải, dải khung xếp chung.</div>'+
-  '<div class="cols"><div>'+vt+'</div><div style="flex:1">'+seq+'</div></div></div><div class="fo"><span>Tờ 2/2</span><span>Tool Tính gỗ (Bộ Tool SketchUp): số liệu từ mô hình, chưa kiểm hiện trường</span></div></div>';
+  '<div class="cols"><div>'+vt+qcTableHtml()+'</div><div style="flex:1">'+seq+'</div></div></div><div class="fo"><span>Tờ 2/2</span><span>Tool Tính gỗ (Bộ Tool SketchUp): số liệu từ mô hình, chưa kiểm hiện trường</span></div></div>';
  return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bản vẽ lắp gỗ '+f0(Lo)+'x'+f0(Wo)+'x'+f0(Ho)+'</title><style>'+css+'</style></head><body><div class="pg">'+s1+'</div>'+pg2+'<script>window.onload=function(){setTimeout(function(){window.print()},700)}<\/script></body></html>'}
 function exportDrawing(){var html=drawingHtml();if(!html){$('qmsg').textContent='Chưa có dữ liệu để vẽ, nhập đủ thông số bắt buộc.';return}$('qmsg').textContent='Đang mở bản vẽ trong trình duyệt, hộp In hiện ra thì chọn Lưu thành PDF (khổ A3 ngang).';sketchup.openDrawing(html)}
 var raw=null,last=null,lastFr=null;
@@ -755,19 +761,44 @@ function result(p,r,fr){
  h+='<div class="note">Tính nhanh theo giả định của mình, xem "Nguồn và giả định".'+(fr.grid?' <b>Chế độ lưới: chỉ kiểm tra các thanh đỡ ngắn như dầm gác 2 đầu lên thanh dài; thanh dài chưa được kiểm.</b>':'')+'</div></div>';
  $('res').innerHTML=h;
 }
+
+// ---- Bảng tính nhanh (người dùng tự nhập) ----
+var QC=[{t:'Tấm 1',l:2400,w:1200,d:18,n:1,ro:750,g:0}];
+function qcVal(r){var v=r.l*r.w*r.d*r.n/1e9;return {v:v,kg:v*r.ro,tien:v*r.g}}
+function qcRender(){
+ var h='<tr><td><b>Tên</b></td><td><b>Dài mm</b></td><td><b>Rộng mm</b></td><td><b>Dày mm</b></td><td><b>SL</b></td><td><b>KLR kg/m³</b></td><td><b>Đơn giá đ/m³</b></td><td><b>m³</b></td><td><b>kg</b></td><td><b>Tiền đ</b></td><td></td></tr>';
+ QC.forEach(function(r,i){var c=qcVal(r);function I(k,w){return '<input type="text" value="'+esc(r[k])+'" style="width:'+w+'px" oninput="qcSet('+i+',\''+k+'\',this.value)">'}
+  h+='<tr><td>'+I('t',80)+'</td><td>'+I('l',52)+'</td><td>'+I('w',52)+'</td><td>'+I('d',36)+'</td><td>'+I('n',30)+'</td><td>'+I('ro',44)+'</td><td>'+I('g',70)+'</td><td id="qc_v'+i+'">'+c.v.toFixed(4)+'</td><td id="qc_k'+i+'">'+f1(c.kg)+'</td><td id="qc_m'+i+'">'+money(c.tien)+'</td><td><button onclick="qcDel('+i+')">×</button></td></tr>'});
+ $('qcT').innerHTML=h;qcSum()}
+function qcSum(){var V=0,K=0,M=0;QC.forEach(function(r,i){var c=qcVal(r);V+=c.v;K+=c.kg;M+=c.tien;if($('qc_v'+i)){$('qc_v'+i).textContent=c.v.toFixed(4);$('qc_k'+i).textContent=f1(c.kg);$('qc_m'+i).textContent=money(c.tien)}});
+ $('qcSum').innerHTML='<b>TỔNG: '+V.toFixed(4)+' m³ · '+f1(K)+' kg · '+money(M)+' đ</b>';try{sketchup.save(JSON.stringify(saveState()))}catch(e){}}
+function qcSet(i,k,v){QC[i][k]=k==='t'?v:(parseFloat(String(v).replace(',','.'))||0);qcSum()}
+function qcAdd(){var p=QC[QC.length-1]||{ro:750,g:0};QC.push({t:'Chi tiết '+(QC.length+1),l:0,w:0,d:18,n:1,ro:p.ro,g:p.g});qcRender()}
+function qcDel(i){QC.splice(i,1);qcRender()}
+function qcFill(){if(!last){note('Chưa có số liệu tool.');return}var p=params(),ro=p.rho,g=QC.length?QC[0].g:0,out=[];
+ last.faces.forEach(function(f){out.push({t:f.name.replace(/ \(.*\)/,''),l:Math.round(f.a),w:Math.round(f.b),d:p.st,n:f.tiles.length,ro:ro,g:g})});
+ if(lastFr&&$('bf').checked){var gk={},ks=[];lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){var len=Math.round(Math.max(b.dx,b.dy)),k=b.kind+len;if(!gk[k]){gk[k]={t:b.kind==='rail'?'Thanh biên':'Thanh đỡ',l:len,w:Math.round(b.dz),d:Math.round(lastFr.bw),n:0,ro:($('bmk').value==='sheet'?ro:num('rhoK')),g:g};ks.push(k)}gk[k].n++});ks.forEach(function(k){out.push(gk[k])})}
+ QC=out;qcRender()}
+function qcTableHtml(){if(!QC.length)return '';var V=0,K=0,M=0;
+ var h='<h2>Bảng tính khối lượng và tiền (số nhập tay)</h2><table><tr><th>Tên</th><th>Dài</th><th>Rộng</th><th>Dày</th><th>SL</th><th>KLR kg/m³</th><th>Đơn giá đ/m³</th><th>m³</th><th>kg</th><th>Tiền (đ)</th></tr>';
+ QC.forEach(function(r){var c=qcVal(r);V+=c.v;K+=c.kg;M+=c.tien;h+='<tr><td>'+esc(r.t)+'</td><td>'+f0(r.l)+'</td><td>'+f0(r.w)+'</td><td>'+f1(r.d)+'</td><td>'+r.n+'</td><td>'+f0(r.ro)+'</td><td>'+money(r.g)+'</td><td>'+c.v.toFixed(4)+'</td><td>'+f1(c.kg)+'</td><td>'+money(c.tien)+'</td></tr>'});
+ return h+'<tr><td colspan="7"><b>TỔNG</b></td><td><b>'+V.toFixed(4)+'</b></td><td><b>'+f1(K)+'</b></td><td><b>'+money(M)+'</b></td></tr></table>'}
 function saveState(){
  var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','bmk','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.qc=QC;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
 }
 function loadState(o){
  if(!o)return;
  if(o.vmode)$('vmode').value=o.vmode;
- for(var k in o){if(k==='f'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
+ for(var k in o){if(k==='f'||k==='qc'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
  ['rot','expl','bf','bs','dm','vit','bar_rail','bar_cross','lay_on'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
+ if(o.qc&&o.qc.length)QC=o.qc;
+ qcRender();
  calc();
 }
 function build(flat){
@@ -780,5 +811,5 @@ function build(flat){
  if(wantBars){bars=lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});var nl=bbN();if(nl>1){var sb=[];bars.forEach(function(b){var tt=num('st'),alongX=Math.abs(b.dx-lastFr.bw)<1e-6;for(var i=0;i<nl;i++){var c={x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,kind:b.kind,ln:(i+1)+'/'+nl};if(alongX){c.x=b.x+i*tt;c.dx=tt}else{c.y=b.y+i*tt;c.dy=tt}sb.push(c)}});bars=sb}}
  sketchup[flat===true?'buildFlat':'build'](JSON.stringify({outerW:last?last.outer.W:0,N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:$('lay_on').checked?layers():[],dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list.filter(function(s){return wantBars||String(s.c).indexOf('khung')<0}):[],vd:num('vd')||4,ct:matCols().ct,ck:matCols().ck}));
 }
-window.onload=function(){calc();sketchup.ready('')};
+window.onload=function(){qcRender();calc();sketchup.ready('')};
 </script></body></html>
