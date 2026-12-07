@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.2.0",
+      "version": "2.3.0",
       "date": "2026-12-07",
-      "notes": "Chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm."
+      "notes": "Nút Dựng đặt cụm tấm + khung KẾ BÊN khối đế (dọc trục X riêng của khối, có ô tick bỏ để dựng đè lên) và tự đổ vật liệu gỗ (tấm: 'Gỗ tấm (tool Tính gỗ)' màu gỗ sáng; khung: 'Gỗ khung (tool Tính gỗ)' màu gỗ đậm). Mới chỉ có màu, chưa có ảnh vân gỗ."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.3.0: nút Dựng đặt cụm tấm + khung KẾ BÊN khối đế (dọc trục X riêng của khối, có ô tick bỏ để dựng đè lên) và tự đổ vật liệu gỗ (tấm: 'Gỗ tấm (tool Tính gỗ)' màu gỗ sáng; khung: 'Gỗ khung (tool Tính gỗ)' màu gỗ đậm). Mới chỉ có màu, chưa có ảnh vân gỗ."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.2.0: chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "Bộ Tool SketchUp v1.7.1: mục \"🗑 Thùng rác\" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "LuuGiaoDien v1.2.1: file xuất cho Claude có thêm danh sách tool đã xoá (thùng rác + đã loại hẳn)."
     }
   ]
 }

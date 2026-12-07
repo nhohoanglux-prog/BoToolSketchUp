@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.2.0
+# @version: 2.3.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -117,6 +117,11 @@ module PhucBoTool
       wrap.name = 'Ốp gỗ và khung (tool Tính gỗ)'
       frame = @box[:frame]
       count = 0
+      mats = model.materials
+      m_tam = mats['Gỗ tấm (tool Tính gỗ)'] || mats.add('Gỗ tấm (tool Tính gỗ)')
+      m_tam.color = Sketchup::Color.new(222, 184, 135) if m_tam.texture.nil?
+      m_kh = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
+      m_kh.color = Sketchup::Color.new(184, 146, 79) if m_kh.texture.nil?
       p['faces'].each do |f|
         mp, out = mapper(f['id'], o, d)
         fg = wrap.entities.add_group
@@ -130,6 +135,7 @@ module PhucBoTool
           g.name = format('%s - tấm %02d (%d x %d mm)', f['name'], i + 1, t['w'].round, t['h'].round)
           face = g.entities.add_face(mp.call(u, v), mp.call(u + w, v), mp.call(u + w, v + h), mp.call(u, v + h))
           face.pushpull(face.normal.dot(out) > 0 ? thick : -thick)
+          g.material = m_tam
           count += 1
         end
       end
@@ -147,14 +153,19 @@ module PhucBoTool
           g.name = format('%s %02d (%d x %d mm)', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, [b['dx'], b['dy']].max.round, [b['dx'], b['dy']].min.round)
           face = g.entities.add_face([x, y, z], [x + dx, y, z], [x + dx, y + dy, z], [x, y + dy, z])
           face.pushpull(face.normal.z > 0 ? dz : -dz)
+          g.material = m_kh
           count += 1
         end
+      end
+      if p['beside'] # đặt cụm kế bên khối đế (dọc trục X riêng của khối), không chồng lên
+        gap = [d[0] * 0.1, 100.0 * k].max
+        wrap.transform!(Geom::Transformation.translation([d[0] + thick * 2 + gap, 0, 0]))
       end
       wrap.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''
-      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\". Bấm Hoàn tác để bỏ.".to_json})")
+      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\"#{p['beside'] ? ', đặt kế bên khối đế' : ''}, đã đổ vật liệu gỗ. Bấm Hoàn tác để bỏ.".to_json})")
     rescue StandardError => e
       abort_if_open(Sketchup.active_model)
       Sketchup.status_text = ''
