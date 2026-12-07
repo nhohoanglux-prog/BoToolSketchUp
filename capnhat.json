@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.7.1",
+      "version": "2.8.0",
       "date": "2026-12-07",
-      "notes": "GỌN lại giao diện (người dùng: 'làm cho nhìn nó tinh gọn'): số thanh ngang/dọc chung một dòng, ô vít chung một dòng và kết quả vít thu thành một dòng bấm xem chi tiết, bỏ các ghi chú dài (chuyển vào chú thích khi rê chuột), rút ngắn chữ nhãn. Không đổi cách tính."
+      "notes": "(1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
     },
     {
       "id": "TuLuu",
@@ -196,7 +196,11 @@
   "news": [
     {
       "date": "2026-12-07",
-      "text": "TinhGoTreo v2.7.1: GỌN lại giao diện (người dùng: 'làm cho nhìn nó tinh gọn'): số thanh ngang/dọc chung một dòng, ô vít chung một dòng và kết quả vít thu thành một dòng bấm xem chi tiết, bỏ các ghi chú dài (chuyển vào chú thích khi rê chuột), rút ngắn chữ nhãn. Không đổi cách tính."
+      "text": "TinhGoTreo v2.8.0: (1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "TinhGoTreo v2.7.1: (ghi nhầm: bản này CHƯA đổi giao diện, chỉ tăng số phiên bản; phần gọn giao diện nằm ở v2.8.0)."
     },
     {
       "date": "2026-12-07",
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.1.0: tính độ dày từng tấm khi ghép thực tế: mỗi tấm nhô ra ngoài khối đúng bằng độ dày, mặt trên/đáy và trước/sau phủ qua mép tấm kế bên, tấm trái/phải nằm giữa (hết hở góc); số tấm, diện tích, khối lượng, hình trục đo và phần dựng vào mô hình đều theo kích thước đã cộng dày; có dòng 'Kích thước ngoài sau khi ốp'."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.0.1: tấm gỗ trong hình trục đo thành màu vàng hơi trong suốt (cam nhạt cho mảnh cắt) để thấy thanh đỡ bên dưới."
     }
   ]
 }

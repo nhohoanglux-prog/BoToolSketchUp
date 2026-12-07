@@ -30,11 +30,13 @@
  label.req span.l::after{content:" *";color:#d9822b;font-weight:700}
  input.miss{outline:2px solid #c0392b;background:#fdecea}
  .reqnote{background:#fff8ec;border-left:3px solid #d9822b;padding:5px 8px;font-size:11px;margin:6px 0}
+ .inl{display:flex;align-items:center;gap:6px;margin:3px 0;flex-wrap:wrap}.inl .l{flex:1;min-width:120px}
+ .cnt.inl{border-left:3px solid #2a7fb8;padding-left:6px;background:#eef6fc;border-radius:2px}
  .legend span{display:inline-block;width:11px;height:11px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #555}
 </style></head><body>
 
 <h3>1. Khối đế</h3>
-<div class="reqnote">Ô có <b style="color:#d9822b">viền cam và dấu *</b> là thông số <b>bắt buộc</b> phải có. Ô thiếu hoặc bằng 0 sẽ <b style="color:#c0392b">viền đỏ</b>. Phần "nâng cao" đã có giá trị mặc định, không bắt buộc.</div>
+<div class="reqnote">Ô <b style="color:#d9822b">cam *</b> là bắt buộc, thiếu thì <b style="color:#c0392b">viền đỏ</b>. Phần nâng cao đã có mặc định.</div>
 <button class="main" onclick="sketchup.measure()">Đo vật đang chọn</button>
 <div class="note">Chọn MỘT group/component (hình rời thì Make Group trước). Đo theo trục riêng của khối, xoay nghiêng vẫn đúng.</div>
 <label class="req"><span class="l">Mô hình vẽ ở tỷ lệ 1 / N (1 = cỡ thật)</span><input type="text" id="N" value="1" oninput="onN()"></label>
@@ -45,8 +47,8 @@
 <h3>2. Tấm gỗ ốp và khung đỡ</h3>
 <label class="req"><span class="l">Khổ tấm</span><select class="w" id="preset" onchange="pickSheet()"></select></label>
 <label class="req"><span class="l">Dài × rộng × dày tấm, mm</span><span><input type="text" id="sl" value="2440" style="width:56px" oninput="custom();calc()"> <input type="text" id="sw" value="1220" style="width:56px" oninput="custom();calc()"> <input type="text" id="st" value="18" style="width:40px" oninput="custom();calc()"></span></label>
-<label class="req"><span class="l">Tấm mặt trên</span><select class="w" id="topm" onchange="calc()"><option value="in">Lọt trong 4 vách, cao tổng = số bạn nhập</option><option value="over">Trùm lên trên, cao thêm bằng dày tấm</option></select></label>
-<label id="recrow"><span class="l">Thụt mặt trên xuống, mm (chừa chỗ chèn foamex, đắp thạch cao...)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
+<label class="req"><span class="l">Tấm mặt trên</span><select class="w" id="topm" onchange="calc()"><option value="in">Lọt trong 4 vách (cao đúng số nhập)</option><option value="over">Trùm lên (cao thêm 1 dày tấm)</option></select></label>
+<label id="recrow"><span class="l">Thụt mặt trên xuống, mm (chừa chỗ foamex, thạch cao)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
 <div class="chk"><b>Ốp lên mặt:</b>
  <label><input type="checkbox" id="f_top" checked onchange="calc()">Trên</label>
  <label><input type="checkbox" id="f_front" checked onchange="calc()">Trước</label>
@@ -57,12 +59,10 @@
 </div>
 <label class="req"><span class="l">Thanh đỡ: rộng × cao, mm</span><span><input type="text" id="bb" value="50" style="width:56px" oninput="calc()"> <input type="text" id="bh" value="100" style="width:56px" oninput="calc()"></span></label>
 <label class="req"><span class="l">Khoảng cách giữa tim các thanh đỡ, mm</span><input type="text" id="sp" value="400" oninput="calc()"></label>
-<label class="req"><span class="l">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (thanh đỡ chạy theo cạnh ngắn)</option><option value="x">Thanh đỡ chạy NGANG (theo X)</option><option value="y">Thanh đỡ chạy DỌC (theo Y)</option><option value="grid">Lưới: ngang + dọc</option></select></label>
+<label class="req"><span class="l" title="Thanh đỡ vuông góc với 2 thanh dài ở biên. Chọn Lưới để có thêm thanh dài ở giữa.">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (theo cạnh ngắn)</option><option value="x">Đỡ chạy ngang (X)</option><option value="y">Đỡ chạy dọc (Y)</option><option value="grid">Lưới ngang + dọc</option></select></label>
 <label id="sp2row" style="display:none"><span class="l">Lưới: cách tim thanh dọc, mm</span><input type="text" id="sp2" value="400" oninput="calc()"></label>
 <div class="note">Thanh đỡ = thanh nhỏ đỡ tấm, vuông góc với 2 thanh dài ở biên. Chọn "Lưới" để có thêm thanh dài ở giữa (chống cả 2 hướng).</div>
-<label class="cnt"><span class="l">Số thanh NGANG (chạy theo Dài X), tối thiểu 2, 0 = tự tính</span><input type="text" id="nx" value="0" oninput="calc()"></label>
-<label class="cnt"><span class="l">Số thanh DỌC (chạy theo Rộng Y), tối thiểu 2, 0 = tự tính</span><input type="text" id="ny" value="0" oninput="calc()"></label>
-<div class="note">Tự điều chỉnh: gõ số thanh ngang và số thanh dọc (tính cả thanh biên). Khi đã gõ, ô "Hướng thanh đỡ" và "Khoảng cách tim" được bỏ qua. Thanh ngang chạy suốt chiều dài, thanh dọc nằm giữa các thanh ngang.</div>
+<div class="cnt inl"><span class="l" title="Tính cả thanh biên, tối thiểu 2. Ngang chạy suốt chiều Dài X, dọc nằm giữa các thanh ngang. 0 = tự tính theo khoảng cách. Đã gõ thì bỏ qua ô Hướng và Khoảng cách tim.">Số thanh (0 = tự tính)</span>ngang <input type="text" id="nx" value="0" style="width:44px" oninput="calc()"> dọc <input type="text" id="ny" value="0" style="width:44px" oninput="calc()"></div>
 <label class="req"><span class="l">Vật treo / trưng bày, kg</span><input type="text" id="wv" value="50" oninput="calc()"></label>
 <label class="req"><span class="l">Số điểm treo (móc, dây)</span><input type="text" id="nh" value="4" oninput="calc()"></label>
 <details><summary>Thông số nâng cao (gỗ, hệ số, hao hụt)</summary>
@@ -85,10 +85,7 @@
 </details>
 
 <h3>Liên kết: vít</h3>
-<label><span class="l">Tính và dựng vít (vít gỗ đầu chìm)</span><input type="checkbox" id="vit" checked onchange="calc()"></label>
-<label><span class="l">Đường kính vít, mm</span><input type="text" id="vd" value="4" oninput="calc()"></label>
-<label><span class="l">Khoảng cách giữa các vít, mm</span><input type="text" id="vs" value="150" oninput="calc()"></label>
-<label><span class="l">Vít đầu tiên cách đầu mối, mm</span><input type="text" id="vm" value="20" oninput="calc()"></label>
+<div class="inl"><label style="display:inline-flex;margin:0"><input type="checkbox" id="vit" checked onchange="calc()">Dựng vít</label> ⌀<input type="text" id="vd" value="4" style="width:34px" oninput="calc()"> cách<input type="text" id="vs" value="150" style="width:44px" oninput="calc()"> đầu<input type="text" id="vm" value="20" style="width:34px" oninput="calc()"> mm</div>
 <div id="scr"></div>
 
 <h3>3. Hình sắp gỗ</h3>
@@ -238,33 +235,33 @@ function screwHtml(p,fr){
  lastScr=null;
  if(!$('vit').checked){return ''}
  var s=Tinh.screws({L:p.L,W:p.W,H:p.H,st:p.st,faces:p.faces,topIn:p.topIn,rec:p.rec},fr,{sp:num('vs'),m:num('vm')});
- if(!s.list.length)return '<div class="note">Chưa có mối nào cần vít (tick thêm mặt ốp).</div>';
+ if(!s.list.length)return '<div class="note">Chưa có mối nào cần vít.</div>';
  lastScr=s;
- var h='<div class="box"><b>Vít ⌀'+f1(num('vd'))+' mm: '+s.list.length+' con</b><table>';
- for(var k in s.byClass)h+='<tr><td>'+esc(k)+'</td><td class="n">'+s.byClass[k].n+' con</td><td class="c">dài '+s.byClass[k].len+' mm</td></tr>';
- h+='</table><div class="note"><b>Cách liên kết:</b> khoan mồi (lỗ nhỏ hơn thân vít) và khoét chìm đầu vít để khỏi nứt gỗ; bôi keo dán gỗ vào mặt tiếp xúc rồi bắt vít; vít cách đầu tấm ≥ 15–20 mm. Vít bắt vào ĐẦU tấm (thớ cắt ngang) bám yếu hơn vào mặt tấm: ở góc nên thêm keo, hoặc dùng chốt tròn gỗ / vít chếch (pocket) nếu chịu lực lớn.<br><b>Chọn chiều dài vít:</b> khoảng 2,5 lần độ dày tấm ('+f1(p.st)+' mm → làm tròn lên cỡ thông dụng), khoảng 2/3 chiều dài vít nằm trong chi tiết bị bắt vào (quy tắc kinh nghiệm: Bob Vila, McFeely\'s). Khoảng cách 150 mm, đường kính 4 mm, vị trí vít là GIẢ ĐỊNH của mình, chưa tra tiêu chuẩn; vít chỉ tính theo hình học, chưa kiểm khả năng chịu nhổ. Trong mô hình vít vẽ đơn giản (thân trụ, không ren, không đầu).</div></div>';
- return h;
-}
-function chkHtml(p,r,fr){
- var N=num('N')||1;
- function sc(x){return N===1?'':' <span class="c">(mô hình '+f1(x/N)+')</span>'}
- function row(n,a,b,c){return '<tr><td>'+esc(n)+'</td><td class="n">'+a+'</td><td class="c">'+b+'</td></tr>'}
- var h='<table><tr><th>Chi tiết</th><th>Số đo (mm cỡ thật)</th><th>Ghi chú</th></tr>';
- h+=row('Khối đế',f0(p.L)+' × '+f0(p.W)+' × '+f0(p.H),'Dài × Rộng × Cao, số bạn nhập hoặc đã đo.');
- if(r.faces.length){
-  h+=row('Kích thước ngoài sau ốp',f0(r.outer.L)+' × '+f0(r.outer.W)+' × '+f0(r.outer.H),'Phải trùng 3 số đo Dài/Rộng/Cao trong group "Số đo kiểm tra"'+(N===1?'':'; trong mô hình chia '+N)+'.');
-  for(var i=0;i<r.faces.length;i++){var f=r.faces[i],cnt={};
-   f.tiles.forEach(function(t){var k=f0(t.w)+' × '+f0(t.h);cnt[k]=(cnt[k]||0)+1});
-   var s=[];for(var k in cnt)s.push(cnt[k]+' tấm '+k);
-   h+=row('Mặt '+f.name,s.join('; '),'dày '+f0(p.st)+' mm; mặt rộng '+f0(f.a)+' × '+f0(f.b));}
- }
- if(fr){var bc={};fr.bars.forEach(function(b){var k=f0(Math.max(b.dx,b.dy))+' × '+f0(fr.bw)+' × '+f0(fr.bh);bc[k]=(bc[k]||0)+1});
-  var s2=[];for(var k2 in bc)s2.push(bc[k2]+' thanh '+k2);
-  h+=row('Khung đỡ',s2.join('; '),'dài × rộng × cao; cách tim '+f0(fr.step)+' mm');}
- h+='</table><div class="note">Trong mô hình, group "Số đo kiểm tra" ghi kích thước tổng thể và từng tấm. Con số đó do SketchUp đo từ hình thật, nên nếu khác bảng này là tool dựng sai. Mô hình tỷ lệ 1/'+N+' thì số trong SketchUp bằng số ở bảng chia '+N+'.</div>';
+ var lens={};for(var k0 in s.byClass)lens[s.byClass[k0].len]=1;
+ var h='<details><summary><b>'+s.list.length+' vít ⌀'+f1(num('vd'))+'</b>, dài '+Object.keys(lens).join(' / ')+' mm (bấm xem chi tiết)</summary><table>';
+ for(var k in s.byClass)h+='<tr><td>'+esc(k)+'</td><td class="n">'+s.byClass[k].n+'</td><td class="c">dài '+s.byClass[k].len+'</td></tr>';
+ h+='</table><div class="note">Khoan mồi, khoét chìm đầu, bôi keo rồi bắt vít; vít đầu tiên cách đầu mối ≥ 15–20 mm. Vít vào đầu tấm (thớ cắt ngang) bám yếu: ở góc thêm keo hoặc chốt gỗ. Dài vít ≈ 2,5 × dày tấm, khoảng 2/3 nằm trong chi tiết nhận (Bob Vila, McFeely\'s). Khoảng cách, đường kính, vị trí là giả định của mình; chưa kiểm chịu nhổ. Trong mô hình vít chỉ là thân trụ.</div></details>';
  return h;
 }
 function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
+function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')}}
+function qOf(p,r,fr){
+ var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM');
+ return {b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nLoad),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,
+  total:num('wv')+r.mass+fr.mass,dyn:num('dyn')||1,kload:num('kload')||1,limit:num('lim')||300};
+}
+// số thanh đỡ ÍT NHẤT để đạt uốn, cắt, võng với mặt cắt đang nhập (giữ hướng đang chọn)
+function minBars(p,r,fr){
+ var a=frameArgs(p),counted=fr.counted,lg=fr.railsX?p.L:p.W,n,f;
+ for(n=2;n<=80;n++){
+  var o=JSON.parse(JSON.stringify(a));
+  if(counted){o.ny=n}else{o.nx=0;o.ny=0;o.sp=(lg-fr.bw)/(n-1)}
+  f=Tinh.frame(o);if(!f)return null;
+  var q=qOf(p,r,f);if(!(q.E>0&&q.fmd>0&&q.fvd>0))return null;
+  if(Tinh.beam(q).ok)return {n:n,step:f.step};
+ }
+ return null;
+}
 function result(p,r,fr){
  var h='<table>';
  if(r.faces.length){
@@ -275,9 +272,8 @@ function result(p,r,fr){
  if(!fr){h+='<tr><td colspan="3"><span class="bad">Chưa tính được khung đỡ:</span> thanh đỡ phải hẹp hơn nửa cạnh ngắn của khối, khoảng cách &gt; 0, và số thanh nhập không được dày kín (khe giữa 2 thanh phải &gt; 0).</td></tr></table>';$('res').innerHTML=h;return}
  var dirTxt=fr.counted?(fr.nRail+' thanh NGANG (theo X, suốt chiều dài) và '+fr.perRow+' thanh DỌC (theo Y, giữa các thanh ngang), cách tim dọc '+f0(fr.step)+' mm'):fr.grid?'lưới: '+fr.nRail+' thanh dài chạy theo '+(fr.railsX?'X':'Y')+', thanh nối chạy theo '+(fr.railsX?'Y':'X'):('thanh đỡ chạy theo cạnh '+(fr.railsX?'Y':'X')+' ('+(fr.railsX?'dọc':'ngang')+'), 2 thanh dài ở biên chạy theo '+(fr.railsX?'X':'Y'));
  h+='<tr><td>Thanh đỡ</td><td class="n">'+fr.nCross+' thanh đỡ + '+fr.nRail+' thanh dài</td><td class="c">Mặt cắt '+f0(fr.bw)+'×'+f0(fr.bh)+' mm; '+dirTxt+'; cách tim '+f0(fr.step)+' mm (khe hở '+f0(fr.clear)+' mm). Tổng dài '+f2(fr.len/1000)+' m, '+f1(fr.mass)+' kg.'+(fr.clipped?' <b>Cao thanh đã cắt bằng cao khối '+f0(fr.bh)+' mm.</b>':'')+'</td></tr>';
- var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM'),nh=Math.max(1,Math.round(num('nh')));
- var q={b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nLoad),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,
-  total:num('wv')+r.mass+fr.mass,dyn:num('dyn')||1,kload:num('kload')||1,limit:num('lim')||300};
+ var nh=Math.max(1,Math.round(num('nh')));
+ var q=qOf(p,r,fr);
  if(!(q.E>0&&q.fmd>0&&q.fvd>0)){h+='<tr><td colspan="3">Nhập đủ cường độ gỗ trong phần nâng cao.</td></tr></table>';$('res').innerHTML=h;return}
  var b=Tinh.beam(q);
  h+='<tr><td>Tải tính toán</td><td class="n">'+f0(b.des/Tinh.G)+' kgf</td><td class="c">(vật treo '+f1(num('wv'))+' + tấm '+f1(r.mass)+' + khung '+f1(fr.mass)+' kg) × động '+f2(q.dyn)+' × tải '+f2(q.kload)+'. Mỗi thanh đỡ chịu '+f0(b.Pd/Tinh.G)+' kgf, nhịp '+f0(q.L)+' mm.</td></tr>';
@@ -289,6 +285,9 @@ function result(p,r,fr){
  var sg=Tinh.suggest(q);
  h+='<div class="box '+(b.ok?'':'warn')+'"><b>'+(b.ok?'Khung đạt uốn, cắt, võng.':'Khung CHƯA đạt.')+'</b> ';
  if(!b.ok)h+=sg?'Thanh nhỏ nhất đạt trong bảng thông dụng: <b>'+sg.b+'×'+sg.h+' mm</b>. Hoặc giảm khoảng cách tim để thêm thanh.':'Không tiết diện nào trong bảng đạt: giảm khoảng cách tim, thêm thanh hoặc giảm tải.';
+ var mb=minBars(p,r,fr);
+ if(mb)h+='<div class="note"><b>Số thanh tối thiểu để đạt: '+mb.n+' thanh '+(fr.counted?'dọc':'đỡ')+'</b> (tính cả 2 thanh đầu, cách tim ≤ '+f0(mb.step)+' mm); đang có '+(fr.counted?fr.perRow:fr.perRow)+'.'+(fr.counted?' Gõ vào ô "dọc".':' Gõ số này vào ô "Số thanh" hoặc giảm khoảng cách tim.')+'</div>';
+ else h+='<div class="note"><b>Không số thanh nào đạt</b> với mặt cắt này: tăng cao/rộng thanh đỡ hoặc giảm tải.</div>';
  h+='<div class="note">Tính nhanh theo giả định của mình, xem "Nguồn và giả định".'+(fr.grid?' <b>Chế độ lưới: chỉ kiểm tra các thanh đỡ ngắn như dầm gác 2 đầu lên thanh dài; thanh dài chưa được kiểm.</b>':'')+'</div></div>';
  $('res').innerHTML=h;
 }
