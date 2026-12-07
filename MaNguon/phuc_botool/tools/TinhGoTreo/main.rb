@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.10.0
+# @version: 2.11.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -80,6 +80,12 @@ module PhucBoTool
     end
 
     # điểm trong không gian mô hình (inch) của toạ độ (u, v) trên mỗi mặt; out = hướng ra ngoài
+    def self.hex_color(h, dflt)
+      s = h.to_s.sub('#', '')
+      return Sketchup::Color.new(*dflt) unless s =~ /\A[0-9a-fA-F]{6}\z/
+      Sketchup::Color.new(s[0, 2].hex, s[2, 2].hex, s[4, 2].hex)
+    end
+
     def self.mapper(id, o, d)
       case id
       when 'top'    then [->(u, v) { Geom::Point3d.new(o[0] + u, o[1] + v, o[2] + d[2]) }, Geom::Vector3d.new(0, 0, 1)]
@@ -220,9 +226,9 @@ module PhucBoTool
       count = 0
       mats = model.materials
       m_tam = mats['Gỗ tấm (tool Tính gỗ)'] || mats.add('Gỗ tấm (tool Tính gỗ)')
-      m_tam.color = Sketchup::Color.new(222, 184, 135) if m_tam.texture.nil?
+      m_tam.color = hex_color(p['ct'], [222, 184, 135]) if m_tam.texture.nil?
       m_kh = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
-      m_kh.color = Sketchup::Color.new(184, 146, 79) if m_kh.texture.nil?
+      m_kh.color = hex_color(p['ck'], [184, 146, 79]) if m_kh.texture.nil?
       tbs = []
       p['faces'].each do |f|
         mp, out = mapper(f['id'], o, d)
