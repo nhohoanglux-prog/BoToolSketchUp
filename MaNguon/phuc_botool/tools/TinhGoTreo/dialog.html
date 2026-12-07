@@ -114,7 +114,7 @@
 <label><span class="l">Công / chi phí khác, đ</span><input type="text" id="qp_cong" value="0" oninput="renderQuote()"></label>
 <label><span class="l">VAT, %</span><input type="text" id="qp_vat" value="0" oninput="renderQuote()"></label>
 <div id="quote"></div>
-<div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button></div>
+<div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button> <button class="main" onclick="exportDrawing()">Xuất bản vẽ lắp (A3, PDF)</button></div>
 <div class="note" id="qmsg"></div>
 <details id="chkd" open><summary>Bảng số đo để đối chiếu với mô hình dựng ra</summary><div id="chk"></div></details>
 <button class="main" onclick="build()">Dựng vào mô hình</button>
@@ -213,6 +213,49 @@ function exportQuote(kind){renderQuote();if(!lastQuote){$('qmsg').textContent='C
  $('qmsg').textContent=(kind==='xlsx'?'Đang tạo file Excel...':'Đang mở trang báo giá, bấm In rồi chọn Lưu thành PDF...');
  sketchup.exportQuote(JSON.stringify({kind:kind,q:lastQuote}))}
 function quoteDone(t){$('qmsg').textContent=t}
+
+// ---- Bản vẽ lắp: trang HTML khổ A3 ngang, in ra PDF ----
+function dwHD(x1,x2,y,t,up){var ty=up?y-5:y+13;return '<g stroke="#333" stroke-width="0.8" fill="#333"><line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><line x1="'+x1+'" y1="'+(y-4)+'" x2="'+x1+'" y2="'+(y+4)+'"/><line x1="'+x2+'" y1="'+(y-4)+'" x2="'+x2+'" y2="'+(y+4)+'"/><text x="'+((x1+x2)/2)+'" y="'+ty+'" text-anchor="middle" font-size="11" stroke="none">'+t+'</text></g>'}
+function dwVD(x,y1,y2,t,left){var tx=left?x-6:x+6;return '<g stroke="#333" stroke-width="0.8" fill="#333"><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/><line x1="'+(x-4)+'" y1="'+y1+'" x2="'+(x+4)+'" y2="'+y1+'"/><line x1="'+(x-4)+'" y1="'+y2+'" x2="'+(x+4)+'" y2="'+y2+'"/><text transform="translate('+tx+','+((y1+y2)/2)+') rotate(-90)" text-anchor="middle" font-size="11" stroke="none">'+t+'</text></g>'}
+function dwPiece(w,h,mx,hatch,extra){var s=Math.min(mx/w,mx*0.6/h),rw=w*s,rh=h*s,ox=34,oy=22,W=rw+ox+16,H=rh+oy+30;
+ return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect x="'+ox+'" y="'+oy+'" width="'+rw+'" height="'+rh+'" fill="'+(hatch||'#f6ecd9')+'" stroke="#222" stroke-width="1.2"/>'+(extra?extra(ox,oy,s):'')+dwHD(ox,ox+rw,oy-8,f0(w),true)+dwVD(ox-8,oy,oy+rh,f0(h),true)+'</svg>'}
+function drawingHtml(){
+ var p=params();if(!last)return null;var fr=lastFr,o=last.outer,st=p.st,nl=bbN(),h='',code=0,rows=[];
+ var css='@page{size:A3 landscape;margin:10mm}body{font:12px/1.4 "Segoe UI",Arial,sans-serif;color:#111;margin:0}.sh{page-break-after:always;padding:6px 4px}.tb{border:2px solid #111;display:flex;justify-content:space-between;padding:6px 10px;margin-bottom:10px}.tb b{font-size:16px}h2{font-size:14px;margin:10px 0 4px;border-bottom:1px solid #999}.g{display:flex;flex-wrap:wrap;gap:14px}.c{border:1px solid #bbb;padding:6px 8px;break-inside:avoid}.c .n{font-weight:600}.c .m{color:#555;font-size:11px}table{border-collapse:collapse;font-size:11.5px}td,th{border:1px solid #bbb;padding:3px 7px}th{background:#eee}.note{color:#555;font-size:11px}.sg svg{width:540px !important;max-width:540px !important;height:auto !important}.sg>*{flex:0 0 auto}';
+ var date=new Date().toLocaleDateString('vi-VN');
+ function tb(t,n){return '<div class="tb"><div><b>'+esc(t)+'</b><br>Ngày '+date+' · Đơn vị mm · Tool Tính gỗ (Bộ Tool SketchUp)</div><div style="text-align:right">Tờ '+n+'/4<br>Số liệu từ mô hình, chưa kiểm hiện trường</div></div>'}
+ var ttl='Bản vẽ lắp gỗ '+f0(o.L)+' × '+f0(o.W)+' × '+f0(o.H);
+ // Tờ 1: tổng thể
+ var mx=300,sc=Math.min(mx/o.L,200/Math.max(o.W,o.H));
+ function box(w,hh,lw,lh,lines){var rw=w*sc,rh=hh*sc,ox=36,oy=24;var ln=(lines||[]).map(function(y){return '<line x1="'+ox+'" y1="'+(oy+y*sc)+'" x2="'+(ox+rw)+'" y2="'+(oy+y*sc)+'" stroke="#555" stroke-dasharray="4 3"/>'}).join('');
+  return '<svg width="'+(rw+ox+30)+'" height="'+(rh+oy+32)+'"><rect x="'+ox+'" y="'+oy+'" width="'+rw+'" height="'+rh+'" fill="#f6ecd9" stroke="#222" stroke-width="1.4"/>'+ln+dwHD(ox,ox+rw,oy-8,lw,true)+dwVD(ox-8,oy,oy+rh,lh,true)+'</svg>'}
+ var topT=(p.topIn&&p.rec>0)?[p.rec]:[]; 
+ h+='<div class="sh">'+tb(ttl,1)+'<h2>1. Hình chiếu tổng thể (kích thước ngoài sau khi ốp)</h2><div class="g"><div class="c"><div class="n">Mặt bằng</div>'+box(o.L,o.W,f0(o.L),f0(o.W))+'</div><div class="c"><div class="n">Mặt đứng trước</div>'+box(o.L,o.H,f0(o.L),f0(o.H),[st])+'<div class="m">Nét đứt: mép dưới tấm mặt trên (dày '+f0(st)+')</div></div><div class="c"><div class="n">Mặt đứng bên</div>'+box(o.W,o.H,f0(o.W),f0(o.H),[st])+'</div><div class="c"><div class="n">Hình trục đo (tách rời)</div><div style="width:360px">'+($('iso').innerHTML||'')+'</div></div></div>';
+ // mặt bằng khung
+ if(fr){var s2=Math.min(620/p.L,300/p.W),pw=p.L*s2,ph=p.W*s2,ox=36,oy=24,bars='';
+  fr.bars.forEach(function(b){bars+='<rect x="'+(ox+b.x*s2)+'" y="'+(oy+b.y*s2)+'" width="'+(b.dx*s2)+'" height="'+(b.dy*s2)+'" fill="'+(b.kind==='rail'?'#d9b77e':'#e8cf9e')+'" stroke="#444" stroke-width="0.8"/>'});
+  var xs=[];fr.bars.filter(function(b){return b.kind==='cross'}).forEach(function(b){if(fr.railsX&&xs.indexOf(f0(b.x))<0)xs.push(f0(b.x))});
+  h+='<h2>2. Mặt bằng khung đỡ (nhìn từ trên, bỏ tấm mặt trên)</h2><div class="c"><svg width="'+(pw+ox+30)+'" height="'+(ph+oy+34)+'"><rect x="'+ox+'" y="'+oy+'" width="'+pw+'" height="'+ph+'" fill="none" stroke="#888" stroke-dasharray="5 3"/>'+bars+dwHD(ox,ox+pw,oy-8,f0(p.L),true)+dwVD(ox-8,oy,oy+ph,f0(p.W),true)+'</svg><div class="m">Thanh biên '+f0(fr.bw)+' × '+f0(fr.bh)+' mm'+(nl>1?' (ghép '+nl+' lớp × '+f0(st)+')':'')+'. '+fr.nRail+' thanh dài, '+fr.nCross+' thanh đỡ; khoảng cách tim giữa các thanh đỡ ≈ '+f0(fr.step)+' mm, thông thủy ≈ '+f0(fr.clear)+' mm.</div></div>'}
+ h+='</div>';
+ // Tờ 2: chi tiết từng cấu kiện
+ h+='<div class="sh">'+tb(ttl,2)+'<h2>3. Chi tiết từng cấu kiện (mã, số lượng, kích thước, độ dày)</h2><div class="g">';
+ var g1={};
+ last.faces.forEach(function(f){f.tiles.forEach(function(t){var k=f0(t.w)+'x'+f0(t.h);var q=g1[k]=g1[k]||{w:t.w,h:t.h,n:0,f:{}};q.n++;q.f[f.name]=(q.f[f.name]||0)+1})});
+ Object.keys(g1).forEach(function(k){var q=g1[k],c='T'+(++code),w=Math.max(q.w,q.h),hh=Math.min(q.w,q.h);rows.push([c,'Tấm '+f0(w)+' × '+f0(hh),f0(w)+' × '+f0(hh)+' × '+f0(st),q.n,Object.keys(q.f).map(function(n){return n+' ('+q.f[n]+')'}).join(', ')]);
+  h+='<div class="c"><div class="n">'+c+' · Tấm ốp ×'+q.n+'</div>'+dwPiece(w,hh,300)+'<div class="m">'+f0(w)+' × '+f0(hh)+' × dày '+f0(st)+' mm<br>'+esc(Object.keys(q.f).map(function(n){return n+' ('+q.f[n]+')'}).join(', '))+'</div></div>'});
+ if(fr&&$('bf').checked){var g2={};fr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){var len=Math.max(b.dx,b.dy),k=b.kind+f0(len)+'x'+f0(b.dz);var q=g2[k]=g2[k]||{kind:b.kind,len:len,hh:b.dz,n:0};q.n++});
+  Object.keys(g2).forEach(function(k){var q=g2[k],c='K'+(++code),nm=q.kind==='rail'?'Thanh biên':'Thanh đỡ';rows.push([c,nm,f0(q.len)+' × '+f0(fr.bw)+' × '+f0(q.hh),q.n*nl,nl>1?'mỗi thanh ghép '+nl+' lớp '+f0(st)+' mm (dải '+f0(q.len)+' × '+f0(q.hh)+' × '+f0(st)+', '+nl+' dải)':'gỗ nguyên']);
+   var ex=nl>1?function(ox,oy,s){var y='';for(var i=1;i<nl;i++){}return ''}:null;
+   h+='<div class="c"><div class="n">'+c+' · '+nm+' ×'+q.n+(nl>1?' (mỗi thanh '+nl+' lớp)':'')+'</div>'+dwPiece(q.len,q.hh,300,'#e8cf9e')+'<div class="m">Dài '+f0(q.len)+' × rộng '+f0(fr.bw)+' × cao '+f0(q.hh)+' mm'+(nl>1?'<br>Mỗi lớp dày '+f0(st)+' mm, '+nl+' lớp dán chồng':'')+'</div></div>'})}
+ h+='</div><h2>Bảng liệt kê cấu kiện</h2><table><tr><th>Mã</th><th>Tên</th><th>Kích thước (mm)</th><th>Số lượng</th><th>Ghi chú</th></tr>'+rows.map(function(r){return '<tr><td>'+r.map(esc).join('</td><td>')+'</td></tr>'}).join('')+'</table></div>';
+ // Tờ 3: sơ đồ cắt
+ h+='<div class="sh">'+tb(ttl,3)+'<h2>4. Sơ đồ cắt trên tấm '+f0(p.sl)+' × '+f0(p.sw)+' × '+f0(st)+' ('+last.nSheets+' tấm)</h2><div class="g sg">'+($('svgSheets').innerHTML||'<div class="note">Chưa có sơ đồ cắt.</div>')+'</div><div class="note">Khe cưa '+f0(num('kerf'))+' mm, mảnh có thể xoay: '+($('rot').checked?'có':'không')+'.</div></div>';
+ // Tờ 4: vít + trình tự
+ var vt='';
+ if(lastScr&&$('vit').checked){vt='<h2>5. Vít</h2><table><tr><th>Vị trí bắt vít</th><th>Số lượng</th><th>Loại</th></tr>'+Object.keys(lastScr.byClass).map(function(k){var c=lastScr.byClass[k];return '<tr><td>'+esc(k.split(' (')[0])+'</td><td>'+c.n+'</td><td>Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm, đầu chìm</td></tr>'}).join('')+'</table><div class="note">Khoảng cách vít '+f0(num('vs'))+' mm (giả định). Kiểm chịu nhổ xem bảng tính trong tool.</div>'}
+ h+='<div class="sh">'+tb(ttl,4)+vt+'<h2>6. Trình tự lắp gợi ý (suy luận của Claude, chưa kiểm thực tế)</h2><ol>'+(nl>1?'<li>Cắt dải khung từ tấm, dán chồng '+nl+' lớp cho mỗi thanh (mã K), ép khô keo.</li>':'<li>Cắt các thanh khung (mã K).</li>')+'<li>Ghép khung: 2 thanh biên dài + các thanh đỡ vuông góc, đo đường chéo để kiểm vuông.</li><li>Cắt các tấm ốp theo sơ đồ cắt (mã T), mài mép.</li><li>Bắt các vách vào khung và vào nhau theo kiểu góc đã chọn (hình chọn góc trong tool).</li><li>Đặt tấm mặt trên'+(p.topIn&&p.rec>0?', chừa hố sâu '+f0(p.rec)+' mm để chèn lớp (foamex, thạch cao)':'')+', bắt vít chìm xuống khung.</li><li>Kiểm kích thước ngoài '+f0(o.L)+' × '+f0(o.W)+' × '+f0(o.H)+' mm.</li></ol></div>';
+ return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(ttl)+'</title><style>'+css+'</style></head><body>'+h+'<script>window.onload=function(){setTimeout(function(){window.print()},700)}<\/script></body></html>'}
+function exportDrawing(){var html=drawingHtml();if(!html){$('qmsg').textContent='Chưa có dữ liệu để vẽ, nhập đủ thông số bắt buộc.';return}$('qmsg').textContent='Đang mở bản vẽ trong trình duyệt, hộp In hiện ra thì chọn Lưu thành PDF (khổ A3 ngang).';sketchup.openDrawing(html)}
 var raw=null,last=null,lastFr=null;
 function $(i){return document.getElementById(i)}
 function num(i){var v=parseFloat(String($(i).value).replace(',','.'));return isNaN(v)?0:v}

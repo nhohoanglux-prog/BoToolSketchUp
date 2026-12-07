@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.15.3
+# @version: 2.16.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -424,6 +424,13 @@ module PhucBoTool
       HTML
     end
 
+    def self.open_drawing(html)
+      path = File.join(Dir.tmpdir, "BanVeLap_TinhGo_#{Time.now.strftime('%Y%m%d_%H%M')}.html")
+      File.write(path, html.to_s, encoding: 'UTF-8')
+      UI.openURL('file:///' + path.tr('\\', '/').sub(%r{^/}, ''))
+      js("quoteDone(#{"Đã mở bản vẽ trong trình duyệt (file #{path}). Hộp In hiện ra: chọn Lưu thành PDF, khổ A3 ngang.".to_json})")
+    end
+
     def self.export_quote(d)
       q = d['q']
       stamp = Time.now.strftime('%Y%m%d_%H%M')
@@ -463,6 +470,7 @@ module PhucBoTool
       @dlg.add_action_callback('measure') { |_c, _a| guard { js("measured(#{measure.to_json})") } }
       @dlg.add_action_callback('build') { |_c, json| guard { build(JSON.parse(json)) } }
       @dlg.add_action_callback('save') { |_c, json| save(json) }
+      @dlg.add_action_callback('openDrawing') { |_c, html| guard { open_drawing(html) } }
       @dlg.add_action_callback('exportQuote') { |_c, json| guard { export_quote(JSON.parse(json)) } }
       @dlg.add_action_callback('ready') do |_c, _a|
         s = load_state
