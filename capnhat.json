@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.3.1",
+      "version": "2.4.0",
       "date": "2026-12-07",
-      "notes": "SỬA LỖI góc ghép sai (tấm trái/phải/trước/sau bị đẩy ngược vào trong khối, hở bậc và lệch ở góc, người dùng gửi ảnh): mỗi tấm và thanh giờ dựng bằng hộp 6 mặt, mặt trước hướng ra ngoài, không còn dùng pushpull. Toạ độ các tấm kiểm lại: khớp phẳng ở mọi góc (top/front/back/left/right, dày 18)."
+      "notes": "Nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.4.0: nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.3.1: SỬA LỖI góc ghép sai (tấm trái/phải/trước/sau bị đẩy ngược vào trong khối, hở bậc và lệch ở góc, người dùng gửi ảnh): mỗi tấm và thanh giờ dựng bằng hộp 6 mặt, mặt trước hướng ra ngoài, không còn dùng pushpull. Toạ độ các tấm kiểm lại: khớp phẳng ở mọi góc (top/front/back/left/right, dày 18)."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "XuatDAE v1.2.0: bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "LuuGiaoDien v1.2.2: bỏ khung và nút xuất cho Claude (người dùng: không để chung với template), chỉ còn lưu/nạp giao diện."
     }
   ]
 }

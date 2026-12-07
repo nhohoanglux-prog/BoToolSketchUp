@@ -115,17 +115,18 @@
   // "Thanh dài" (biên) nằm vuông góc với thanh đỡ; thanh đỡ nối giữa các thanh dài.
   function frame(p) {
     var L = p.L, W = p.W, bw = p.bw, sp = p.sp, dir = p.dir || 'auto';
-    if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && sp > 0)) return null;
+    var ncFix = Math.round(p.nc) >= 2 ? Math.round(p.nc) : 0, nrFix = Math.round(p.nr) >= 2 ? Math.round(p.nr) : 0;
+    if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && (sp > 0 || ncFix))) return null;
     if (2 * bw >= Math.min(L, W)) return null;
     var bh = p.H > 0 ? Math.min(p.bh, p.H) : p.bh;
     var railsX;                                   // true: thanh dài chạy theo X, thanh đỡ theo Y
     if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
     var lg = railsX ? L : W, sh = railsX ? W : L, sp2 = p.sp2 > 0 ? p.sp2 : sp;
-    var nr = dir === 'grid' ? Math.max(2, Math.ceil((sh - bw) / sp2) + 1) : 2;
+    var nr = dir === 'grid' ? (nrFix || Math.max(2, Math.ceil((sh - bw) / sp2) + 1)) : 2;
     var stepR = (sh - bw) / (nr - 1);
-    var c = Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
+    var c = ncFix ? ncFix - 2 : Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
     var step = (lg - bw) / (c + 1), gap = stepR - bw;
-    if (!(gap > 0)) return null;
+    if (!(gap > 0) || !(step > bw)) return null;
     var z0 = Math.max(0, p.H - bh), bars = [], i, j;
     for (j = 0; j < nr; j++) {
       var o = j * stepR;
