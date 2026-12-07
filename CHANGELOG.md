@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- TinhGoTreo v1.0.0: tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool.
 - XuatDAE v1.2.0: bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien.
 - LuuGiaoDien v1.2.2: bỏ khung và nút xuất cho Claude (người dùng: không để chung với template), chỉ còn lưu/nạp giao diện.
 - Bộ Tool SketchUp v1.7.1: mục "🗑 Thùng rác" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn.

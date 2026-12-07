@@ -102,6 +102,13 @@
       "notes": "Tool mới \"Sửa 1 thanh gỗ\": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá."
     },
     {
+      "id": "TinhGoTreo",
+      "name": "Tính gỗ dàn tấm và khung treo",
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "notes": "Tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool."
+    },
+    {
       "id": "TuLuu",
       "name": "Tự lưu 5 phút",
       "version": "1.1.0",
@@ -173,6 +180,10 @@
     "phuc_botool/tools/SuaLoiCat/main.rb",
     "phuc_botool/tools/SuaThanhGo/icon.svg",
     "phuc_botool/tools/SuaThanhGo/main.rb",
+    "phuc_botool/tools/TinhGoTreo/dialog.html",
+    "phuc_botool/tools/TinhGoTreo/icon.svg",
+    "phuc_botool/tools/TinhGoTreo/main.rb",
+    "phuc_botool/tools/TinhGoTreo/tinh.js",
     "phuc_botool/tools/TuLuu/dialog.html",
     "phuc_botool/tools/TuLuu/icon.svg",
     "phuc_botool/tools/TuLuu/main.rb",
@@ -183,6 +194,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-07",
+      "text": "TinhGoTreo v1.0.0: tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool."
+    },
     {
       "date": "2026-12-07",
       "text": "XuatDAE v1.2.0: bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien."
@@ -218,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "DoiTyLe v1.1.0: thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "XuatDAE v1.1.1: sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại."
     }
   ]
 }
