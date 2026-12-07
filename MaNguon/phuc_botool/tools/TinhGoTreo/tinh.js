@@ -84,11 +84,13 @@
     // tấm trái/phải nằm giữa trước-sau và cao bằng khối; mỗi tấm nhô ra ngoài khối đúng bằng độ dày st.
     var st = p.st > 0 ? p.st : 0, F = p.faces;
     var eL = F.left ? st : 0, eR = F.right ? st : 0, eF = F.front ? st : 0, eB = F.back ? st : 0;
-    var outer = { L: p.L + eL + eR, W: p.W + eF + eB, H: p.H + (F.top ? st : 0) + (F.bottom ? st : 0) };
+    var topIn = !!p.topIn, rec = p.rec > 0 ? p.rec : 0;
+    var outer = { L: p.L + eL + eR, W: p.W + eF + eB, H: p.H + ((F.top && !topIn) ? st : 0) + (F.bottom ? st : 0) };
     FACES.forEach(function (f) {
       if (!p.faces[f.id]) return;
       var a = dims[f.a], b = dims[f.b], ou = 0, ov = 0;
-      if (f.id === 'top' || f.id === 'bottom') { a = p.L + eL + eR; b = p.W + eF + eB; ou = -eL; ov = -eF; }
+      if (f.id === 'top' && topIn) { a = p.L; b = p.W; ou = 0; ov = 0; }
+      else if (f.id === 'top' || f.id === 'bottom') { a = p.L + eL + eR; b = p.W + eF + eB; ou = -eL; ov = -eF; }
       else if (f.id === 'front' || f.id === 'back') { a = p.L + eL + eR; ou = -eL; }
       if (!(a > 0 && b > 0)) return;
       var lay = layoutFace(a, b, sheet, p.gap);
@@ -118,7 +120,9 @@
     var nyFix = p.ny >= 1 ? Math.max(2, Math.round(p.ny)) : 0, nxFix = p.nx >= 1 ? Math.max(2, Math.round(p.nx)) : 0, counted = !!(nyFix || nxFix);
     if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && (sp > 0 || nyFix))) return null;
     if (2 * bw >= Math.min(L, W)) return null;
-    var bh = p.H > 0 ? Math.min(p.bh, p.H) : p.bh;
+    var drop = p.drop > 0 ? p.drop : 0;
+    if (p.H > 0 && p.H - drop <= 0) return null;
+    var bh = p.H > 0 ? Math.min(p.bh, p.H - drop) : p.bh;
     var railsX;                                   // true: thanh dài chạy theo X, thanh đỡ theo Y
     if (counted) railsX = true; else if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
     var lg = railsX ? L : W, sh = railsX ? W : L, sp2 = p.sp2 > 0 ? p.sp2 : sp;
@@ -127,7 +131,7 @@
     var c = nyFix ? nyFix - 2 : Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
     var step = (lg - bw) / (c + 1), gap = stepR - bw;
     if (!(gap > 0) || !(step > bw)) return null;
-    var z0 = Math.max(0, p.H - bh), bars = [], i, j;
+    var z0 = Math.max(0, p.H - drop - bh), bars = [], i, j;
     for (j = 0; j < nr; j++) {
       var o = j * stepR;
       bars.push(railsX ? { x: 0, y: o, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' }
@@ -165,6 +169,7 @@
   function screws(p, fr, o) {
     var st = p.st, F = p.faces, L = p.L, W = p.W, H = p.H, sp = o.sp > 0 ? o.sp : 150, m = o.m > 0 ? o.m : 20;
     var need = 2.5 * st, list = [], res = { list: list, byClass: {} };
+    var topIn = !!p.topIn, rec = p.rec > 0 ? p.rec : 0, zTop = topIn ? H - rec : H + st;
     function add(c, x, y, z, dx, dy, dz, cap) {
       var len = stdLen(need, cap);
       if (!(len > 0)) return;
@@ -182,8 +187,15 @@
       });
     });
     // 2. mép tấm trên/đáy xuống đầu 4 tấm vách
+    if (topIn && F.top) {                           // tấm trên lọt giữa 4 vách: vít xuyên vách vào mép tấm trên
+      var zt = H - rec - st / 2, cl = 'Tấm vách vào mép tấm trên (tấm trên lọt trong)';
+      if (F.front) spread(m, L - m, sp).forEach(function (x) { add(cl, x, -st, zt, 0, 1, 0, 100) });
+      if (F.back) spread(m, L - m, sp).forEach(function (x) { add(cl, x, W + st, zt, 0, -1, 0, 100) });
+      if (F.left) spread(m, W - m, sp).forEach(function (y) { add(cl, -st, y, zt, 1, 0, 0, 100) });
+      if (F.right) spread(m, W - m, sp).forEach(function (y) { add(cl, L + st, y, zt, -1, 0, 0, 100) });
+    }
     [['top', H + st, -1], ['bottom', -st, 1]].forEach(function (tb) {
-      if (!F[tb[0]]) return;
+      if (!F[tb[0]] || (tb[0] === 'top' && topIn)) return;
       var cls = 'Mép tấm ' + (tb[0] === 'top' ? 'trên' : 'đáy') + ' xuống đầu tấm vách';
       var xs = spread(m, L - m, sp), ys = spread(m, W - m, sp);
       if (F.front) xs.forEach(function (x) { add(cls, x, -st / 2, tb[1], 0, 0, tb[2], H - 5) });
@@ -195,12 +207,12 @@
       // 3. tấm trên xuống khung: dọc tim mỗi thanh
       if (F.top) fr.bars.forEach(function (b) {
         var cx = b.x + b.dx / 2, cy = b.y + b.dy / 2, cap = st + b.dz - 3, pos, j;
-        if (b.dx >= b.dy) { pos = spread(b.x + m, b.x + b.dx - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', pos[j], cy, H + st, 0, 0, -1, cap); }
-        else { pos = spread(b.y + m, b.y + b.dy - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', cx, pos[j], H + st, 0, 0, -1, cap); }
+        if (b.dx >= b.dy) { pos = spread(b.x + m, b.x + b.dx - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', pos[j], cy, zTop, 0, 0, -1, cap); }
+        else { pos = spread(b.y + m, b.y + b.dy - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', cx, pos[j], zTop, 0, 0, -1, cap); }
       });
       // 4. tấm vách vào khung: mỗi vị trí dọc vách mà phía trong có thanh
-      var zmid = H - fr.bh / 2;
-      function hit(x, y) { for (var q = 0; q < fr.bars.length; q++) { var b = fr.bars[q]; if (x >= b.x && x <= b.x + b.dx && y >= b.y && y <= b.y + b.dy && zmid >= H - b.dz - 1e-6) return b } return null }
+      var zmid = H - (topIn ? rec + st : 0) - fr.bh / 2;
+      function hit(x, y) { for (var q = 0; q < fr.bars.length; q++) { var b = fr.bars[q]; if (x >= b.x && x <= b.x + b.dx && y >= b.y && y <= b.y + b.dy && zmid >= b.z - 1e-6) return b } return null }
       var xs2 = spread(m, L - m, sp), ys2 = spread(m, W - m, sp);
       if (F.front) xs2.forEach(function (x) { var b = hit(x, 3); if (b) add('Tấm vách vào khung', x, -st, zmid, 0, 1, 0, st + b.dy - 3) });
       if (F.back) xs2.forEach(function (x) { var b = hit(x, W - 3); if (b) add('Tấm vách vào khung', x, W + st, zmid, 0, -1, 0, st + b.dy - 3) });
