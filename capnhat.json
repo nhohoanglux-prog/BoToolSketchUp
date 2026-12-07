@@ -20,9 +20,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "date": "2026-12-07",
-      "notes": "Ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
+      "notes": "Thêm nhóm mẫu \"Kính / Mica\" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha)."
     },
     {
       "id": "DoiTyLe",
@@ -174,6 +174,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "DoVatLieu v1.10.0: thêm nhóm mẫu \"Kính / Mica\" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "KhoiPhucVatLieu v1.1.0: chặn khi chọn nhầm báo cáo của BẢN LỖI (quá nhiều mặt dùng vật liệu nhầm); hộp thoại luôn hiện số mặt trong báo cáo, số mặt nhầm trong mô hình đang mở, kể cả khi ra 0 để chẩn đoán."
     },
     {
@@ -207,10 +211,6 @@
     {
       "date": "2026-12-07",
       "text": "DoVatLieu v1.5.0: thêm \"Thư viện mẫu\" (thép, phun sơn, phun hạt màu, bảng màu gồm màu đất nung): bấm ô màu là tạo vật liệu trong mô hình; danh sách vật liệu có ô màu xem trước bên cạnh tên, vật liệu có ảnh vân có dấu ▦."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "Bộ Tool SketchUp v1.4.0: nút \"✎ Sửa\" để xoá tool vào \"🗑 Thùng rác\" (giữ 30 tool, lấy lại được; quá 30 thì tool cũ nhất chuyển vào _to_delete)."
     }
   ]
 }

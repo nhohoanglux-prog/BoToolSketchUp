@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- DoVatLieu v1.10.0: thêm nhóm mẫu "Kính / Mica" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha).
 - KhoiPhucVatLieu v1.1.0: chặn khi chọn nhầm báo cáo của BẢN LỖI (quá nhiều mặt dùng vật liệu nhầm); hộp thoại luôn hiện số mặt trong báo cáo, số mặt nhầm trong mô hình đang mở, kể cả khi ra 0 để chẩn đoán.
 - KhoiPhucVatLieu v1.0.0: tool mới "Khôi phục vật liệu từ báo cáo": chọn file …_BaoCao_goc.json của bản gốc, trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu (so hình dạng từng nhóm); tự lưu bản dự phòng, hỏi xác nhận, nhóm đã đổi hình so với bản gốc giữ nguyên.
 - BaoCaoVatLieu v1.0.0: tool mới "Báo cáo vật liệu (chỉ đọc)": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình.
