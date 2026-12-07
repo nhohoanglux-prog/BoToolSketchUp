@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Lưu giao diện SketchUp
 # @group: Tiện ích
-# @desc: Lưu bộ thanh công cụ, khay bên phải, phím tắt thành thư mục kèm file nạp lại (chép sang máy khác); hoặc xuất một file chữ để gửi Claude đọc toàn bộ thiết lập.
-# @version: 1.2.1
+# @desc: Lưu bộ thanh công cụ, khay bên phải, phím tắt thành thư mục kèm file nạp lại (chép sang máy khác). (File chữ để gửi Claude đọc nằm trong tool Xuất DAE.)
+# @version: 1.2.2
 # @date: 2026-12-07
 # @icon: panels-top-left
 # @module: PhucBoTool::LuuGiaoDien
@@ -197,83 +197,6 @@ module PhucBoTool
       UI.messagebox("Lỗi khi nạp giao diện: #{e.message}")
     end
 
-    # rút gọn giá trị hex dài trong .reg để file đọc được
-    def self.shorten_hex(text)
-      out = []
-      keep = 0
-      text.split("\n", -1).each do |l|
-        if l =~ /\Ahex|\A"[^"]*"=hex/
-          keep = 1
-          out << l
-        elsif keep > 0 && keep < 4 && l =~ /\A\s+[0-9a-f,\\]+\z/i
-          keep += 1
-          out << l
-        elsif keep >= 4 && l =~ /\A\s+[0-9a-f,\\]+\z/i
-          out << '  ...(cắt bớt)' if keep == 4
-          keep += 1
-        else
-          keep = 0
-          out << l
-        end
-      end
-      out.join("\n")
-    end
-
-    def self.clean_text(t)
-      up = ENV['USERPROFILE'].to_s
-      t = t.to_s.gsub(up, '%USERPROFILE%').gsub(up.tr('\\', '/'), '%USERPROFILE%') unless up.empty?
-      t.gsub(/[A-Za-z]:[\\\/]Users[\\\/][^\\\/\s"]+/, '%USERPROFILE%')
-    end
-
-    # xuất MỘT file chữ (UTF-8) gom mọi thiết lập để gửi cho Claude đọc
-    def self.export_for_claude
-      FileUtils.mkdir_p(root_dir)
-      stamp = Time.now.strftime('%Y-%m-%d_%Hh%M')
-      file = File.join(root_dir, "DocBoiClaude_#{stamp}.txt")
-      out = []
-      out << "=== THIẾT LẬP SKETCHUP ĐỂ CLAUDE ĐỌC (#{stamp}) ==="
-      out << "SketchUp: #{Sketchup.version} (#{year}), Ruby #{RUBY_VERSION}, #{RUBY_PLATFORM}"
-      out << "Bộ Tool SketchUp: v#{PhucBoTool.version} (#{PhucBoTool.date})"
-      out << ''
-      out << '--- CÁC TOOL TRONG BỘ (id | tên | nhóm | phiên bản) ---'
-      PhucBoTool.tools.each { |t| out << [t['id'], t['name'], t['group'], t['version']].join(' | ') }
-      out << ''
-      out << '--- TOOL ĐÃ XOÁ (nằm trong Thùng rác của bảng, còn Lấy lại được) ---'
-      out << "Trong thùng rác: #{PhucBoTool.hidden_ids.join(', ')}"
-      out << "Đã loại hẳn (chuyển vào phuc_botool/_to_delete): #{PhucBoTool.gone_ids.join(', ')}"
-      out << ''
-      out << '--- EXTENSION ĐÃ CÀI (tên | phiên bản | bật hay không | tác giả) ---'
-      begin
-        Sketchup.extensions.each { |e| out << [e.name, e.version, e.loaded? ? 'đã nạp' : 'chưa nạp', e.creator].join(' | ') }
-      rescue StandardError => e
-        out << "(không đọc được: #{e.message})"
-      end
-      out << ''
-      out << "--- ĐĂNG KÝ WINDOWS: #{reg_key} (đã bỏ phần giấy phép/đăng nhập, rút gọn hex) ---"
-      raw = File.join(Dir.tmpdir, 'PhucGiaoDien_doc.reg')
-      if system('reg', 'export', reg_key, raw, '/y', out: File::NULL, err: File::NULL) && File.exist?(raw)
-        text, secs, vals = filter_reg(read_reg(raw), ENV['USERPROFILE'])
-        out << "(bỏ #{secs} phần nhạy cảm, #{vals} giá trị chứa đường dẫn riêng)"
-        out << shorten_hex(text)
-      else
-        out << '(không xuất được đăng ký Windows)'
-      end
-      json_files.each do |src, nm|
-        out << ''
-        out << "--- #{nm} (#{src.gsub(ENV['USERPROFILE'].to_s, '%USERPROFILE%')}) ---"
-        if File.file?(src)
-          out << File.read(src, encoding: 'UTF-8')[0, 200_000]
-        else
-          out << '(không có file này)'
-        end
-      end
-      File.write(file, "\uFEFF" + clean_text(out.join("\n")).gsub("\n", "\r\n"), encoding: 'UTF-8')
-      UI.messagebox("Đã xuất file để Claude đọc:\n#{file}\n\nGửi file này vào khung chat. Trong file đã thay đường dẫn tên người dùng bằng %USERPROFILE% và bỏ phần giấy phép/đăng nhập.")
-      UI.openURL('file:///' + root_dir.tr('\\', '/'))
-    rescue StandardError => e
-      UI.messagebox("Lỗi khi xuất file đọc: #{e.message}")
-    end
-
     def self.open_root
       FileUtils.mkdir_p(root_dir)
       UI.openURL('file:///' + root_dir.tr('\\', '/'))
@@ -288,7 +211,6 @@ module PhucBoTool
       @dlg.add_action_callback('ready') { |_c, _a| send_sets }
       @dlg.add_action_callback('save') { |_c, n| save_set(n); send_sets }
       @dlg.add_action_callback('load') { |_c, n| load_set(n.to_s) }
-      @dlg.add_action_callback('claude') { |_c, _a| export_for_claude }
       @dlg.add_action_callback('open') { |_c, _a| open_root }
       @dlg.show
     end

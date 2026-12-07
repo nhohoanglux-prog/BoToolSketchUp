@@ -62,9 +62,9 @@
     {
       "id": "LuuGiaoDien",
       "name": "Lưu giao diện SketchUp",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "date": "2026-12-07",
-      "notes": "File xuất cho Claude có thêm danh sách tool đã xoá (thùng rác + đã loại hẳn)."
+      "notes": "Bỏ khung và nút xuất cho Claude (người dùng: không để chung với template), chỉ còn lưu/nạp giao diện."
     },
     {
       "id": "MatBangXien",
@@ -118,9 +118,9 @@
     {
       "id": "XuatDAE",
       "name": "Xuất khối chọn ra DAE",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "date": "2026-12-07",
-      "notes": "Sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại."
+      "notes": "Bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien."
     }
   ],
   "files": [
@@ -185,6 +185,14 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "XuatDAE v1.2.0: bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "LuuGiaoDien v1.2.2: bỏ khung và nút xuất cho Claude (người dùng: không để chung với template), chỉ còn lưu/nạp giao diện."
+    },
+    {
+      "date": "2026-12-07",
       "text": "Bộ Tool SketchUp v1.7.1: mục \"🗑 Thùng rác\" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn."
     },
     {
@@ -214,14 +222,6 @@
     {
       "date": "2026-12-07",
       "text": "XuatDAE v1.1.1: sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "MatBangXien v1.7.1: cùng lỗi hẹn giờ ở hộp thoại \"Đã xuất … Mở thư mục?\", sửa tương tự."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "XuatDAE v1.1.0: sửa lỗi \"SketchUp không xuất được file DAE\": thử lần lượt 4 cách (đủ tuỳ chọn, chỉ vùng chọn, không ảnh, xuất qua thư mục tạm tên không dấu rồi chép về); báo đã dùng cách nào và đường dẫn khi vẫn lỗi."
     }
   ]
 }
