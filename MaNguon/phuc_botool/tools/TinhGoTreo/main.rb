@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.3.0
+# @version: 2.3.1
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -92,6 +92,20 @@ module PhucBoTool
       end
     end
 
+    # Hộp chữ nhật dựng bằng 6 mặt (không pushpull: chiều đẩy của pushpull dễ bị ngược, làm tấm chui vào trong khối)
+    def self.add_box(ents, a, b)
+      x0, x1 = [a[0], b[0]].minmax
+      y0, y1 = [a[1], b[1]].minmax
+      z0, z1 = [a[2], b[2]].minmax
+      pts = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]
+      c = Geom::Point3d.new((x0 + x1) / 2.0, (y0 + y1) / 2.0, (z0 + z1) / 2.0)
+      [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]].each do |q|
+        f = ents.add_face(q.map { |i| pts[i] })
+        m = Geom::Point3d.new(q.sum { |i| pts[i][0] } / 4.0, q.sum { |i| pts[i][1] } / 4.0, q.sum { |i| pts[i][2] } / 4.0)
+        f.reverse! if f.normal.dot(m - c) < 0 # mặt trước luôn hướng ra ngoài
+      end
+    end
+
     def self.abort_if_open(model)
       model.abort_operation if @op_open
       @op_open = false
@@ -133,8 +147,9 @@ module PhucBoTool
           h = t['h'].to_f * k
           g = fg.entities.add_group
           g.name = format('%s - tấm %02d (%d x %d mm)', f['name'], i + 1, t['w'].round, t['h'].round)
-          face = g.entities.add_face(mp.call(u, v), mp.call(u + w, v), mp.call(u + w, v + h), mp.call(u, v + h))
-          face.pushpull(face.normal.dot(out) > 0 ? thick : -thick)
+          q1 = mp.call(u, v)
+          q3 = mp.call(u + w, v + h)
+          add_box(g.entities, q1.to_a, [q3.x + out.x * thick, q3.y + out.y * thick, q3.z + out.z * thick])
           g.material = m_tam
           count += 1
         end
@@ -151,8 +166,7 @@ module PhucBoTool
           dz = b['dz'].to_f * k
           g = bg.entities.add_group
           g.name = format('%s %02d (%d x %d mm)', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, [b['dx'], b['dy']].max.round, [b['dx'], b['dy']].min.round)
-          face = g.entities.add_face([x, y, z], [x + dx, y, z], [x + dx, y + dy, z], [x, y + dy, z])
-          face.pushpull(face.normal.z > 0 ? dz : -dz)
+          add_box(g.entities, [x, y, z], [x + dx, y + dy, z + dz])
           g.material = m_kh
           count += 1
         end
