@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.5.0
+# @version: 2.6.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -129,6 +129,54 @@ module PhucBoTool
       end
     end
 
+    # Ghi kích thước (Dimension) lên mô hình đã dựng: tổng thể Dài/Rộng/Cao và từng tấm.
+    # Số hiển thị là SỐ ĐO THẬT của hình do SketchUp tính, nên đối chiếu được với bảng trong tool.
+    def self.add_dims(wrap, tbs, thick)
+      return if tbs.empty?
+      dg = wrap.entities.add_group
+      dg.name = 'Số đo kiểm tra'
+      x0 = tbs.map { |t| t[:b][0] }.min
+      y0 = tbs.map { |t| t[:b][1] }.min
+      z0 = tbs.map { |t| t[:b][2] }.min
+      x1 = tbs.map { |t| t[:b][3] }.max
+      y1 = tbs.map { |t| t[:b][4] }.max
+      z1 = tbs.map { |t| t[:b][5] }.max
+      off = [x1 - x0, y1 - y0, z1 - z0].max * 0.12
+      e = dg.entities
+      pt = ->(x, y, z) { Geom::Point3d.new(x, y, z) }
+      e.add_dimension_linear(pt.call(x0, y0, z0), pt.call(x1, y0, z0), Geom::Vector3d.new(0, -off, 0))   # Dài
+      e.add_dimension_linear(pt.call(x0, y0, z0), pt.call(x0, y1, z0), Geom::Vector3d.new(-off, 0, 0))   # Rộng
+      e.add_dimension_linear(pt.call(x0, y0, z0), pt.call(x0, y0, z1), Geom::Vector3d.new(-off, 0, 0))   # Cao
+      tbs.first(60).each do |t|
+        b = t[:b]
+        o = t[:out]
+        ax = [0, 1, 2].select { |i| o[i] == 0 }
+        oi = [0, 1, 2].find { |i| o[i] != 0 }
+        plane = o[oi] > 0 ? b[3 + oi] : b[oi]
+        mk = lambda do |a1v, a2v|
+          q = [0, 0, 0]
+          q[ax[0]] = a1v
+          q[ax[1]] = a2v
+          q[oi] = plane
+          pt.call(*q)
+        end
+        ov = Geom::Vector3d.new(o[0] * thick * 3, o[1] * thick * 3, o[2] * thick * 3)
+        e.add_dimension_linear(mk.call(b[ax[0]], b[ax[1]]), mk.call(b[3 + ax[0]], b[ax[1]]), ov)
+        e.add_dimension_linear(mk.call(b[ax[0]], b[ax[1]]), mk.call(b[ax[0]], b[3 + ax[1]]), ov)
+      end
+      t = tbs.first
+      b = t[:b]
+      o = t[:out]
+      oi = [0, 1, 2].find { |i| o[i] != 0 }
+      s = [b[0], b[1], b[2]]
+      en = [b[0], b[1], b[2]]
+      en[oi] = b[3 + oi]
+      side = [0, 1, 2].find { |i| i != oi }
+      sv = [0, 0, 0]
+      sv[side] = -thick * 4
+      e.add_dimension_linear(pt.call(*s), pt.call(*en), Geom::Vector3d.new(*sv))                          # độ dày tấm
+    end
+
     def self.abort_if_open(model)
       model.abort_operation if @op_open
       @op_open = false
@@ -161,6 +209,7 @@ module PhucBoTool
       m_tam.color = Sketchup::Color.new(222, 184, 135) if m_tam.texture.nil?
       m_kh = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
       m_kh.color = Sketchup::Color.new(184, 146, 79) if m_kh.texture.nil?
+      tbs = []
       p['faces'].each do |f|
         mp, out = mapper(f['id'], o, d)
         fg = wrap.entities.add_group
@@ -176,6 +225,9 @@ module PhucBoTool
           q3 = mp.call(u + w, v + h)
           add_box(g.entities, q1.to_a, [q3.x + out.x * thick, q3.y + out.y * thick, q3.z + out.z * thick])
           g.material = m_tam
+          tb = [[q1.x, q3.x, q3.x + out.x * thick].min, [q1.y, q3.y, q3.y + out.y * thick].min, [q1.z, q3.z, q3.z + out.z * thick].min,
+                [q1.x, q3.x, q3.x + out.x * thick].max, [q1.y, q3.y, q3.y + out.y * thick].max, [q1.z, q3.z, q3.z + out.z * thick].max]
+          tbs << { b: tb, out: [out.x, out.y, out.z] }
           count += 1
         end
       end
@@ -194,6 +246,13 @@ module PhucBoTool
           add_box(g.entities, [x, y, z], [x + dx, y + dy, z + dz])
           g.material = m_kh
           count += 1
+        end
+      end
+      if p['dims'] # số đo kiểm tra: kích thước tool dựng ra, do SketchUp đo từ hình thật
+        begin
+          add_dims(wrap, tbs, thick)
+        rescue StandardError => e
+          Sketchup.status_text = "Không ghi được số đo: #{e.message}"
         end
       end
       unless scr.empty?
