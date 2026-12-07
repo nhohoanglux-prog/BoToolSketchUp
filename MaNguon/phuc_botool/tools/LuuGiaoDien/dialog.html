@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+ body{font:13px Segoe UI,Arial,sans-serif;margin:12px;color:#222}
+ h3{font-size:13px;margin:14px 0 6px}
+ input[type=text]{width:100%;padding:5px 7px;box-sizing:border-box}
+ button{padding:6px 10px;margin:6px 6px 0 0;cursor:pointer}
+ button.main{background:#5a4e7c;color:#fff;border:1px solid #5a4e7c;border-radius:4px;font-weight:600}
+ .set{display:flex;align-items:center;gap:8px;background:#f4f4f6;border-radius:5px;padding:6px 8px;margin:4px 0}
+ .set .n{flex:1;font-weight:600}.set .t{color:#777;font-size:11px}
+ .box{background:#eef3fc;padding:8px;border-radius:4px;line-height:1.55;margin-top:6px;font-size:12px}
+ #path{color:#777;font-size:11px;word-break:break-all;margin-top:4px}
+</style></head><body>
+<h3>📤 Xuất cho Claude đọc (1 file chữ)</h3>
+<button class="main" onclick="sketchup.claude('')">📤 Xuất toàn bộ thiết lập thành file để gửi Claude</button>
+<div class="box">Gom: phiên bản SketchUp, danh sách tool và extension, thanh công cụ, khay, phím tắt. Bỏ giấy phép/đăng nhập, thay tên người dùng Windows. Xong gửi file vào chat.</div>
+<h3>1. Lưu giao diện đang dùng (để chép sang máy khác)</h3>
+<input type="text" id="nm" placeholder="Tên bộ, ví dụ: May ban, Di hoa">
+<button class="main" onclick="save()">💾 Lưu thanh công cụ, khay, phím tắt</button>
+<div class="box">Windows chỉ ghi vị trí thanh công cụ khi SketchUp đóng. Vừa kéo thanh công cụ thì đóng và mở SketchUp một lần rồi mới Lưu.</div>
+<h3>2. Nạp một bộ đã lưu</h3>
+<div id="sets"></div>
+<div class="box">Chọn Nạp, rồi ĐÓNG SketchUp. Cửa sổ đen tự nạp xong, mở SketchUp lại. Bản đang dùng được cất lại, không bị xóa.<br>Sang máy khác: chép nguyên thư mục bộ rồi bấm đúp NapGiaoDien.bat trong đó.</div>
+<button onclick="sketchup.open('')">📂 Mở thư mục chứa các bộ</button>
+<div id="path"></div>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function save(){var n=$('nm').value.trim();sketchup.save(n||'GiaoDien')}
+function setSets(list,root){
+ var h='';list.forEach(function(s){h+='<div class="set"><span class="n">'+esc(s.name)+'</span><span class="t">'+esc(s.time)+'</span><button data-n="'+esc(s.name)+'">Nạp</button></div>'});
+ $('sets').innerHTML=h||'<div class="box">Chưa có bộ nào. Hãy Lưu một bộ ở trên.</div>';
+ $('path').textContent=root;
+}
+$('sets').addEventListener('click',function(e){var n=e.target.getAttribute('data-n');if(n)sketchup.load(n)});
+window.onload=function(){$('nm').value='GiaoDien_'+new Date().toISOString().slice(0,10);sketchup.ready('')};
+</script></body></html>

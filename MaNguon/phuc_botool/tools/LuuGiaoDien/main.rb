@@ -1,16 +1,19 @@
 # encoding: UTF-8
 # @name: Lưu giao diện SketchUp
 # @group: Tiện ích
-# @desc: Lưu bộ thanh công cụ, khay bên phải (Tray), phím tắt thành một thư mục kèm file nạp lại; chép sang máy khác chạy NapGiaoDien.bat là có lại.
-# @version: 1.0.0
+# @desc: Lưu bộ thanh công cụ, khay bên phải, phím tắt thành thư mục kèm file nạp lại (chép sang máy khác); hoặc xuất một file chữ để gửi Claude đọc toàn bộ thiết lập.
+# @version: 1.2.0
 # @date: 2026-12-07
 # @icon: panels-top-left
 # @module: PhucBoTool::LuuGiaoDien
 require 'fileutils'
+require 'json'
 
 module PhucBoTool
   module LuuGiaoDien
     # Phần đăng ký chứa giấy phép/đăng nhập/mã máy thì KHÔNG đưa vào bộ lưu (tránh ảnh hưởng tài khoản khi chép sang máy khác)
+    DIR = __dir__ unless defined?(DIR)
+    @dlg = nil unless defined?(@dlg)
     EXCLUDE = /licen|author|login|signin|token|account|trimble|serial|activat|identity|telemetry|analytic|crash|machine|uuid|guid/i unless defined?(EXCLUDE)
 
     def self.year
@@ -139,10 +142,8 @@ module PhucBoTool
       TXT
     end
 
-    def self.save_set
-      r = UI.inputbox(['Tên bộ giao diện (ví dụ: May ban, Di hoa)'], ["GiaoDien_#{Time.now.strftime('%Y-%m-%d')}"], 'Lưu giao diện SketchUp')
-      return unless r
-      name = r[0].to_s.strip.gsub(/[^0-9A-Za-z_\- ]/, '_')
+    def self.save_set(raw_name)
+      name = raw_name.to_s.strip.gsub(/[^0-9A-Za-z_\- ]/, '_')
       name = 'GiaoDien' if name.empty?
       dir = File.join(root_dir, name)
       if File.directory?(dir)
@@ -176,29 +177,116 @@ module PhucBoTool
       UI.messagebox("Lỗi khi lưu giao diện: #{e.message}")
     end
 
-    def self.load_set
-      sets = Dir.exist?(root_dir) ? Dir.children(root_dir).select { |d| File.exist?(File.join(root_dir, d, 'NapGiaoDien.bat')) } : []
-      return UI.messagebox("Chưa có bộ nào trong\n#{root_dir}\nHãy Lưu một bộ trước, hoặc chép thư mục bộ vào đó.") if sets.empty?
-      r = UI.inputbox(['Chọn bộ cần nạp'], [sets.first], [sets.join('|')], 'Nạp giao diện SketchUp')
-      return unless r
-      dir = File.join(root_dir, r[0])
-      return unless UI.messagebox("Nạp bộ \"#{r[0]}\"?\n1. Bấm Có, rồi ĐÓNG SketchUp.\n2. Cửa sổ đen hiện ra, tự nạp xong thì báo XONG.\n3. Mở SketchUp lại.\nBản đang dùng được cất vào _ban_cu_truoc_khi_nap, không bị xoá.", MB_YESNO) == IDYES
+    def self.sets
+      return [] unless Dir.exist?(root_dir)
+      Dir.children(root_dir).select { |d| File.exist?(File.join(root_dir, d, 'NapGiaoDien.bat')) }.sort.reverse
+    end
+
+    def self.send_sets
+      list = sets.map { |d| { name: d, time: File.mtime(File.join(root_dir, d, 'NapGiaoDien.bat')).strftime('%Y-%m-%d %H:%M') } }
+      @dlg.execute_script("setSets(#{list.to_json}, #{root_dir.to_json})") if @dlg && @dlg.visible?
+    end
+
+    def self.load_set(pick)
+      return unless sets.include?(pick)
+      dir = File.join(root_dir, pick)
+      return unless UI.messagebox("Nạp bộ \"#{pick}\"?\n1. Bấm Có, rồi ĐÓNG SketchUp.\n2. Cửa sổ đen hiện ra, tự nạp xong thì báo XONG.\n3. Mở SketchUp lại.\nBản đang dùng được cất vào _ban_cu_truoc_khi_nap, không bị xoá.", MB_YESNO) == IDYES
       bat = File.join(dir, 'NapGiaoDien.bat').tr('/', '\\')
       system("start \"\" cmd /c \"#{bat}\"")
     rescue StandardError => e
       UI.messagebox("Lỗi khi nạp giao diện: #{e.message}")
     end
 
-    def self.show
-      r = UI.inputbox(['Việc cần làm'], ['Lưu giao diện hiện tại'], ['Lưu giao diện hiện tại|Nạp một bộ đã lưu|Mở thư mục chứa các bộ'], 'Lưu giao diện SketchUp')
-      return unless r
-      case r[0]
-      when /^Lưu/ then save_set
-      when /^Nạp/ then load_set
-      else
-        FileUtils.mkdir_p(root_dir)
-        UI.openURL('file:///' + root_dir.tr('\\', '/'))
+    # rút gọn giá trị hex dài trong .reg để file đọc được
+    def self.shorten_hex(text)
+      out = []
+      keep = 0
+      text.split("\n", -1).each do |l|
+        if l =~ /\Ahex|\A"[^"]*"=hex/
+          keep = 1
+          out << l
+        elsif keep > 0 && keep < 4 && l =~ /\A\s+[0-9a-f,\\]+\z/i
+          keep += 1
+          out << l
+        elsif keep >= 4 && l =~ /\A\s+[0-9a-f,\\]+\z/i
+          out << '  ...(cắt bớt)' if keep == 4
+          keep += 1
+        else
+          keep = 0
+          out << l
+        end
       end
+      out.join("\n")
+    end
+
+    def self.clean_text(t)
+      up = ENV['USERPROFILE'].to_s
+      t = t.to_s.gsub(up, '%USERPROFILE%').gsub(up.tr('\\', '/'), '%USERPROFILE%') unless up.empty?
+      t.gsub(/[A-Za-z]:[\\\/]Users[\\\/][^\\\/\s"]+/, '%USERPROFILE%')
+    end
+
+    # xuất MỘT file chữ (UTF-8) gom mọi thiết lập để gửi cho Claude đọc
+    def self.export_for_claude
+      FileUtils.mkdir_p(root_dir)
+      stamp = Time.now.strftime('%Y-%m-%d_%Hh%M')
+      file = File.join(root_dir, "DocBoiClaude_#{stamp}.txt")
+      out = []
+      out << "=== THIẾT LẬP SKETCHUP ĐỂ CLAUDE ĐỌC (#{stamp}) ==="
+      out << "SketchUp: #{Sketchup.version} (#{year}), Ruby #{RUBY_VERSION}, #{RUBY_PLATFORM}"
+      out << "Bộ Tool SketchUp: v#{PhucBoTool.version} (#{PhucBoTool.date})"
+      out << ''
+      out << '--- CÁC TOOL TRONG BỘ (id | tên | nhóm | phiên bản) ---'
+      PhucBoTool.tools.each { |t| out << [t['id'], t['name'], t['group'], t['version']].join(' | ') }
+      out << ''
+      out << '--- EXTENSION ĐÃ CÀI (tên | phiên bản | bật hay không | tác giả) ---'
+      begin
+        Sketchup.extensions.each { |e| out << [e.name, e.version, e.loaded? ? 'đã nạp' : 'chưa nạp', e.creator].join(' | ') }
+      rescue StandardError => e
+        out << "(không đọc được: #{e.message})"
+      end
+      out << ''
+      out << "--- ĐĂNG KÝ WINDOWS: #{reg_key} (đã bỏ phần giấy phép/đăng nhập, rút gọn hex) ---"
+      raw = File.join(Dir.tmpdir, 'PhucGiaoDien_doc.reg')
+      if system('reg', 'export', reg_key, raw, '/y', out: File::NULL, err: File::NULL) && File.exist?(raw)
+        text, secs, vals = filter_reg(read_reg(raw), ENV['USERPROFILE'])
+        out << "(bỏ #{secs} phần nhạy cảm, #{vals} giá trị chứa đường dẫn riêng)"
+        out << shorten_hex(text)
+      else
+        out << '(không xuất được đăng ký Windows)'
+      end
+      json_files.each do |src, nm|
+        out << ''
+        out << "--- #{nm} (#{src.gsub(ENV['USERPROFILE'].to_s, '%USERPROFILE%')}) ---"
+        if File.file?(src)
+          out << File.read(src, encoding: 'UTF-8')[0, 200_000]
+        else
+          out << '(không có file này)'
+        end
+      end
+      File.write(file, "\uFEFF" + clean_text(out.join("\n")).gsub("\n", "\r\n"), encoding: 'UTF-8')
+      UI.messagebox("Đã xuất file để Claude đọc:\n#{file}\n\nGửi file này vào khung chat. Trong file đã thay đường dẫn tên người dùng bằng %USERPROFILE% và bỏ phần giấy phép/đăng nhập.")
+      UI.openURL('file:///' + root_dir.tr('\\', '/'))
+    rescue StandardError => e
+      UI.messagebox("Lỗi khi xuất file đọc: #{e.message}")
+    end
+
+    def self.open_root
+      FileUtils.mkdir_p(root_dir)
+      UI.openURL('file:///' + root_dir.tr('\\', '/'))
+    end
+
+    # bảng riêng bằng HtmlDialog (UI.inputbox làm mất dấu tiếng Việt trong danh sách chọn)
+    def self.show
+      return @dlg.bring_to_front if @dlg && @dlg.visible?
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Lưu giao diện SketchUp', preferences_key: 'PhucLuuGiaoDien',
+                                resizable: true, width: 400, height: 520)
+      @dlg.set_file(File.join(DIR, 'dialog.html'))
+      @dlg.add_action_callback('ready') { |_c, _a| send_sets }
+      @dlg.add_action_callback('save') { |_c, n| save_set(n); send_sets }
+      @dlg.add_action_callback('load') { |_c, n| load_set(n.to_s) }
+      @dlg.add_action_callback('claude') { |_c, _a| export_for_claude }
+      @dlg.add_action_callback('open') { |_c, _a| open_root }
+      @dlg.show
     end
   end
 end
