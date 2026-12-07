@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.15.0",
+      "version": "2.15.1",
       "date": "2026-12-07",
-      "notes": "(1) THÔNG TIN VẬT LIỆU: dưới ô 'Loại tấm' và 'Gỗ làm khung' có mục ℹ bấm mở ra: khối lượng, Janka, uốn, độ bền, gia công, dùng cho, dùng khi nào, ưu điểm, nhược điểm, điểm 0–5, giá (lấy từ du-lieu-go.json của kho Kiến thức kiến trúc, điểm và 'dùng khi nào' là đánh giá của Claude). (2) ĐƠN GIÁ VÀ BÁO GIÁ (mục 5): nhập giá tấm (tự điền An Cường 410.000 cho MDF 18, 795.000 cho ván ép 18 khi khớp), giá khung đ/m³, hao hụt cắt dải, vít, foamex/thạch cao đ/m², công khác, VAT; bảng từng linh kiện: kích thước, số lượng, đơn giá, thành tiền, tổng, nhắc mục thiếu giá. Xuất Excel .xlsx (tự ghi file, có công thức) và PDF (mở trang báo giá trong trình duyệt, chọn Lưu thành PDF). Thử node/jsdom, mở .xlsx bằng openpyxl, in PDF bằng Chrome; CHƯA chạy trên SketchUp thật (UI.savepanel, UI.openURL chưa thử)."
+      "notes": "Người dùng: 'cho tôi số tiền tổng, số kg tổng'. Khung báo giá có dòng nổi TỔNG TIỀN và TỔNG KHỐI LƯỢNG (kg) ở đầu và cuối bảng; kg = tấm ốp + khung (khung ghép tính theo khối lượng riêng của tấm), chưa tính vít, foamex, thạch cao; Excel và PDF có thêm các dòng kg. Thử node/jsdom + Ruby, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.15.1: người dùng: 'cho tôi số tiền tổng, số kg tổng'. Khung báo giá có dòng nổi TỔNG TIỀN và TỔNG KHỐI LƯỢNG (kg) ở đầu và cuối bảng; kg = tấm ốp + khung (khung ghép tính theo khối lượng riêng của tấm), chưa tính vít, foamex, thạch cao; Excel và PDF có thêm các dòng kg. Thử node/jsdom + Ruby, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.15.0: (1) THÔNG TIN VẬT LIỆU: dưới ô 'Loại tấm' và 'Gỗ làm khung' có mục ℹ bấm mở ra: khối lượng, Janka, uốn, độ bền, gia công, dùng cho, dùng khi nào, ưu điểm, nhược điểm, điểm 0–5, giá (lấy từ du-lieu-go.json của kho Kiến thức kiến trúc, điểm và 'dùng khi nào' là đánh giá của Claude). (2) ĐƠN GIÁ VÀ BÁO GIÁ (mục 5): nhập giá tấm (tự điền An Cường 410.000 cho MDF 18, 795.000 cho ván ép 18 khi khớp), giá khung đ/m³, hao hụt cắt dải, vít, foamex/thạch cao đ/m², công khác, VAT; bảng từng linh kiện: kích thước, số lượng, đơn giá, thành tiền, tổng, nhắc mục thiếu giá. Xuất Excel .xlsx (tự ghi file, có công thức) và PDF (mở trang báo giá trong trình duyệt, chọn Lưu thành PDF). Thử node/jsdom, mở .xlsx bằng openpyxl, in PDF bằng Chrome; CHƯA chạy trên SketchUp thật (UI.savepanel, UI.openURL chưa thử)."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.8.0: (1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.7.1: (ghi nhầm: bản này CHƯA đổi giao diện, chỉ tăng số phiên bản; phần gọn giao diện nằm ở v2.8.0)."
     }
   ]
 }

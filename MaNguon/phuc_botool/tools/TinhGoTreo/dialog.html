@@ -186,15 +186,18 @@ function buildQuote(){
  if($('vit').checked&&lastScr){G('D. Vít');if(!(num('qp_vit')>0))miss.push('giá vít');
   Object.keys(lastScr.byClass).forEach(function(k){var c=lastScr.byClass[k],pr=num('qp_vit');R(k.split(' (')[0],'Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm',c.n,'con',pr>0?pr:null,pr>0?pr*c.n:0,'')})}
  var cong=num('qp_cong');if(cong>0){G('E. Khác');R('Công / chi phí khác','',1,'khoản',cong,cong,'');}
+ var kgs=[{ten:'Tấm ốp',kg:last.mass||0}],kb=0;
+ if($('bf').checked&&lastFr){var rk=($('bmk').value==='sheet')?num('rho'):num('rhoK');lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){kb+=Math.max(b.dx,b.dy)*lastFr.bw*b.dz/1e9*rk});kgs.push({ten:'Khung đỡ',kg:kb})}
+ var kgT=kgs.reduce(function(a,x){return a+x.kg},0);
  var vp=num('qp_vat'),vat=sub*vp/100;
- return {rows:rows,sub:sub,vatPct:vp,vat:vat,total:sub+vat,miss:miss.filter(function(x,i,a){return a.indexOf(x)===i}),title:'Báo giá gỗ treo '+f0(last.outer.L)+' × '+f0(last.outer.W)+' × '+f0(last.outer.H)+' mm',date:new Date().toLocaleDateString('vi-VN')}
+ return {kgs:kgs,kg:kgT,rows:rows,sub:sub,vatPct:vp,vat:vat,total:sub+vat,miss:miss.filter(function(x,i,a){return a.indexOf(x)===i}),title:'Báo giá gỗ treo '+f0(last.outer.L)+' × '+f0(last.outer.W)+' × '+f0(last.outer.H)+' mm',date:new Date().toLocaleDateString('vi-VN')}
 }
 function renderQuote(){
  var el=$('quote');if(!el)return;
  if(!$('qp_sheet').dataset.u){var id=curId('mat',MATS),d=(id&&num('st')===18)?DEFP[id]:0;$('qp_sheet').value=d?String(d):''}
  var q=lastQuote=buildQuote();
  if(!q){el.innerHTML='<div class="note">Nhập đủ thông số bắt buộc phía trên để có bảng giá.</div>';return}
- var h='<table class="inf" style="font-size:12px"><tr><td><b>Linh kiện</b></td><td><b>Kích thước</b></td><td><b>SL</b></td><td style="text-align:right"><b>Đơn giá</b></td><td style="text-align:right"><b>Thành tiền</b></td></tr>';
+ var h='<div class="box" style="font-size:15px;margin:6px 0"><b>TỔNG TIỀN: '+money(q.total)+' đ</b> &nbsp;·&nbsp; <b>TỔNG KHỐI LƯỢNG: '+f1(q.kg)+' kg</b>'+(q.miss.length?' <span class="bad">(chưa đủ giá)</span>':'')+'</div><table class="inf" style="font-size:12px"><tr><td><b>Linh kiện</b></td><td><b>Kích thước</b></td><td><b>SL</b></td><td style="text-align:right"><b>Đơn giá</b></td><td style="text-align:right"><b>Thành tiền</b></td></tr>';
  q.rows.forEach(function(r){
   if(r.k==='g')h+='<tr><td colspan="5" style="background:#eef3ee;font-weight:600">'+esc(r.ten)+'</td></tr>';
   else if(r.k==='s')h+='<tr><td style="color:#777">'+esc(r.ten)+'</td><td style="color:#777">'+esc(r.kt)+'</td><td colspan="3" style="color:#777">'+esc(r.gc)+'</td></tr>';
@@ -202,6 +205,7 @@ function renderQuote(){
  h+='<tr><td colspan="4" style="text-align:right">Cộng</td><td style="text-align:right"><b>'+money(q.sub)+'</b></td></tr>';
  if(q.vatPct>0)h+='<tr><td colspan="4" style="text-align:right">VAT '+q.vatPct+'%</td><td style="text-align:right">'+money(q.vat)+'</td></tr>';
  h+='<tr><td colspan="4" style="text-align:right"><b>TỔNG (đồng)</b></td><td style="text-align:right"><b>'+money(q.total)+'</b></td></tr></table>';
+ h+='<table class="inf" style="font-size:12px">'+q.kgs.map(function(x){return '<tr><td>Khối lượng '+esc(x.ten.toLowerCase())+'</td><td style="text-align:right">'+f1(x.kg)+' kg</td></tr>'}).join('')+'<tr><td><b>TỔNG KHỐI LƯỢNG</b></td><td style="text-align:right"><b>'+f1(q.kg)+' kg</b></td></tr></table><div class="note">Chưa tính vít, foamex, thạch cao (chưa có khối lượng riêng). Khung ghép từ tấm tính theo khối lượng riêng của tấm.</div>';
  if(q.miss.length)h+='<div class="note bad">Thiếu đơn giá: '+esc(q.miss.join(', '))+'. Các mục này đang tính 0 đồng nên tổng chưa đủ.</div>';
  el.innerHTML=h;
 }
