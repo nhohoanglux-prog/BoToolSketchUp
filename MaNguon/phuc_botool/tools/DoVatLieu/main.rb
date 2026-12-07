@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Đổ một vật liệu
 # @group: Diễn họa
-# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu: thép, phun sơn, phun hạt, màu.
-# @version: 1.5.0
+# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, màu) và nhận diện hình người để đổ màu riêng.
+# @version: 1.6.0
 # @date: 2026-12-07
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -13,6 +13,7 @@ module PhucBoTool
   module DoVatLieu
     DIR = File.dirname(__FILE__) unless defined?(DIR)
     KEEP = /(\A|[^a-z])(cay|tree|trees|bush|plant|shrub|nguoi|people|person|human|man|woman|girl|boy)([^a-z]|\z)/ unless defined?(KEEP)
+    PERSON = /(\A|[^a-z])(nguoi|people|person|human|man|men|woman|women|girl|boy|child|kid|pedestrian)([^a-z]|\z)/ unless defined?(PERSON)
 
     # Thư viện vật liệu mẫu [nhóm, [[tên, màu hex], ...]]. Màu ước lượng bằng mắt (không có ảnh vân), sửa được trong Materials của SketchUp.
     PRESETS = [
@@ -37,32 +38,52 @@ module PhucBoTool
       d.behavior.always_face_camera? || !(plain(d.name) =~ KEEP).nil?
     end
 
+    # Nhận diện hình người. 1) tên group/component có chữ nguoi, people, person, man, woman...
+    # 2) (SUY LUẬN) component luôn quay về camera (kiểu người, cây dựng sẵn) cao 1,0–2,2 m, rộng ≤ 1,2 m.
+    def self.person?(e)
+      d = e.definition
+      return true if !(plain(d.name) =~ PERSON).nil? || !(plain(e.name.to_s) =~ PERSON).nil?
+      return false if d.group? || !d.behavior.always_face_camera?
+      b = e.bounds
+      h = b.depth * 0.0254
+      w = [b.width, b.height].max * 0.0254
+      h >= 1.0 && h <= 2.2 && w <= 1.2
+    end
+
     # đi sâu vào mọi group/component; mỗi definition chỉ xử lý một lần
-    def self.collect(list, opt, out)
+    # tag :faces = vật liệu chính, :pfaces = phần của hình người (nếu bật đổ màu riêng)
+    def self.collect(list, opt, out, tag = :faces)
       list.to_a.each do |e|
         if e.is_a?(Sketchup::Face)
-          out[:faces][e] = true
+          out[tag][e] = true
         elsif e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
           if e.locked?
             out[:locked] += 1
             next
           end
-          if opt[:keep] && tree?(e.definition)
+          d = e.definition
+          if tag == :faces && opt[:pmat] && person?(e)
+            out[:pobjects][e] = true
+            next if out[:seen][d]
+            out[:seen][d] = true
+            collect(d.entities, opt, out, :pfaces)
+            next
+          end
+          if tag == :faces && opt[:keep] && tree?(d)
             out[:trees] += 1
             next
           end
-          out[:objects][e] = true
-          d = e.definition
+          out[tag == :faces ? :objects : :pobjects][e] = true
           next if out[:seen][d]
           out[:seen][d] = true
-          collect(d.entities, opt, out)
+          collect(d.entities, opt, out, tag)
         end
       end
       out
     end
 
     def self.empty_result
-      { faces: {}, objects: {}, seen: {}, locked: 0, trees: 0 }
+      { faces: {}, pfaces: {}, objects: {}, pobjects: {}, seen: {}, locked: 0, trees: 0 }
     end
 
     def self.apply(p)
@@ -73,13 +94,19 @@ module PhucBoTool
         mat = model.materials[p['material']]
         return report('Không tìm thấy vật liệu, bấm "Làm mới danh sách".') unless mat
       end
+      pm = nil
+      if p['people'] && !p['pmaterial'].to_s.empty?
+        pm = model.materials[p['pmaterial']]
+        return report('Không tìm thấy vật liệu cho người, bấm "Làm mới danh sách".') unless pm
+      end
       whole = p['scope'] == 'all'
       list = whole ? model.entities.to_a : model.selection.to_a
       return report('Chưa chọn vật nào.') if list.empty?
       name = mat ? mat.display_name : 'mặc định'
       where = whole ? 'CẢ MÔ HÌNH' : 'các vật đang chọn'
-      return report('Đã huỷ.') unless UI.messagebox("Đổ vật liệu \"#{name}\" cho #{where}? Vật liệu cũ trên các mặt sẽ bị thay (Ctrl+Z để hoàn tác).", MB_YESNO) == IDYES
-      opt = { keep: p['keep'] }
+      extra = pm ? " Hình người (nhận diện tự động) sẽ đổ riêng \"#{pm.display_name}\"." : ''
+      return report('Đã huỷ.') unless UI.messagebox("Đổ vật liệu \"#{name}\" cho #{where}?#{extra} Vật liệu cũ trên các mặt sẽ bị thay (Ctrl+Z để hoàn tác).", MB_YESNO) == IDYES
+      opt = { keep: p['keep'], pmat: pm }
       unique = p['unique'] && !whole
       @busy = true
       js('progStart()')
@@ -88,29 +115,34 @@ module PhucBoTool
         split = unique ? PhucBoTool::TachRieng.run(list) : 0
         found = collect(list, opt, empty_result)
         found[:split] = split
-        faces = found[:faces].keys
+        found[:mat] = mat
+        found[:pm] = pm
+        pairs = found[:faces].keys.map { |f| [f, mat] } + found[:pfaces].keys.map { |f| [f, pm] }
         found[:objects].keys.each { |o| o.material = mat }
-        paint(model, faces, mat, p['back'], 0, found, name)
+        found[:pobjects].keys.each { |o| o.material = pm }
+        paint(model, pairs, p['back'], 0, found, name)
       end
     end
 
     # chia thành từng đợt để hộp thoại còn cập nhật tiến độ
-    def self.paint(model, faces, mat, back, from, found, name)
-      faces[from, 3000].to_a.each do |f|
+    def self.paint(model, faces, back, from, found, name)
+      faces[from, 3000].to_a.each do |f, m|
         next if f.deleted?
-        f.material = mat
-        f.back_material = mat if back
+        f.material = m
+        f.back_material = m if back
       end
       done = [from + 3000, faces.size].min
       if done < faces.size
         js("progStep(#{done}, #{faces.size})")
-        later { paint(model, faces, mat, back, done, found, name) }
+        later { paint(model, faces, back, done, found, name) }
       else
         model.commit_operation
         @busy = false
-        remember(mat)
+        remember(found[:mat])
+        remember(found[:pm])
         show_recent
-        t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size} group/component."
+        t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size + found[:pobjects].size} group/component."
+        t << " Nhận diện #{found[:pobjects].size} hình người, đổ riêng \"#{found[:pm].display_name}\"." if found[:pm]
         t << " Đã tách riêng #{found[:split]} group/component để bản copy khác không đổi." if found[:split].to_i > 0
         t << " Bỏ qua #{found[:trees]} cây, người." if found[:trees] > 0
         t << " Bỏ qua #{found[:locked]} vật đang khoá." if found[:locked] > 0
@@ -173,6 +205,18 @@ module PhucBoTool
 
     def self.send_presets
       js("presets(#{PRESETS.to_json})")
+    end
+
+    # đếm hình người nhận diện được để kiểm tra trước khi đổ
+    def self.count_people(p)
+      model = Sketchup.active_model
+      list = p['scope'] == 'all' ? model.entities.to_a : model.selection.to_a
+      return report('Chưa chọn vật nào.') if list.empty?
+      found = collect(list, { pmat: true }, empty_result)
+      objs = found[:pobjects].keys
+      return report('Không nhận ra hình người nào. Cách chắc ăn: đặt tên component có chữ "nguoi" hoặc "people".') if objs.empty?
+      names = objs.map { |o| o.definition.name.to_s }.reject(&:empty?).uniq.first(6).join(', ')
+      report("Nhận ra #{objs.size} hình người (tên mẫu: #{names}). Nhận theo tên có chữ nguoi/people/person/man/woman… hoặc component quay về camera cao 1,0–2,2 m (suy luận theo kích thước, có thể nhầm).")
     end
 
     # ---------- hút vật liệu ----------
@@ -286,6 +330,7 @@ module PhucBoTool
       @dlg.add_action_callback('ready') { |_c, _a| send_presets; refresh }
       @dlg.add_action_callback('preset') { |_c, a| guard { add_preset(JSON.parse(a)) } }
       @dlg.add_action_callback('presetgroup') { |_c, a| guard { add_group(JSON.parse(a)) } }
+      @dlg.add_action_callback('count') { |_c, a| guard { count_people(JSON.parse(a)) } }
       @dlg.add_action_callback('drop') do |_c, _a|
         Sketchup.active_model.select_tool(Dropper.new)
         report('Đưa chuột vào mô hình và bấm vào mặt có vật liệu bạn muốn.')
