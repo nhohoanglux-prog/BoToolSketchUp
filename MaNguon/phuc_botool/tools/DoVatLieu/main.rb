@@ -2,7 +2,7 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.8.0
+# @version: 1.9.0
 # @date: 2026-12-07
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -88,6 +88,19 @@ module PhucBoTool
       { faces: {}, pfaces: {}, objects: {}, pobjects: {}, seen: {}, locked: 0, trees: 0 }
     end
 
+    # bản dự phòng TRƯỚC khi đổ: <tên file>_TruocKhiDo/TruocKhiDo.skp (ghi đè bản của lần đổ trước, không xoá gì)
+    def self.backup(model)
+      return nil if model.path.to_s.empty?
+      dir = model.path.sub(/\.skp\z/i, '') + '_TruocKhiDo'
+      Dir.mkdir(dir) unless File.directory?(dir)
+      file = File.join(dir, 'TruocKhiDo.skp')
+      Sketchup.status_text = 'Đang lưu bản dự phòng trước khi đổ…'
+      model.save_copy(file)
+      file
+    rescue StandardError
+      nil
+    end
+
     def self.apply(p)
       return report('Đang chạy, đợi xong đã.') if @busy
       model = Sketchup.active_model
@@ -101,24 +114,40 @@ module PhucBoTool
         pm = model.materials[p['pmaterial']]
         return report('Không tìm thấy vật liệu cho người, bấm "Làm mới danh sách".') unless pm
       end
+      only = p['people'] && p['only_people']
+      return report('Chưa chọn màu cho người.') if only && !pm
       whole = p['scope'] == 'all'
       list = whole ? model.entities.to_a : model.selection.to_a
       return report('Chưa chọn vật nào.') if list.empty?
-      name = mat ? mat.display_name : 'mặc định'
+      name = only ? pm.display_name : (mat ? mat.display_name : 'mặc định')
       where = whole ? 'CẢ MÔ HÌNH' : 'các vật đang chọn'
-      extra = pm ? " Hình người (nhận diện tự động) sẽ đổ riêng \"#{pm.display_name}\"." : ''
-      return report('Đã huỷ.') unless UI.messagebox("Đổ vật liệu \"#{name}\" cho #{where}?#{extra} Vật liệu cũ trên các mặt sẽ bị thay (Ctrl+Z để hoàn tác).", MB_YESNO) == IDYES
+      if only
+        ask = "CHỈ đổ màu \"#{name}\" cho hình người trong #{where} (nhận diện tự động). Mọi thứ khác giữ nguyên. Ctrl+Z để hoàn tác."
+      else
+        extra = pm ? " Hình người (nhận diện tự động) sẽ đổ riêng \"#{pm.display_name}\"." : ''
+        ask = "Đổ vật liệu \"#{name}\" cho #{where}?#{extra} Vật liệu cũ trên các mặt sẽ bị thay (Ctrl+Z để hoàn tác)."
+      end
+      return report('Đã huỷ.') unless UI.messagebox(ask, MB_YESNO) == IDYES
+      bk = backup(model)
       opt = { keep: p['keep'], pmat: pm }
       unique = p['unique'] && !whole
       @busy = true
       js('progStart()')
       model.start_operation('Đổ một vật liệu', true)
+      @op_open = true
       later do
         split = unique ? PhucBoTool::TachRieng.run(list) : 0
         found = collect(list, opt, empty_result)
         found[:split] = split
         found[:mat] = mat
         found[:pm] = pm
+        found[:only] = only
+        found[:backup] = bk
+        if only # chỉ giữ phần người, bỏ hết phần còn lại
+          found[:faces] = {}
+          found[:objects] = {}
+          found[:mat] = nil
+        end
         pairs = found[:faces].keys.map { |f| [f, mat] } + found[:pfaces].keys.map { |f| [f, pm] }
         found[:objects].keys.each { |o| o.material = mat }
         found[:pobjects].keys.each { |o| o.material = pm }
@@ -139,15 +168,21 @@ module PhucBoTool
         later { paint(model, faces, back, done, found, name) }
       else
         model.commit_operation
+        @op_open = false
         @busy = false
         remember(found[:mat])
         remember(found[:pm])
         show_recent
-        t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size + found[:pobjects].size} group/component."
-        t << " Nhận diện #{found[:pobjects].size} hình người, đổ riêng \"#{found[:pm].display_name}\"." if found[:pm]
+        if found[:only]
+          t = "Chỉ đổ \"#{name}\" cho #{found[:pobjects].size} hình người (#{faces.size} mặt). Mọi thứ khác giữ nguyên."
+        else
+          t = "Đã đổ \"#{name}\" cho #{faces.size} mặt trong #{found[:objects].size + found[:pobjects].size} group/component."
+          t << " Nhận diện #{found[:pobjects].size} hình người, đổ riêng \"#{found[:pm].display_name}\"." if found[:pm]
+        end
         t << " Đã tách riêng #{found[:split]} group/component để bản copy khác không đổi." if found[:split].to_i > 0
         t << " Bỏ qua #{found[:trees]} cây, người." if found[:trees] > 0
         t << " Bỏ qua #{found[:locked]} vật đang khoá." if found[:locked] > 0
+        t << (found[:backup] ? " Bản dự phòng trước khi đổ: #{found[:backup]}" : " Chưa có bản dự phòng (file chưa lưu hoặc lưu lỗi), hãy lưu file trước khi đổ lần sau.")
         js("progDone(#{t.to_json})")
       end
     end
@@ -157,7 +192,7 @@ module PhucBoTool
         begin
           yield
         rescue StandardError => e
-          Sketchup.active_model.abort_operation
+          abort_if_open
           @busy = false
           js("progFail(#{"Lỗi: #{e.message}".to_json})")
         end
@@ -195,8 +230,10 @@ module PhucBoTool
       found = preset_find(p['name'].to_s)
       return report('Không có mẫu này.') unless found
       model.start_operation('Thêm vật liệu mẫu', true)
+      @op_open = true
       mat, fresh = make_preset(model, found[0], found[1], found[2])
       model.commit_operation
+      @op_open = false
       model.materials.current = mat
       remember(mat)
       refresh
@@ -209,8 +246,10 @@ module PhucBoTool
       return report('Không có nhóm này.') unless group
       n = 0
       model.start_operation('Thêm nhóm vật liệu mẫu', true)
+      @op_open = true
       group[1].each { |nm, hex, mp| n += 1 if make_preset(model, nm, hex, mp)[1] }
       model.commit_operation
+      @op_open = false
       refresh
       report("Nhóm \"#{group[0]}\": thêm #{n} vật liệu mới, #{group[1].size - n} đã có sẵn.")
     end
@@ -371,10 +410,18 @@ module PhucBoTool
       @dlg.execute_script(code) if @dlg && @dlg.visible?
     end
 
+    # chỉ hủy thao tác khi CHÍNH tool đang mở một thao tác; gọi abort_operation lúc không có thao tác nào
+    # có thể làm SketchUp hoàn tác nhầm bước trước đó của người dùng
+    def self.abort_if_open
+      return unless @op_open
+      @op_open = false
+      Sketchup.active_model.abort_operation
+    end
+
     def self.guard
       yield
     rescue StandardError => e
-      Sketchup.active_model.abort_operation
+      abort_if_open
       report("Lỗi: #{e.message}")
     end
 

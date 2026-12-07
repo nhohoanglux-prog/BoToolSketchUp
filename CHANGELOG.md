@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- DoVatLieu v1.9.0: ô "Chỉ đổ người, giữ nguyên mọi thứ khác" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước).
 - DoVatLieu v1.8.0: thêm vật liệu mẫu có ảnh map thật "Đất nung đỏ (ảnh map)" (nhóm "Ảnh map" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m).
 - DoVatLieu v1.7.0: ô xem trước của vật liệu có ảnh vân là ảnh map thật (SketchUp vẽ ảnh nhỏ, gửi dần từng đợt 10 cái); sửa ô xem trước bị phủ sọc chéo che màu.
 - DoVatLieu v1.6.0: ô "Nhận diện hình người, đổ màu riêng" (chọn màu cho người, nút "Đếm thử người nhận diện được"): nhận theo tên có chữ nguoi/people/person/man/woman hoặc component quay về camera cao 1,0–2,2 m; phần còn lại đổ vật liệu chính, cây vẫn được chừa.

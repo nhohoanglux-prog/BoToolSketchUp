@@ -42,6 +42,7 @@
 <label><input type="checkbox" id="keep" checked> Chừa cây (và người nếu không bật đổ màu riêng)</label>
 <label><input type="checkbox" id="ppl"> Nhận diện hình người, đổ màu riêng</label>
 <div id="pbox" style="display:none">Màu cho người: <select id="pmat"></select>
+<label><input type="checkbox" id="onlyp" checked> Chỉ đổ người, giữ nguyên mọi thứ khác</label>
 <button onclick="sketchup.count(JSON.stringify({scope:document.querySelector('[name=scope]:checked').value}))">🔍 Đếm thử người nhận diện được</button></div>
 <label><input type="checkbox" id="back" checked> Đổ cả mặt sau</label>
 <label><input type="checkbox" id="unique" checked> Chỉ đổi vật đang chọn, các bản copy khác giữ nguyên</label>
@@ -85,7 +86,7 @@ function presets(g){var b=$('lib');b.innerHTML='';
   var c=document.createElement('div');c.className='chips';
   x[1].forEach(function(m){var t=document.createElement('button'),i=document.createElement('i');i.style.background=m[1];if(m[2]){i.style.backgroundImage='url('+m[2]+')';i.style.backgroundSize='cover'}t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
    t.onclick=function(){sketchup.preset(JSON.stringify({name:m[0]}))};c.appendChild(t)});b.appendChild(c)})}
-function go(){if(SEL===null){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked,people:$('ppl').checked,pmaterial:$('pmat').selectedIndex<0?'':$('pmat').value}))}
+function go(){var onlyP=$('ppl').checked&&$('onlyp').checked;if(SEL===null&&!onlyP){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL===null?'':SEL,only_people:onlyP,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked,people:$('ppl').checked,pmaterial:$('pmat').selectedIndex<0?'':$('pmat').value}))}
 function show(t){$('out').textContent=t}
 function progStart(){$('go').disabled=true;$('fill').style.width='3%';show('Đang gom các mặt trong group, component…')}
 function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang đổ '+i+'/'+n+' mặt…')}

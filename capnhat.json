@@ -13,9 +13,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.8.0",
+      "version": "1.9.0",
       "date": "2026-12-07",
-      "notes": "Thêm vật liệu mẫu có ảnh map thật \"Đất nung đỏ (ảnh map)\" (nhóm \"Ảnh map\" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m)."
+      "notes": "Ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
     },
     {
       "id": "DoiTyLe",
@@ -155,6 +155,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "DoVatLieu v1.9.0: ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "DoVatLieu v1.8.0: thêm vật liệu mẫu có ảnh map thật \"Đất nung đỏ (ảnh map)\" (nhóm \"Ảnh map\" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m)."
     },
     {
@@ -188,10 +192,6 @@
     {
       "date": "2026-12-05",
       "text": "Scale2Diem v1.0.0: tool mới \"Scale ảnh theo 2 điểm\": bấm 2 điểm trên ảnh/group, gõ kích thước thật (mm/cm/m)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "TuLuu v1.1.0: mặc định giữ một bản sao tên có giờ, đè bản cũ; mỗi lần Ctrl+S cũng cập nhật bản này."
     }
   ]
 }
