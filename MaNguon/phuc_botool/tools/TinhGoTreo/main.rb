@@ -2,12 +2,15 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.14.0
+# @version: 2.15.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
 require 'json'
 require 'base64'
+require 'cgi'
+require 'zlib'
+require 'tmpdir'
 
 module PhucBoTool
   module TinhGoTreo
@@ -324,6 +327,117 @@ module PhucBoTool
       js("note(#{e.message.to_json})")
     end
 
+
+    # ---- Xuất báo giá: .xlsx (tự ghi zip kiểu stored, không cần gem) và trang HTML để in thành PDF ----
+    def self.zip_store(files)
+      out = ''.b
+      cen = ''.b
+      files.each do |name, data|
+        data = data.dup.force_encoding('BINARY')
+        nm = name.dup.force_encoding('BINARY')
+        crc = Zlib.crc32(data)
+        off = out.bytesize
+        out << [0x04034b50, 20, 0, 0, 0x21, 0, crc, data.bytesize, data.bytesize, nm.bytesize, 0].pack('VvvvvvVVVvv') << nm << data
+        cen << [0x02014b50, 20, 20, 0, 0, 0, 0x21, crc, data.bytesize, data.bytesize, nm.bytesize, 0, 0, 0, 0, 0, off].pack('VvvvvvvVVVvvvvvVV') << nm
+      end
+      out << cen << [0x06054b50, 0, 0, files.size, files.size, cen.bytesize, out.bytesize - cen.bytesize, 0].pack('VvvvvVVv')
+      out
+    end
+
+    def self.xlsx_bytes(q)
+      esc = ->(s) { CGI.escapeHTML(s.to_s) }
+      col = %w[A B C D E F G H]
+      rows = []
+      rows << [[0, q['title'], 1]]
+      rows << [[0, "Ngày #{q['date']}. Giá chưa VAT trừ khi có dòng VAT. Chỗ trống đơn giá = chưa nhập giá.", 0]]
+      rows << []
+      rows << %w[STT Linh\ kiện Kích\ thước Số\ lượng Đơn\ vị Đơn\ giá Thành\ tiền Ghi\ chú].each_with_index.map { |t, i| [i, t, 1] }
+      first = rows.size + 1
+      q['rows'].each do |r|
+        n = rows.size + 1
+        case r['k']
+        when 'g' then rows << [[1, r['ten'], 1]]
+        when 's' then rows << [[1, r['ten'], 0], [2, r['kt'], 0], [7, r['gc'], 0]]
+        else
+          cells = [[0, r['stt'], 0], [1, r['ten'], 0], [2, r['kt'], 0], [3, r['sl'], 0], [4, r['dv'], 0]]
+          cells << [5, r['dg'].to_f.round, 2] unless r['dg'].nil?
+          cells << [6, r['tt'].to_f.round, 3, r['dg'].nil? ? nil : "D#{n}*F#{n}"]
+          cells << [7, r['gc'], 0]
+          rows << cells
+        end
+      end
+      last = rows.size
+      n = last + 1
+      rows << [[5, 'Cộng', 1], [6, q['sub'].to_f.round, 3, "SUM(G#{first}:G#{last})"]]
+      rows << [[5, "VAT #{q['vatPct']}%", 0], [6, q['vat'].to_f.round, 3, "G#{n}*#{q['vatPct'].to_f}/100"]] if q['vatPct'].to_f > 0
+      rows << [[5, 'TỔNG (đồng)', 1], [6, q['total'].to_f.round, 3, q['vatPct'].to_f > 0 ? "G#{n}+G#{n + 1}" : "G#{n}"]]
+      sd = rows.each_with_index.map do |cells, ri|
+        cs = cells.map do |c|
+          ref = "#{col[c[0]]}#{ri + 1}"
+          st = c[2]
+          if c[1].is_a?(Numeric)
+            f = c[3] ? "<f>#{esc.call(c[3])}</f>" : ''
+            "<c r=\"#{ref}\" s=\"#{st}\">#{f}<v>#{c[1]}</v></c>"
+          else
+            "<c r=\"#{ref}\" s=\"#{st}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">#{esc.call(c[1])}</t></is></c>"
+          end
+        end.join
+        "<row r=\"#{ri + 1}\">#{cs}</row>"
+      end.join
+      xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      files = []
+      files << ['[Content_Types].xml', xml + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']
+      files << ['_rels/.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']
+      files << ['xl/workbook.xml', xml + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Bao gia" sheetId="1" r:id="rId1"/></sheets></workbook>']
+      files << ['xl/_rels/workbook.xml.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']
+      files << ['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>']
+      files << ['xl/worksheets/sheet1.xml', xml + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="3" width="22" customWidth="1"/><col min="4" max="5" width="9" customWidth="1"/><col min="6" max="7" width="15" customWidth="1"/><col min="8" max="8" width="44" customWidth="1"/></cols><sheetData>' + sd + '</sheetData></worksheet>']
+      zip_store(files.map { |n2, d| [n2, d.dup.force_encoding('UTF-8')] })
+    end
+
+    def self.quote_html(q)
+      e = ->(s) { CGI.escapeHTML(s.to_s) }
+      mn = ->(x) { x.to_f.round.to_s.reverse.scan(/\d{1,3}/).join('.').reverse }
+      body = q['rows'].map do |r|
+        case r['k']
+        when 'g' then "<tr class=g><td colspan=7>#{e.call(r['ten'])}</td></tr>"
+        when 's' then "<tr class=s><td></td><td>#{e.call(r['ten'])}</td><td>#{e.call(r['kt'])}</td><td colspan=4>#{e.call(r['gc'])}</td></tr>"
+        else "<tr><td>#{r['stt']}</td><td>#{e.call(r['ten'])}</td><td>#{e.call(r['kt'])}</td><td class=n>#{r['sl']} #{e.call(r['dv'])}</td><td class=n>#{r['dg'].nil? ? '—' : mn.call(r['dg'])}</td><td class=n>#{mn.call(r['tt'])}</td><td>#{e.call(r['gc'])}</td></tr>"
+        end
+      end.join
+      vat = q['vatPct'].to_f > 0 ? "<tr><td colspan=5 class=n>VAT #{q['vatPct']}%</td><td class=n>#{mn.call(q['vat'])}</td><td></td></tr>" : ''
+      miss = q['miss'].to_a.empty? ? '' : "<p class=w>Thiếu đơn giá: #{e.call(q['miss'].join(', '))}. Các mục này đang tính 0 đồng.</p>"
+      <<~HTML
+        <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>#{e.call(q['title'])}</title>
+        <style>body{font:13px/1.4 "Segoe UI",Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:10px}
+        td,th{border:1px solid #bbb;padding:4px 7px;vertical-align:top}th{background:#eee;text-align:left}.n{text-align:right;white-space:nowrap}.g td{background:#e8efe8;font-weight:600}.s td{color:#666;font-size:12px}.w{color:#a9560f}
+        @media print{body{margin:10mm}}</style></head><body><h1>#{e.call(q['title'])}</h1><div>Ngày #{e.call(q['date'])}. Giá chưa VAT trừ khi có dòng VAT.</div>
+        <table><tr><th>STT</th><th>Linh kiện</th><th>Kích thước</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th></tr>#{body}
+        <tr><td colspan=5 class=n><b>Cộng</b></td><td class=n><b>#{mn.call(q['sub'])}</b></td><td></td></tr>#{vat}
+        <tr><td colspan=5 class=n><b>TỔNG (đồng)</b></td><td class=n><b>#{mn.call(q['total'])}</b></td><td></td></tr></table>#{miss}
+        <p style="color:#777;font-size:12px">Lập bằng tool Tính gỗ (Bộ Tool SketchUp). Đơn giá do người dùng nhập hoặc lấy từ bảng giá có ghi nguồn; khối lượng và kích thước tính từ mô hình.</p>
+        <script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>
+      HTML
+    end
+
+    def self.export_quote(d)
+      q = d['q']
+      stamp = Time.now.strftime('%Y%m%d_%H%M')
+      if d['kind'] == 'xlsx'
+        dir = File.join(ENV['USERPROFILE'] || Dir.home, 'Desktop')
+        path = UI.savepanel('Lưu báo giá Excel', File.directory?(dir) ? dir : Dir.home, "BaoGia_TinhGo_#{stamp}.xlsx")
+        return js("quoteDone(#{'Đã hủy, chưa lưu.'.to_json})") unless path
+        path += '.xlsx' unless path.downcase.end_with?('.xlsx')
+        File.binwrite(path, xlsx_bytes(q))
+        js("quoteDone(#{"Đã lưu Excel: #{path}".to_json})")
+      else
+        path = File.join(Dir.tmpdir, "BaoGia_TinhGo_#{stamp}.html")
+        File.write(path, quote_html(q), encoding: 'UTF-8')
+        UI.openURL('file:///' + path.tr('\\', '/').sub(%r{^/}, ''))
+        js("quoteDone(#{"Đã mở trang báo giá trong trình duyệt (file #{path}). Hộp thoại In hiện ra: chọn Lưu thành PDF.".to_json})")
+      end
+    end
+
     def self.save(json)
       Sketchup.write_default(PREF, 'state', Base64.strict_encode64(json.to_s))
     rescue StandardError
@@ -345,6 +459,7 @@ module PhucBoTool
       @dlg.add_action_callback('measure') { |_c, _a| guard { js("measured(#{measure.to_json})") } }
       @dlg.add_action_callback('build') { |_c, json| guard { build(JSON.parse(json)) } }
       @dlg.add_action_callback('save') { |_c, json| save(json) }
+      @dlg.add_action_callback('exportQuote') { |_c, json| guard { export_quote(JSON.parse(json)) } }
       @dlg.add_action_callback('ready') do |_c, _a|
         s = load_state
         js("loadState(#{s})") if s && !s.empty?
