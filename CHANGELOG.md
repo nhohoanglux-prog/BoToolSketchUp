@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- XuatDAE v1.1.1: sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại.
+- MatBangXien v1.7.1: cùng lỗi hẹn giờ ở hộp thoại "Đã xuất … Mở thư mục?", sửa tương tự.
 - XuatDAE v1.1.0: sửa lỗi "SketchUp không xuất được file DAE": thử lần lượt 4 cách (đủ tuỳ chọn, chỉ vùng chọn, không ảnh, xuất qua thư mục tạm tên không dấu rồi chép về); báo đã dùng cách nào và đường dẫn khi vẫn lỗi.
 - DoVatLieu v1.10.0: thêm nhóm mẫu "Kính / Mica" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha).
 - KhoiPhucVatLieu v1.1.0: chặn khi chọn nhầm báo cáo của BẢN LỖI (quá nhiều mặt dùng vật liệu nhầm); hộp thoại luôn hiện số mặt trong báo cáo, số mặt nhầm trong mô hình đang mở, kể cả khi ra 0 để chẩn đoán.
