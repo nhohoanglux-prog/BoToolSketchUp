@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "date": "2026-12-07",
-      "notes": "Tính độ dày từng tấm khi ghép thực tế: mỗi tấm nhô ra ngoài khối đúng bằng độ dày, mặt trên/đáy và trước/sau phủ qua mép tấm kế bên, tấm trái/phải nằm giữa (hết hở góc); số tấm, diện tích, khối lượng, hình trục đo và phần dựng vào mô hình đều theo kích thước đã cộng dày; có dòng 'Kích thước ngoài sau khi ốp'."
+      "notes": "Chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.2.0: chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.1.0: tính độ dày từng tấm khi ghép thực tế: mỗi tấm nhô ra ngoài khối đúng bằng độ dày, mặt trên/đáy và trước/sau phủ qua mép tấm kế bên, tấm trái/phải nằm giữa (hết hở góc); số tấm, diện tích, khối lượng, hình trục đo và phần dựng vào mô hình đều theo kích thước đã cộng dày; có dòng 'Kích thước ngoài sau khi ốp'."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "LuuGiaoDien v1.2.1: file xuất cho Claude có thêm danh sách tool đã xoá (thùng rác + đã loại hẳn)."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "LuuGiaoDien v1.2.0: sửa lỗi mất chữ (UI.inputbox làm mất dấu tiếng Việt trong danh sách chọn) bằng bảng riêng; thêm nút \"Xuất cho Claude đọc\": một file chữ gom phiên bản SketchUp, tool, extension, thanh công cụ/khay/phím tắt (bỏ giấy phép, thay tên người dùng)."
     }
   ]
 }

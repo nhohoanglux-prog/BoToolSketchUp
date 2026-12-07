@@ -109,29 +109,38 @@
              vol: vol, mass: vol * p.rho };
   }
 
-  // khung đỡ: 2 thanh biên chạy theo cạnh dài + các thanh ngang (thanh đỡ) cách đều, nằm sát mặt trên khối.
-  // p: {L,W,H,bw,bh,sp,rhoK} mm. Thanh ngang chạy theo cạnh NGẮN để nhịp ngắn nhất.
+  // khung đỡ nằm sát mặt trên khối. p: {L,W,H,bw,bh,sp,sp2,dir,rhoK} mm.
+  // dir: 'auto' (thanh đỡ chạy theo cạnh NGẮN), 'x' (thanh đỡ chạy ngang, theo trục X), 'y' (chạy dọc, theo trục Y),
+  //      'grid' (lưới: thanh dài cách nhau sp2 và thanh nối ngắn cách nhau sp, cả hai chiều).
+  // "Thanh dài" (biên) nằm vuông góc với thanh đỡ; thanh đỡ nối giữa các thanh dài.
   function frame(p) {
-    var L = p.L, W = p.W, bw = p.bw, sp = p.sp;
+    var L = p.L, W = p.W, bw = p.bw, sp = p.sp, dir = p.dir || 'auto';
     if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && sp > 0)) return null;
     if (2 * bw >= Math.min(L, W)) return null;
     var bh = p.H > 0 ? Math.min(p.bh, p.H) : p.bh;
-    var alongX = L >= W, lg = alongX ? L : W, sh = alongX ? W : L;
-    var c = Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh ngang ở giữa
-    var step = (lg - bw) / (c + 1), z0 = Math.max(0, p.H - bh), bars = [], i, t;
-    if (alongX) {
-      bars.push({ x: 0, y: 0, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' });
-      bars.push({ x: 0, y: W - bw, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' });
-      for (i = 0; i <= c + 1; i++) bars.push({ x: i * step, y: bw, z: z0, dx: bw, dy: W - 2 * bw, dz: bh, kind: 'cross' });
-    } else {
-      bars.push({ x: 0, y: 0, z: z0, dx: bw, dy: W, dz: bh, kind: 'rail' });
-      bars.push({ x: L - bw, y: 0, z: z0, dx: bw, dy: W, dz: bh, kind: 'rail' });
-      for (i = 0; i <= c + 1; i++) bars.push({ x: bw, y: i * step, z: z0, dx: L - 2 * bw, dy: bw, dz: bh, kind: 'cross' });
+    var railsX;                                   // true: thanh dài chạy theo X, thanh đỡ theo Y
+    if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
+    var lg = railsX ? L : W, sh = railsX ? W : L, sp2 = p.sp2 > 0 ? p.sp2 : sp;
+    var nr = dir === 'grid' ? Math.max(2, Math.ceil((sh - bw) / sp2) + 1) : 2;
+    var stepR = (sh - bw) / (nr - 1);
+    var c = Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
+    var step = (lg - bw) / (c + 1), gap = stepR - bw;
+    if (!(gap > 0)) return null;
+    var z0 = Math.max(0, p.H - bh), bars = [], i, j;
+    for (j = 0; j < nr; j++) {
+      var o = j * stepR;
+      bars.push(railsX ? { x: 0, y: o, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' }
+                       : { x: o, y: 0, z: z0, dx: bw, dy: W, dz: bh, kind: 'rail' });
+      if (j < nr - 1) for (i = 0; i <= c + 1; i++) {
+        bars.push(railsX ? { x: i * step, y: o + bw, z: z0, dx: bw, dy: gap, dz: bh, kind: 'cross' }
+                         : { x: o + bw, y: i * step, z: z0, dx: gap, dy: bw, dz: bh, kind: 'cross' });
+      }
     }
     var len = 0;
     bars.forEach(function (b) { len += Math.max(b.dx, b.dy); });
     var vol = len * bw * bh / 1e9;
-    return { bars: bars, nRail: 2, nCross: c + 2, step: step, clear: step - bw, span: sh - 2 * bw, alongX: alongX,
+    return { bars: bars, nRail: nr, nCross: (c + 2) * (nr - 1), perRow: c + 2, nLoad: Math.max(1, (c + 1) * (nr - 1)),
+             step: step, stepR: stepR, clear: step - bw, span: gap, railsX: railsX, grid: nr > 2 || dir === 'grid',
              bw: bw, bh: bh, clipped: p.bh > bh, len: len, vol: vol, mass: vol * (p.rhoK || 0) };
   }
 
