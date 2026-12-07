@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- TinhGoTreo v2.3.1: SỬA LỖI góc ghép sai (tấm trái/phải/trước/sau bị đẩy ngược vào trong khối, hở bậc và lệch ở góc, người dùng gửi ảnh): mỗi tấm và thanh giờ dựng bằng hộp 6 mặt, mặt trước hướng ra ngoài, không còn dùng pushpull. Toạ độ các tấm kiểm lại: khớp phẳng ở mọi góc (top/front/back/left/right, dày 18).
 - TinhGoTreo v2.3.0: nút Dựng đặt cụm tấm + khung KẾ BÊN khối đế (dọc trục X riêng của khối, có ô tick bỏ để dựng đè lên) và tự đổ vật liệu gỗ (tấm: 'Gỗ tấm (tool Tính gỗ)' màu gỗ sáng; khung: 'Gỗ khung (tool Tính gỗ)' màu gỗ đậm). Mới chỉ có màu, chưa có ảnh vân gỗ.
 - TinhGoTreo v2.2.0: chọn HƯỚNG thanh đỡ (tự động / chạy ngang theo X / chạy dọc theo Y / lưới ngang + dọc có ô khoảng cách thanh dọc); kết quả ghi rõ hướng và số thanh đỡ + thanh dài; thông số bắt buộc có viền cam và dấu *, ô thiếu hoặc bằng 0 viền đỏ kèm dòng 'Thiếu thông số bắt buộc'. Chế độ lưới chỉ kiểm thanh đỡ ngắn, thanh dài chưa kiểm.
 - TinhGoTreo v2.1.0: tính độ dày từng tấm khi ghép thực tế: mỗi tấm nhô ra ngoài khối đúng bằng độ dày, mặt trên/đáy và trước/sau phủ qua mép tấm kế bên, tấm trái/phải nằm giữa (hết hở góc); số tấm, diện tích, khối lượng, hình trục đo và phần dựng vào mô hình đều theo kích thước đã cộng dày; có dòng 'Kích thước ngoài sau khi ốp'.
