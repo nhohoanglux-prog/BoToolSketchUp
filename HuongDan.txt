@@ -60,3 +60,4 @@ Khôi phục vật liệu từ báo cáo: mở file cần sửa (đã lưu), b�
 Khôi phục vật liệu v1.1.0: khi chọn file báo cáo phải chọn file của BẢN GỐC (ngày 2026.12.01, tên có chữ g_c), không chọn file bản lỗi.
 Đổ một vật liệu v1.10.0: Thư viện mẫu có thêm nhóm Kính / Mica (có độ trong suốt).
 Đổi tỷ lệ 1/N v1.1.0: có khung Nhanh ở đầu, chọn vật rồi bấm Thu nhỏ nhanh về 1/150 (gõ số khác nếu cần).
+Bộ Tool v1.6.0: bấm 📌 ở tool để ghim lên Thanh Tool nhỏ (nút ▭ Thanh Tool); ô Tự đóng bảng khi chạy tool; tool mới Lưu giao diện SketchUp (nhóm Tiện ích).

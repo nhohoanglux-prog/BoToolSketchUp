@@ -1,7 +1,7 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "date": "2026-12-07",
-  "notes": "Nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng.",
+  "notes": "(1) ghim tool 📌 lên \"Thanh Tool\" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô \"Tự đóng bảng khi chạy tool\" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -58,6 +58,13 @@
       "version": "1.1.0",
       "date": "2026-12-07",
       "notes": "Chặn khi chọn nhầm báo cáo của BẢN LỖI (quá nhiều mặt dùng vật liệu nhầm); hộp thoại luôn hiện số mặt trong báo cáo, số mặt nhầm trong mô hình đang mở, kể cả khi ra 0 để chẩn đoán."
+    },
+    {
+      "id": "LuuGiaoDien",
+      "name": "Lưu giao diện SketchUp",
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "notes": "Tool mới \"Lưu giao diện SketchUp\": lưu thanh công cụ, khay Tray, phím tắt (đăng ký Windows đã lọc bỏ phần nhạy cảm + 2 file json) thành thư mục kèm NapGiaoDien.bat để chép sang máy khác."
     },
     {
       "id": "MatBangXien",
@@ -118,6 +125,7 @@
   ],
   "files": [
     "phuc_botool.rb",
+    "phuc_botool/bar.html",
     "phuc_botool/icon.svg",
     "phuc_botool/icons-LICENSE.txt",
     "phuc_botool/icons.js",
@@ -149,6 +157,8 @@
     "phuc_botool/tools/HuongVan/main.rb",
     "phuc_botool/tools/KhoiPhucVatLieu/icon.svg",
     "phuc_botool/tools/KhoiPhucVatLieu/main.rb",
+    "phuc_botool/tools/LuuGiaoDien/icon.svg",
+    "phuc_botool/tools/LuuGiaoDien/main.rb",
     "phuc_botool/tools/MatBangXien/dialog.html",
     "phuc_botool/tools/MatBangXien/icon.svg",
     "phuc_botool/tools/MatBangXien/main.rb",
@@ -172,6 +182,14 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-07",
+      "text": "Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên \"Thanh Tool\" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô \"Tự đóng bảng khi chạy tool\" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm."
+    },
+    {
+      "date": "2026-12-07",
+      "text": "LuuGiaoDien v1.0.0: tool mới \"Lưu giao diện SketchUp\": lưu thanh công cụ, khay Tray, phím tắt (đăng ký Windows đã lọc bỏ phần nhạy cảm + 2 file json) thành thư mục kèm NapGiaoDien.bat để chép sang máy khác."
+    },
     {
       "date": "2026-12-07",
       "text": "DoiTyLe v1.1.0: thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
@@ -203,14 +221,6 @@
     {
       "date": "2026-12-07",
       "text": "BaoCaoVatLieu v1.0.0: tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "Bộ Tool SketchUp v1.5.0: nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "DoVatLieu v1.9.0: ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
     }
   ]
 }
