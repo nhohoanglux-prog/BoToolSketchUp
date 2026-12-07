@@ -51,3 +51,4 @@ Sửa 1 thanh gỗ: mở tool, bấm vào thanh sai, gõ số mới.
 Xoá tool khỏi bảng: bấm "Sửa", bấm "Xoá"; vào Thùng rác (giữ 30 tool), muốn lại thì bấm "Lấy lại".
 Đổ một vật liệu: mở mục "Thư viện mẫu" để thêm thép, phun sơn, phun hạt, màu đất nung; mỗi vật liệu có ô màu xem trước.
 Đổ một vật liệu: tích ô "Nhận diện hình người, đổ màu riêng", chọn màu cho người; bấm "Đếm thử" để kiểm tra trước khi đổ.
+Đổ một vật liệu: vật liệu có ảnh vân hiện ảnh map thật ở ô xem trước (hiện dần sau vài giây).

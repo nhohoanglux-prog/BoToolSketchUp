@@ -2,11 +2,12 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.6.0
+# @version: 1.7.0
 # @date: 2026-12-07
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
 require 'json'
+require 'tmpdir'
 load File.join(File.dirname(__FILE__), '..', '..', 'tach_rieng.rb')
 
 module PhucBoTool
@@ -293,6 +294,42 @@ module PhucBoTool
       js("recents(#{recent_items(Sketchup.active_model.materials).to_json})")
     end
 
+    # ---------- ảnh xem trước thật của vật liệu có map ----------
+    # SketchUp tự vẽ ảnh nhỏ của vật liệu (Material#write_thumbnail) vào MỘT file tạm, ghi đè mỗi lần
+    # (không xoá gì), đọc ra rồi gửi dần vào bảng từng đợt 10 cái để bảng không bị đơ.
+    THUMB_SIZE = 96 unless defined?(THUMB_SIZE)
+
+    def self.start_thumbs
+      @thumb_cache ||= {}
+      @thumb_token = (@thumb_token || 0) + 1
+      names = Sketchup.active_model.materials.select(&:texture).map(&:name)
+      cached = names.select { |n| @thumb_cache[n] }.map { |n| [n, @thumb_cache[n]] }
+      js("thumbs(#{cached.to_json})") unless cached.empty?
+      step_thumbs(names.reject { |n| @thumb_cache[n] }, 0, @thumb_token)
+    end
+
+    def self.step_thumbs(names, from, token)
+      return if token != @thumb_token || from >= names.size
+      mats = Sketchup.active_model.materials
+      file = File.join(Dir.tmpdir, 'PhucDoVatLieu_thumb.png')
+      out = []
+      names[from, 10].each do |n|
+        m = mats[n]
+        next unless m
+        begin
+          m.write_thumbnail(file, THUMB_SIZE)
+          next unless File.exist?(file)
+          uri = 'data:image/png;base64,' + [File.binread(file)].pack('m0')
+          @thumb_cache[n] = uri
+          out << [n, uri]
+        rescue StandardError, NotImplementedError
+          @thumb_failed = true
+        end
+      end
+      js("thumbs(#{out.to_json})") unless out.empty?
+      UI.start_timer(0.05, false) { step_thumbs(names, from + 10, token) }
+    end
+
     def self.refresh
       mats = Sketchup.active_model.materials
       names = mats.map do |m|
@@ -302,6 +339,7 @@ module PhucBoTool
       cur = mats.current ? mats.current.name : ''
       js("fill(#{names.to_json}, #{cur.to_json})")
       show_recent
+      start_thumbs
     end
 
     def self.report(text)
@@ -327,7 +365,7 @@ module PhucBoTool
       @dlg = UI::HtmlDialog.new(dialog_title: 'Đổ một vật liệu', preferences_key: 'PhucDoVatLieu',
                                 resizable: true, width: 380, height: 700)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
-      @dlg.add_action_callback('ready') { |_c, _a| send_presets; refresh }
+      @dlg.add_action_callback('ready') { |_c, _a| @thumb_cache = {}; send_presets; refresh }
       @dlg.add_action_callback('preset') { |_c, a| guard { add_preset(JSON.parse(a)) } }
       @dlg.add_action_callback('presetgroup') { |_c, a| guard { add_group(JSON.parse(a)) } }
       @dlg.add_action_callback('count') { |_c, a| guard { count_people(JSON.parse(a)) } }
