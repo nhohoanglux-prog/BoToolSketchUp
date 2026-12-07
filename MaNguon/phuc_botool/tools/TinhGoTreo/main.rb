@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.13.0
+# @version: 2.14.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -266,7 +266,7 @@ module PhucBoTool
           dy = b['dy'].to_f * k
           dz = b['dz'].to_f * k
           g = bg.entities.add_group
-          g.name = format('%s %02d (%d x %d mm)', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, [b['dx'], b['dy']].max.round, [b['dx'], b['dy']].min.round)
+          g.name = format('%s %02d%s (%d x %d mm)', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, b['ln'] ? " lớp #{b['ln']}" : '', [b['dx'], b['dy']].max.round, [b['dx'], b['dy']].min.round)
           add_box(g.entities, [x, y, z], [x + dx, y + dy, z + dz])
           g.material = m_kh
           count += 1
