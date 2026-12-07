@@ -2,7 +2,7 @@
 # @name: Lưu giao diện SketchUp
 # @group: Tiện ích
 # @desc: Lưu bộ thanh công cụ, khay bên phải, phím tắt thành thư mục kèm file nạp lại (chép sang máy khác); hoặc xuất một file chữ để gửi Claude đọc toàn bộ thiết lập.
-# @version: 1.2.0
+# @version: 1.2.1
 # @date: 2026-12-07
 # @icon: panels-top-left
 # @module: PhucBoTool::LuuGiaoDien
@@ -237,6 +237,10 @@ module PhucBoTool
       out << ''
       out << '--- CÁC TOOL TRONG BỘ (id | tên | nhóm | phiên bản) ---'
       PhucBoTool.tools.each { |t| out << [t['id'], t['name'], t['group'], t['version']].join(' | ') }
+      out << ''
+      out << '--- TOOL ĐÃ XOÁ (nằm trong Thùng rác của bảng, còn Lấy lại được) ---'
+      out << "Trong thùng rác: #{PhucBoTool.hidden_ids.join(', ')}"
+      out << "Đã loại hẳn (chuyển vào phuc_botool/_to_delete): #{PhucBoTool.gone_ids.join(', ')}"
       out << ''
       out << '--- EXTENSION ĐÃ CÀI (tên | phiên bản | bật hay không | tác giả) ---'
       begin

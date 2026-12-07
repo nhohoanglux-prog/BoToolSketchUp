@@ -108,11 +108,11 @@ function render() {
   });
   if (!h) h = '<div class="empty">' + (DATA.tools.length ? 'Không có tool nào khớp "' + esc($('q').value) + '".' : 'Chưa có tool nào.') + '</div>';
   var gone = DATA.tools.filter(function (t) { return t.hidden; });
-  if (!q && (gone.length || EDIT)) {
+  if (!q) {
     var open = BIN || EDIT;
     h += '<div class="grp" data-bin="1">' + (open ? '▾ ' : '▸ ') + '🗑 Thùng rác <span class="n">(' + gone.length + '/30)</span></div>';
     if (open) gone.forEach(function (t) { h += '<div class="gone"><span>' + esc(t.name) + '</span><button data-back="' + esc(t.id) + '">↩ Lấy lại</button></div>'; });
-    if (open && !gone.length) h += '<div class="empty">Thùng rác đang trống.</div>';
+    if (open && !gone.length) h += '<div class="empty">Thùng rác đang trống. Tool bạn bấm ✎ Sửa rồi ✕ Xoá sẽ nằm ở đây, bấm ↩ Lấy lại để đưa về.</div>';
   }
   $('list').innerHTML = h;
 }
