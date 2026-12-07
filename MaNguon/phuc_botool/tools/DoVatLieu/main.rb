@@ -2,7 +2,7 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.7.0
+# @version: 1.8.0
 # @date: 2026-12-07
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -25,6 +25,7 @@ module PhucBoTool
                     ['Phun sơn cam đất nung', '#d9703a'], ['Phun sơn vàng kem', '#e6d3a3']]],
       ['Phun hạt màu', [['Phun hạt xám đá', '#a7a9aa'], ['Phun hạt cát vàng', '#cdb88f'], ['Phun hạt đất nung', '#c4683c'],
                         ['Phun hạt trắng ngà', '#e8e2d3'], ['Phun hạt đen', '#3a3a3c'], ['Phun hạt xanh rêu', '#7c8a6b']]],
+      ['Ảnh map', [['Đất nung đỏ (ảnh map)', '#b0311b', 'dat_nung_do']]],
       ['Màu', [['Màu đất nung', '#c8693a'], ['Màu đỏ gạch', '#9e3b2c'], ['Màu cam', '#e8772e'], ['Màu vàng đất', '#c9a25c'],
                ['Màu nâu', '#6b4a33'], ['Màu xanh ngọc', '#7fb3ad'], ['Màu xanh lá', '#5f8f4e'], ['Màu xanh dương', '#3f6fb5'],
                ['Màu xám', '#9a9a9a'], ['Màu trắng', '#f4f4f2'], ['Màu đen', '#202020'], ['Màu hồng', '#e59aa8'], ['Màu kem', '#eadfc6']]]
@@ -165,17 +166,27 @@ module PhucBoTool
 
     # ---------- thư viện vật liệu mẫu ----------
     def self.preset_find(name)
-      PRESETS.each { |_g, items| items.each { |n, hex| return [n, hex] if n == name } }
+      PRESETS.each { |_g, items| items.each { |n, hex, mp| return [n, hex, mp] if n == name } }
       nil
     end
 
     # tạo vật liệu mẫu trong mô hình; đã có thì giữ nguyên (không ghi đè màu bạn đã chỉnh)
-    def self.make_preset(model, name, hex)
+    # có tên file map (thư mục map/) thì dùng ảnh làm vân, rộng khoảng 0,8 m một ô; lỗi thì dùng màu
+    def self.make_preset(model, name, hex, map = nil)
       mat = model.materials[name]
       return [mat, false] if mat
       mat = model.materials.add(name)
       mat.color = Sketchup::Color.new(hex)
       mat.alpha = 1.0
+      path = map ? File.join(DIR, 'map', "#{map}.jpg") : nil
+      if path && File.exist?(path)
+        begin
+          mat.texture = path
+          mat.texture.size = 0.8 / 0.0254 if mat.texture.respond_to?(:size=)
+        rescue StandardError
+          mat.color = Sketchup::Color.new(hex)
+        end
+      end
       [mat, true]
     end
 
@@ -184,7 +195,7 @@ module PhucBoTool
       found = preset_find(p['name'].to_s)
       return report('Không có mẫu này.') unless found
       model.start_operation('Thêm vật liệu mẫu', true)
-      mat, fresh = make_preset(model, found[0], found[1])
+      mat, fresh = make_preset(model, found[0], found[1], found[2])
       model.commit_operation
       model.materials.current = mat
       remember(mat)
@@ -198,14 +209,22 @@ module PhucBoTool
       return report('Không có nhóm này.') unless group
       n = 0
       model.start_operation('Thêm nhóm vật liệu mẫu', true)
-      group[1].each { |nm, hex| n += 1 if make_preset(model, nm, hex)[1] }
+      group[1].each { |nm, hex, mp| n += 1 if make_preset(model, nm, hex, mp)[1] }
       model.commit_operation
       refresh
       report("Nhóm \"#{group[0]}\": thêm #{n} vật liệu mới, #{group[1].size - n} đã có sẵn.")
     end
 
+    def self.thumb_uri(map)
+      f = File.join(DIR, 'map', "#{map}_s.jpg")
+      File.exist?(f) ? 'data:image/jpeg;base64,' + [File.binread(f)].pack('m0') : nil
+    end
+
     def self.send_presets
-      js("presets(#{PRESETS.to_json})")
+      list = PRESETS.map do |g, items|
+        [g, items.map { |n, hex, mp| [n, hex, mp ? thumb_uri(mp) : nil] }]
+      end
+      js("presets(#{list.to_json})")
     end
 
     # đếm hình người nhận diện được để kiểm tra trước khi đổ

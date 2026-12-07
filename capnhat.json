@@ -13,9 +13,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.7.0",
+      "version": "1.8.0",
       "date": "2026-12-07",
-      "notes": "Ô xem trước của vật liệu có ảnh vân là ảnh map thật (SketchUp vẽ ảnh nhỏ, gửi dần từng đợt 10 cái); sửa ô xem trước bị phủ sọc chéo che màu."
+      "notes": "Thêm vật liệu mẫu có ảnh map thật \"Đất nung đỏ (ảnh map)\" (nhóm \"Ảnh map\" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m)."
     },
     {
       "id": "DoiTyLe",
@@ -116,6 +116,8 @@
     "phuc_botool/tools/DoVatLieu/dialog.html",
     "phuc_botool/tools/DoVatLieu/icon.svg",
     "phuc_botool/tools/DoVatLieu/main.rb",
+    "phuc_botool/tools/DoVatLieu/map/dat_nung_do.jpg",
+    "phuc_botool/tools/DoVatLieu/map/dat_nung_do_s.jpg",
     "phuc_botool/tools/DoiTyLe/dialog.html",
     "phuc_botool/tools/DoiTyLe/icon.svg",
     "phuc_botool/tools/DoiTyLe/main.rb",
@@ -153,6 +155,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "DoVatLieu v1.8.0: thêm vật liệu mẫu có ảnh map thật \"Đất nung đỏ (ảnh map)\" (nhóm \"Ảnh map\" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "DoVatLieu v1.7.0: ô xem trước của vật liệu có ảnh vân là ảnh map thật (SketchUp vẽ ảnh nhỏ, gửi dần từng đợt 10 cái); sửa ô xem trước bị phủ sọc chéo che màu."
     },
     {
@@ -186,10 +192,6 @@
     {
       "date": "2026-12-05",
       "text": "TuLuu v1.1.0: mặc định giữ một bản sao tên có giờ, đè bản cũ; mỗi lần Ctrl+S cũng cập nhật bản này."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "GhiChu v1.0.0: tool mới tắt, bật, xoá chữ ghi chú và đường kích thước theo vật đang chọn hoặc cả mô hình."
     }
   ]
 }
