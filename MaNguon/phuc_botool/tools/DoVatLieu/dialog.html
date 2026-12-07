@@ -8,11 +8,11 @@
  #mat div{display:flex;align-items:center;padding:3px 6px;cursor:pointer}
  #mat div:hover{background:#eef3fb}
  #mat div.sel{background:#2b6cd4;color:#fff}
- #mat i,#now i{width:30px;height:20px;border:1px solid #777;border-radius:3px;margin-right:8px;flex:none;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%)}
+ #mat i,#now i{width:30px;height:20px;border:1px solid #777;border-radius:3px;margin-right:8px;flex:none;background-color:#fff;background-size:cover;background-position:center}
  #pbox{margin:0 0 8px 22px}
  #pbox button{margin:2px 0}
  #now{display:flex;align-items:center}
- #now i{width:44px;height:28px}
+ #now i{width:64px;height:48px}
  label{display:block;margin:8px 0}
  #find{width:100%;box-sizing:border-box;padding:7px;margin-top:4px}
  #now{margin-top:4px;font-weight:bold}
@@ -52,19 +52,23 @@
 function $(i){return document.getElementById(i)}
 var ALL=[];
 function plain(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase()}
-var SEL=null;
+var SEL=null,THUMB={};
+function setThumb(el,n){if(THUMB[n]){el.style.backgroundImage='url('+THUMB[n]+')'}}
+function thumbs(list){list.forEach(function(t){THUMB[t[0]]=t[1]});
+ var rows=document.querySelectorAll('#mat div');for(var k=0;k<rows.length;k++){var n=rows[k].getAttribute('data-n');if(n&&THUMB[n])setThumb(rows[k].firstChild,n)}
+ if(SEL){var b=$('now').firstChild;if(b&&b.tagName==='I')setThumb(b,SEL)}}
 function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).filter(Boolean);
  var list=[['','(Vật liệu mặc định, xoá màu)','',0]].concat(ALL).filter(function(m){var n=plain(m[1]);return words.every(function(w){return n.indexOf(w)>=0})});
  var i=-1;list.forEach(function(m,k){if(m[0]===keep)i=k});
  if(i<0){i=list.findIndex(function(m){return m[0]!==''});if(i<0&&words.length&&list.length)i=0}
  SEL=i<0?null:list[i][0];
  s.innerHTML='';list.forEach(function(m,k){var d=document.createElement('div'),c=document.createElement('i');
-  if(m[2])c.style.backgroundColor=m[2];d.appendChild(c);d.appendChild(document.createTextNode(m[1]+(m[3]?'  ▦':'')));
+  if(m[2])c.style.backgroundColor=m[2];setThumb(c,m[0]);d.setAttribute('data-n',m[0]);d.appendChild(c);d.appendChild(document.createTextNode(m[1]+(m[3]?'  ▦':'')));
   if(k===i)d.className='sel';d.onclick=function(){$('find').value='';draw(m[0])};s.appendChild(d)});
  var sel=s.querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest'});
  var n=$('now');n.innerHTML='';
  if(i<0){n.textContent=words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'}
- else{var c2=document.createElement('i');if(list[i][2])c2.style.backgroundColor=list[i][2];n.appendChild(c2);n.appendChild(document.createTextNode('Sẽ đổ: '+list[i][1]+(list[i][3]?' (có ảnh vân, ô màu là màu trung bình)':'')))}}
+ else{var c2=document.createElement('i');if(list[i][2])c2.style.backgroundColor=list[i][2];setThumb(c2,list[i][0]);n.appendChild(c2);n.appendChild(document.createTextNode('Sẽ đổ: '+list[i][1]+(list[i][3]?' (có ảnh vân, ô xem trước là ảnh map)':'')))}}
 function fill(list,cur){var old=SEL;ALL=list;$('find').value='';draw(cur||old);fillP()}
 function recents(list){var b=$('rec');b.innerHTML=list.length?'<div>Dùng gần đây</div>':'';
  list.forEach(function(m){var x=document.createElement('button'),i=document.createElement('i');i.style.background=m[2];x.appendChild(i);x.appendChild(document.createTextNode(m[1]));
