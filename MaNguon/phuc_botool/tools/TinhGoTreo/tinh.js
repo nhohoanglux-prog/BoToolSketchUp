@@ -104,12 +104,17 @@
       areaFace += a * b;
       lay.tiles.forEach(function (t, i) { pieces.push({ len: t.len, wid: t.wid, face: f.id, idx: i }); });
     });
+    var nPanel = pieces.length, areaPanel = 0;
+    pieces.forEach(function (q) { areaPanel += q.len * q.wid; });
+    // dải cắt cho thanh khung ghép (cắt chung trên các tấm, xếp lấp chỗ trống)
+    var extra = p.extra || [];
+    extra.forEach(function (e) { pieces.push({ len: e.len, wid: e.wid, face: e.face || 'khung', idx: 0 }); });
     var sheets = pieces.length ? pack(pieces, sheet, p.kerf, p.rotate) : [];
     var areaPieces = 0;
     pieces.forEach(function (q) { areaPieces += q.len * q.wid; });
     var areaSheets = sheets.length * sheet.sl * sheet.sw;
-    var vol = areaPieces * p.st / 1e9; // m3
-    return { outer: outer, faces: faces, pieces: pieces.length, sheets: sheets, nSheets: sheets.length,
+    var vol = areaPanel * p.st / 1e9; // m3 (chỉ tấm ốp; khung tính riêng)
+    return { outer: outer, faces: faces, pieces: pieces.length, nPanel: nPanel, nStrip: extra.length, sheets: sheets, nSheets: sheets.length,
              areaFace: areaFace / 1e6, areaPieces: areaPieces / 1e6, areaSheets: areaSheets / 1e6,
              waste: areaSheets > 0 ? 1 - areaPieces / areaSheets : 0,
              vol: vol, mass: vol * p.rho };
