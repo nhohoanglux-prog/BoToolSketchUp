@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Đổ một vật liệu
 # @group: Diễn họa
-# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.9.0
+# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, kính/mica, màu) và nhận diện hình người để đổ màu riêng.
+# @version: 1.10.0
 # @date: 2026-12-07
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
@@ -26,6 +26,11 @@ module PhucBoTool
       ['Phun hạt màu', [['Phun hạt xám đá', '#a7a9aa'], ['Phun hạt cát vàng', '#cdb88f'], ['Phun hạt đất nung', '#c4683c'],
                         ['Phun hạt trắng ngà', '#e8e2d3'], ['Phun hạt đen', '#3a3a3c'], ['Phun hạt xanh rêu', '#7c8a6b']]],
       ['Ảnh map', [['Đất nung đỏ (ảnh map)', '#b0311b', 'dat_nung_do']]],
+      # phần tử thứ 4 = độ đục alpha (1 = đặc, nhỏ hơn = trong suốt); màu và alpha là ước lượng thông dụng, chỉnh lại bằng Paint Bucket nếu cần
+      ['Kính / Mica', [['Kính trong', '#cfe3ea', nil, 0.25], ['Kính xanh nhạt', '#a9d0d4', nil, 0.3], ['Kính xanh lục', '#7fb5a5', nil, 0.35],
+                       ['Kính khói xám', '#6d7479', nil, 0.4], ['Kính mờ (sữa)', '#e8eef0', nil, 0.6],
+                       ['Mica trong', '#e3f0f5', nil, 0.2], ['Mica sữa', '#f1f3f2', nil, 0.7], ['Mica đen mờ', '#25282a', nil, 0.55],
+                       ['Mica màu cam', '#e8772e', nil, 0.6], ['Mica màu xanh dương', '#3f8fd0', nil, 0.6]]],
       ['Màu', [['Màu đất nung', '#c8693a'], ['Màu đỏ gạch', '#9e3b2c'], ['Màu cam', '#e8772e'], ['Màu vàng đất', '#c9a25c'],
                ['Màu nâu', '#6b4a33'], ['Màu xanh ngọc', '#7fb3ad'], ['Màu xanh lá', '#5f8f4e'], ['Màu xanh dương', '#3f6fb5'],
                ['Màu xám', '#9a9a9a'], ['Màu trắng', '#f4f4f2'], ['Màu đen', '#202020'], ['Màu hồng', '#e59aa8'], ['Màu kem', '#eadfc6']]]
@@ -201,18 +206,18 @@ module PhucBoTool
 
     # ---------- thư viện vật liệu mẫu ----------
     def self.preset_find(name)
-      PRESETS.each { |_g, items| items.each { |n, hex, mp| return [n, hex, mp] if n == name } }
+      PRESETS.each { |_g, items| items.each { |n, hex, mp, al| return [n, hex, mp, al] if n == name } }
       nil
     end
 
     # tạo vật liệu mẫu trong mô hình; đã có thì giữ nguyên (không ghi đè màu bạn đã chỉnh)
     # có tên file map (thư mục map/) thì dùng ảnh làm vân, rộng khoảng 0,8 m một ô; lỗi thì dùng màu
-    def self.make_preset(model, name, hex, map = nil)
+    def self.make_preset(model, name, hex, map = nil, alpha = nil)
       mat = model.materials[name]
       return [mat, false] if mat
       mat = model.materials.add(name)
       mat.color = Sketchup::Color.new(hex)
-      mat.alpha = 1.0
+      mat.alpha = alpha || 1.0
       path = map ? File.join(DIR, 'map', "#{map}.jpg") : nil
       if path && File.exist?(path)
         begin
@@ -231,7 +236,7 @@ module PhucBoTool
       return report('Không có mẫu này.') unless found
       model.start_operation('Thêm vật liệu mẫu', true)
       @op_open = true
-      mat, fresh = make_preset(model, found[0], found[1], found[2])
+      mat, fresh = make_preset(model, found[0], found[1], found[2], found[3])
       model.commit_operation
       @op_open = false
       model.materials.current = mat
@@ -247,7 +252,7 @@ module PhucBoTool
       n = 0
       model.start_operation('Thêm nhóm vật liệu mẫu', true)
       @op_open = true
-      group[1].each { |nm, hex, mp| n += 1 if make_preset(model, nm, hex, mp)[1] }
+      group[1].each { |nm, hex, mp, al| n += 1 if make_preset(model, nm, hex, mp, al)[1] }
       model.commit_operation
       @op_open = false
       refresh
