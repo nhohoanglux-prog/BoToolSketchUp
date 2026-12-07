@@ -83,7 +83,7 @@ function presets(g){var b=$('lib');b.innerHTML='';
  g.forEach(function(x){var h=document.createElement('div');h.className='pg';h.textContent=x[0];
   var a=document.createElement('button');a.textContent='➕ Thêm cả nhóm';a.onclick=function(){sketchup.presetgroup(JSON.stringify({group:x[0]}))};h.appendChild(a);b.appendChild(h);
   var c=document.createElement('div');c.className='chips';
-  x[1].forEach(function(m){var t=document.createElement('button'),i=document.createElement('i');i.style.background=m[1];t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
+  x[1].forEach(function(m){var t=document.createElement('button'),i=document.createElement('i');i.style.background=m[1];if(m[2]){i.style.backgroundImage='url('+m[2]+')';i.style.backgroundSize='cover'}t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
    t.onclick=function(){sketchup.preset(JSON.stringify({name:m[0]}))};c.appendChild(t)});b.appendChild(c)})}
 function go(){if(SEL===null){show('Chưa chọn vật liệu.');return}sketchup.apply(JSON.stringify({material:SEL,scope:document.querySelector('[name=scope]:checked').value,keep:$('keep').checked,back:$('back').checked,unique:$('unique').checked,people:$('ppl').checked,pmaterial:$('pmat').selectedIndex<0?'':$('pmat').value}))}
 function show(t){$('out').textContent=t}
