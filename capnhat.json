@@ -27,9 +27,9 @@
     {
       "id": "DoiTyLe",
       "name": "Đổi tỷ lệ 1/N",
-      "version": "1.0.0",
-      "date": "2026-12-05",
-      "notes": "Tool mới, đo cạnh a, so kích thước gốc ra tỷ lệ 1/?, scale vật đang chọn về 1/N (giữ bản gốc)."
+      "version": "1.1.0",
+      "date": "2026-12-07",
+      "notes": "Thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
     },
     {
       "id": "GhiChu",
@@ -174,6 +174,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "DoiTyLe v1.1.0: thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
+    },
+    {
+      "date": "2026-12-07",
       "text": "XuatDAE v1.1.1: sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại."
     },
     {
@@ -207,10 +211,6 @@
     {
       "date": "2026-12-07",
       "text": "DoVatLieu v1.9.0: ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "DoVatLieu v1.8.0: thêm vật liệu mẫu có ảnh map thật \"Đất nung đỏ (ảnh map)\" (nhóm \"Ảnh map\" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m)."
     }
   ]
 }
