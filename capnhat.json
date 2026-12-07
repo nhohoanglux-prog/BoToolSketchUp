@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.13.0",
+      "version": "2.14.0",
       "date": "2026-12-07",
-      "notes": "SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
+      "notes": "Người dùng: 'độ dày phải tương đương, không thì phải thể hiện ghép mấy tấm lại'. Thêm 'Thanh đỡ làm từ': Ghép từ tấm (mặc định) hoặc Gỗ thanh nguyên. Ghép: số lớp = làm tròn(rộng nhập / dày tấm), bề rộng thật = số lớp x dày tấm (50 với tấm 18 -> 3 lớp = 54 mm, báo lệch), mỗi lớp dựng thành miếng riêng 'lớp i/n'; khung, vít, bảng tính dùng bề rộng thật. Độ bền vẫn theo thông số khung (giả định). Chưa áp cho lớp chèn và tấm dày nhiều lớp. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.14.0: người dùng: 'độ dày phải tương đương, không thì phải thể hiện ghép mấy tấm lại'. Thêm 'Thanh đỡ làm từ': Ghép từ tấm (mặc định) hoặc Gỗ thanh nguyên. Ghép: số lớp = làm tròn(rộng nhập / dày tấm), bề rộng thật = số lớp x dày tấm (50 với tấm 18 -> 3 lớp = 54 mm, báo lệch), mỗi lớp dựng thành miếng riêng 'lớp i/n'; khung, vít, bảng tính dùng bề rộng thật. Độ bền vẫn theo thông số khung (giả định). Chưa áp cho lớp chèn và tấm dày nhiều lớp. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.13.0: SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.7.0: SỬA chiều cao (nhập 100 ra 118 vì tấm trên trùm lên cộng thêm 18). Thêm ô 'Tấm mặt trên': 'Lọt trong 4 vách' (mặc định, cao tổng = số nhập) hoặc 'Trùm lên trên' (kiểu cũ), và ô 'Thụt mặt trên xuống, mm' để chừa hố chèn foamex, đắp thạch cao. Khung đỡ và vít tự hạ xuống theo; vít mới: vách bắt vào mép tấm trên."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.6.0: ghi SỐ ĐO KIỂM TRA lên mô hình dựng ra (ô 'ghi số đo lên mô hình', mặc định bật): group 'Số đo kiểm tra' có kích thước Dài/Rộng/Cao tổng thể, Dài × Rộng từng tấm và độ dày; số do SketchUp đo từ hình thật. Trong tool có 'Bảng số đo để đối chiếu' (khối đế, kích thước ngoài, từng mặt, khung) kèm số chia theo tỷ lệ 1/N."
     }
   ]
 }

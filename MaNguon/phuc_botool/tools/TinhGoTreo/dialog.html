@@ -58,6 +58,8 @@
 <div class="inl"><span class="l">Màu/vật liệu TẤM trong SketchUp</span><select id="tm" onchange="calc()"><option value="type">Theo loại tấm đã chọn</option><option value="custom">Chọn màu</option></select><input type="color" id="tc" value="#deb887" onchange="document.getElementById('tm').value='custom'"></div>
 <div class="inl"><span class="l">Màu/vật liệu KHUNG trong SketchUp</span><select id="km" onchange="calc()"><option value="type">Theo loại gỗ khung</option><option value="same">Giống tấm</option><option value="custom">Chọn màu</option></select><input type="color" id="kc" value="#b8924f" onchange="document.getElementById('km').value='custom'"></div>
 <label class="req"><span class="l">Thanh đỡ: rộng × cao, mm</span><span><input type="text" id="bb" value="50" style="width:56px" oninput="calc()"> <input type="text" id="bh" value="100" style="width:56px" oninput="calc()"></span></label>
+<label class="req"><span class="l">Thanh đỡ làm từ</span><select class="w" id="bmk" onchange="calc()"><option value="sheet">Ghép từ tấm (cắt dải, dán nhiều lớp)</option><option value="solid">Gỗ thanh nguyên (đúng số nhập)</option></select></label>
+<div id="lamnote" class="note"></div>
 <label class="req"><span class="l">Khoảng cách giữa tim các thanh đỡ, mm</span><input type="text" id="sp" value="400" oninput="calc()"></label>
 <label class="req"><span class="l" title="Thanh đỡ vuông góc với 2 thanh dài ở biên. Chọn Lưới để có thêm thanh dài ở giữa.">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (theo cạnh ngắn)</option><option value="x">Đỡ chạy ngang (X)</option><option value="y">Đỡ chạy dọc (Y)</option><option value="grid">Lưới ngang + dọc</option></select></label>
 <label id="sp2row" style="display:none"><span class="l">Lưới: cách tim thanh dọc, mm</span><input type="text" id="sp2" value="400" oninput="calc()"></label>
@@ -150,6 +152,9 @@ function onN(){setDims();calc()}
 function note(t){$('msg').textContent=t||''}
 // Số nhập (Dài/Rộng/Cao) là kích thước NGOÀI của hộp gỗ (mặc định) hoặc kích thước khối bên trong.
 // Ra kích thước KHỐI BÊN TRONG mà phần còn lại của tool dùng, kèm độ lệch gốc.
+function bbEff(){var b=num('bb'),t=num('st');if($('bmk')&&$('bmk').value==='sheet'&&t>0&&b>0)return Math.max(1,Math.round(b/t))*t;return b}
+function bbN(){var t=num('st');return ($('bmk').value==='sheet'&&t>0)?Math.max(1,Math.round(num('bb')/t)):1}
+function lamNote(){var n=bbN(),t=num('st'),b=num('bb');if($('bmk').value!=='sheet'||!(t>0))return 'Thanh nguyên '+f0(b)+' × '+f0(num('bh'))+' mm.';var e=n*t;return 'Thanh đỡ cắt dải từ tấm dày '+f0(t)+' mm, cao '+f0(num('bh'))+' mm. Bề rộng '+f0(b)+' mm không chia hết cho '+f0(t)+' nên làm tròn: ghép <b>'+n+' lớp × '+f0(t)+' = '+f0(e)+' mm</b>'+(Math.abs(e-b)>0.5?' (lệch '+(e>b?'+':'')+f0(e-b)+' mm so với số nhập)':'')+'. Mỗi lớp dựng thành một miếng riêng để thấy mối ghép. Độ bền vẫn tính theo thông số khung bên dưới (giả định).'}
 function autoIn(){if($('topm').value==='over'&&(num('rec')>0||num('l1')>0||num('l2')>0||num('l3')>0))$('topm').value='in';calc()}
 function layers(){var a=[];if(num('l1')>0)a.push({name:'Foamex',t:num('l1')});if(num('l2')>0)a.push({name:'Thạch cao',t:num('l2')});if(num('l3')>0)a.push({name:($('l3n').value||'Lớp khác'),t:num('l3')});return a}
 function layerNote(p){
@@ -239,7 +244,7 @@ function missing(){
 }
 function calc(){
  note('');cpDraw();
- $('recrow').style.display=$('layrow').style.display='flex';$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
+ $('recrow').style.display=$('layrow').style.display='flex';$('lamnote').innerHTML=lamNote();$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
  var mis=missing(),p=params(),r;
  if(!mis.length&&!(p.L>0&&p.W>0&&p.H>0)){last=null;lastFr=null;$('res').innerHTML='<div class="box warn">Kích thước ngoài nhỏ hơn bề dày các tấm: tăng Dài/Rộng/Cao hoặc bỏ bớt mặt ốp.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';return}
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
@@ -248,7 +253,7 @@ function calc(){
   r=Tinh.plan(p);
  }catch(e){last=null;$('res').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  last=r;
- var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')});
+ var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')});
  lastFr=fr;
  $('iso').innerHTML=isoSvg(p,fr,r);
  result(p,r,fr);
@@ -317,7 +322,7 @@ function chkHtml(p,r,fr){
  return h+'</table><div class="note">Nếu số đo SketchUp ghi trong mô hình khác bảng này là tool dựng sai.</div>';
 }
 function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
-function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')}}
+function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')}}
 function qOf(p,r,fr){
  var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM');
  return {b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nLoad),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,
@@ -365,7 +370,7 @@ function result(p,r,fr){
  $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','lim','nh','vd','vs','vm'],o={};
+ var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','bmk','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
@@ -386,7 +391,7 @@ function build(){
  if(last)for(var i=0;i<last.faces.length;i++){var f=last.faces[i],t=[];
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
- if(wantBars)bars=lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});
+ if(wantBars){bars=lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});var nl=bbN();if(nl>1){var sb=[];bars.forEach(function(b){var tt=num('st'),alongX=Math.abs(b.dx-lastFr.bw)<1e-6;for(var i=0;i<nl;i++){var c={x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,kind:b.kind,ln:(i+1)+'/'+nl};if(alongX){c.x=b.x+i*tt;c.dx=tt}else{c.y=b.y+i*tt;c.dy=tt}sb.push(c)}});bars=sb}}
  sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked,shift:inner().sh,outerL:last?last.outer.L:0,topIn:$('topm').value==='in',rec:recEff(),layers:$('lay_on').checked?layers():[],dims:$('dm').checked,screws:(lastScr&&$('vit').checked)?lastScr.list.filter(function(s){return wantBars||String(s.c).indexOf('khung')<0}):[],vd:num('vd')||4,ct:matCols().ct,ck:matCols().ck}));
 }
 window.onload=function(){calc();sketchup.ready('')};
