@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.19.0",
+      "version": "2.20.0",
       "date": "2026-12-07",
-      "notes": "(1) người dùng chụp ảnh dàn phẳng bị đè số đo và nói 'dàn cho thẳng thớm ra': dàn phẳng đổi từ MỘT hàng ngang (dài hàng chục mét, số đo chồng lên nhau) sang các hàng song song canh thẳng mép trái, xếp từ trên xuống, cách nhau 420 mm cỡ thật, cách riêng giữa nhóm tấm/khung/lớp chèn, nhãn một dòng nằm trên chi tiết, số đo dài nằm dưới và số đo rộng bên phải. (2) người dùng muốn Excel để tự kiểm tra, 'ngay trong tool luôn': nút 'Xuất Excel kiểm tra' (checkRows/exportCheck trong dialog.html, export_check/xlsx_pack trong main.rb; xlsx_bytes dùng chung xlsx_pack, thêm kiểu số 0,00 và tiêu đề nền xám, fullCalcOnLoad): mục 1 số nhập, mục 2 phủ mép, mục 3 kích thước ngoài, mục 4 từng tấm (công thức Excel đặt cạnh số tool, cột OK/LỆCH), mục 5 khung, mục 6 số tấm tối thiểu, mục 7 giả định. Đã mở bằng LibreOffice tính lại, mọi dòng OK. (3) SỬA LỖI tìm ra khi đối chiếu: khối lượng khung ghép từ tấm trước đó tính theo khối lượng riêng gỗ khung (420) trong khi báo giá tính theo tấm (750); nay khung ghép dùng khối lượng riêng tấm ở mọi chỗ (khung 22,5 kg thành 40,3 kg trong ví dụ 2400x1200x100; tải kiểm vít tăng theo). CHƯA chạy trên SketchUp thật (UI.savepanel, add_3d_text, Dimension)."
+      "notes": "Người dùng gửi ảnh bản vẽ tủ quần áo mẫu và nói 'xuất bản vẽ trong 1, 2 trang, dàn ra như vầy, trắng đen đánh số chú thích như kiến trúc'. Viết lại drawingHtml: 2 tờ A3 ngang trắng đen (thay 4 tờ có màu). Tờ 1: mặt đứng, mặt bằng 1 (có tấm trên), mặt bằng 2 (bỏ tấm trên, thấy khung, có chuỗi kích thước khoảng cách thanh đỡ), mặt cắt 1-1, chi tiết 1 (góc vách), chi tiết 2 (mép trên và lớp chèn), ghi chú, bảng cấu kiện đánh số, khung tên; mỗi hình có tỷ lệ riêng (tự chọn tỷ lệ chuẩn), đường kích thước gạch xiên, nét gạch chéo cho mặt cắt (tấm, gỗ khung, foamex chấm, thạch cao nét thưa), ký hiệu số tròn chỉ về bảng cấu kiện. Tờ 2: sơ đồ cắt trắng đen (dải khung màu xám), bảng vít, trình tự lắp (suy luận của Claude). Hộp thoại tạo SVG bằng ES5, chỉ trang HTML mở bằng trình duyệt mới dùng pattern SVG. Đã in thử bằng Chrome ra đúng 2 trang A3. Mặt cắt chọn qua tâm một thanh đỡ (hoặc giữa dài). CHƯA làm: vít vẽ trong mặt cắt, khung tên có logo/người vẽ, DXF/DWG. CHƯA chạy trên SketchUp thật (chỉ thử Chrome)."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.20.0: người dùng gửi ảnh bản vẽ tủ quần áo mẫu và nói 'xuất bản vẽ trong 1, 2 trang, dàn ra như vầy, trắng đen đánh số chú thích như kiến trúc'. Viết lại drawingHtml: 2 tờ A3 ngang trắng đen (thay 4 tờ có màu). Tờ 1: mặt đứng, mặt bằng 1 (có tấm trên), mặt bằng 2 (bỏ tấm trên, thấy khung, có chuỗi kích thước khoảng cách thanh đỡ), mặt cắt 1-1, chi tiết 1 (góc vách), chi tiết 2 (mép trên và lớp chèn), ghi chú, bảng cấu kiện đánh số, khung tên; mỗi hình có tỷ lệ riêng (tự chọn tỷ lệ chuẩn), đường kích thước gạch xiên, nét gạch chéo cho mặt cắt (tấm, gỗ khung, foamex chấm, thạch cao nét thưa), ký hiệu số tròn chỉ về bảng cấu kiện. Tờ 2: sơ đồ cắt trắng đen (dải khung màu xám), bảng vít, trình tự lắp (suy luận của Claude). Hộp thoại tạo SVG bằng ES5, chỉ trang HTML mở bằng trình duyệt mới dùng pattern SVG. Đã in thử bằng Chrome ra đúng 2 trang A3. Mặt cắt chọn qua tâm một thanh đỡ (hoặc giữa dài). CHƯA làm: vít vẽ trong mặt cắt, khung tên có logo/người vẽ, DXF/DWG. CHƯA chạy trên SketchUp thật (chỉ thử Chrome)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.19.0: (1) người dùng chụp ảnh dàn phẳng bị đè số đo và nói 'dàn cho thẳng thớm ra': dàn phẳng đổi từ MỘT hàng ngang (dài hàng chục mét, số đo chồng lên nhau) sang các hàng song song canh thẳng mép trái, xếp từ trên xuống, cách nhau 420 mm cỡ thật, cách riêng giữa nhóm tấm/khung/lớp chèn, nhãn một dòng nằm trên chi tiết, số đo dài nằm dưới và số đo rộng bên phải. (2) người dùng muốn Excel để tự kiểm tra, 'ngay trong tool luôn': nút 'Xuất Excel kiểm tra' (checkRows/exportCheck trong dialog.html, export_check/xlsx_pack trong main.rb; xlsx_bytes dùng chung xlsx_pack, thêm kiểu số 0,00 và tiêu đề nền xám, fullCalcOnLoad): mục 1 số nhập, mục 2 phủ mép, mục 3 kích thước ngoài, mục 4 từng tấm (công thức Excel đặt cạnh số tool, cột OK/LỆCH), mục 5 khung, mục 6 số tấm tối thiểu, mục 7 giả định. Đã mở bằng LibreOffice tính lại, mọi dòng OK. (3) SỬA LỖI tìm ra khi đối chiếu: khối lượng khung ghép từ tấm trước đó tính theo khối lượng riêng gỗ khung (420) trong khi báo giá tính theo tấm (750); nay khung ghép dùng khối lượng riêng tấm ở mọi chỗ (khung 22,5 kg thành 40,3 kg trong ví dụ 2400x1200x100; tải kiểm vít tăng theo). CHƯA chạy trên SketchUp thật (UI.savepanel, add_3d_text, Dimension)."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.14.0: người dùng: 'độ dày phải tương đương, không thì phải thể hiện ghép mấy tấm lại'. Thêm 'Thanh đỡ làm từ': Ghép từ tấm (mặc định) hoặc Gỗ thanh nguyên. Ghép: số lớp = làm tròn(rộng nhập / dày tấm), bề rộng thật = số lớp x dày tấm (50 với tấm 18 -> 3 lớp = 54 mm, báo lệch), mỗi lớp dựng thành miếng riêng 'lớp i/n'; khung, vít, bảng tính dùng bề rộng thật. Độ bền vẫn theo thông số khung (giả định). Chưa áp cho lớp chèn và tấm dày nhiều lớp. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.13.0: SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
     }
   ]
 }

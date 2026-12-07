@@ -313,47 +313,206 @@ function checkRows(){
 function exportCheck(){renderQuote();var r=checkRows();if(!r){$('qmsg').textContent='Chưa có số liệu để xuất.';return}
  $('qmsg').textContent='Đang tạo Excel kiểm tra...';sketchup.exportCheck(JSON.stringify({rows:r}))}
 
-// ---- Bản vẽ lắp: trang HTML khổ A3 ngang, in ra PDF ----
-function dwHD(x1,x2,y,t,up){var ty=up?y-5:y+13;return '<g stroke="#333" stroke-width="0.8" fill="#333"><line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><line x1="'+x1+'" y1="'+(y-4)+'" x2="'+x1+'" y2="'+(y+4)+'"/><line x1="'+x2+'" y1="'+(y-4)+'" x2="'+x2+'" y2="'+(y+4)+'"/><text x="'+((x1+x2)/2)+'" y="'+ty+'" text-anchor="middle" font-size="11" stroke="none">'+t+'</text></g>'}
-function dwVD(x,y1,y2,t,left){var tx=left?x-6:x+6;return '<g stroke="#333" stroke-width="0.8" fill="#333"><line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'"/><line x1="'+(x-4)+'" y1="'+y1+'" x2="'+(x+4)+'" y2="'+y1+'"/><line x1="'+(x-4)+'" y1="'+y2+'" x2="'+(x+4)+'" y2="'+y2+'"/><text transform="translate('+tx+','+((y1+y2)/2)+') rotate(-90)" text-anchor="middle" font-size="11" stroke="none">'+t+'</text></g>'}
-function dwPiece(w,h,mx,hatch,extra){var s=Math.min(mx/w,mx*0.6/h),rw=w*s,rh=h*s,ox=34,oy=22,W=rw+ox+16,H=rh+oy+30;
- return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><rect x="'+ox+'" y="'+oy+'" width="'+rw+'" height="'+rh+'" fill="'+(hatch||'#f6ecd9')+'" stroke="#222" stroke-width="1.2"/>'+(extra?extra(ox,oy,s):'')+dwHD(ox,ox+rw,oy-8,f0(w),true)+dwVD(ox-8,oy,oy+rh,f0(h),true)+'</svg>'}
+// ---- Bản vẽ lắp: 2 tờ A3 ngang, trắng đen, ký hiệu số như bản vẽ kiến trúc (mở bằng trình duyệt, Lưu thành PDF) ----
+function sheetsBW(){var ch=$('svgSheets').children,h='';for(var i=0;i+1<ch.length;i+=2)if(ch[i+1].tagName.toLowerCase()==='svg')h+='<div>'+ch[i].outerHTML+ch[i+1].outerHTML+'</div>';return h}
 function drawingHtml(){
- var p=params();if(!last)return null;var fr=lastFr,o=last.outer,st=p.st,nl=bbN(),h='',code=0,rows=[];
- var css='@page{size:A3 landscape;margin:10mm}body{font:12px/1.4 "Segoe UI",Arial,sans-serif;color:#111;margin:0}.sh{page-break-after:always;padding:6px 4px}.tb{border:2px solid #111;display:flex;justify-content:space-between;padding:6px 10px;margin-bottom:10px}.tb b{font-size:16px}h2{font-size:14px;margin:10px 0 4px;border-bottom:1px solid #999}.g{display:flex;flex-wrap:wrap;gap:14px}.c{border:1px solid #bbb;padding:6px 8px;break-inside:avoid}.c .n{font-weight:600}.c .m{color:#555;font-size:11px}table{border-collapse:collapse;font-size:11.5px}td,th{border:1px solid #bbb;padding:3px 7px}th{background:#eee}.note{color:#555;font-size:11px}.sg svg{width:540px !important;max-width:540px !important;height:auto !important}.sg>*{flex:0 0 auto}';
- var date=new Date().toLocaleDateString('vi-VN');
- function tb(t,n){return '<div class="tb"><div><b>'+esc(t)+'</b><br>Ngày '+date+' · Đơn vị mm · Tool Tính gỗ (Bộ Tool SketchUp)</div><div style="text-align:right">Tờ '+n+'/4<br>Số liệu từ mô hình, chưa kiểm hiện trường</div></div>'}
- var ttl='Bản vẽ lắp gỗ '+f0(o.L)+' × '+f0(o.W)+' × '+f0(o.H);
- // Tờ 1: tổng thể
- var mx=300,sc=Math.min(mx/o.L,200/Math.max(o.W,o.H));
- function box(w,hh,lw,lh,lines){var rw=w*sc,rh=hh*sc,ox=36,oy=24;var ln=(lines||[]).map(function(y){return '<line x1="'+ox+'" y1="'+(oy+y*sc)+'" x2="'+(ox+rw)+'" y2="'+(oy+y*sc)+'" stroke="#555" stroke-dasharray="4 3"/>'}).join('');
-  return '<svg width="'+(rw+ox+30)+'" height="'+(rh+oy+32)+'"><rect x="'+ox+'" y="'+oy+'" width="'+rw+'" height="'+rh+'" fill="#f6ecd9" stroke="#222" stroke-width="1.4"/>'+ln+dwHD(ox,ox+rw,oy-8,lw,true)+dwVD(ox-8,oy,oy+rh,lh,true)+'</svg>'}
- var topT=(p.topIn&&p.rec>0)?[p.rec]:[]; 
- h+='<div class="sh">'+tb(ttl,1)+'<h2>1. Hình chiếu tổng thể (kích thước ngoài sau khi ốp)</h2><div class="g"><div class="c"><div class="n">Mặt bằng</div>'+box(o.L,o.W,f0(o.L),f0(o.W))+'</div><div class="c"><div class="n">Mặt đứng trước</div>'+box(o.L,o.H,f0(o.L),f0(o.H),[st])+'<div class="m">Nét đứt: mép dưới tấm mặt trên (dày '+f0(st)+')</div></div><div class="c"><div class="n">Mặt đứng bên</div>'+box(o.W,o.H,f0(o.W),f0(o.H),[st])+'</div><div class="c"><div class="n">Hình trục đo (tách rời)</div><div style="width:360px">'+($('iso').innerHTML||'')+'</div></div></div>';
- // mặt bằng khung
- if(fr){var s2=Math.min(620/p.L,300/p.W),pw=p.L*s2,ph=p.W*s2,ox=36,oy=24,bars='';
-  fr.bars.forEach(function(b){bars+='<rect x="'+(ox+b.x*s2)+'" y="'+(oy+b.y*s2)+'" width="'+(b.dx*s2)+'" height="'+(b.dy*s2)+'" fill="'+(b.kind==='rail'?'#d9b77e':'#e8cf9e')+'" stroke="#444" stroke-width="0.8"/>'});
-  var xs=[];fr.bars.filter(function(b){return b.kind==='cross'}).forEach(function(b){if(fr.railsX&&xs.indexOf(f0(b.x))<0)xs.push(f0(b.x))});
-  h+='<h2>2. Mặt bằng khung đỡ (nhìn từ trên, bỏ tấm mặt trên)</h2><div class="c"><svg width="'+(pw+ox+30)+'" height="'+(ph+oy+34)+'"><rect x="'+ox+'" y="'+oy+'" width="'+pw+'" height="'+ph+'" fill="none" stroke="#888" stroke-dasharray="5 3"/>'+bars+dwHD(ox,ox+pw,oy-8,f0(p.L),true)+dwVD(ox-8,oy,oy+ph,f0(p.W),true)+'</svg><div class="m">Thanh biên '+f0(fr.bw)+' × '+f0(fr.bh)+' mm'+(nl>1?' (ghép '+nl+' lớp × '+f0(st)+')':'')+'. '+fr.nRail+' thanh dài, '+fr.nCross+' thanh đỡ; khoảng cách tim giữa các thanh đỡ ≈ '+f0(fr.step)+' mm, thông thủy ≈ '+f0(fr.clear)+' mm.</div></div>'}
- h+='</div>';
- // Tờ 2: chi tiết từng cấu kiện
- h+='<div class="sh">'+tb(ttl,2)+'<h2>3. Chi tiết từng cấu kiện (mã, số lượng, kích thước, độ dày)</h2><div class="g">';
- var g1={};
- last.faces.forEach(function(f){f.tiles.forEach(function(t){var k=f0(t.w)+'x'+f0(t.h);var q=g1[k]=g1[k]||{w:t.w,h:t.h,n:0,f:{}};q.n++;q.f[f.name]=(q.f[f.name]||0)+1})});
- Object.keys(g1).forEach(function(k){var q=g1[k],c='T'+(++code),w=Math.max(q.w,q.h),hh=Math.min(q.w,q.h);rows.push([c,'Tấm '+f0(w)+' × '+f0(hh),f0(w)+' × '+f0(hh)+' × '+f0(st),q.n,Object.keys(q.f).map(function(n){return n+' ('+q.f[n]+')'}).join(', ')]);
-  h+='<div class="c"><div class="n">'+c+' · Tấm ốp ×'+q.n+'</div>'+dwPiece(w,hh,300)+'<div class="m">'+f0(w)+' × '+f0(hh)+' × dày '+f0(st)+' mm<br>'+esc(Object.keys(q.f).map(function(n){return n+' ('+q.f[n]+')'}).join(', '))+'</div></div>'});
- if(fr&&$('bf').checked){var g2={};fr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){var len=Math.max(b.dx,b.dy),k=b.kind+f0(len)+'x'+f0(b.dz);var q=g2[k]=g2[k]||{kind:b.kind,len:len,hh:b.dz,n:0};q.n++});
-  Object.keys(g2).forEach(function(k){var q=g2[k],c='K'+(++code),nm=q.kind==='rail'?'Thanh biên':'Thanh đỡ';rows.push([c,nm,f0(q.len)+' × '+f0(fr.bw)+' × '+f0(q.hh),q.n*nl,nl>1?'mỗi thanh ghép '+nl+' lớp '+f0(st)+' mm (dải '+f0(q.len)+' × '+f0(q.hh)+' × '+f0(st)+', '+nl+' dải)':'gỗ nguyên']);
-   var ex=nl>1?function(ox,oy,s){var y='';for(var i=1;i<nl;i++){}return ''}:null;
-   h+='<div class="c"><div class="n">'+c+' · '+nm+' ×'+q.n+(nl>1?' (mỗi thanh '+nl+' lớp)':'')+'</div>'+dwPiece(q.len,q.hh,300,'#e8cf9e')+'<div class="m">Dài '+f0(q.len)+' × rộng '+f0(fr.bw)+' × cao '+f0(q.hh)+' mm'+(nl>1?'<br>Mỗi lớp dày '+f0(st)+' mm, '+nl+' lớp dán chồng':'')+'</div></div>'})}
- h+='</div><h2>Bảng liệt kê cấu kiện</h2><table><tr><th>Mã</th><th>Tên</th><th>Kích thước (mm)</th><th>Số lượng</th><th>Ghi chú</th></tr>'+rows.map(function(r){return '<tr><td>'+r.map(esc).join('</td><td>')+'</td></tr>'}).join('')+'</table></div>';
- // Tờ 3: sơ đồ cắt
- h+='<div class="sh">'+tb(ttl,3)+'<h2>4. Sơ đồ cắt trên tấm '+f0(p.sl)+' × '+f0(p.sw)+' × '+f0(st)+' ('+last.nSheets+' tấm)</h2><div class="g sg">'+($('svgSheets').innerHTML||'<div class="note">Chưa có sơ đồ cắt.</div>')+'</div><div class="note">Khe cưa '+f0(num('kerf'))+' mm, mảnh có thể xoay: '+($('rot').checked?'có':'không')+'.</div></div>';
- // Tờ 4: vít + trình tự
+ var p=params();if(!last)return null;
+ var fr=lastFr,o=last.outer,st=p.st,nl=bbN(),lam=($('bmk').value==='sheet'),date=new Date().toLocaleDateString('vi-VN');
+ var eL=p.faces.left?st:0,eR=p.faces.right?st:0,eF=p.faces.front?st:0,eB=p.faces.back?st:0,eBt=p.faces.bottom?st:0;
+ var topIn=p.topIn,rec=topIn?(p.rec>0?p.rec:0):0,runY=(p.run==='y');
+ var L=p.L,W=p.W,H=p.H,Lo=o.L,Wo=o.W,Ho=o.H;
+ var zTop=H+((p.faces.top&&!topIn)?st:0),zBot=-eBt;
+ var lays=(topIn&&$('lay_on').checked)?layers():[];
+ var bars=[];if(fr&&$('bf').checked)bars=fr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked});
+ // ---- bảng cấu kiện (đánh số) ----
+ var items=[],idx={};
+ function addItem(key,name,kt,sl,vl){items.push({n:items.length+1,key:key,name:name,kt:kt,sl:sl,vl:vl});idx[key]=items.length}
+ var matName=(MATS[+$('mat').value]||{}).n||'tấm gỗ';
+ last.faces.forEach(function(f){addItem('f_'+f.id,f.name.replace(/ \(.*\)/,''),f0(f.a)+' × '+f0(f.b)+' × '+f0(st),f.tiles.length,'Tấm '+f0(st)+' mm')});
+ function barKinds(){var g={},ks=[];bars.forEach(function(b){var len=Math.max(b.dx,b.dy),k=b.kind+'|'+f0(len)+'|'+f0(b.dz);if(!g[k]){g[k]={kind:b.kind,len:len,h:b.dz,n:0};ks.push(k)}g[k].n++});return ks.map(function(k){return g[k]})}
+ barKinds().forEach(function(g,i){addItem((g.kind==='rail'?'rail':'cross')+(idx[g.kind==='rail'?'rail':'cross']?i:''),(g.kind==='rail'?'Thanh biên':'Thanh đỡ'),f0(g.len)+' × '+f0(fr.bw)+' × '+f0(g.h),g.n,nl>1&&lam?'ghép '+nl+' lớp '+f0(st):'gỗ khung')});
+ lays.forEach(function(l,i){addItem('lay'+i,l.name,f0(L)+' × '+f0(W)+' × '+f1(l.t),1,'lớp chèn')});
+ var scrKinds=[];
+ if(lastScr&&$('vit').checked)Object.keys(lastScr.byClass).forEach(function(k){var c=lastScr.byClass[k];addItem('scr'+scrKinds.length,'Vít '+k.split(' (')[0],'Ø'+(num('vd')||4)+' × '+f0(c.len),c.n,'đầu chìm');scrKinds.push(k)});
+ function no(key){return idx[key]||''}
+ // ---- chọn tỷ lệ ----
+ var SC=[5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000],S=SC[SC.length-1],i,c1h;
+ for(i=0;i<SC.length;i++){var s=SC[i];if(Lo/s<=150&&(Ho/s+Wo/s*2+100)<=262){S=s;break}}
+ function pick(list,fit){for(var j=0;j<list.length;j++)if(fit(list[j]))return list[j];return list[list.length-1]}
+ var S2=pick([1,2,2.5,5,10,12.5,15,20,25,30,40,50,75,100,150,200],function(s){return Wo/s<=92&&Ho/s<=60});
+ var win=Math.max(6*st,90),S3=pick([1,2,2.5,5,10,20],function(s){return win/s<=54});
+ var A=[],sw='0.3';
+ var defs='<defs><pattern id="h45" width="1.4" height="1.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.4" stroke="#000" stroke-width="0.13"/></pattern>'+
+  '<pattern id="hw" width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="1.6" stroke="#000" stroke-width="0.13"/><line x1="0" y1="0" x2="1.6" y2="0" stroke="#000" stroke-width="0.13"/></pattern>'+
+  '<pattern id="hf" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><circle cx="0.8" cy="0.8" r="0.22" fill="#000"/></pattern>'+
+  '<pattern id="hg" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#000" stroke-width="0.1"/></pattern></defs>';
+ function T(x,y,t,fs,anchor,bold,rot){return '<text x="'+x+'" y="'+y+'" font-size="'+(fs||2.6)+'" text-anchor="'+(anchor||'start')+'"'+(bold?' font-weight="bold"':'')+(rot?' transform="rotate('+rot+' '+x+' '+y+')"':'')+'>'+esc(t)+'</text>'}
+ function Ln(x1,y1,x2,y2,w,dash){return '<line x1="'+x1.toFixed(2)+'" y1="'+y1.toFixed(2)+'" x2="'+x2.toFixed(2)+'" y2="'+y2.toFixed(2)+'" stroke="#000" stroke-width="'+(w||0.15)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+ function R(x,y,w,h,fill,w2,dash){return '<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+Math.max(w,0).toFixed(2)+'" height="'+Math.max(h,0).toFixed(2)+'" fill="'+(fill||'none')+'" stroke="#000" stroke-width="'+(w2||0.3)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>'}
+ // đường kích thước kiểu kiến trúc: gạch xiên ở hai đầu
+ function dimH(x1,x2,y,txt,ef){var s='';if(ef!==undefined){s+=Ln(x1,ef,x1,y+(y>ef?1.2:-1.2),0.12)+Ln(x2,ef,x2,y+(y>ef?1.2:-1.2),0.12)}
+  s+=Ln(x1-1.4,y,x2+1.4,y,0.15)+Ln(x1-0.9,y+0.9,x1+0.9,y-0.9,0.3)+Ln(x2-0.9,y+0.9,x2+0.9,y-0.9,0.3);
+  return s+T((x1+x2)/2,y-0.9,txt,2.4,'middle')}
+ function dimV(y1,y2,x,txt,ef){var s='';if(ef!==undefined){s+=Ln(ef,y1,x+(x>ef?1.2:-1.2),y1,0.12)+Ln(ef,y2,x+(x>ef?1.2:-1.2),y2,0.12)}
+  s+=Ln(x,y1-1.4,x,y2+1.4,0.15)+Ln(x-0.9,y1+0.9,x+0.9,y1-0.9,0.3)+Ln(x-0.9,y2+0.9,x+0.9,y2-0.9,0.3);
+  return s+T(x-0.9,(y1+y2)/2,txt,2.4,'middle',false,-90)}
+ function circ(px,py,n,dx,dy){if(!n)return '';var cx=px+(dx===undefined?7:dx),cy=py+(dy===undefined?-7:dy);return Ln(px,py,cx,cy,0.12)+'<circle cx="'+cx+'" cy="'+cy+'" r="2.6" fill="#fff" stroke="#000" stroke-width="0.25"/>'+T(cx,cy+0.95,String(n),2.8,'middle',true)}
+ function title(x,y,t,sc){return T(x,y,t,3.6,'start',true)+(sc?T(x+t.length*2.8+4,y,'TL 1:'+sc,2.6,'start',false):'')}
+ // ---- MẶT BẰNG (nhìn từ trên). withTop: có tấm mặt trên hay không ----
+ function planG(ox,oy,S,withTop,clip){
+  function X(x){return ox+(x+eL)/S}function Y(y){return oy+(Wo-(y+eF))/S}
+  var g='',wy0=-eF,wy1=W+eB,wx0=-eL,wx1=L+eR;
+  function rect(x0,y0,x1,y1,fill,w,dash){return R(X(x0),Y(y1),(x1-x0)/S,(y1-y0)/S,fill,w,dash)}
+  // vách: đường biên + gạch chéo (mặt cắt/ cạnh trên của vách)
+  var fx0=runY?0:wx0,fx1=runY?L:wx1,lyy0=runY?wy0:0,lyy1=runY?wy1:W;
+  if(p.faces.front)g+=rect(fx0,wy0,fx1,0,'url(#h45)',0.3);
+  if(p.faces.back)g+=rect(fx0,W,fx1,wy1,'url(#h45)',0.3);
+  if(p.faces.left)g+=rect(wx0,lyy0,0,lyy1,'url(#h45)',0.3);
+  if(p.faces.right)g+=rect(L,lyy0,wx1,lyy1,'url(#h45)',0.3);
+  if(withTop){
+   if(p.faces.top){if(topIn)g+=rect(0,0,L,W,'#fff',0.35);else g+=rect(wx0,wy0,wx1,wy1,'#fff',0.35)}
+   if(p.faces.top&&!topIn)g+=''
+  }else{
+   g+=rect(0,0,L,W,'none',0.15,'1.2 0.8')
+   bars.forEach(function(b){g+=rect(b.x,b.y,b.x+b.dx,b.y+b.dy,'url(#hw)',0.25)});
+  }
+  if(clip)return g;
+  return g;
+ }
+ // ---- MẶT ĐỨNG (nhìn từ phía trước) ----
+ function elevG(ox,oy,S){function X(x){return ox+(x+eL)/S}function Y(z){return oy+(zTop-z)/S}
+  var g=R(X(-eL),Y(zTop),Lo/S,(zTop-zBot)/S,'#fff',0.35);
+  if(p.faces.top&&!topIn)g+=Ln(X(-eL),Y(H),X(L+eR),Y(H),0.15);
+  if(p.faces.bottom)g+=Ln(X(-eL),Y(0),X(L+eR),Y(0),0.15);
+  if(p.faces.left)g+=Ln(X(0),Y(zTop),X(0),Y(zBot),0.12,'1 0.7');
+  if(p.faces.right)g+=Ln(X(L),Y(zTop),X(L),Y(zBot),0.12,'1 0.7');
+  if(topIn&&p.faces.top)g+=Ln(X(0),Y(H-rec-st),X(L),Y(H-rec-st),0.12,'1 0.7');
+  return g}
+ // ---- MẶT CẮT ngang (mặt phẳng cắt vuông góc trục X, nhìn theo -X): trục ngang = Y (trước ở bên trái), trục đứng = Z ----
+ var xc=L/2;
+ if(fr&&fr.railsX){var cb=bars.filter(function(b){return b.kind==='cross'}).sort(function(a,b){return Math.abs(a.x+a.dx/2-L/2)-Math.abs(b.x+b.dx/2-L/2)})[0];if(cb)xc=cb.x+cb.dx/2}
+ function secG(ox,oy,S){function X(y){return ox+(y+eF)/S}function Y(z){return oy+(zTop-z)/S}
+  function rc(y0,z0,y1,z1,fill,w){return R(X(y0),Y(z1),(y1-y0)/S,(z1-z0)/S,fill,w||0.3)}
+  var g='';
+  if(p.faces.front)g+=rc(-eF,0,0,H,'url(#h45)');
+  if(p.faces.back)g+=rc(W,0,W+eB,H,'url(#h45)');
+  if(p.faces.bottom)g+=rc(-eF,-st,W+eB,0,'url(#h45)');
+  if(p.faces.top){if(topIn)g+=rc(0,H-rec-st,W,H-rec,'url(#h45)');else g+=rc(-eF,H,W+eB,H+st,'url(#h45)')}
+  var z=H-rec;lays.forEach(function(l){g+=rc(0,z,W,z+l.t,(/foam/i.test(l.name)?'url(#hf)':'url(#hg)'));z+=l.t});
+  bars.forEach(function(b){if(b.x<=xc+0.01&&xc<=b.x+b.dx+0.01){g+=rc(b.y,b.z,b.y+b.dy,b.z+b.dz,'url(#hw)',0.25);
+    if(nl>1&&lam&&b.kind==='rail'&&Math.abs(b.dy-fr.bw)<1e-6)for(var k=1;k<nl;k++)g+=Ln(X(b.y+k*st),Y(b.z+b.dz),X(b.y+k*st),Y(b.z),0.1)}});
+  g+=Ln(X(-eF)-3,Y(zTop),X(W+eB)+3,Y(zTop),0.1,'4 1 1 1');
+  return g}
+ // ---- tờ 1 ----
+ var pg=[],ax=16,ay=16,gx=ax+4;
+ var s1='<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" font-family="Arial,Helvetica,sans-serif" fill="#000">'+defs;
+ s1+=R(7,7,406,283,'none',0.8)+R(10,10,400,277,'none',0.3);
+ // cột 1: mặt đứng, mặt bằng 1, mặt bằng 2
+ var y0=ay+8,x0=ax+14;
+ s1+=title(ax,y0-2,'MẶT ĐỨNG',S);
+ var ey=y0+10;
+ s1+=elevG(x0,ey,S);
+ s1+=dimH(x0,x0+Lo/S,ey+(zTop-zBot)/S+7,f0(Lo),ey+(zTop-zBot)/S)+dimV(ey,ey+(zTop-zBot)/S,x0+Lo/S+8,f0(Ho),x0+Lo/S);
+ s1+=circ(x0+Lo*0.3/S,ey+(zTop-zBot)/S*0.5,no('f_front')||no('f_top'),6,-9);
+ var py1=ey+(zTop-zBot)/S+30;
+ s1+=title(ax,py1-6,'MẶT BẰNG 1 (có tấm mặt trên)',S);
+ s1+=planG(x0,py1+8,S,true);
+ s1+=dimH(x0,x0+Lo/S,py1+8+Wo/S+7,f0(Lo),py1+8+Wo/S)+dimV(py1+8,py1+8+Wo/S,x0+Lo/S+8,f0(Wo),x0+Lo/S)+dimH(x0+eL/S,x0+(eL+L)/S,py1+8+Wo/S+14,f0(L)+' (trong)',py1+8+Wo/S);
+ s1+=circ(x0+Lo*0.5/S,py1+8+Wo/S*0.5,no('f_top'),0,0).replace(/stroke-width="0.12"/,'stroke-width="0.12"');
+ if(p.faces.front)s1+=circ(x0+Lo*0.8/S,py1+8+(Wo-eF/2)/S,no('f_front'),10,12);
+ if(p.faces.left)s1+=circ(x0+eL/2/S,py1+8+Wo*0.3/S,no('f_left'),-9,-4);
+ var py2=py1+8+Wo/S+34;
+ s1+=title(ax,py2-6,'MẶT BẰNG 2 (bỏ tấm mặt trên, thấy khung)',S);
+ s1+=planG(x0,py2+8,S,false);
+ s1+=dimH(x0,x0+Lo/S,py2+8+Wo/S+7,f0(Lo),py2+8+Wo/S)+dimV(py2+8,py2+8+Wo/S,x0+Lo/S+8,f0(Wo),x0+Lo/S);
+ if(fr){
+  var cx=bars.filter(function(b){return b.kind==='cross'}).map(function(b){return fr.railsX?b.x+b.dx/2:b.y+b.dy/2});
+  cx=cx.filter(function(v,k,a){return a.indexOf(v)===k}).sort(function(a,b){return a-b});
+  if(fr.railsX&&cx.length>1&&cx.length<=9){for(i=0;i<cx.length-1;i++)s1+=dimH(x0+(cx[i]+eL)/S,x0+(cx[i+1]+eL)/S,py2+8+Wo/S+14,f0(cx[i+1]-cx[i]),py2+8+Wo/S)}
+  else if(cx.length>1)s1+=T(x0,py2+8+Wo/S+15,'Thanh đỡ cách tim ≈ '+f0(fr.step)+' mm, '+fr.nCross+' thanh.',2.4);
+  var rb=bars.filter(function(b){return b.kind==='rail'})[0],cb2=bars.filter(function(b){return b.kind==='cross'})[0];
+  if(rb)s1+=circ(x0+(rb.x+rb.dx*0.15+eL)/S,py2+8+(Wo-(rb.y+rb.dy/2+eF))/S,no('rail'),-6,-8);
+  if(cb2)s1+=circ(x0+(cb2.x+cb2.dx/2+eL)/S,py2+8+(Wo-(cb2.y+cb2.dy/2+eF))/S,no('cross')||no('cross1'),8,10);
+ }
+ // cột 2: mặt cắt, chi tiết 1, chi tiết 2
+ var cx2=x0+Lo/S+30,cw=292-cx2;
+ var sy=ay+8;
+ s1+=title(cx2,sy-2,'MẶT CẮT 1-1',S2);
+ var secY=sy+9;
+ s1+=secG(cx2+8,secY,S2);
+ var shh=(zTop-zBot)/S2;
+ s1+=dimH(cx2+8,cx2+8+Wo/S2,secY+shh+7,f0(Wo),secY+shh)+dimV(secY,secY+shh,cx2+8-6,f0(Ho),cx2+8);
+ s1+=circ(cx2+8+(W/2)/S2,secY+(zTop-(H-rec-st/2))/S2,no('f_top'),0,-6+0);
+ if(p.faces.front)s1+=circ(cx2+8+eF/2/S2,secY+(zTop-H/2)/S2,no('f_front'),-8,-6);
+ s1+=circ(cx2+8+(W*0.8+eF)/S2,secY+shh,no('lay0')||no('rail'),0,12);
+ // mũi tên mặt cắt trong mặt bằng 2 (vị trí xc)
+ var cxp=x0+(xc+eL)/S;
+ s1+=Ln(cxp,py2+8-4,cxp,py2+8+Wo/S+3,0.25,'4 1 1 1')+T(cxp-1.2,py2+8-5,'1',3,'middle',true)+T(cxp-1.2,py2+8+Wo/S+7,'1',3,'middle',true);
+ // chi tiết 1: góc vách (mặt bằng), cửa sổ win × win quanh góc trái-trước
+ var d1y=secY+shh+20,wpx=win/S3;
+ s1+=title(cx2,d1y,'CHI TIẾT 1: GÓC VÁCH',S3);
+ var d1x=cx2+8,d1t=d1y+6;
+ var ox1=8/S3,oy1=wpx-(Wo+8)/S3;
+ function X1(x){return ox1+(x+eL)/S3}function Y1(y){return oy1+(Wo-(y+eF))/S3}
+ var in1=planG(ox1,oy1,S3,true);
+ if(eF)in1+=dimV(Y1(0),Y1(-eF),X1(win*0.55),f0(eF),X1(win*0.55)-1.5);
+ if(eL)in1+=dimH(X1(-eL),X1(0),Y1(win*0.6)-0,f0(eL),Y1(win*0.6)+1.5);
+ if(lastScr&&$('vit').checked)lastScr.list.slice(0,400).forEach(function(sc){if(sc.z!==undefined&&Math.abs(sc.dz||0)>0.5)return;var px=X1(sc.x),py=Y1(sc.y);if(px<0.5||py<0.5||px>wpx||py>wpx)return;in1+='<circle cx="'+px+'" cy="'+py+'" r="0.5" fill="#000"/>'});
+ s1+='<svg x="'+d1x+'" y="'+d1t+'" width="'+wpx+'" height="'+wpx+'" viewBox="0 0 '+wpx+' '+wpx+'" overflow="hidden">'+in1+'</svg>'+R(d1x,d1t,wpx,wpx,'none',0.2);
+ s1+=circ(d1x+wpx*0.5,d1t+wpx*0.9,no('f_front')||no('f_back'),12,-4)+circ(d1x+eL/S3/2+1,d1t+wpx*0.4,no('f_left'),14,-6);
+ // chi tiết 2: mép vách và hố chèn (mặt cắt)
+ var d2y=d1t+wpx+16,hw2=Math.min(win,Ho+16),h2px=hw2/S3;
+ s1+=title(cx2,d2y,'CHI TIẾT 2: MÉP TRÊN VÀ LỚP CHÈN',S3);
+ var d2x=cx2+8,d2t=d2y+6,ox2=8/S3,oy2=8/S3;
+ function X2(y){return ox2+(y+eF)/S3}function Y2(z){return oy2+(zTop-z)/S3}
+ var in2=secG(ox2,oy2,S3);
+ if(topIn&&rec>0)in2+=dimV(Y2(H),Y2(H-rec),X2(18),f0(rec),X2(18)-1.5);
+ if(topIn&&p.faces.top)in2+=dimV(Y2(H-rec),Y2(H-rec-st),X2(48),f0(st),X2(48)-1.5);
+ var zz=H-rec;lays.forEach(function(l,k){in2+=dimV(Y2(zz+l.t),Y2(zz),X2(78+k*18),f1(l.t),X2(78+k*18)-1.5);zz+=l.t});
+ if(eF)in2+=dimH(X2(-eF),X2(0),Y2(zTop)-4,f0(eF),Y2(zTop)-2.5);
+ s1+='<svg x="'+d2x+'" y="'+d2t+'" width="'+wpx+'" height="'+h2px+'" viewBox="0 0 '+wpx+' '+h2px+'" overflow="hidden">'+in2+'</svg>'+R(d2x,d2t,wpx,h2px,'none',0.2);
+ s1+=circ(d2x+X2(W*0.4)-ox2+ox2,d2t+Y2(H-rec-st/2),no('f_top'),0,0+14).replace('','');
+ // ghi chú
+ function wrap(s,n){var w=s.split(' '),ls=[],cur='';w.forEach(function(x){if((cur+' '+x).length>n&&cur){ls.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)ls.push(cur);return ls}
+ var notes=['Vật liệu tấm: '+matName+', dày '+f0(st)+' mm, khổ '+f0(p.sl)+' × '+f0(p.sw)+' mm.',
+  'Khung đỡ: '+(bars.length?(lam?'ghép '+nl+' lớp từ tấm '+f0(st)+' mm, cắt dải':'gỗ nguyên ('+((WOODS[+$('wood').value]||{}).n||'')+')')+', rộng '+f0(fr.bw)+' × cao '+f0(fr.bh)+' mm.':'không dựng.'),
+  'Liên kết bằng vít Ø'+(num('vd')||4)+' mm, bước '+f0(num('vs'))+' mm, đầu chìm ngang mặt gỗ.',
+  'Kiểu góc: '+(topIn?'tấm trên lọt giữa 4 vách'+(rec>0?', thụt '+f0(rec)+' mm':''):'tấm trên trùm lên vách')+'; '+(runY?'vách trái/phải chạy suốt':'vách trước/sau phủ qua mép')+'.',
+  'Kích thước ghi bằng mm. Số trong vòng tròn là số thứ tự ở bảng cấu kiện.',
+  'Số liệu lấy từ mô hình trong tool, chưa kiểm hiện trường.'];
+ var ny=Math.max(d2t+h2px+10,0);
+ s1+=T(cx2,ny,'GHI CHÚ',3,'start',true);
+ var nyy=ny+5;notes.forEach(function(n,k){wrap((k+1)+'. '+n,Math.floor(cw/1.35)).forEach(function(l){s1+=T(cx2,nyy,l,2.3);nyy+=3.6})});
+ // cột phải: bảng cấu kiện + khung tên
+ var lx=304,lw=[8,35,38,11];
+ s1+=R(lx,14,102,8,'none',0.3)+T(lx+51,19.6,'BẢNG CẤU KIỆN',3.2,'middle',true);
+ var ly=22,hd=['Số','Tên','Kích thước (mm)','SL'],xx=lx;
+ s1+=R(lx,ly,102,6,'#fff',0.25);xx=lx;hd.forEach(function(h,k){s1+=T(xx+1,ly+4.2,h,2.3,'start',true);xx+=lw[k];if(k<3)s1+=Ln(xx,ly,xx,ly+6,0.2)});
+ ly+=6;
+ items.forEach(function(it){xx=lx;s1+=R(lx,ly,102,6,'none',0.2);var cells=[String(it.n),it.name,it.kt,String(it.sl)];
+  cells.forEach(function(c,k){s1+=T(xx+1,ly+4.1,(k===1&&c.length>20)?c.slice(0,19)+'…':c,2.2);xx+=lw[k];if(k<3)s1+=Ln(xx,ly,xx,ly+6,0.15)});ly+=6});
+ ly+=5;
+ s1+=T(lx,ly,'Tổng khối lượng (tấm + khung): '+f1((last.mass||0)+(fr?fr.mass:0))+' kg',2.4,'start',true);
+ s1+=T(lx,ly+4.2,'Số tấm khổ cần mua: '+last.nSheets+' tấm',2.4);
+ // khung tên
+ var ty=232;
+ s1+=R(lx,ty,102,51,'none',0.6);
+ [[ty+9,'BẢN VẼ LẮP GỖ TREO'],[ty+18,'Kích thước ngoài '+f0(Lo)+' × '+f0(Wo)+' × '+f0(Ho)+' mm']].forEach(function(r,k){s1+=Ln(lx,r[0],lx+102,r[0],0.3);});
+ s1+=T(lx+3,ty+6.5,'BẢN VẼ LẮP GỖ TREO',4.2,'start',true)+T(lx+3,ty+15,'Ngoài '+f0(Lo)+' × '+f0(Wo)+' × '+f0(Ho)+' mm (dài × rộng × cao)',2.7);
+ s1+=T(lx+3,ty+24,'Hạng mục: khối đế gỗ treo',2.5)+Ln(lx,ty+27,lx+102,ty+27,0.2);
+ s1+=T(lx+3,ty+32,'Ngày: '+date,2.5)+T(lx+52,ty+32,'Đơn vị: mm',2.5)+Ln(lx,ty+35,lx+102,ty+35,0.2);
+ s1+=T(lx+3,ty+40,'Lập bằng: Tool Tính gỗ (Bộ Tool SketchUp)',2.5)+Ln(lx,ty+43,lx+102,ty+43,0.2);
+ s1+=T(lx+3,ty+48.4,'Tờ 1/2',2.5,'start',true)+T(lx+52,ty+48.4,'Tỷ lệ: ghi riêng từng hình',2.5);
+ s1+='</svg>';
+ // ---- tờ 2: sơ đồ cắt, vít, trình tự lắp ----
+ var css='@page{size:A3 landscape;margin:0}*{box-sizing:border-box}body{margin:0;font:12px/1.45 Arial,Helvetica,sans-serif;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pg{width:420mm;height:297mm;page-break-after:always;overflow:hidden;position:relative}.pg2{padding:14mm 18mm}.bd{position:absolute;left:7mm;top:7mm;right:7mm;bottom:7mm;border:0.8mm solid #000}.bd2{position:absolute;left:10mm;top:10mm;right:10mm;bottom:10mm;border:0.3mm solid #000}h2{font-size:15px;margin:10px 0 6px;border-bottom:1px solid #000;padding-bottom:2px}.sg{display:flex;flex-wrap:wrap;gap:6mm}.sg>div{width:122mm}.sg .note{font-size:11px;margin:0 0 2px}.sg svg{width:122mm;height:auto}.sg svg rect{stroke:#000 !important}.sg svg rect[fill]:not([fill="none"]){fill:#fff !important}.sg svg rect[fill="#f1e0a8"]:not([fill="none"]){fill:#d9d9d9 !important}.sg svg text{fill:#000 !important}table{border-collapse:collapse;font-size:11.5px}td,th{border:1px solid #000;padding:3px 8px}th{background:#fff}.cols{display:flex;gap:12mm;align-items:flex-start}.fo{position:absolute;left:18mm;right:18mm;bottom:14mm;border-top:1px solid #000;padding-top:3px;font-size:11px;display:flex;justify-content:space-between}';
  var vt='';
- if(lastScr&&$('vit').checked){vt='<h2>5. Vít</h2><table><tr><th>Vị trí bắt vít</th><th>Số lượng</th><th>Loại</th></tr>'+Object.keys(lastScr.byClass).map(function(k){var c=lastScr.byClass[k];return '<tr><td>'+esc(k.split(' (')[0])+'</td><td>'+c.n+'</td><td>Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm, đầu chìm</td></tr>'}).join('')+'</table><div class="note">Khoảng cách vít '+f0(num('vs'))+' mm (giả định). Kiểm chịu nhổ xem bảng tính trong tool.</div>'}
- h+='<div class="sh">'+tb(ttl,4)+vt+'<h2>6. Trình tự lắp gợi ý (suy luận của Claude, chưa kiểm thực tế)</h2><ol>'+(nl>1?'<li>Cắt dải khung từ tấm, dán chồng '+nl+' lớp cho mỗi thanh (mã K), ép khô keo.</li>':'<li>Cắt các thanh khung (mã K).</li>')+'<li>Ghép khung: 2 thanh biên dài + các thanh đỡ vuông góc, đo đường chéo để kiểm vuông.</li><li>Cắt các tấm ốp theo sơ đồ cắt (mã T), mài mép.</li><li>Bắt các vách vào khung và vào nhau theo kiểu góc đã chọn (hình chọn góc trong tool).</li><li>Đặt tấm mặt trên'+(p.topIn&&p.rec>0?', chừa hố sâu '+f0(p.rec)+' mm để chèn lớp (foamex, thạch cao)':'')+', bắt vít chìm xuống khung.</li><li>Kiểm kích thước ngoài '+f0(o.L)+' × '+f0(o.W)+' × '+f0(o.H)+' mm.</li></ol></div>';
- return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>'+esc(ttl)+'</title><style>'+css+'</style></head><body>'+h+'<script>window.onload=function(){setTimeout(function(){window.print()},700)}<\/script></body></html>'}
+ if(lastScr&&$('vit').checked)vt='<h2>Bảng vít</h2><table><tr><th>Vị trí bắt vít</th><th>Số lượng</th><th>Loại</th></tr>'+Object.keys(lastScr.byClass).map(function(k){var c=lastScr.byClass[k];return '<tr><td>'+esc(k.split(' (')[0])+'</td><td>'+c.n+'</td><td>Ø'+(num('vd')||4)+' × '+f0(c.len)+' mm, đầu chìm</td></tr>'}).join('')+'</table><div style="font-size:11px;margin-top:3px">Bước vít '+f0(num('vs'))+' mm (giả định). Kiểm chịu nhổ xem bảng tính trong tool.</div>';
+ var seq='<h2>Trình tự lắp gợi ý (suy luận của Claude, chưa kiểm thực tế)</h2><ol style="margin:4px 0 0 18px;padding:0">'+(bars.length?(lam?'<li>Cắt dải khung từ tấm theo sơ đồ cắt, dán chồng '+nl+' lớp cho mỗi thanh, ép khô keo.</li>':'<li>Cắt các thanh khung gỗ nguyên theo chiều dài ở bảng cấu kiện.</li>')+'<li>Ghép khung: các thanh biên và thanh đỡ vuông góc, đo đường chéo để kiểm vuông.</li>':'')+'<li>Cắt các tấm ốp theo sơ đồ cắt, mài mép.</li><li>Bắt các vách vào nhau và vào khung theo kiểu góc đã chọn.</li><li>Đặt tấm mặt trên'+(rec>0?', chừa hố sâu '+f0(rec)+' mm để chèn lớp':'')+'.</li>'+(lays.length?'<li>Chèn các lớp theo thứ tự từ dưới lên: '+esc(lays.map(function(l){return l.name+' '+f1(l.t)+' mm'}).join(', '))+'.</li>':'')+'<li>Bắt vít theo bảng vít, kiểm lại kích thước ngoài.</li></ol>';
+ var pg2='<div class="pg pg2"><div class="bd"></div><div class="bd2"></div><div style="position:relative;padding:4mm 4mm"><div style="font-size:18px;font-weight:bold">BẢN VẼ LẮP GỖ TREO: SƠ ĐỒ CẮT VÀ LIÊN KẾT</div><div style="font-size:12px">Ngoài '+f0(Lo)+' × '+f0(Wo)+' × '+f0(Ho)+' mm · Ngày '+date+'</div>'+
+  '<h2>Sơ đồ cắt trên tấm '+f0(p.sl)+' × '+f0(p.sw)+' × '+f0(st)+' ('+last.nSheets+' tấm, hao hụt '+f1(last.waste*100)+'%)</h2><div class="sg">'+sheetsBW()+'</div><div style="font-size:11px;margin-top:4px">Khe cưa '+f0(num('kerf'))+' mm, mảnh '+($('rot').checked?'có':'không')+' xoay. Nhóm trên tấm: mặt trên, trước/sau, trái/phải, dải khung xếp chung.</div>'+
+  '<div class="cols"><div>'+vt+'</div><div style="flex:1">'+seq+'</div></div></div><div class="fo"><span>Tờ 2/2</span><span>Tool Tính gỗ (Bộ Tool SketchUp): số liệu từ mô hình, chưa kiểm hiện trường</span></div></div>';
+ return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Bản vẽ lắp gỗ '+f0(Lo)+'x'+f0(Wo)+'x'+f0(Ho)+'</title><style>'+css+'</style></head><body><div class="pg">'+s1+'</div>'+pg2+'<script>window.onload=function(){setTimeout(function(){window.print()},700)}<\/script></body></html>'}
 function exportDrawing(){var html=drawingHtml();if(!html){$('qmsg').textContent='Chưa có dữ liệu để vẽ, nhập đủ thông số bắt buộc.';return}$('qmsg').textContent='Đang mở bản vẽ trong trình duyệt, hộp In hiện ra thì chọn Lưu thành PDF (khổ A3 ngang).';sketchup.openDrawing(html)}
 var raw=null,last=null,lastFr=null;
 function $(i){return document.getElementById(i)}
