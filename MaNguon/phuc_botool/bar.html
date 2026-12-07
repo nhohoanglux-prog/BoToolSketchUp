@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Thanh Tool</title>
+<script src="icons.js"></script>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;padding:4px;background:#f3f3f3;font:12px "Segoe UI",Arial,sans-serif;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+ button{width:40px;height:40px;padding:2px;border:1px solid #cfcfcf;border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+ button:hover{background:#e9f1ff;border-color:#6b9be0}
+ button img{width:32px;height:32px;display:block}
+ .menu{font-size:18px;color:#555}
+ .empty{color:#777;padding:6px;line-height:1.4;width:100%}
+</style></head><body>
+<script>
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function setBar(items){
+ var h='<button class="menu" title="Mở bảng Bộ Tool (chọn tool để ghim 📌)" data-panel="1">☰</button>';
+ items.forEach(function(t){
+  var ic=t.svg?'<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t.svg)+'">':window.TL_iconSvg({icon:t.icon,name:t.name,file:t.id},24);
+  h+='<button title="'+esc(t.name)+'" data-id="'+esc(t.id)+'">'+ic+'</button>';
+ });
+ if(!items.length)h+='<div class="empty">Chưa ghim tool nào.<br>Mở bảng ☰, bấm 📌 ở tool cần ghim.</div>';
+ document.body.innerHTML=h;
+}
+document.addEventListener('click',function(e){
+ var el=e.target;while(el&&el!=document.body&&!(el.getAttribute&&(el.getAttribute('data-id')||el.getAttribute('data-panel'))))el=el.parentNode;
+ if(!el||el==document.body)return;
+ if(el.getAttribute('data-panel'))sketchup.panel('');else sketchup.run(el.getAttribute('data-id'));
+});
+window.onload=function(){setBar([]);sketchup.ready('')};
+</script></body></html>

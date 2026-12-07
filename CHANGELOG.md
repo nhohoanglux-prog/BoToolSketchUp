@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- Bộ Tool SketchUp v1.6.0: (1) ghim tool 📌 lên "Thanh Tool" nhỏ chỉ có icon (cửa sổ nhỏ kéo đặt chỗ nào cũng được, nhớ vị trí, tự mở lại khi mở SketchUp); (2) ô "Tự đóng bảng khi chạy tool" (mặc định bật) để khỏi phải tắt 2 cửa sổ; (3) nút ↩ Hoàn tác chuyển thành dải mảnh ở mép trên, đẩy nội dung xuống, không còn che ô tìm kiếm.
+- LuuGiaoDien v1.0.0: tool mới "Lưu giao diện SketchUp": lưu thanh công cụ, khay Tray, phím tắt (đăng ký Windows đã lọc bỏ phần nhạy cảm + 2 file json) thành thư mục kèm NapGiaoDien.bat để chép sang máy khác.
 - DoiTyLe v1.1.0: thêm khung "⚡ Nhanh": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước.
 - XuatDAE v1.1.1: sửa hộp thoại lỗi hiện 2 lần (hẹn giờ bị SketchUp gọi lại khi hộp thoại mở): dừng hẹn giờ ngay khi chạy + khoá chạy lại.
 - MatBangXien v1.7.1: cùng lỗi hẹn giờ ở hộp thoại "Đã xuất … Mở thư mục?", sửa tương tự.

@@ -23,6 +23,10 @@
   .new { background: #e5484d; color: #fff; font-size: 9.5px; font-weight: 700; border-radius: 3px; padding: 0 4px; margin-left: 4px; vertical-align: 1px; }
   .del { margin-left: auto; align-self: center; flex: none; background: #fdecec; border-color: #e5a3a3; color: #b3261e; }
   .tool > div { min-width: 0; }
+  .pin { margin-left: auto; align-self: flex-start; flex: none; padding: 0 5px; background: transparent; border-color: transparent; opacity: .35; font-size: 13px; }
+  .pin.on, .tool:hover .pin { opacity: 1; }
+  .opt { padding: 4px 8px; background: #fff; border-top: 1px solid #eee; display: flex; align-items: center; gap: 8px; font-size: 11px; color: #555; }
+  .opt label { display: flex; align-items: center; gap: 4px; cursor: pointer; flex: 1; }
   .gone { display: flex; align-items: center; gap: 6px; padding: 4px 7px; margin: 2px 0; background: #eee; border-radius: 6px; color: #666; }
   .gone span { flex: 1; }
   .empty { color: #888; text-align: center; padding: 20px 6px; }
@@ -49,6 +53,7 @@
 </div>
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
 <div id="msg"></div>
+<div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">▭ Thanh Tool</button></div>
 <div class="bottom">
   <span class="v" id="ver">Bộ Tool SketchUp</span>
   <button id="btnEdit" onclick="toggleEdit()" title="Xoá tool khỏi bảng hoặc lấy lại">✎ Sửa</button>
@@ -69,6 +74,7 @@ function plain(s) { return String(s || '').toLowerCase().normalize('NFD').replac
 
 function setList(d) {
   DATA = d;
+  $('auto').checked = d.autohide !== false;
   $('ver').textContent = 'Bộ Tool SketchUp v' + d.version + ' · ' + d.date;
   render();
 }
@@ -95,7 +101,7 @@ function render() {
         '<span class="ic">' + (t.svg ? '<img width="32" height="32" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
         '<div><div class="nm">' + esc(t.name) + (t.isNew ? '<span class="new">MỚI</span>' : '') + '</div>' +
         '<div class="ds">' + esc(t.desc) + '</div>' +
-        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
+        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + '<button class="pin' + (t.pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (t.pinned ? 'Bỏ ghim khỏi Thanh Tool' : 'Ghim lên Thanh Tool nhỏ') + '">📌</button>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
     });
   });
   if (!h) h = '<div class="empty">' + (DATA.tools.length ? 'Không có tool nào khớp "' + esc($('q').value) + '".' : 'Chưa có tool nào.') + '</div>';
@@ -134,6 +140,7 @@ $('list').addEventListener('click', function (e) {
   var el = e.target;
   while (el && el != this) {
     if (el.getAttribute('data-bin')) { BIN = !BIN; render(); return; }
+    if (el.getAttribute('data-pin')) { var pid = el.getAttribute('data-pin'); var on = el.className.indexOf(' on') < 0; sketchup.pin(pid + '|' + (on ? '1' : '0')); return; }
     if (el.getAttribute('data-del')) { sketchup.hide(el.getAttribute('data-del')); return; }
     if (el.getAttribute('data-back')) { sketchup.unhide(el.getAttribute('data-back')); return; }
     if (el.className == 'tool' && EDIT) return;

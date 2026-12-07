@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.5.0
+# @version: 1.6.0
 # @date: 2026-12-07
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -16,6 +16,7 @@ module PhucBoTool
   REPO = 'nhohoanglux-prog/BoToolSketchUp'.freeze unless defined?(REPO)
   PREF = 'PhucBoTool'.freeze unless defined?(PREF)
   @dlg = nil unless defined?(@dlg)
+  @bar = nil unless defined?(@bar)
   @reqs = [] unless defined?(@reqs)
   @loaded = {} unless defined?(@loaded)
   @pending = nil unless defined?(@pending)
@@ -115,7 +116,7 @@ module PhucBoTool
   end
 
   # ---------- chạy tool ----------
-  def self.run(id)
+  def self.run(id, from_panel = false)
     t = tools.find { |x| x['id'] == id }
     return UI.messagebox("Không tìm thấy tool #{id}.") unless t
     mt = File.mtime(t['file']).to_f
@@ -127,9 +128,61 @@ module PhucBoTool
     set_new_ids(new_ids - [id])
     send_list
     mod.show
+    close_panel_after_run if from_panel
   rescue StandardError, ScriptError => e
     UI.messagebox("Lỗi khi chạy tool #{id}: #{e.message}")
     puts e.backtrace.first(8).join("\n")
+  end
+
+  # ---------- ghim tool + thanh tool nhỏ + tự đóng bảng ----------
+  def self.pin_ids
+    Sketchup.read_default(PREF, 'pins', '').to_s.split(',').reject(&:empty?)
+  end
+
+  def self.set_pin(id, on)
+    list = pin_ids - [id]
+    list << id if on
+    Sketchup.write_default(PREF, 'pins', list.join(','))
+    send_list
+    send_bar
+  end
+
+  def self.autohide?
+    Sketchup.read_default(PREF, 'autohide', true) != false
+  end
+
+  def self.set_autohide(on)
+    Sketchup.write_default(PREF, 'autohide', on ? true : false)
+  end
+
+  # chạy tool từ bảng xong thì đóng bảng cho đỡ chật (bật/tắt bằng ô trong bảng); thanh tool nhỏ không bị đóng
+  def self.close_panel_after_run
+    return unless autohide?
+    UI.start_timer(0.3, false) { @dlg.close if @dlg && @dlg.visible? }
+  end
+
+  def self.send_bar
+    return unless @bar && @bar.visible?
+    pins = pin_ids
+    list = tools.select { |t| pins.include?(t['id']) && !hidden_ids.include?(t['id']) }.sort_by { |t| pins.index(t['id']) }
+    items = list.map { |t| { id: t['id'], name: t['name'], svg: tool_svg(t), icon: t['icon'].to_s } }
+    @bar.execute_script("setBar(#{items.to_json})")
+  end
+
+  def self.show_bar
+    if @bar && @bar.visible?
+      @bar.bring_to_front
+      return
+    end
+    @bar = UI::HtmlDialog.new(dialog_title: 'Thanh Tool', preferences_key: 'PhucBoToolBar', scrollable: false,
+                              resizable: true, width: 64, height: 260, style: UI::HtmlDialog::STYLE_UTILITY)
+    @bar.set_file(File.join(ROOT, 'bar.html'))
+    @bar.add_action_callback('ready') { |_c, _a| send_bar }
+    @bar.add_action_callback('run') { |_c, id| run(id.to_s, false) }
+    @bar.add_action_callback('panel') { |_c, _a| show }
+    @bar.set_on_closed { Sketchup.write_default(PREF, 'baropen', false) }
+    Sketchup.write_default(PREF, 'baropen', true)
+    @bar.show
   end
 
   # ---------- tự cập nhật ----------
@@ -274,9 +327,10 @@ module PhucBoTool
     hidden = hidden_ids
     list = tools.map do |t|
       { id: t['id'], name: t['name'], group: t['group'] || 'Khác', desc: t['desc'].to_s, version: t['version'].to_s,
-        date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']), hidden: hidden.include?(t['id']) }
+        date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']), hidden: hidden.include?(t['id']),
+        pinned: pin_ids.include?(t['id']) }
     end
-    js("setList(#{{ version: version, date: date, tools: list }.to_json})")
+    js("setList(#{{ version: version, date: date, tools: list, autohide: autohide? }.to_json})")
   end
 
   def self.show
@@ -292,7 +346,10 @@ module PhucBoTool
       send_list
       check_update(true)
     end
-    @dlg.add_action_callback('run') { |_c, id| run(id.to_s) }
+    @dlg.add_action_callback('run') { |_c, id| run(id.to_s, true) }
+    @dlg.add_action_callback('pin') { |_c, a| i, on = a.to_s.split('|'); set_pin(i, on == '1') }
+    @dlg.add_action_callback('autohide') { |_c, a| set_autohide(a.to_s == '1') }
+    @dlg.add_action_callback('bar') { |_c, _a| show_bar }
     @dlg.add_action_callback('hide') { |_c, id| set_hidden(id.to_s, true) }
     @dlg.add_action_callback('unhide') { |_c, id| set_hidden(id.to_s, false) }
     @dlg.add_action_callback('check') { |_c, _a| check_update(false) }
@@ -316,6 +373,7 @@ module PhucBoTool
     disable_old
     menu = UI.menu('Extensions').add_submenu('Bộ Tool SketchUp (Phúc)')
     menu.add_item('Mở bảng tool') { show }
+    menu.add_item('Thanh Tool (tool đã ghim)') { show_bar }
     menu.add_separator
     tools.each { |t| id = t['id']; menu.add_item(t['name']) { run(id) } }
     cmd = UI::Command.new('Bộ Tool SketchUp') { show }
@@ -331,4 +389,5 @@ module PhucBoTool
     file_loaded('phuc_botool/launcher')
   end
   UI.start_timer(2, false) { autostart }
+  UI.start_timer(2.5, false) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
 end
