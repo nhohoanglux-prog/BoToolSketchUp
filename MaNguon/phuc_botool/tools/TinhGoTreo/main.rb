@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.9.0
+# @version: 2.9.1
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -121,9 +121,11 @@ module PhucBoTool
           Geom::Point3d.new(s[0] + a[0] * t + u[0] * c + v[0] * sn, s[1] + a[1] * t + u[1] * c + v[1] * sn, s[2] + a[2] * t + u[2] * c + v[2] * sn)
         end
       end
-      h1 = ring.call(-hh, rh)
-      h0 = ring.call(0.0, rh)
-      s0 = ring.call(0.0, r)
+      # Đầu vít CHÌM: mặt trên ngang mép gỗ (chỉ cao hơn 0,05 r để khỏi nhấp nháy), đầu nằm sâu vào trong tấm
+      eps = r * 0.05
+      h1 = ring.call(-eps, rh)
+      h0 = ring.call(hh - eps, rh)
+      s0 = ring.call(hh - eps, r)
       s1 = ring.call(len, r)
       mid = Geom::Point3d.new(s[0] + a[0] * len / 2, s[1] + a[1] * len / 2, s[2] + a[2] * len / 2)
       faces = [h1, s1]
