@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.15.1",
+      "version": "2.15.2",
       "date": "2026-12-07",
-      "notes": "Người dùng: 'cho tôi số tiền tổng, số kg tổng'. Khung báo giá có dòng nổi TỔNG TIỀN và TỔNG KHỐI LƯỢNG (kg) ở đầu và cuối bảng; kg = tấm ốp + khung (khung ghép tính theo khối lượng riêng của tấm), chưa tính vít, foamex, thạch cao; Excel và PDF có thêm các dòng kg. Thử node/jsdom + Ruby, CHƯA chạy trên SketchUp thật."
+      "notes": "Người dùng: 'tính giá vít, hoặc chỉ ghi là giá gỗ'. Không tìm được giá vít ở TP.HCM có nguồn nên không điền số; khung tổng tự đổi nhãn 'TỔNG GIÁ GỖ (chưa gồm vít, foamex, ...)' khi các mục phụ chưa có giá, chỉ cảnh báo đỏ khi thiếu giá tấm/khung; Excel và PDF dùng cùng nhãn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.15.2: người dùng: 'tính giá vít, hoặc chỉ ghi là giá gỗ'. Không tìm được giá vít ở TP.HCM có nguồn nên không điền số; khung tổng tự đổi nhãn 'TỔNG GIÁ GỖ (chưa gồm vít, foamex, ...)' khi các mục phụ chưa có giá, chỉ cảnh báo đỏ khi thiếu giá tấm/khung; Excel và PDF dùng cùng nhãn. Thử node/jsdom, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.15.1: người dùng: 'cho tôi số tiền tổng, số kg tổng'. Khung báo giá có dòng nổi TỔNG TIỀN và TỔNG KHỐI LƯỢNG (kg) ở đầu và cuối bảng; kg = tấm ốp + khung (khung ghép tính theo khối lượng riêng của tấm), chưa tính vít, foamex, thạch cao; Excel và PDF có thêm các dòng kg. Thử node/jsdom + Ruby, CHƯA chạy trên SketchUp thật."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.9.0: SỬA LỖI v2.8.0 (bảng 'số đo để đối chiếu' bị mất khi làm gọn, dialog không tính ra kết quả). (1) Số Dài/Rộng/Cao nhập là kích thước NGOÀI của hộp gỗ (đã gồm độ dày tấm; chọn được 'khối bên trong' như cũ): nhập 2400×1200×100 ra đúng 2400×1200×100, không còn 2436/118. (2) Ô 'Thụt mặt trên xuống' nổi bật (viền cam) + ô 'Lớp chèn: foamex, thạch cao' (dày mm): báo vừa khít/còn trống/vượt so với hố thụt, bỏ trống ô thụt thì lấy bằng tổng lớp; dựng thêm group 'Lớp chèn' (từng lớp một khối). (3) Kiểm tra VÍT theo mô hình Johansen kiểu EN 1995-1-1 (nhổ hoặc cắt, chọn nhóm vít): % sử dụng, số vít tối thiểu, SỐ AN TOÀN thực và số cần đạt = hệ số tải × γM / kmod, kèm cơ sở và giả định. (4) Vít vẽ có ĐẦU tròn nhô ra mặt tấm nên nhìn thấy."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.8.0: (1) GỢI Ý SỐ THANH TỐI THIỂU để đạt uốn, cắt, võng với mặt cắt đang nhập, ghi ngay dưới kết quả kiểm tra (kèm khoảng cách tim lớn nhất) hoặc báo không số nào đạt thì tăng mặt cắt/giảm tải. (2) GỌN giao diện: số thanh ngang/dọc chung một dòng, ô vít chung một dòng, kết quả vít thu thành một dòng bấm xem chi tiết, ghi chú dài chuyển vào chú thích khi rê chuột, rút ngắn nhãn."
     }
   ]
 }
