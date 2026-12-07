@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.20.1",
+      "version": "2.21.0",
       "date": "2026-12-07",
-      "notes": "Người dùng gửi ảnh báo giá có nền xanh và nói 'toàn bộ là trắng đen nha'. Báo giá (trang in PDF) và Excel đổi sang trắng đen: viền đen, tiêu đề cột và dòng nhóm in đậm có đường kẻ, không nền màu, ghi chú đen; Excel bỏ nền xám của tiêu đề. Bản vẽ đã trắng đen từ v2.20.0 (dải khung ở sơ đồ cắt là xám nhạt). Đã chụp thử trang báo giá bằng Chrome. CHƯA chạy trên SketchUp thật."
+      "notes": "Người dùng muốn 'bảng: nhập 3 số đo, khối lượng riêng, ra số tiền và khối lượng, thêm vào tool để xuất ra bản vẽ gỗ'. Khung 'Bảng tính nhanh' trong tool: mỗi dòng nhập tên, dài, rộng, dày, số lượng, khối lượng riêng (kg/m³), đơn giá (đ/m³) -> ra m³, kg, tiền và tổng; nút Thêm dòng, Lấy từ tool (điền sẵn tấm và thanh đang tính), lưu cùng trạng thái; in thêm vào tờ 2 của bản vẽ lắp. Đã thử node+jsdom (38,9 kg, 414.720 đ khớp tay). HIỂU (suy luận, chưa hỏi lại): đơn giá theo m³. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.21.0: người dùng muốn 'bảng: nhập 3 số đo, khối lượng riêng, ra số tiền và khối lượng, thêm vào tool để xuất ra bản vẽ gỗ'. Khung 'Bảng tính nhanh' trong tool: mỗi dòng nhập tên, dài, rộng, dày, số lượng, khối lượng riêng (kg/m³), đơn giá (đ/m³) -> ra m³, kg, tiền và tổng; nút Thêm dòng, Lấy từ tool (điền sẵn tấm và thanh đang tính), lưu cùng trạng thái; in thêm vào tờ 2 của bản vẽ lắp. Đã thử node+jsdom (38,9 kg, 414.720 đ khớp tay). HIỂU (suy luận, chưa hỏi lại): đơn giá theo m³. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.20.1: người dùng gửi ảnh báo giá có nền xanh và nói 'toàn bộ là trắng đen nha'. Báo giá (trang in PDF) và Excel đổi sang trắng đen: viền đen, tiêu đề cột và dòng nhóm in đậm có đường kẻ, không nền màu, ghi chú đen; Excel bỏ nền xám của tiêu đề. Bản vẽ đã trắng đen từ v2.20.0 (dải khung ở sơ đồ cắt là xám nhạt). Đã chụp thử trang báo giá bằng Chrome. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.15.1: người dùng: 'cho tôi số tiền tổng, số kg tổng'. Khung báo giá có dòng nổi TỔNG TIỀN và TỔNG KHỐI LƯỢNG (kg) ở đầu và cuối bảng; kg = tấm ốp + khung (khung ghép tính theo khối lượng riêng của tấm), chưa tính vít, foamex, thạch cao; Excel và PDF có thêm các dòng kg. Thử node/jsdom + Ruby, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.15.0: (1) THÔNG TIN VẬT LIỆU: dưới ô 'Loại tấm' và 'Gỗ làm khung' có mục ℹ bấm mở ra: khối lượng, Janka, uốn, độ bền, gia công, dùng cho, dùng khi nào, ưu điểm, nhược điểm, điểm 0–5, giá (lấy từ du-lieu-go.json của kho Kiến thức kiến trúc, điểm và 'dùng khi nào' là đánh giá của Claude). (2) ĐƠN GIÁ VÀ BÁO GIÁ (mục 5): nhập giá tấm (tự điền An Cường 410.000 cho MDF 18, 795.000 cho ván ép 18 khi khớp), giá khung đ/m³, hao hụt cắt dải, vít, foamex/thạch cao đ/m², công khác, VAT; bảng từng linh kiện: kích thước, số lượng, đơn giá, thành tiền, tổng, nhắc mục thiếu giá. Xuất Excel .xlsx (tự ghi file, có công thức) và PDF (mở trang báo giá trong trình duyệt, chọn Lưu thành PDF). Thử node/jsdom, mở .xlsx bằng openpyxl, in PDF bằng Chrome; CHƯA chạy trên SketchUp thật (UI.savepanel, UI.openURL chưa thử)."
     }
   ]
 }
