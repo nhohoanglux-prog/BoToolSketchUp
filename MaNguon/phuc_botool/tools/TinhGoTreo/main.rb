@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.4.0
+# @version: 2.5.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -106,6 +106,29 @@ module PhucBoTool
       end
     end
 
+    # Vít đơn giản: thân trụ 8 cạnh, bắt đầu ở mặt ngoài tấm (s), đi vào theo hướng a (vector đơn vị trục)
+    def self.add_screw(ents, s, a, len, r)
+      u, v = if a[0] != 0 then [[0, 1, 0], [0, 0, 1]] elsif a[1] != 0 then [[1, 0, 0], [0, 0, 1]] else [[1, 0, 0], [0, 1, 0]] end
+      n = 8
+      ring = lambda do |t|
+        (0...n).map do |i|
+          th = 2 * Math::PI * i / n
+          c = Math.cos(th) * r
+          sn = Math.sin(th) * r
+          Geom::Point3d.new(s[0] + a[0] * t + u[0] * c + v[0] * sn, s[1] + a[1] * t + u[1] * c + v[1] * sn, s[2] + a[2] * t + u[2] * c + v[2] * sn)
+        end
+      end
+      r0 = ring.call(0.0)
+      r1 = ring.call(len)
+      mid = Geom::Point3d.new(s[0] + a[0] * len / 2, s[1] + a[1] * len / 2, s[2] + a[2] * len / 2)
+      faces = [r0, r1] + (0...n).map { |i| [r0[i], r0[(i + 1) % n], r1[(i + 1) % n], r1[i]] }
+      faces.each do |pts|
+        f = ents.add_face(pts)
+        cen = Geom::Point3d.new(pts.sum(&:x) / pts.size, pts.sum(&:y) / pts.size, pts.sum(&:z) / pts.size)
+        f.reverse! if f.normal.dot(cen - mid) < 0
+      end
+    end
+
     def self.abort_if_open(model)
       model.abort_operation if @op_open
       @op_open = false
@@ -121,6 +144,8 @@ module PhucBoTool
       thick = p['st'].to_f * k
       raise 'Nhập độ dày tấm lớn hơn 0.' unless thick > 0
       bars = p['bars'] || []
+      scr = p['screws'] || []
+      raise "Có #{scr.size} vít, quá nhiều (tối đa 1200). Tăng khoảng cách giữa các vít." if scr.size > 1200
       total = p['faces'].map { |f| f['tiles'].size }.sum + bars.size
       raise "Có #{total} chi tiết (tấm + thanh), quá nhiều (tối đa #{MAX_TILES}). Kiểm tra tỷ lệ N và khổ tấm." if total > MAX_TILES
       model = Sketchup.active_model
@@ -171,6 +196,18 @@ module PhucBoTool
           count += 1
         end
       end
+      unless scr.empty?
+        sg = wrap.entities.add_group
+        sg.name = "Vít (#{scr.size} con)"
+        m_v = mats['Vít (tool Tính gỗ)'] || mats.add('Vít (tool Tính gỗ)')
+        m_v.color = Sketchup::Color.new(150, 150, 158)
+        sg.material = m_v
+        rad = (p['vd'].to_f > 0 ? p['vd'].to_f : 4.0) * k / 2.0
+        scr.each do |sc|
+          add_screw(sg.entities, [o[0] + sc['x'].to_f * k, o[1] + sc['y'].to_f * k, o[2] + sc['z'].to_f * k],
+                    [sc['dx'].to_i, sc['dy'].to_i, sc['dz'].to_i], sc['len'].to_f * k, rad)
+        end
+      end
       if p['beside'] # đặt cụm kế bên khối đế (dọc trục X riêng của khối), không chồng lên
         gap = [d[0] * 0.1, 100.0 * k].max
         wrap.transform!(Geom::Transformation.translation([d[0] + thick * 2 + gap, 0, 0]))
@@ -179,7 +216,7 @@ module PhucBoTool
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''
-      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\"#{p['beside'] ? ', đặt kế bên khối đế' : ''}, đã đổ vật liệu gỗ. Bấm Hoàn tác để bỏ.".to_json})")
+      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\"#{p['beside'] ? ', đặt kế bên khối đế' : ''}, đã đổ vật liệu gỗ#{scr.empty? ? '' : ", #{scr.size} vít"}. Bấm Hoàn tác để bỏ.".to_json})")
     rescue StandardError => e
       abort_if_open(Sketchup.active_model)
       Sketchup.status_text = ''
