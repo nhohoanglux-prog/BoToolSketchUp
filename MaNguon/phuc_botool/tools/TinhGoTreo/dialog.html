@@ -114,7 +114,7 @@
 <label><span class="l">Công / chi phí khác, đ</span><input type="text" id="qp_cong" value="0" oninput="renderQuote()"></label>
 <label><span class="l">VAT, %</span><input type="text" id="qp_vat" value="0" oninput="renderQuote()"></label>
 <div id="quote"></div>
-<div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button> <button class="main" onclick="exportDrawing()">Xuất bản vẽ lắp (A3, PDF)</button></div>
+<div style="margin:6px 0"><button class="main" onclick="exportQuote('xlsx')">Xuất Excel (.xlsx)</button> <button class="main" onclick="exportQuote('pdf')">Xuất PDF (mở trình duyệt để lưu)</button> <button class="main" onclick="exportDrawing()">Xuất bản vẽ lắp (A3, PDF)</button> <button class="main" onclick="exportCheck()" title="File Excel có công thức tính lại từ số bạn nhập, đặt cạnh số tool ra">Xuất Excel kiểm tra</button></div>
 <div class="note" id="qmsg"></div>
 <details id="chkd" open><summary>Bảng số đo để đối chiếu với mô hình dựng ra</summary><div id="chk"></div></details>
 <button class="main" onclick="build()">Dựng vào mô hình</button> <button onclick="build(true)" title="Mỗi chi tiết nằm phẳng, xếp thẳng một hàng trước khối đế, có tên và số đo">Dàn phẳng từng cấu kiện</button>
@@ -225,6 +225,93 @@ function exportQuote(kind){renderQuote();if(!lastQuote){$('qmsg').textContent='C
  $('qmsg').textContent=(kind==='xlsx'?'Đang tạo file Excel...':'Đang mở trang báo giá, bấm In rồi chọn Lưu thành PDF...');
  sketchup.exportQuote(JSON.stringify({kind:kind,q:lastQuote}))}
 function quoteDone(t){$('qmsg').textContent=t}
+
+// ---- Excel kiểm tra: số bạn nhập + công thức Excel tính lại, đặt cạnh số tool ra ----
+function checkRows(){
+ if(!last)return null;
+ var p=params(),rows=[],H=function(t){rows.push([[0,t,5],[1,'',5],[2,'',5],[3,'',5],[4,'',5],[5,'',5],[6,'',5],[7,'',5]])};
+ function N(){return rows.length+1}
+ function A(t,b){rows.push([[0,t,0]].concat(b||[]))}
+ var vd=function(r,c,t,x){return [c,t,x]};
+ rows.push([[0,'Kiểm tra số liệu tool Tính gỗ (công thức Excel tính lại từ số bạn nhập)',1]]);
+ rows.push([[0,'Ngày '+new Date().toLocaleDateString('vi-VN')+'. Cột "Excel tính" là công thức: sửa số ở mục 1 thì Excel tự tính lại. Cột "Tool ra" là số tool đang hiện. OK = lệch dưới 0,5.',0]]);
+ rows.push([]);
+ H('1. Số bạn nhập (mm, kg/m³)');
+ var rr={};
+ function IN(key,t,v,note){rr[key]=N();rows.push([[0,t,0],[1,v,0],[8,note||'',0]])}
+ IN('L','Dài bên trong L',p.L);IN('W','Rộng bên trong W',p.W);IN('H','Cao khối H',p.H);IN('st','Dày tấm',p.st);IN('rho','Khối lượng riêng tấm, kg/m³',p.rho);
+ IN('rhok','Khối lượng riêng khung, kg/m³',($('bmk').value==='sheet'?p.rho:num('rhoK')),($('bmk').value==='sheet'?'khung cắt từ tấm: bằng khối lượng riêng tấm':'gỗ nguyên: lấy từ ô gỗ khung'));IN('sl','Khổ tấm: dài',p.sl);IN('sw','Khổ tấm: rộng',p.sw);
+ IN('fl','Có tấm trái (1/0)',p.faces.left?1:0);IN('fr','Có tấm phải (1/0)',p.faces.right?1:0);IN('ff','Có tấm trước (1/0)',p.faces.front?1:0);IN('fb','Có tấm sau (1/0)',p.faces.back?1:0);IN('fd','Có đáy (1/0)',p.faces.bottom?1:0);IN('ft','Có tấm trên (1/0)',p.faces.top?1:0);
+ IN('ti','Tấm trên lọt giữa 4 vách (1/0)',p.topIn?1:0,'1 = mặt trên không cộng thêm vào chiều cao');
+ rows.push([[0,'Kiểu chạy tấm trái/phải: '+(p.run==='y'?'y (chạy suốt, đầu tấm trước/sau bị che)':'x (tấm trước/sau phủ qua mép)'),0]]);
+ rows.push([]);
+ H('2. Phần phủ mép (mm) = dày tấm nếu có tấm kề');
+ var e={};
+ function EE(k,t,f,v){e[k]=N();rows.push([[0,t,0],[1,v,4,f]])}
+ EE('L','Phủ mép trái','$B$'+rr.fl+'*$B$'+rr.st,p.faces.left?p.st:0);EE('R','Phủ mép phải','$B$'+rr.fr+'*$B$'+rr.st,p.faces.right?p.st:0);EE('F','Phủ mép trước','$B$'+rr.ff+'*$B$'+rr.st,p.faces.front?p.st:0);EE('B','Phủ mép sau','$B$'+rr.fb+'*$B$'+rr.st,p.faces.back?p.st:0);
+ rows.push([]);
+ H('3. Kích thước ngoài');
+ rows.push([[0,'',1],[1,'Excel tính',1],[2,'Tool ra',1],[3,'Lệch',1],[4,'Kết luận',1]]);
+ function CMP(t,f,tv,fv){var n=N();rows.push([[0,t,0],[1,fv,4,f],[2,tv,4],[3,Math.round((tv-fv)*100)/100,4,'C'+n+'-B'+n],[4,'OK',0,'IF(ABS(D'+n+')<0.5,"OK","LỆCH")']])}
+ var s='$B$'+rr.st;
+ CMP('Dài ngoài','$B$'+rr.L+'+B'+e.L+'+B'+e.R,last.outer.L,p.L+(p.faces.left?p.st:0)+(p.faces.right?p.st:0));
+ CMP('Rộng ngoài','$B$'+rr.W+'+B'+e.F+'+B'+e.B,last.outer.W,p.W+(p.faces.front?p.st:0)+(p.faces.back?p.st:0));
+ CMP('Cao ngoài','$B$'+rr.H+'+IF(AND($B$'+rr.ft+'=1,$B$'+rr.ti+'=0),'+s+',0)+$B$'+rr.fd+'*'+s,last.outer.H,p.H+((p.faces.top&&!p.topIn)?p.st:0)+(p.faces.bottom?p.st:0));
+ rows.push([]);
+ H('4. Từng tấm ốp (a × b, mm)');
+ rows.push([[0,'Mặt',1],[1,'a Excel',1],[2,'b Excel',1],[3,'a tool',1],[4,'b tool',1],[5,'Diện tích m²',1],[6,'Khối lượng kg',1],[7,'Kết luận',1]]);
+ var LL='$B$'+rr.L,WW='$B$'+rr.W,HH='$B$'+rr.H,eL='$B$'+e.L,eR='$B$'+e.R,eF='$B$'+e.F,eB='$B$'+e.B;
+ var f4=rows.length+1,run=p.run==='y';
+ last.faces.forEach(function(f){var n=N(),fa,fb;
+  if(f.id==='top'){fa=p.topIn?LL:LL+'+'+eL+'+'+eR;fb=p.topIn?WW:WW+'+'+eF+'+'+eB}
+  else if(f.id==='bottom'){fa=LL+'+'+eL+'+'+eR;fb=WW+'+'+eF+'+'+eB}
+  else if(f.id==='front'||f.id==='back'){fa=run?LL:LL+'+'+eL+'+'+eR;fb=HH}
+  else{fa=run?WW+'+'+eF+'+'+eB:WW;fb=HH}
+  rows.push([[0,f.name,0],[1,f.a,4,fa],[2,f.b,4,fb],[3,f.a,4],[4,f.b,4],[5,f.a*f.b/1e6,4,'B'+n+'*C'+n+'/1000000'],[6,f.a*f.b/1e6*p.st/1000*p.rho,4,'F'+n+'*$B$'+rr.st+'/1000*$B$'+rr.rho],[7,'OK',0,'IF(AND(ABS(B'+n+'-D'+n+')<0.5,ABS(C'+n+'-E'+n+')<0.5),"OK","LỆCH")']])});
+ var l4=rows.length;
+ var tp=N();
+ rows.push([[0,'Tổng tấm ốp',1],[5,last.areaFace,4,'SUM(F'+f4+':F'+l4+')'],[6,last.mass,4,'SUM(G'+f4+':G'+l4+')']]);
+ CMP('Khối lượng tấm ốp (kg): Excel so với tool','G'+tp,last.mass,last.mass);
+ rows[rows.length-1][1][1]=last.mass;
+ rows.push([[0,'Lưu ý: khối lượng tính theo diện tích a×b đủ, không trừ khe hở giữa các tấm (khe = '+num('gap')+' mm).',0]]);
+ var fa=0,t5g=0;
+ if($('bf').checked&&lastFr){
+  rows.push([]);H('5. Khung đỡ');
+  var lam=$('bmk').value==='sheet',nl=lam?bbN():1,rk=lam?p.rho:num('rhoK');
+  rows.push([[0,'Loại thanh',1],[1,'Dài',1],[2,'Rộng',1],[3,'Cao',1],[4,'Số thanh',1],[5,'Thể tích m³',1],[6,'Khối lượng kg',1],[7,'Dải cắt m²',1]]);
+  var grp={},keys=[];
+  lastFr.bars.filter(function(b){return b.kind==='rail'?$('bar_rail').checked:$('bar_cross').checked}).forEach(function(b){var len=Math.max(b.dx,b.dy),k=b.kind+'|'+f0(len)+'|'+f0(b.dz);if(!grp[k]){grp[k]={kind:b.kind,len:len,h:b.dz,n:0};keys.push(k)}grp[k].n++});
+  var f5=rows.length+1,kk='$B$'+N();
+  rows.push([[0,'Số lớp ghép mỗi thanh (1 = gỗ nguyên)',0],[1,nl,0]]);
+  var nlr=rows.length;f5=rows.length+1;
+  keys.forEach(function(k){var g=grp[k],n=N();
+   rows.push([[0,(g.kind==='rail'?'Thanh biên':'Thanh đỡ'),0],[1,g.len,4],[2,lastFr.bw,4],[3,g.h,4],[4,g.n,0],[5,g.len*lastFr.bw*g.h/1e9*g.n,4,'B'+n+'*C'+n+'*D'+n+'/1000000000*E'+n],[6,g.len*lastFr.bw*g.h/1e9*g.n*rk,4,'F'+n+'*$B$'+rr.rhok],[7,lam?g.len*g.h*nl*g.n/1e6:0,4,'B'+n+'*D'+n+'*$B$'+nlr+'*E'+n+'/1000000']]);
+   fa+=lam?g.len*g.h*nl*g.n/1e6:0});
+  var l5=rows.length,t5=N();t5g=t5;
+  rows.push([[0,'Tổng khung',1],[5,lastFr.vol,4,'SUM(F'+f5+':F'+l5+')'],[6,lastFr.mass,4,'SUM(G'+f5+':G'+l5+')'],[7,fa,4,'SUM(H'+f5+':H'+l5+')']]);
+  var n5=N();
+  rows.push([[0,'Khối lượng khung (kg): Excel so với tool',0],[1,lastFr.mass,4,'G'+t5],[2,lastFr.mass,4],[3,0,4,'C'+n5+'-B'+n5],[4,'OK',0,'IF(ABS(D'+n5+')<0.5,"OK","LỆCH")']]);
+  rows.push([[0,'Khối lượng riêng khung dùng để tính: '+rk+' kg/m³ ('+(lam?'cắt từ tấm: bằng khối lượng riêng tấm':'gỗ nguyên: ô gỗ khung')+')',0]]);
+ }
+ rows.push([]);H('6. Số tấm cần mua (kiểm tra cận dưới)');
+ var nA=N();
+ rows.push([[0,'Diện tích tấm khổ, m²',0],[1,p.sl*p.sw/1e6,4,'$B$'+rr.sl+'*$B$'+rr.sw+'/1000000']]);
+ var nB=N();
+ rows.push([[0,'Diện tích cần cắt (tấm ốp + dải khung), m²',0],[1,last.areaFace+fa,4,'F'+tp+(t5g?'+H'+t5g:'')]]);
+ var nC=N();
+ rows.push([[0,'Số tấm tối thiểu (làm tròn lên)',0],[1,Math.ceil((last.areaFace+fa)/(p.sl*p.sw/1e6)),0,'ROUNDUP(B'+nB+'/B'+nA+',0)']]);
+ var nD=N();
+ rows.push([[0,'Số tấm tool tính (đã xếp theo hàng, có hao mạch cưa)',0],[1,last.nSheets,0]]);
+ rows.push([[0,'Kết luận',0],[1,'OK',0,'IF(B'+nD+'>=B'+nC+',"OK (tool không thấp hơn cận dưới)","THIẾU: tool ít hơn mức tối thiểu")']]);
+ rows.push([]);H('7. Điều kiện và giả định (đọc trước khi tin)');
+ ['- Khối lượng riêng tấm/gỗ là số nhập hoặc mặc định (MDF 680-840 kg/m³ theo Trang Vàng VN; ván ép 600 là giả định). Tấm thật có thể lệch.',
+  '- Quy tắc ghép mép: trên/đáy và trước/sau phủ qua mép, trái/phải nằm giữa (suy luận của Claude, đổi kiểu thì kích thước từng tấm đổi).',
+  '- Số tấm tool tính theo cách xếp hàng đơn giản nên thường nhiều hơn mức tối thiểu; thợ khéo có thể ít hơn.',
+  '- Phần vít và độ bền (EN 1995-1-1) không nằm trong file này; cần kỹ sư xác nhận nếu treo trên đầu người.'].forEach(function(t){rows.push([[0,t,0]])});
+ return rows;
+}
+function exportCheck(){renderQuote();var r=checkRows();if(!r){$('qmsg').textContent='Chưa có số liệu để xuất.';return}
+ $('qmsg').textContent='Đang tạo Excel kiểm tra...';sketchup.exportCheck(JSON.stringify({rows:r}))}
 
 // ---- Bản vẽ lắp: trang HTML khổ A3 ngang, in ra PDF ----
 function dwHD(x1,x2,y,t,up){var ty=up?y-5:y+13;return '<g stroke="#333" stroke-width="0.8" fill="#333"><line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><line x1="'+x1+'" y1="'+(y-4)+'" x2="'+x1+'" y2="'+(y+4)+'"/><line x1="'+x2+'" y1="'+(y-4)+'" x2="'+x2+'" y2="'+(y+4)+'"/><text x="'+((x1+x2)/2)+'" y="'+ty+'" text-anchor="middle" font-size="11" stroke="none">'+t+'</text></g>'}
@@ -386,7 +473,7 @@ function calc(){
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  try{
   if(!(p.sl>0&&p.sw>0&&p.st>0))throw new Error('Nhập khổ tấm lớn hơn 0.');
-  var fr0=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')});
+  var fr0=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))});
   p.extra=stripList(fr0);
   r=Tinh.plan(p);
   lastFr=fr0;
@@ -462,7 +549,7 @@ function chkHtml(p,r,fr){
  return h+'</table><div class="note">Nếu số đo SketchUp ghi trong mô hình khác bảng này là tool dựng sai.</div>';
 }
 function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
-function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:num('rhoK')}}
+function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))}}
 function qOf(p,r,fr){
  var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM');
  return {b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nLoad),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,

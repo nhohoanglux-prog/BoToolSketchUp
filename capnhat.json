@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.18.0",
+      "version": "2.19.0",
       "date": "2026-12-07",
-      "notes": "Người dùng: 'từ mô hình đó vẽ dàn ra từng cấu kiện phẳng ra trên SU thẳng hàng luôn'. Nút 'Dàn phẳng từng cấu kiện' (build_flat trong main.rb, dùng chung dữ liệu với nút Dựng): mỗi tấm, mỗi thanh (dải ghép từng lớp), lớp chèn nằm phẳng trên mặt đất, xếp một hàng thẳng đặt phía trước khối đế (theo hướng khối), cách nhau và chừa chỗ cho nhãn, có số đo dài + rộng (Dimension) và nhãn chữ 3D (số thứ tự, tên, dài x rộng x dày); đổ vật liệu như bản dựng. Thanh: dài = cạnh dài, rộng = chiều cao thanh, dày = cạnh nhỏ (khớp dải cắt trong sơ đồ cắt). Thử Ruby mock (5 chi tiết, kích thước đúng), CHƯA chạy trên SketchUp thật (add_3d_text, Dimension chưa kiểm)."
+      "notes": "(1) người dùng chụp ảnh dàn phẳng bị đè số đo và nói 'dàn cho thẳng thớm ra': dàn phẳng đổi từ MỘT hàng ngang (dài hàng chục mét, số đo chồng lên nhau) sang các hàng song song canh thẳng mép trái, xếp từ trên xuống, cách nhau 420 mm cỡ thật, cách riêng giữa nhóm tấm/khung/lớp chèn, nhãn một dòng nằm trên chi tiết, số đo dài nằm dưới và số đo rộng bên phải. (2) người dùng muốn Excel để tự kiểm tra, 'ngay trong tool luôn': nút 'Xuất Excel kiểm tra' (checkRows/exportCheck trong dialog.html, export_check/xlsx_pack trong main.rb; xlsx_bytes dùng chung xlsx_pack, thêm kiểu số 0,00 và tiêu đề nền xám, fullCalcOnLoad): mục 1 số nhập, mục 2 phủ mép, mục 3 kích thước ngoài, mục 4 từng tấm (công thức Excel đặt cạnh số tool, cột OK/LỆCH), mục 5 khung, mục 6 số tấm tối thiểu, mục 7 giả định. Đã mở bằng LibreOffice tính lại, mọi dòng OK. (3) SỬA LỖI tìm ra khi đối chiếu: khối lượng khung ghép từ tấm trước đó tính theo khối lượng riêng gỗ khung (420) trong khi báo giá tính theo tấm (750); nay khung ghép dùng khối lượng riêng tấm ở mọi chỗ (khung 22,5 kg thành 40,3 kg trong ví dụ 2400x1200x100; tải kiểm vít tăng theo). CHƯA chạy trên SketchUp thật (UI.savepanel, add_3d_text, Dimension)."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.19.0: (1) người dùng chụp ảnh dàn phẳng bị đè số đo và nói 'dàn cho thẳng thớm ra': dàn phẳng đổi từ MỘT hàng ngang (dài hàng chục mét, số đo chồng lên nhau) sang các hàng song song canh thẳng mép trái, xếp từ trên xuống, cách nhau 420 mm cỡ thật, cách riêng giữa nhóm tấm/khung/lớp chèn, nhãn một dòng nằm trên chi tiết, số đo dài nằm dưới và số đo rộng bên phải. (2) người dùng muốn Excel để tự kiểm tra, 'ngay trong tool luôn': nút 'Xuất Excel kiểm tra' (checkRows/exportCheck trong dialog.html, export_check/xlsx_pack trong main.rb; xlsx_bytes dùng chung xlsx_pack, thêm kiểu số 0,00 và tiêu đề nền xám, fullCalcOnLoad): mục 1 số nhập, mục 2 phủ mép, mục 3 kích thước ngoài, mục 4 từng tấm (công thức Excel đặt cạnh số tool, cột OK/LỆCH), mục 5 khung, mục 6 số tấm tối thiểu, mục 7 giả định. Đã mở bằng LibreOffice tính lại, mọi dòng OK. (3) SỬA LỖI tìm ra khi đối chiếu: khối lượng khung ghép từ tấm trước đó tính theo khối lượng riêng gỗ khung (420) trong khi báo giá tính theo tấm (750); nay khung ghép dùng khối lượng riêng tấm ở mọi chỗ (khung 22,5 kg thành 40,3 kg trong ví dụ 2400x1200x100; tải kiểm vít tăng theo). CHƯA chạy trên SketchUp thật (UI.savepanel, add_3d_text, Dimension)."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.18.0: người dùng: 'từ mô hình đó vẽ dàn ra từng cấu kiện phẳng ra trên SU thẳng hàng luôn'. Nút 'Dàn phẳng từng cấu kiện' (build_flat trong main.rb, dùng chung dữ liệu với nút Dựng): mỗi tấm, mỗi thanh (dải ghép từng lớp), lớp chèn nằm phẳng trên mặt đất, xếp một hàng thẳng đặt phía trước khối đế (theo hướng khối), cách nhau và chừa chỗ cho nhãn, có số đo dài + rộng (Dimension) và nhãn chữ 3D (số thứ tự, tên, dài x rộng x dày); đổ vật liệu như bản dựng. Thanh: dài = cạnh dài, rộng = chiều cao thanh, dày = cạnh nhỏ (khớp dải cắt trong sơ đồ cắt). Thử Ruby mock (5 chi tiết, kích thước đúng), CHƯA chạy trên SketchUp thật (add_3d_text, Dimension chưa kiểm)."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.13.0: SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.12.0: (1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
     }
   ]
 }

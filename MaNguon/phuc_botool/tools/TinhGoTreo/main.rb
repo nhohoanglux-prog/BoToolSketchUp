@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.18.0
+# @version: 2.19.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -371,47 +371,46 @@ module PhucBoTool
       m_lop.color = Sketchup::Color.new(235, 235, 228) if m_lop.texture.nil?
       row = model.active_entities.add_group
       row.name = 'Dàn phẳng cấu kiện (tool Tính gỗ)'
-      gapx = 80.0 * k
-      txth = 28.0 * k
-      x = 0.0
+      txth = 40.0 * k        # chiều cao chữ nhãn
+      dimo = 110.0 * k       # khoảng cách đường kích thước tới mép chi tiết
+      gapy = 420.0 * k       # khoảng trống giữa hai chi tiết (đủ chỗ cho số đo và nhãn, không đè nhau)
+      y = 0.0
       pt = ->(a, b, c) { Geom::Point3d.new(a, b, c) }
+      prev = nil
       items.each_with_index do |it, i|
         l = it[:l] * k
         w = it[:w] * k
         t = it[:t] * k
+        y -= 450.0 * k if prev && prev != it[:mat] # cách riêng giữa các nhóm (tấm, khung, lớp chèn)
+        prev = it[:mat]
+        y -= w # đáy chi tiết nằm ở y; xếp từ trên xuống, canh thẳng mép trái
         g = row.entities.add_group
         g.name = format('%02d. %s (%d x %d x %s mm)', i + 1, it[:name], it[:l].round, it[:w].round, it[:t].round(1))
-        add_box(g.entities, [x, 0, 0], [x + l, w, t])
+        add_box(g.entities, [0, y, 0], [l, y + w, t])
         g.material = it[:mat] == :khung ? m_kh : (it[:mat] == :lop ? m_lop : m_tam)
-        # số đo ngay trên hình (dài, rộng)
-        begin
-          row.entities.add_dimension_linear(pt.call(x, w, t), pt.call(x + l, w, t), Geom::Vector3d.new(0, txth * 1.6, 0))
-          row.entities.add_dimension_linear(pt.call(x, 0, t), pt.call(x, w, t), Geom::Vector3d.new(-txth * 1.6, 0, 0))
+        begin # số đo: dài nằm dưới chi tiết, rộng nằm bên phải
+          row.entities.add_dimension_linear(pt.call(0, y, t), pt.call(l, y, t), Geom::Vector3d.new(0, -dimo, 0))
+          row.entities.add_dimension_linear(pt.call(l, y, t), pt.call(l, y + w, t), Geom::Vector3d.new(dimo, 0, 0))
         rescue StandardError
           nil
         end
-        # nhãn dưới chi tiết
-        begin
+        begin # nhãn một dòng nằm ngay trên chi tiết
           tg = row.entities.add_group
           tg.name = "Nhãn #{i + 1}"
-          tg.entities.add_3d_text(format('%02d  %s', i + 1, it[:name]), 0, 'Arial', false, false, txth, 0.0, 0.0, true, 0.0)
-          tg.transform!(Geom::Transformation.translation([x, -txth * 3.4, 0]))
-          tg2 = row.entities.add_group
-          tg2.name = "Nhãn kích thước #{i + 1}"
-          tg2.entities.add_3d_text(format('%d x %d x %s mm', it[:l].round, it[:w].round, it[:t].round(1)), 0, 'Arial', false, false, txth, 0.0, 0.0, true, 0.0)
-          tg2.transform!(Geom::Transformation.translation([x, -txth * 5.2, 0]))
+          tg.entities.add_3d_text(format('%02d  %s   %d x %d x %s mm', i + 1, it[:name], it[:l].round, it[:w].round, it[:t].round(1)), 0, 'Arial', false, false, txth, 0.0, 0.0, true, 0.0)
+          tg.transform!(Geom::Transformation.translation([0, y + w + txth * 0.6, 0]))
         rescue StandardError
           nil
         end
-        x += [l, 600.0 * k].max + gapx # chừa chỗ cho nhãn khi chi tiết hẹp
+        y -= gapy
       end
       outer_w = p['outerW'].to_f > 0 ? p['outerW'].to_f * k : d[1]
-      row.transform!(Geom::Transformation.translation([o[0], o[1] - outer_w - 1200.0 * k, o[2]]))
+      row.transform!(Geom::Transformation.translation([o[0], o[1] - outer_w - 1200.0 * k - 0.0, o[2]]))
       row.transform!(@box[:frame]) if @box[:frame]
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''
-      js("note(#{"Đã dàn phẳng #{items.size} chi tiết thành một hàng, đặt phía trước khối đế, mỗi chi tiết có tên và số đo (dài, rộng). Bấm Hoàn tác để bỏ.".to_json})")
+      js("note(#{"Đã dàn phẳng #{items.size} chi tiết thành các hàng song song (canh thẳng mép trái, xếp từ trên xuống, cách nhau rộng để số đo không đè nhau), đặt phía trước khối đế; mỗi chi tiết có nhãn tên và số đo dài, rộng. Bấm Hoàn tác để bỏ.".to_json})")
     rescue StandardError => e
       abort_if_open(Sketchup.active_model)
       Sketchup.status_text = ''
@@ -465,11 +464,21 @@ module PhucBoTool
       rows << []
       q['kgs'].to_a.each { |x| rows << [[5, "Khối lượng #{x['ten'].downcase} (kg)", 0], [6, x['kg'].to_f.round(1), 0]] }
       rows << [[5, 'TỔNG KHỐI LƯỢNG (kg)', 1], [6, q['kg'].to_f.round(1), 1]]
+      cols = '<cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="3" width="22" customWidth="1"/><col min="4" max="5" width="9" customWidth="1"/><col min="6" max="7" width="15" customWidth="1"/><col min="8" max="8" width="44" customWidth="1"/></cols>'
+      xlsx_pack('Bao gia', rows, cols)
+    end
+
+    # Ghi một sheet thành file .xlsx. cells: [cột(0..), giá trị, kiểu(0..5), công thức hoặc nil]
+    def self.xlsx_pack(sheet_name, rows, cols)
+      esc = ->(s) { CGI.escapeHTML(s.to_s) }
+      col = %w[A B C D E F G H I J]
       sd = rows.each_with_index.map do |cells, ri|
         cs = cells.map do |c|
           ref = "#{col[c[0]]}#{ri + 1}"
           st = c[2]
-          if c[1].is_a?(Numeric)
+          if c[3] && !c[1].is_a?(Numeric)
+            "<c r=\"#{ref}\" s=\"#{st}\" t=\"str\"><f>#{esc.call(c[3])}</f><v>#{esc.call(c[1])}</v></c>"
+          elsif c[1].is_a?(Numeric)
             f = c[3] ? "<f>#{esc.call(c[3])}</f>" : ''
             "<c r=\"#{ref}\" s=\"#{st}\">#{f}<v>#{c[1]}</v></c>"
           else
@@ -482,10 +491,10 @@ module PhucBoTool
       files = []
       files << ['[Content_Types].xml', xml + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']
       files << ['_rels/.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']
-      files << ['xl/workbook.xml', xml + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Bao gia" sheetId="1" r:id="rId1"/></sheets></workbook>']
+      files << ['xl/workbook.xml', xml + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + sheet_name + '" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>']
       files << ['xl/_rels/workbook.xml.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']
-      files << ['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs></styleSheet>']
-      files << ['xl/worksheets/sheet1.xml', xml + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="6" customWidth="1"/><col min="2" max="2" width="34" customWidth="1"/><col min="3" max="3" width="22" customWidth="1"/><col min="4" max="5" width="9" customWidth="1"/><col min="6" max="7" width="15" customWidth="1"/><col min="8" max="8" width="44" customWidth="1"/></cols><sheetData>' + sd + '</sheetData></worksheet>']
+      files << ['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8E8E8"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>']
+      files << ['xl/worksheets/sheet1.xml', xml + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + cols + '<sheetData>' + sd + '</sheetData></worksheet>']
       zip_store(files.map { |n2, d| [n2, d.dup.force_encoding('UTF-8')] })
     end
 
@@ -520,6 +529,17 @@ module PhucBoTool
       File.write(path, html.to_s, encoding: 'UTF-8')
       UI.openURL('file:///' + path.tr('\\', '/').sub(%r{^/}, ''))
       js("quoteDone(#{"Đã mở bản vẽ trong trình duyệt (file #{path}). Hộp In hiện ra: chọn Lưu thành PDF, khổ A3 ngang.".to_json})")
+    end
+
+    def self.export_check(d)
+      stamp = Time.now.strftime('%Y%m%d_%H%M')
+      dir = File.join(ENV['USERPROFILE'] || Dir.home, 'Desktop')
+      path = UI.savepanel('Lưu Excel kiểm tra số liệu', File.directory?(dir) ? dir : Dir.home, "KiemTra_TinhGo_#{stamp}.xlsx")
+      return js("quoteDone(#{'Đã hủy, chưa lưu.'.to_json})") unless path
+      path += '.xlsx' unless path.downcase.end_with?('.xlsx')
+      cols = '<cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="8" width="15" customWidth="1"/><col min="9" max="9" width="40" customWidth="1"/></cols>'
+      File.binwrite(path, xlsx_pack('Kiem tra', d['rows'], cols))
+      js("quoteDone(#{"Đã lưu Excel kiểm tra: #{path}".to_json})")
     end
 
     def self.export_quote(d)
@@ -561,6 +581,7 @@ module PhucBoTool
       @dlg.add_action_callback('measure') { |_c, _a| guard { js("measured(#{measure.to_json})") } }
       @dlg.add_action_callback('build') { |_c, json| guard { build(JSON.parse(json)) } }
       @dlg.add_action_callback('buildFlat') { |_c, json| guard { build_flat(JSON.parse(json)) } }
+      @dlg.add_action_callback('exportCheck') { |_c, json| guard { export_check(JSON.parse(json)) } }
       @dlg.add_action_callback('save') { |_c, json| save(json) }
       @dlg.add_action_callback('openDrawing') { |_c, html| guard { open_drawing(html) } }
       @dlg.add_action_callback('exportQuote') { |_c, json| guard { export_quote(JSON.parse(json)) } }
