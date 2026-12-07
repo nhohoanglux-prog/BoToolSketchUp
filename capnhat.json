@@ -53,6 +53,13 @@
       "notes": "Chỉnh vân trên vật đang chọn không còn làm đổi các bản copy khác."
     },
     {
+      "id": "KhoiPhucVatLieu",
+      "name": "Khôi phục vật liệu từ báo cáo",
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "notes": "Tool mới \"Khôi phục vật liệu từ báo cáo\": chọn file …_BaoCao_goc.json của bản gốc, trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu (so hình dạng từng nhóm); tự lưu bản dự phòng, hỏi xác nhận, nhóm đã đổi hình so với bản gốc giữ nguyên."
+    },
+    {
       "id": "MatBangXien",
       "name": "Mặt bằng xiên",
       "version": "1.7.0",
@@ -140,6 +147,8 @@
     "phuc_botool/tools/HuongVan/dialog.html",
     "phuc_botool/tools/HuongVan/icon.svg",
     "phuc_botool/tools/HuongVan/main.rb",
+    "phuc_botool/tools/KhoiPhucVatLieu/icon.svg",
+    "phuc_botool/tools/KhoiPhucVatLieu/main.rb",
     "phuc_botool/tools/MatBangXien/dialog.html",
     "phuc_botool/tools/MatBangXien/icon.svg",
     "phuc_botool/tools/MatBangXien/main.rb",
@@ -163,6 +172,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-07",
+      "text": "KhoiPhucVatLieu v1.0.0: tool mới \"Khôi phục vật liệu từ báo cáo\": chọn file …_BaoCao_goc.json của bản gốc, trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu (so hình dạng từng nhóm); tự lưu bản dự phòng, hỏi xác nhận, nhóm đã đổi hình so với bản gốc giữ nguyên."
+    },
     {
       "date": "2026-12-07",
       "text": "BaoCaoVatLieu v1.0.0: tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
@@ -198,10 +211,6 @@
     {
       "date": "2026-12-05",
       "text": "SuaThanhGo v1.0.0: tool mới \"Sửa 1 thanh gỗ\": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "Bộ Tool SketchUp v1.3.0: mỗi tool có icon màu riêng (tools/<Id>/icon.svg)."
     }
   ]
 }
