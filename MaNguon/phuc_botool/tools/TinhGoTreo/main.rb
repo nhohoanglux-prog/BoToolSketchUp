@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.20.0
+# @version: 2.20.1
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -493,7 +493,7 @@ module PhucBoTool
       files << ['_rels/.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']
       files << ['xl/workbook.xml', xml + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + sheet_name + '" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>']
       files << ['xl/_rels/workbook.xml.rels', xml + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']
-      files << ['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE8E8E8"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>']
+      files << ['xl/styles.xml', xml + '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>']
       files << ['xl/worksheets/sheet1.xml', xml + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + cols + '<sheetData>' + sd + '</sheetData></worksheet>']
       zip_store(files.map { |n2, d| [n2, d.dup.force_encoding('UTF-8')] })
     end
@@ -513,13 +513,13 @@ module PhucBoTool
       miss = q['miss'].to_a.empty? ? '' : "<p class=w>Thiếu đơn giá: #{e.call(q['miss'].join(', '))}. Các mục này đang tính 0 đồng.</p>"
       <<~HTML
         <!doctype html><html lang="vi"><head><meta charset="utf-8"><title>#{e.call(q['title'])}</title>
-        <style>body{font:13px/1.4 "Segoe UI",Arial,sans-serif;margin:24px;color:#111}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:10px}
-        td,th{border:1px solid #bbb;padding:4px 7px;vertical-align:top}th{background:#eee;text-align:left}.n{text-align:right;white-space:nowrap}.g td{background:#e8efe8;font-weight:600}.s td{color:#666;font-size:12px}.w{color:#a9560f}
+        <style>body{font:13px/1.4 "Segoe UI",Arial,sans-serif;margin:24px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin-top:10px}
+        td,th{border:1px solid #000;padding:4px 7px;vertical-align:top}th{background:#fff;text-align:left;border-bottom:2px solid #000}.n{text-align:right;white-space:nowrap}.g td{background:#fff;font-weight:700;border-top:2px solid #000}.s td{color:#000;font-size:12px;font-style:italic}.w{color:#000;font-weight:700}
         @media print{body{margin:10mm}}</style></head><body><h1>#{e.call(q['title'])}</h1><div>Ngày #{e.call(q['date'])}. Giá chưa VAT trừ khi có dòng VAT.</div>
         <table><tr><th>STT</th><th>Linh kiện</th><th>Kích thước</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th><th>Ghi chú</th></tr>#{body}
         <tr><td colspan=5 class=n><b>Cộng</b></td><td class=n><b>#{mn.call(q['sub'])}</b></td><td></td></tr>#{vat}
         <tr><td colspan=5 class=n><b>#{e.call(q['label'] || 'TỔNG')} (đồng)</b></td><td class=n><b>#{mn.call(q['total'])}</b></td><td></td></tr>#{kgrows}<tr><td colspan=5 class=n><b>TỔNG KHỐI LƯỢNG (kg)</b></td><td class=n><b>#{q['kg'].to_f.round(1)}</b></td><td>Chưa tính vít, foamex, thạch cao</td></tr></table>#{miss}
-        <p style="color:#777;font-size:12px">Lập bằng tool Tính gỗ (Bộ Tool SketchUp). Đơn giá do người dùng nhập hoặc lấy từ bảng giá có ghi nguồn; khối lượng và kích thước tính từ mô hình.</p>
+        <p style="color:#000;font-size:12px">Lập bằng tool Tính gỗ (Bộ Tool SketchUp). Đơn giá do người dùng nhập hoặc lấy từ bảng giá có ghi nguồn; khối lượng và kích thước tính từ mô hình.</p>
         <script>window.onload=function(){setTimeout(function(){window.print()},500)}</script></body></html>
       HTML
     end
