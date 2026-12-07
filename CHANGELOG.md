@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-07
+- BaoCaoVatLieu v1.0.0: tool mới "Báo cáo vật liệu (chỉ đọc)": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình.
 - Bộ Tool SketchUp v1.5.0: nút "↩ Hoàn tác" và "↪" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng.
 - DoVatLieu v1.9.0: ô "Chỉ đổ người, giữ nguyên mọi thứ khác" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước).
 - DoVatLieu v1.8.0: thêm vật liệu mẫu có ảnh map thật "Đất nung đỏ (ảnh map)" (nhóm "Ảnh map" trong Thư viện mẫu, ảnh người dùng gửi, ô vân rộng ~0,8 m).

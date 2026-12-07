@@ -4,6 +4,13 @@
   "notes": "Nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng.",
   "tools": [
     {
+      "id": "BaoCaoVatLieu",
+      "name": "Báo cáo vật liệu (chỉ đọc)",
+      "version": "1.0.0",
+      "date": "2026-12-07",
+      "notes": "Tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
+    },
+    {
       "id": "ChayFileRb",
       "name": "Chạy file .rb (kéo thả)",
       "version": "1.0.0",
@@ -111,6 +118,8 @@
     "phuc_botool/launcher.rb",
     "phuc_botool/nut_hoan_tac.rb",
     "phuc_botool/tach_rieng.rb",
+    "phuc_botool/tools/BaoCaoVatLieu/icon.svg",
+    "phuc_botool/tools/BaoCaoVatLieu/main.rb",
     "phuc_botool/tools/ChayFileRb/dialog.html",
     "phuc_botool/tools/ChayFileRb/icon.svg",
     "phuc_botool/tools/ChayFileRb/main.rb",
@@ -156,6 +165,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "BaoCaoVatLieu v1.0.0: tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
+    },
+    {
+      "date": "2026-12-07",
       "text": "Bộ Tool SketchUp v1.5.0: nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng."
     },
     {
@@ -189,10 +202,6 @@
     {
       "date": "2026-12-05",
       "text": "Bộ Tool SketchUp v1.3.0: mỗi tool có icon màu riêng (tools/<Id>/icon.svg)."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "ChayFileRb v1.0.0: tool mới \"Chạy file .rb (kéo thả)\": thả file vào bảng là chạy, hiện kết quả và lỗi."
     }
   ]
 }
