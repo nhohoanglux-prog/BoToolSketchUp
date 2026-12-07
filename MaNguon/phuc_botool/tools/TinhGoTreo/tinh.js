@@ -101,6 +101,32 @@
              vol: vol, mass: vol * p.rho };
   }
 
+  // khung đỡ: 2 thanh biên chạy theo cạnh dài + các thanh ngang (thanh đỡ) cách đều, nằm sát mặt trên khối.
+  // p: {L,W,H,bw,bh,sp,rhoK} mm. Thanh ngang chạy theo cạnh NGẮN để nhịp ngắn nhất.
+  function frame(p) {
+    var L = p.L, W = p.W, bw = p.bw, sp = p.sp;
+    if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && sp > 0)) return null;
+    if (2 * bw >= Math.min(L, W)) return null;
+    var bh = p.H > 0 ? Math.min(p.bh, p.H) : p.bh;
+    var alongX = L >= W, lg = alongX ? L : W, sh = alongX ? W : L;
+    var c = Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh ngang ở giữa
+    var step = (lg - bw) / (c + 1), z0 = Math.max(0, p.H - bh), bars = [], i, t;
+    if (alongX) {
+      bars.push({ x: 0, y: 0, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' });
+      bars.push({ x: 0, y: W - bw, z: z0, dx: L, dy: bw, dz: bh, kind: 'rail' });
+      for (i = 0; i <= c + 1; i++) bars.push({ x: i * step, y: bw, z: z0, dx: bw, dy: W - 2 * bw, dz: bh, kind: 'cross' });
+    } else {
+      bars.push({ x: 0, y: 0, z: z0, dx: bw, dy: W, dz: bh, kind: 'rail' });
+      bars.push({ x: L - bw, y: 0, z: z0, dx: bw, dy: W, dz: bh, kind: 'rail' });
+      for (i = 0; i <= c + 1; i++) bars.push({ x: bw, y: i * step, z: z0, dx: L - 2 * bw, dy: bw, dz: bh, kind: 'cross' });
+    }
+    var len = 0;
+    bars.forEach(function (b) { len += Math.max(b.dx, b.dy); });
+    var vol = len * bw * bh / 1e9;
+    return { bars: bars, nRail: 2, nCross: c + 2, step: step, clear: step - bw, span: sh - 2 * bw, alongX: alongX,
+             bw: bw, bh: bh, clipped: p.bh > bh, len: len, vol: vol, mass: vol * (p.rhoK || 0) };
+  }
+
   // dầm đơn giản trên 2 gối. q: {b,h,L,n,mode('point'|'udl'),E,fmd,fvd,rhoK,total(kg trừ dầm),dyn,kload,limit}
   function beam(q) {
     var I = q.b * Math.pow(q.h, 3) / 12, Wm = q.b * q.h * q.h / 6;
@@ -129,6 +155,6 @@
     return best;
   }
 
-  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
+  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, frame: frame, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tinh = api;
 })(this);
