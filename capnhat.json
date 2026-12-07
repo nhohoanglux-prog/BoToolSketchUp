@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.7.0",
+      "version": "2.7.1",
       "date": "2026-12-07",
-      "notes": "SỬA chiều cao (nhập 100 ra 118 vì tấm trên trùm lên cộng thêm 18). Thêm ô 'Tấm mặt trên': 'Lọt trong 4 vách' (mặc định, cao tổng = số nhập) hoặc 'Trùm lên trên' (kiểu cũ), và ô 'Thụt mặt trên xuống, mm' để chừa hố chèn foamex, đắp thạch cao. Khung đỡ và vít tự hạ xuống theo; vít mới: vách bắt vào mép tấm trên."
+      "notes": "GỌN lại giao diện (người dùng: 'làm cho nhìn nó tinh gọn'): số thanh ngang/dọc chung một dòng, ô vít chung một dòng và kết quả vít thu thành một dòng bấm xem chi tiết, bỏ các ghi chú dài (chuyển vào chú thích khi rê chuột), rút ngắn chữ nhãn. Không đổi cách tính."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.7.1: GỌN lại giao diện (người dùng: 'làm cho nhìn nó tinh gọn'): số thanh ngang/dọc chung một dòng, ô vít chung một dòng và kết quả vít thu thành một dòng bấm xem chi tiết, bỏ các ghi chú dài (chuyển vào chú thích khi rê chuột), rút ngắn chữ nhãn. Không đổi cách tính."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.7.0: SỬA chiều cao (nhập 100 ra 118 vì tấm trên trùm lên cộng thêm 18). Thêm ô 'Tấm mặt trên': 'Lọt trong 4 vách' (mặc định, cao tổng = số nhập) hoặc 'Trùm lên trên' (kiểu cũ), và ô 'Thụt mặt trên xuống, mm' để chừa hố chèn foamex, đắp thạch cao. Khung đỡ và vít tự hạ xuống theo; vít mới: vách bắt vào mép tấm trên."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.0.1: tấm gỗ trong hình trục đo thành màu vàng hơi trong suốt (cam nhạt cho mảnh cắt) để thấy thanh đỡ bên dưới."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.0.0: gọn lại và thêm KHUNG ĐỠ. Hình trục đo sắp tấm + thanh biên + thanh đỡ (có tách lớp), kết quả rút còn tấm cần mua, khối lượng, số thanh, kiểm tra uốn/cắt/võng, lực mỗi móc; thông số gỗ/hệ số gom vào mục nâng cao, sơ đồ cắt chi tiết thu gọn; nút dựng cả tấm lẫn khung vào mô hình. SỬA LỖI ĐO: bỏ kích thước, chữ, đường dựng khỏi hộp bao (trước đó ra 3202×2740 thay vì 2400×1200); sửa chữ chồng '0×0' trên sơ đồ cắt và bỏ dấu chấm phân cách nghìn."
     }
   ]
 }
