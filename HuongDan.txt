@@ -63,3 +63,5 @@ Khôi phục vật liệu v1.1.0: khi chọn file báo cáo phải chọn file c
 Bộ Tool v1.6.0: bấm 📌 ở tool để ghim lên Thanh Tool nhỏ (nút ▭ Thanh Tool); ô Tự đóng bảng khi chạy tool; tool mới Lưu giao diện SketchUp (nhóm Tiện ích).
 Bộ Tool v1.7.0: mở SketchUp là tự cập nhật (bỏ tick ô Tự cập nhật khi mở SketchUp nếu không muốn).
 Lưu giao diện v1.2.0: nút Xuất cho Claude đọc tạo một file chữ, bạn gửi file đó vào chat.
+Xuất DAE v1.2.0: bấm tool sẽ hỏi Có (xuất khối ra .dae) hoặc Không (xuất file chữ thiết lập để gửi Claude). Lưu giao diện v1.2.2 không còn nút gửi Claude.
+Tính gỗ dàn tấm và khung treo v1.0.0 (nhóm Mô hình): chọn khối đế, bấm Đo; xem số tấm, hao hụt, sơ đồ cắt, khối lượng; nhập vật treo để kiểm tra dầm khung; nút Dựng các tấm vào mô hình.
