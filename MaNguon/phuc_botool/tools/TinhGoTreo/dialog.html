@@ -24,17 +24,22 @@
  svg{width:100%;height:auto;display:block;background:#fafafa;border:1px solid #ddd;margin:3px 0}
  #msg{margin-top:6px;color:#b23a00}
  details{font-size:12px;line-height:1.5;color:#444;margin-top:10px}
+ details>summary{cursor:pointer;font-weight:600}
+ .legend span{display:inline-block;width:11px;height:11px;margin:0 4px 0 10px;vertical-align:-1px;border:1px solid #555}
 </style></head><body>
 
 <h3>1. Khối đế</h3>
 <button class="main" onclick="sketchup.measure()">Đo vật đang chọn</button>
-<div class="note">Chọn group/component (hình rời thì Make Group trước). Số đo lấy theo trục X, Y, Z của mô hình.</div>
-<label><span class="l">Mô hình vẽ ở tỷ lệ 1 / N (N = 1 là vẽ cỡ thật)</span><input type="text" id="N" value="1" oninput="onN()"></label>
-<label><span class="l">Dài (trục X), mm cỡ thật</span><input type="text" id="L" value="1200" oninput="calc()"></label>
-<label><span class="l">Rộng (trục Y), mm cỡ thật</span><input type="text" id="W" value="800" oninput="calc()"></label>
-<label><span class="l">Cao (trục Z), mm cỡ thật</span><input type="text" id="H" value="500" oninput="calc()"></label>
-<h4>Ốp tấm gỗ lên các mặt</h4>
-<div class="chk">
+<div class="note">Chọn MỘT group/component (hình rời thì Make Group trước). Đo theo trục riêng của khối, xoay nghiêng vẫn đúng.</div>
+<label><span class="l">Mô hình vẽ ở tỷ lệ 1 / N (1 = cỡ thật)</span><input type="text" id="N" value="1" oninput="onN()"></label>
+<label><span class="l">Dài (X), mm cỡ thật</span><input type="text" id="L" value="1200" oninput="calc()"></label>
+<label><span class="l">Rộng (Y), mm cỡ thật</span><input type="text" id="W" value="800" oninput="calc()"></label>
+<label><span class="l">Cao (Z), mm cỡ thật</span><input type="text" id="H" value="500" oninput="calc()"></label>
+
+<h3>2. Tấm gỗ ốp và khung đỡ</h3>
+<label><span class="l">Khổ tấm</span><select class="w" id="preset" onchange="pickSheet()"></select></label>
+<label><span class="l">Dài × rộng × dày tấm, mm</span><span><input type="text" id="sl" value="2440" style="width:56px" oninput="custom();calc()"> <input type="text" id="sw" value="1220" style="width:56px" oninput="custom();calc()"> <input type="text" id="st" value="18" style="width:40px" oninput="custom();calc()"></span></label>
+<div class="chk"><b>Ốp lên mặt:</b>
  <label><input type="checkbox" id="f_top" checked onchange="calc()">Trên</label>
  <label><input type="checkbox" id="f_front" checked onchange="calc()">Trước</label>
  <label><input type="checkbox" id="f_back" checked onchange="calc()">Sau</label>
@@ -42,67 +47,60 @@
  <label><input type="checkbox" id="f_right" checked onchange="calc()">Phải</label>
  <label><input type="checkbox" id="f_bottom" onchange="calc()">Đáy</label>
 </div>
-
-<h3>2. Tấm gỗ (sửa số được)</h3>
-<label><span class="l">Khổ có sẵn</span><select class="w" id="preset" onchange="pickSheet()"></select></label>
-<label><span class="l">Dài tấm, mm</span><input type="text" id="sl" value="2440" oninput="custom();calc()"></label>
-<label><span class="l">Rộng tấm, mm</span><input type="text" id="sw" value="1220" oninput="custom();calc()"></label>
-<label><span class="l">Dày tấm, mm</span><input type="text" id="st" value="18" oninput="custom();calc()"></label>
+<label><span class="l">Thanh đỡ: rộng × cao, mm</span><span><input type="text" id="bb" value="50" style="width:56px" oninput="calc()"> <input type="text" id="bh" value="100" style="width:56px" oninput="calc()"></span></label>
+<label><span class="l">Khoảng cách giữa tim các thanh đỡ, mm</span><input type="text" id="sp" value="400" oninput="calc()"></label>
+<label><span class="l">Vật treo / trưng bày, kg</span><input type="text" id="wv" value="50" oninput="calc()"></label>
+<label><span class="l">Số điểm treo (móc, dây)</span><input type="text" id="nh" value="4" oninput="calc()"></label>
+<details><summary>Thông số nâng cao (gỗ, hệ số, hao hụt)</summary>
 <label><span class="l">Loại tấm</span><select class="w" id="mat" onchange="pickMat()"></select></label>
-<label><span class="l">Khối lượng riêng, kg/m³</span><input type="text" id="rho" value="750" oninput="calc()"></label>
+<label><span class="l">Khối lượng riêng tấm, kg/m³</span><input type="text" id="rho" value="750" oninput="calc()"></label>
 <label><span class="l">Khe hở giữa các tấm khi dán, mm</span><input type="text" id="gap" value="0" oninput="calc()"></label>
 <label><span class="l">Hao mạch cưa khi cắt, mm</span><input type="text" id="kerf" value="3" oninput="calc()"></label>
 <label><span class="l">Cho xoay mảnh khi cắt (vân gỗ bị xoay)</span><input type="checkbox" id="rot" onchange="calc()"></label>
+<label><span class="l">Gỗ làm khung</span><select class="w" id="wood" onchange="pickWood()"></select></label>
+<label><span class="l">fm,k uốn (MPa)</span><input type="text" id="fmk" value="24" oninput="calc()"></label>
+<label><span class="l">fv,k cắt (MPa)</span><input type="text" id="fvk" value="4" oninput="calc()"></label>
+<label><span class="l">E (MPa)</span><input type="text" id="E" value="11000" oninput="calc()"></label>
+<label><span class="l">Khối lượng riêng gỗ khung, kg/m³</span><input type="text" id="rhoK" value="420" oninput="calc()"></label>
+<label><span class="l">kmod</span><input type="text" id="kmod" value="0.6" oninput="calc()"></label>
+<label><span class="l">γM</span><input type="text" id="gM" value="1.3" oninput="calc()"></label>
+<label><span class="l">Hệ số tải (an toàn)</span><input type="text" id="kload" value="1.5" oninput="calc()"></label>
+<label><span class="l">Hệ số động (1 = đứng yên)</span><input type="text" id="dyn" value="1" oninput="calc()"></label>
+<label><span class="l">Giới hạn võng L / …</span><input type="text" id="lim" value="300" oninput="calc()"></label>
+<label><span class="l">Kiểu tải trên thanh đỡ</span><select id="bmode" onchange="calc()"><option value="point">Tập trung giữa nhịp</option><option value="udl">Phân bố đều</option></select></label>
+</details>
 
-<h3>3. Kết quả dàn tấm</h3>
-<div id="res1"></div>
+<h3>3. Hình sắp gỗ</h3>
+<label><span class="l">Tách lớp (nâng tấm lên để thấy khung)</span><input type="checkbox" id="expl" checked onchange="calc()"></label>
+<div id="iso"></div>
+<div class="legend note"><span style="background:#d9b77e"></span>thanh đỡ<span style="background:#cfe8c4"></span>tấm nguyên<span style="background:#ffd9a8"></span>mảnh cắt<span style="background:#fff;border-style:dashed"></span>khối đế. Hình chỉ vẽ khung và tấm mặt trên.</div>
+
+<h3>4. Kết quả</h3>
+<div id="res"></div>
+<button class="main" onclick="build()">Dựng vào mô hình</button>
+<label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="bf" checked>kèm khung đỡ</label>
+<div class="note">Tạo group "Ốp gỗ" (tấm) và "Khung đỡ" (thanh) đúng trên khối đã đo. Hoàn tác bằng nút ↩.</div>
+<div id="msg"></div>
+
+<details><summary>Sơ đồ cắt chi tiết (từng mặt, từng tấm)</summary>
 <h4>Cách dàn trên từng mặt (xanh = nguyên tấm, cam = mảnh cắt)</h4>
 <div id="svgFaces"></div>
 <h4>Sơ đồ cắt trên từng tấm</h4>
 <div id="svgSheets"></div>
-<button class="main" onclick="build()">Dựng các tấm vào mô hình</button>
-<div class="note">Tạo một group "Ốp gỗ" gồm từng tấm, đặt đúng trên khối đã đo. Bấm Hoàn tác (Ctrl+Z hoặc nút ↩) để bỏ.</div>
-
-<h3>4. Khung treo và tải trọng</h3>
-<h4>Tải</h4>
-<label><span class="l">Vật treo / trưng bày, kg</span><input type="text" id="wv" value="50" oninput="calc()"></label>
-<label><span class="l">Khối lượng khác (đế, phụ kiện), kg</span><input type="text" id="wo" value="0" oninput="calc()"></label>
-<label><span class="l">Hệ số tải (độ an toàn)</span><input type="text" id="kload" value="1.5" oninput="calc()"></label>
-<label><span class="l">Hệ số động (lắc, va chạm; 1 = đứng yên)</span><input type="text" id="dyn" value="1" oninput="calc()"></label>
-<div class="note">Tải tính toán = (vật treo + tấm gỗ + khác + khung) × hệ số động × hệ số tải. Tấm gỗ lấy từ mục 3.</div>
-<h4>Gỗ làm khung</h4>
-<label><span class="l">Loại gỗ</span><select class="w" id="wood" onchange="pickWood()"></select></label>
-<label><span class="l">Cường độ uốn đặc trưng fm,k, MPa</span><input type="text" id="fmk" value="24" oninput="calc()"></label>
-<label><span class="l">Cường độ cắt đặc trưng fv,k, MPa</span><input type="text" id="fvk" value="4" oninput="calc()"></label>
-<label><span class="l">Mô đun đàn hồi E, MPa</span><input type="text" id="E" value="11000" oninput="calc()"></label>
-<label><span class="l">Khối lượng riêng gỗ khung, kg/m³</span><input type="text" id="rhoK" value="420" oninput="calc()"></label>
-<label><span class="l">kmod (hệ số thời gian tải, độ ẩm)</span><input type="text" id="kmod" value="0.6" oninput="calc()"></label>
-<label><span class="l">γM (hệ số vật liệu)</span><input type="text" id="gM" value="1.3" oninput="calc()"></label>
-<h4>Dầm treo (thanh nằm ngang, gác 2 đầu)</h4>
-<label><span class="l">Rộng b, mm</span><input type="text" id="bb" value="50" oninput="calc()"></label>
-<label><span class="l">Cao h (đặt đứng), mm</span><input type="text" id="bh" value="100" oninput="calc()"></label>
-<label><span class="l">Nhịp (khoảng cách 2 gối), mm</span><input type="text" id="bL" value="1200" oninput="calc()"></label>
-<label><span class="l">Số dầm cùng chịu</span><input type="text" id="bn" value="2" oninput="calc()"></label>
-<label><span class="l">Kiểu tải trên dầm</span><select id="bmode" onchange="calc()"><option value="point">Tập trung giữa nhịp</option><option value="udl">Phân bố đều</option></select></label>
-<label><span class="l">Giới hạn võng L / …</span><input type="text" id="lim" value="300" oninput="calc()"></label>
-<label><span class="l">Số điểm treo (móc, dây, bu lông)</span><input type="text" id="nh" value="4" oninput="calc()"></label>
-<h3>5. Kết quả khung và tải</h3>
-<div id="res2"></div>
-
-<div id="msg"></div>
+</details>
 <details><summary>Nguồn và giả định (đọc trước khi tin số)</summary>
-<p>• Khổ MDF thông dụng 1220×2440 và 1830×2440 mm, dày 3, 5, 9, 12, 15, 17, 18, 25 mm; MDF nặng khoảng 680–840 kg/m³ (Trang Vàng Việt Nam, trang "Ván MDF"). Dùng 750 kg/m³ là số giữa khoảng đó, mình chọn.</p>
+<p>• Khổ MDF thông dụng 1220×2440 và 1830×2440 mm, dày 3–25 mm; MDF nặng khoảng 680–840 kg/m³ (Trang Vàng Việt Nam, trang "Ván MDF"). 750 kg/m³ là số giữa khoảng đó, mình chọn.</p>
 <p>• Ván ép 600 kg/m³ là ước lượng của mình, chưa tra nguồn. Hãy nhập số của nhà cung cấp.</p>
-<p>• Gỗ khung theo cấp bền EN 338: C16 uốn 16 MPa, khối lượng riêng ~370 kg/m³ (EngineeringToolbox); C24 uốn 24 MPa, E 11 000 MPa, ~420 kg/m³ (thư viện blueprints, bảng 1 EN 338:2016), cắt 4,0 MPa (Taylor Maxwell). Với C16, E 8 000 MPa và cắt 3,2 MPa là số nhớ của mình theo EN 338, chưa đối chiếu trang gốc. Gỗ Việt Nam không có sẵn cấp C: hãy hỏi nhà cung cấp hoặc chọn C16 cho thận trọng.</p>
-<p>• Cường độ tính toán = fk × kmod / γM. kmod 0,6 (tải dài hạn) và γM 1,3 (gỗ xẻ) là giá trị Eurocode 5 theo trí nhớ của mình, chưa tra lại; đây là cách tính của mình, không phải kết luận kỹ sư.</p>
-<p>• Công thức dầm gác hai đầu: M = P·L/4 (tập trung) hoặc P·L/8 (đều); σ = M/W, W = b·h²/6; võng = P·L³/(48·E·I) hoặc 5·P·L³/(384·E·I); cắt τ = 1,5·V/(b·h). Giới hạn võng L/300 là mặc định của mình.</p>
-<p>• Công cụ chưa kiểm tra: mối nối, vít/bu lông bám vào gỗ, mất ổn định, tải lệch tâm, tải động mạnh. Vật treo trên đầu người hoặc nơi công cộng cần kỹ sư xác nhận.</p>
+<p>• Gỗ khung theo cấp bền EN 338: C16 uốn 16 MPa, ~370 kg/m³ (EngineeringToolbox); C24 uốn 24 MPa, E 11 000 MPa, ~420 kg/m³ (blueprints, bảng 1 EN 338:2016), cắt 4,0 MPa (Taylor Maxwell). C16 có E 8 000 MPa, cắt 3,2 MPa là số nhớ của mình, chưa đối chiếu trang gốc. Gỗ Việt Nam không có sẵn cấp C: hỏi nhà cung cấp hoặc chọn C16 cho thận trọng.</p>
+<p>• Cường độ tính toán = fk × kmod / γM; kmod 0,6 và γM 1,3 là giá trị Eurocode 5 theo trí nhớ của mình, chưa tra lại.</p>
+<p>• Bố trí khung là SUY LUẬN của mình theo hình bạn vẽ: 2 thanh biên theo cạnh dài, các thanh đỡ ngang chạy theo cạnh ngắn, cách đều ≤ khoảng cách bạn nhập, nằm sát mặt trên bên trong khối. Kiểm tra thanh đỡ như dầm gác 2 đầu, nhịp = cạnh ngắn − 2 thanh biên, số dầm chịu = số thanh ngang − 1 (hai thanh đầu chịu nửa). M = P·L/4 (tập trung) hoặc P·L/8; σ = M/W; võng = P·L³/(48EI); τ = 1,5V/(bh). Võng cho phép L/300 là mặc định của mình.</p>
+<p>• Chưa kiểm: mối nối, vít/bu lông bám gỗ, mất ổn định, tải lệch tâm, tải động mạnh, thanh biên chịu tải. Vật treo trên đầu người hoặc nơi công cộng cần kỹ sư xác nhận.</p>
 </details>
 
 <script src="tinh.js"></script>
 <script>
 var SHEETS=[
- {n:'Ván MDF / ván ép 1220 × 2440 × 18',sl:2440,sw:1220,st:18},
+ {n:'Ván 1220 × 2440 × 18',sl:2440,sw:1220,st:18},
  {n:'Ván 1220 × 2440 × 12',sl:2440,sw:1220,st:12},
  {n:'Ván 1220 × 2440 × 9',sl:2440,sw:1220,st:9},
  {n:'Ván 1830 × 2440 × 18',sl:2440,sw:1830,st:18},
@@ -110,14 +108,13 @@ var SHEETS=[
 var MATS=[{n:'MDF (680–840, lấy 750)',rho:750},{n:'Ván ép (ước lượng 600)',rho:600},{n:'Tự nhập',rho:0}];
 var WOODS=[{n:'Gỗ cấp C24 (EN 338)',fmk:24,fvk:4,E:11000,rho:420},{n:'Gỗ cấp C16 (EN 338, thận trọng hơn)',fmk:16,fvk:3.2,E:8000,rho:370},{n:'Tự nhập',fmk:0,fvk:0,E:0,rho:0}];
 var FCOL={top:'#d8ecd0',front:'#cfe3f7',back:'#e3d6f3',left:'#f7e5c9',right:'#f3d3d3',bottom:'#dddddd'};
-var raw=null; // {x,y,z} mm theo mô hình
-var last=null; // kết quả plan gần nhất
+var raw=null,last=null,lastFr=null;
 function $(i){return document.getElementById(i)}
 function num(i){var v=parseFloat(String($(i).value).replace(',','.'));return isNaN(v)?0:v}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function f0(x){return Math.round(x).toLocaleString('vi-VN')}
-function f1(x){return (Math.round(x*10)/10).toLocaleString('vi-VN')}
-function f2(x){return (Math.round(x*100)/100).toLocaleString('vi-VN')}
+function f0(x){return String(Math.round(x))}
+function f1(x){return String(Math.round(x*10)/10).replace('.',',')}
+function f2(x){return String(Math.round(x*100)/100).replace('.',',')}
 function fill(sel,arr){var h='';for(var i=0;i<arr.length;i++)h+='<option value="'+i+'">'+esc(arr[i].n)+'</option>';$(sel).innerHTML=h}
 fill('preset',SHEETS);fill('mat',MATS);fill('wood',WOODS);
 function pickSheet(){var s=SHEETS[+$('preset').value];if(s.sl){$('sl').value=s.sl;$('sw').value=s.sw;$('st').value=s.st}calc()}
@@ -125,18 +122,55 @@ function custom(){$('preset').value=SHEETS.length-1}
 function pickMat(){var m=MATS[+$('mat').value];if(m.rho)$('rho').value=m.rho;calc()}
 function pickWood(){var w=WOODS[+$('wood').value];if(w.fmk){$('fmk').value=w.fmk;$('fvk').value=w.fvk;$('E').value=w.E;$('rhoK').value=w.rho}calc()}
 function measured(b){raw=b;setDims();calc();note(b.own?('Đã đo theo trục riêng của khối'+(Math.abs(b.rot)>0.05?(', khối đang xoay '+b.rot+'°'):'')+'.'):'Chọn nhiều vật nên đo theo trục X, Y, Z của mô hình (hộp bao). Muốn đo đúng hướng nghiêng: gộp thành MỘT group rồi đo lại.')}
-function setDims(){if(!raw)return;var n=num('N')||1;$('L').value=Math.round(raw.x*n);$('W').value=Math.round(raw.y*n);$('H').value=Math.round(raw.z*n);$('bL').value=Math.round(raw.x*n)}
+function setDims(){if(!raw)return;var n=num('N')||1;$('L').value=Math.round(raw.x*n);$('W').value=Math.round(raw.y*n);$('H').value=Math.round(raw.z*n)}
 function onN(){setDims();calc()}
 function note(t){$('msg').textContent=t||''}
 function params(){
  return {L:num('L'),W:num('W'),H:num('H'),sl:num('sl'),sw:num('sw'),st:num('st'),gap:num('gap'),kerf:num('kerf'),
   rotate:$('rot').checked,rho:num('rho'),faces:{top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked}};
 }
+// vẽ chữ chỉ khi ô đủ rộng; ô viền tấm (nolabel) không có chữ
 function rectSvg(w,h,items,fs){
  var s='<svg viewBox="'+(-w*0.01)+' '+(-h*0.01)+' '+(w*1.02)+' '+(h*1.02)+'" xmlns="http://www.w3.org/2000/svg">';
  for(var i=0;i<items.length;i++){var t=items[i];
   s+='<rect x="'+t.x+'" y="'+t.y+'" width="'+t.w+'" height="'+t.h+'" fill="'+t.fill+'" stroke="#555" stroke-width="1" vector-effect="non-scaling-stroke"/>';
-  if(t.w>fs*3.2&&t.h>fs*1.6)s+='<text x="'+(t.x+t.w/2)+'" y="'+(t.y+t.h/2+fs*0.35)+'" font-size="'+fs+'" text-anchor="middle" fill="#222">'+f0(t.lw)+'×'+f0(t.lh)+'</text>';}
+  if(!t.nolabel&&t.w>fs*4.5&&t.h>fs*1.6)s+='<text x="'+(t.x+t.w/2)+'" y="'+(t.y+t.h/2+fs*0.35)+'" font-size="'+fs+'" text-anchor="middle" fill="#222">'+f0(t.lw)+'×'+f0(t.lh)+'</text>';}
+ return s+'</svg>';
+}
+// ---- hình trục đo (isometric) ----
+function P(x,y,z){return [(x-y)*0.866,(x+y)*0.5-z]}
+function pts(a){return a.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join(' ')}
+function boxSvg(b,c){
+ var x=b.x,y=b.y,z=b.z,X=x+b.dx,Y=y+b.dy,Z=z+b.dz,o='';
+ o+='<polygon points="'+pts([P(x,y,Z),P(X,y,Z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[0]+'"/>';
+ o+='<polygon points="'+pts([P(X,y,z),P(X,Y,z),P(X,Y,Z),P(X,y,Z)])+'" fill="'+c[1]+'"/>';
+ o+='<polygon points="'+pts([P(x,Y,z),P(X,Y,z),P(X,Y,Z),P(x,Y,Z)])+'" fill="'+c[2]+'"/>';
+ return '<g stroke="#444" stroke-width="0.8" stroke-linejoin="round" vector-effect="non-scaling-stroke">'+o+'</g>';
+}
+// sắp xếp vẽ: hộp xa vẽ trước (khác nhau theo trục nào thì hộp nhỏ hơn theo trục đó ở xa hơn)
+function order(bs){
+ var res=[],st=[];
+ function before(a,b){return a.x+a.dx<=b.x+1e-6||a.y+a.dy<=b.y+1e-6||a.z+a.dz<=b.z+1e-6}
+ function visit(i){if(st[i])return;st[i]=1;for(var j=0;j<bs.length;j++)if(j!==i&&before(bs[j],bs[i])&&!before(bs[i],bs[j]))visit(j);res.push(bs[i])}
+ for(var i=0;i<bs.length;i++)visit(i);return res;
+}
+function isoSvg(p,fr,r){
+ var bs=[],lift=$('expl').checked?Math.max(p.st*3,fr?fr.bh*1.2:150):0,top=null;
+ if(fr)fr.bars.forEach(function(b){bs.push({x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,c:['#d9b77e','#b8924f','#c9a465']})});
+ for(var i=0;i<r.faces.length;i++)if(r.faces[i].id==='top')top=r.faces[i];
+ if(top)top.tiles.forEach(function(t){bs.push({x:t.u,y:t.v,z:p.H+lift,dx:t.w,dy:t.h,dz:p.st,c:t.full?['#d8ecd0','#b9d3ae','#c8e0bd']:['#ffe6c4','#e0c49a','#ecd3ae']})});
+ if(!bs.length)return '<div class="note">Chưa có khung hoặc mặt trên để vẽ.</div>';
+ var all=[],ox=[[0,0,0],[p.L,0,0],[p.L,p.W,0],[0,p.W,0],[0,0,p.H],[p.L,0,p.H],[p.L,p.W,p.H],[0,p.W,p.H]];
+ ox.forEach(function(q){all.push(P(q[0],q[1],q[2]))});
+ bs.forEach(function(b){[[b.x,b.y,b.z],[b.x+b.dx,b.y+b.dy,b.z+b.dz],[b.x+b.dx,b.y,b.z+b.dz],[b.x,b.y+b.dy,b.z+b.dz]].forEach(function(q){all.push(P(q[0],q[1],q[2]))})});
+ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ all.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
+ var pad=Math.max(x1-x0,y1-y1+1)*0.04+20;
+ var s='<svg viewBox="'+(x0-pad)+' '+(y0-pad)+' '+(x1-x0+2*pad)+' '+(y1-y0+2*pad)+'" xmlns="http://www.w3.org/2000/svg">';
+ var e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],d='';
+ e.forEach(function(k){var a=ox[k[0]],b=ox[k[1]],A=P(a[0],a[1],a[2]),B=P(b[0],b[1],b[2]);d+='M'+A[0].toFixed(1)+' '+A[1].toFixed(1)+'L'+B[0].toFixed(1)+' '+B[1].toFixed(1)});
+ s+='<path d="'+d+'" fill="none" stroke="#888" stroke-dasharray="6 5" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+ order(bs).forEach(function(b){s+=boxSvg(b,b.c)});
  return s+'</svg>';
 }
 function calc(){
@@ -145,80 +179,74 @@ function calc(){
  try{
   if(!(p.sl>0&&p.sw>0&&p.st>0))throw new Error('Nhập khổ tấm lớn hơn 0.');
   r=Tinh.plan(p);
- }catch(e){last=null;$('res1').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('res2').innerHTML='';return}
+ }catch(e){last=null;$('res').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';return}
  last=r;
- var sheetArea=p.sl*p.sw/1e6;
- var h='<table>';
- h+='<tr><td>Số tấm khổ cần mua</td><td class="n">'+r.nSheets+' tấm</td><td class="c">Xếp các mảnh lên tấm theo hàng, có hao mạch cưa '+f1(p.kerf)+' mm. Đây là cách xếp đơn giản của mình, thợ xếp khéo có thể ít tấm hơn.</td></tr>';
- h+='<tr><td>Số mảnh cắt ra</td><td class="n">'+r.pieces+' mảnh</td><td class="c">Mỗi mặt chia theo khổ tấm; phần dư ở mép thành mảnh cắt.</td></tr>';
- h+='<tr><td>Diện tích mặt cần ốp</td><td class="n">'+f2(r.areaFace)+' m²</td><td class="c">Tổng diện tích các mặt đã chọn.</td></tr>';
- h+='<tr><td>Diện tích tấm mua</td><td class="n">'+f2(r.areaSheets)+' m²</td><td class="c">'+r.nSheets+' × '+f2(sheetArea)+' m².</td></tr>';
- h+='<tr><td>Hao hụt</td><td class="n">'+f1(r.waste*100)+' %</td><td class="c">= 1 − diện tích mảnh / diện tích tấm mua. Chưa kể hao do lỗi, mép.</td></tr>';
- h+='<tr><td>Thể tích gỗ ốp</td><td class="n">'+f2(r.vol*1000)+' dm³</td><td class="c">Diện tích mảnh × dày '+f1(p.st)+' mm.</td></tr>';
- h+='<tr><td>Khối lượng tấm ốp</td><td class="n">'+f1(r.mass)+' kg</td><td class="c">Thể tích × '+f0(p.rho)+' kg/m³ (khối lượng riêng ván).</td></tr>';
- h+='</table>';
- if(!r.faces.length)h='<div class="box warn">Chưa tick mặt nào để ốp.</div>';
- $('res1').innerHTML=h;
- // hình từng mặt
+ var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),rhoK:num('rhoK')});
+ lastFr=fr;
+ $('iso').innerHTML=isoSvg(p,fr,r);
+ result(p,r,fr);
  var sf='';
  for(var i=0;i<r.faces.length;i++){var f=r.faces[i],items=[],fs=Math.max(f.a,f.b)/26;
   for(var k=0;k<f.tiles.length;k++){var t=f.tiles[k];items.push({x:t.u,y:f.b-t.v-t.h,w:t.w,h:t.h,lw:t.w,lh:t.h,fill:t.full?'#cfe8c4':'#ffd9a8'})}
-  sf+='<div class="note"><b>'+esc(f.name)+'</b>: '+f0(f.a)+' × '+f0(f.b)+' mm, '+f.full+' nguyên tấm + '+f.cut+' mảnh cắt (tấm đặt '+(f.orient===1?'dài theo cạnh '+f0(f.a):'dài theo cạnh '+f0(f.b))+')</div>'+rectSvg(f.a,f.b,items,fs);}
+  sf+='<div class="note"><b>'+esc(f.name)+'</b>: '+f0(f.a)+' × '+f0(f.b)+' mm, '+f.full+' nguyên tấm + '+f.cut+' mảnh cắt</div>'+rectSvg(f.a,f.b,items,fs);}
  $('svgFaces').innerHTML=sf;
  var ss='';
  for(var s=0;s<r.sheets.length;s++){var sh=r.sheets[s],its=[];
   for(var q=0;q<sh.items.length;q++){var a=sh.items[q];its.push({x:a.x,y:a.y,w:a.len,h:a.wid,lw:a.len,lh:a.wid,fill:FCOL[a.face]||'#eee'})}
-  its.push({x:0,y:0,w:p.sl,h:p.sw,fill:'none',lw:0,lh:0});
+  its.push({x:0,y:0,w:p.sl,h:p.sw,fill:'none',lw:0,lh:0,nolabel:true});
   ss+='<div class="note"><b>Tấm '+(s+1)+'</b> ('+f0(p.sl)+' × '+f0(p.sw)+' mm), '+sh.items.length+' mảnh</div>'+rectSvg(p.sl,p.sw,its,p.sl/40);}
  $('svgSheets').innerHTML=ss;
- calc2(r);
  sketchup.save(JSON.stringify(saveState()));
 }
-function calc2(r){
- var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM');
- var q={b:num('bb'),h:num('bh'),L:num('bL'),n:Math.max(1,Math.round(num('bn'))),mode:$('bmode').value,E:num('E'),
-  fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:num('rhoK'),total:num('wv')+num('wo')+r.mass,dyn:num('dyn')||1,kload:num('kload')||1,limit:num('lim')||300};
- if(!(q.b>0&&q.h>0&&q.L>0&&q.E>0&&q.fmd>0&&q.fvd>0)){$('res2').innerHTML='<div class="box warn">Nhập đủ b, h, nhịp, E, cường độ gỗ.</div>';return}
- var b=Tinh.beam(q),nh=Math.max(1,Math.round(num('nh')));
- function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
+function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
+function result(p,r,fr){
  var h='<table>';
- h+='<tr><td>Tải tính toán tổng</td><td class="n">'+f0(b.des)+' N ≈ '+f0(b.des/Tinh.G)+' kgf</td><td class="c">(vật treo '+f1(num('wv'))+' + tấm '+f1(r.mass)+' + khác '+f1(num('wo'))+' + khung '+f1(b.self)+' kg) × động '+f2(q.dyn)+' × tải '+f2(q.kload)+' × 9,81.</td></tr>';
- h+='<tr><td>Cường độ uốn tính toán fm,d</td><td class="n">'+f2(q.fmd)+' MPa</td><td class="c">fm,k × kmod / γM = '+f1(fmk)+' × '+kmod+' / '+gM+'.</td></tr>';
- h+='<tr><td>Ứng suất uốn σ</td><td class="n">'+f2(b.sigma)+' MPa</td><td class="c">σ = M / W. M = '+f0(b.M/1000)+' N·m trên mỗi dầm ('+(q.mode==='point'?'P·L/4, tải tập trung giữa nhịp, trường hợp bất lợi':'P·L/8, tải phân bố đều')+'). W = b·h²/6.</td></tr>';
- h+='<tr><td>Dùng hết uốn</td><td class="n">'+f0(b.rb*100)+' % '+st(b.rb)+'</td><td class="c">σ / fm,d.</td></tr>';
- h+='<tr><td>Ứng suất cắt τ</td><td class="n">'+f2(b.tau)+' MPa</td><td class="c">τ = 1,5·V / (b·h), V = '+f0(b.V)+' N mỗi gối. Giới hạn fv,d = '+f2(q.fvd)+' MPa.</td></tr>';
- h+='<tr><td>Dùng hết cắt</td><td class="n">'+f0(b.rv*100)+' % '+st(b.rv)+'</td><td class="c">τ / fv,d.</td></tr>';
- h+='<tr><td>Độ võng giữa nhịp</td><td class="n">'+f2(b.delta)+' mm</td><td class="c">Tính với tải sử dụng (chưa nhân hệ số tải). Cho phép L/'+f0(q.limit)+' = '+f2(b.dlim)+' mm.</td></tr>';
- h+='<tr><td>Dùng hết võng</td><td class="n">'+f0(b.rd*100)+' % '+st(b.rd)+'</td><td class="c">võng / võng cho phép.</td></tr>';
- h+='<tr><td>Lực kéo mỗi điểm treo</td><td class="n">'+f0(b.des/nh)+' N ≈ '+f1(b.des/nh/Tinh.G)+' kgf</td><td class="c">Tải tính toán / '+nh+' điểm, giả định chia đều. Chọn móc, dây, bu lông có tải làm việc từ mức này trở lên (xem thông số nhà sản xuất).</td></tr>';
+ if(r.faces.length){
+  h+='<tr><td>Tấm khổ cần mua</td><td class="n">'+r.nSheets+' tấm</td><td class="c">'+r.pieces+' mảnh cắt, hao hụt '+f1(r.waste*100)+'% (xếp theo hàng, thợ khéo có thể ít hơn).</td></tr>';
+  h+='<tr><td>Khối lượng tấm ốp</td><td class="n">'+f1(r.mass)+' kg</td><td class="c">'+f2(r.areaFace)+' m² mặt × dày '+f1(p.st)+' mm × '+f0(p.rho)+' kg/m³.</td></tr>';
+ }else h+='<tr><td colspan="3">Chưa tick mặt nào để ốp.</td></tr>';
+ if(!fr){h+='<tr><td colspan="3"><span class="bad">Chưa tính được khung đỡ:</span> thanh đỡ phải hẹp hơn nửa cạnh ngắn của khối, khoảng cách &gt; 0.</td></tr></table>';$('res').innerHTML=h;return}
+ h+='<tr><td>Thanh đỡ</td><td class="n">'+fr.nCross+' thanh ngang + 2 biên</td><td class="c">Mặt cắt '+f0(fr.bw)+'×'+f0(fr.bh)+' mm, thanh ngang chạy theo cạnh '+(fr.alongX?'Y (ngắn)':'X (ngắn)')+', cách tim '+f0(fr.step)+' mm (khe hở '+f0(fr.clear)+' mm). Tổng dài '+f2(fr.len/1000)+' m, '+f1(fr.mass)+' kg.'+(fr.clipped?' <b>Cao thanh đã cắt bằng cao khối '+f0(fr.bh)+' mm.</b>':'')+'</td></tr>';
+ var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM'),nh=Math.max(1,Math.round(num('nh')));
+ var q={b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nCross-1),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,
+  total:num('wv')+r.mass+fr.mass,dyn:num('dyn')||1,kload:num('kload')||1,limit:num('lim')||300};
+ if(!(q.E>0&&q.fmd>0&&q.fvd>0)){h+='<tr><td colspan="3">Nhập đủ cường độ gỗ trong phần nâng cao.</td></tr></table>';$('res').innerHTML=h;return}
+ var b=Tinh.beam(q);
+ h+='<tr><td>Tải tính toán</td><td class="n">'+f0(b.des/Tinh.G)+' kgf</td><td class="c">(vật treo '+f1(num('wv'))+' + tấm '+f1(r.mass)+' + khung '+f1(fr.mass)+' kg) × động '+f2(q.dyn)+' × tải '+f2(q.kload)+'. Mỗi thanh ngang chịu '+f0(b.Pd/Tinh.G)+' kgf, nhịp '+f0(q.L)+' mm.</td></tr>';
+ h+='<tr><td>Uốn</td><td class="n">'+f0(b.rb*100)+'% '+st(b.rb)+'</td><td class="c">σ '+f2(b.sigma)+' / fm,d '+f2(q.fmd)+' MPa.</td></tr>';
+ h+='<tr><td>Cắt</td><td class="n">'+f0(b.rv*100)+'% '+st(b.rv)+'</td><td class="c">τ '+f2(b.tau)+' / fv,d '+f2(q.fvd)+' MPa.</td></tr>';
+ h+='<tr><td>Võng</td><td class="n">'+f0(b.rd*100)+'% '+st(b.rd)+'</td><td class="c">'+f2(b.delta)+' mm / cho phép L/'+f0(q.limit)+' = '+f2(b.dlim)+' mm.</td></tr>';
+ h+='<tr><td>Lực mỗi điểm treo</td><td class="n">'+f1(b.des/nh/Tinh.G)+' kgf</td><td class="c">Tải tính toán / '+nh+' điểm, chia đều. Móc, dây, bu lông phải có tải làm việc ≥ mức này.</td></tr>';
  h+='</table>';
- h+='<div class="box '+(b.ok?'':'warn')+'"><b>'+(b.ok?'Dầm '+f0(q.b)+'×'+f0(q.h)+' mm đạt cả uốn, cắt, võng.':'Dầm '+f0(q.b)+'×'+f0(q.h)+' mm CHƯA đạt.')+'</b> ';
  var sg=Tinh.suggest(q);
- h+=sg?'Tiết diện nhỏ nhất trong bảng kích thước thông dụng mà đạt: <b>'+sg.b+'×'+sg.h+' mm</b> (dùng hết uốn '+f0(sg.r.rb*100)+'%, võng '+f0(sg.r.rd*100)+'%).':'Không có tiết diện nào trong bảng (đến 100×200) đạt: giảm nhịp, thêm dầm hoặc giảm tải.';
- h+='<div class="note">Kích thước thử: '+Tinh.SECTIONS.map(function(s){return s[0]+'×'+s[1]}).join(', ')+'. Kết quả là tính nhanh theo cách của mình, xem mục nguồn và giả định bên trên.</div></div>';
- $('res2').innerHTML=h;
+ h+='<div class="box '+(b.ok?'':'warn')+'"><b>'+(b.ok?'Khung đạt uốn, cắt, võng.':'Khung CHƯA đạt.')+'</b> ';
+ if(!b.ok)h+=sg?'Thanh nhỏ nhất đạt trong bảng thông dụng: <b>'+sg.b+'×'+sg.h+' mm</b>. Hoặc giảm khoảng cách tim để thêm thanh.':'Không tiết diện nào trong bảng đạt: giảm khoảng cách tim, thêm thanh hoặc giảm tải.';
+ h+='<div class="note">Tính nhanh theo giả định của mình, xem "Nguồn và giả định".</div></div>';
+ $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','wo','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','bL','bn','lim','nh'],o={};
+ var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','lim','nh'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
- o.rot=$('rot').checked;o.bmode=$('bmode').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bmode=$('bmode').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
 }
 function loadState(o){
  if(!o)return;
- for(var k in o){if(k==='f'||k==='rot'||!$(k))continue;$(k).value=o[k]}
- if(typeof o.rot==='boolean')$('rot').checked=o.rot;
+ for(var k in o){if(k==='f'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
+ ['rot','expl','bf'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  calc();
 }
 function build(){
- if(!last||!last.faces.length){note('Chưa có mặt nào để dựng.');return}
- var p=params(),out=[];
- for(var i=0;i<last.faces.length;i++){var f=last.faces[i],t=[];
+ var any=last&&last.faces.length,wantBars=$('bf').checked&&lastFr;
+ if(!any&&!wantBars){note('Chưa có gì để dựng.');return}
+ var p=params(),out=[],bars=[];
+ if(last)for(var i=0;i<last.faces.length;i++){var f=last.faces[i],t=[];
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.u,v:a.v,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out}));
+ if(wantBars)bars=lastFr.bars;
+ sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>

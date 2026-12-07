@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
-# @desc: Từ kích thước khối đế: dàn tấm gỗ lên các mặt (số tấm, hao hụt, sơ đồ cắt, khối lượng) và kiểm tra dầm khung treo vật nặng. Có ô nhập khổ tấm.
-# @version: 1.1.0
+# @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
+# @version: 2.0.0
 # @date: 2026-12-07
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -28,6 +28,21 @@ module PhucBoTool
       js("note(#{e.message.to_json})")
     end
 
+    # hộp bao CHỈ của hình thật (mặt, cạnh, ảnh, group/component lồng nhau); bỏ kích thước, chữ, đường dựng, mặt cắt...
+    # vì các thứ này làm hộp bao phình ra (lỗi đo 3202×2740 thay vì 2400×1200).
+    def self.geo_add(e, tr, bb)
+      return if e.respond_to?(:hidden?) && e.hidden?
+      if e.is_a?(Sketchup::Face) || e.is_a?(Sketchup::Edge)
+        e.vertices.each { |v| bb.add(v.position.transform(tr)) }
+      elsif e.is_a?(Sketchup::Image)
+        b = e.bounds
+        (0..7).each { |i| bb.add(b.corner(i).transform(tr)) }
+      elsif e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
+        t2 = tr * e.transformation
+        e.definition.entities.each { |c| geo_add(c, t2, bb) }
+      end
+    end
+
     # đo theo TRỤC RIÊNG của khối (group/component đang chọn), kể cả khi khối bị xoay nghiêng.
     # Chọn nhiều vật hoặc hình rời thì đo theo trục X, Y, Z của mô hình (hộp bao).
     # @box = góc nhỏ nhất trong toạ độ riêng của khối (inch, đã nhân tỷ lệ) + khung (xoay + vị trí) để dựng tấm đúng hướng.
@@ -42,7 +57,9 @@ module PhucBoTool
         sx = t.xscale
         sy = t.yscale
         sz = t.zscale
-        lb = inst.definition.bounds
+        lb = Geom::BoundingBox.new
+        inst.definition.entities.each { |c| geo_add(c, Geom::Transformation.new, lb) }
+        raise 'Khối không có hình (mặt, cạnh, ảnh) để đo.' if lb.empty?
         frame = Geom::Transformation.axes(t.origin, t.xaxis.normalize, t.yaxis.normalize, t.zaxis.normalize)
         @box = { ox: lb.min.x.to_f * sx, oy: lb.min.y.to_f * sy, oz: lb.min.z.to_f * sz, frame: frame }
         dx = lb.width.to_f * sx
@@ -51,7 +68,8 @@ module PhucBoTool
         rot = Math.atan2(t.xaxis.y, t.xaxis.x) * 180.0 / Math::PI
       else
         b = Geom::BoundingBox.new
-        list.each { |e| b.add(e.bounds) }
+        list.each { |e| geo_add(e, Geom::Transformation.new, b) }
+        raise 'Vùng chọn không có hình (mặt, cạnh, ảnh) để đo.' if b.empty?
         @box = { ox: b.min.x.to_f, oy: b.min.y.to_f, oz: b.min.z.to_f, frame: nil }
         dx = b.width.to_f
         dy = b.height.to_f
@@ -88,14 +106,15 @@ module PhucBoTool
       o = [@box[:ox], @box[:oy], @box[:oz]]
       thick = p['st'].to_f * k
       raise 'Nhập độ dày tấm lớn hơn 0.' unless thick > 0
-      total = p['faces'].map { |f| f['tiles'].size }.sum
-      raise "Có #{total} tấm, quá nhiều (tối đa #{MAX_TILES}). Kiểm tra tỷ lệ N và khổ tấm." if total > MAX_TILES
+      bars = p['bars'] || []
+      total = p['faces'].map { |f| f['tiles'].size }.sum + bars.size
+      raise "Có #{total} chi tiết (tấm + thanh), quá nhiều (tối đa #{MAX_TILES}). Kiểm tra tỷ lệ N và khổ tấm." if total > MAX_TILES
       model = Sketchup.active_model
       model.start_operation('Dựng tấm ốp gỗ', true)
       @op_open = true
       Sketchup.status_text = "Đang dựng #{total} tấm gỗ…"
       wrap = model.active_entities.add_group
-      wrap.name = 'Ốp gỗ (tool Tính gỗ)'
+      wrap.name = 'Ốp gỗ và khung (tool Tính gỗ)'
       frame = @box[:frame]
       count = 0
       p['faces'].each do |f|
@@ -114,11 +133,28 @@ module PhucBoTool
           count += 1
         end
       end
+      unless bars.empty?
+        bg = wrap.entities.add_group
+        bg.name = 'Khung đỡ'
+        bars.each_with_index do |b, i|
+          x = o[0] + b['x'].to_f * k
+          y = o[1] + b['y'].to_f * k
+          z = o[2] + b['z'].to_f * k
+          dx = b['dx'].to_f * k
+          dy = b['dy'].to_f * k
+          dz = b['dz'].to_f * k
+          g = bg.entities.add_group
+          g.name = format('%s %02d (%d x %d mm)', b['kind'] == 'rail' ? 'Thanh biên' : 'Thanh đỡ', i + 1, [b['dx'], b['dy']].max.round, [b['dx'], b['dy']].min.round)
+          face = g.entities.add_face([x, y, z], [x + dx, y, z], [x + dx, y + dy, z], [x, y + dy, z])
+          face.pushpull(face.normal.z > 0 ? dz : -dz)
+          count += 1
+        end
+      end
       wrap.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''
-      js("note(#{"Đã dựng #{count} tấm trong group \"Ốp gỗ\". Bấm Hoàn tác để bỏ.".to_json})")
+      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\". Bấm Hoàn tác để bỏ.".to_json})")
     rescue StandardError => e
       abort_if_open(Sketchup.active_model)
       Sketchup.status_text = ''
