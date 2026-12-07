@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-07
+- DoVatLieu v1.5.0: thêm "Thư viện mẫu" (thép, phun sơn, phun hạt màu, bảng màu gồm màu đất nung): bấm ô màu là tạo vật liệu trong mô hình; danh sách vật liệu có ô màu xem trước bên cạnh tên, vật liệu có ảnh vân có dấu ▦.
+
 ## 2026-12-05
 - Bộ Tool SketchUp v1.4.0: nút "✎ Sửa" để xoá tool vào "🗑 Thùng rác" (giữ 30 tool, lấy lại được; quá 30 thì tool cũ nhất chuyển vào _to_delete).
 - SuaThanhGo v1.0.0: tool mới "Sửa 1 thanh gỗ": bấm thanh, gõ số mới, chỉ thanh đó đổi tại chỗ; chữ và dim cũ được ẩn, không xoá.
