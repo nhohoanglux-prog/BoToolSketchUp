@@ -111,9 +111,9 @@
     {
       "id": "XuatDAE",
       "name": "Xuất khối chọn ra DAE",
-      "version": "1.0.0",
-      "date": "2026-12-05",
-      "notes": "Tool mới \"Xuất khối chọn ra DAE\" (nhóm Xuất file): chọn khối rồi bấm, xuất riêng phần đang chọn, không cần chép sang file mới; hỏi có kèm ảnh vật liệu không."
+      "version": "1.1.0",
+      "date": "2026-12-07",
+      "notes": "Sửa lỗi \"SketchUp không xuất được file DAE\": thử lần lượt 4 cách (đủ tuỳ chọn, chỉ vùng chọn, không ảnh, xuất qua thư mục tạm tên không dấu rồi chép về); báo đã dùng cách nào và đường dẫn khi vẫn lỗi."
     }
   ],
   "files": [
@@ -174,6 +174,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "XuatDAE v1.1.0: sửa lỗi \"SketchUp không xuất được file DAE\": thử lần lượt 4 cách (đủ tuỳ chọn, chỉ vùng chọn, không ảnh, xuất qua thư mục tạm tên không dấu rồi chép về); báo đã dùng cách nào và đường dẫn khi vẫn lỗi."
+    },
+    {
+      "date": "2026-12-07",
       "text": "DoVatLieu v1.10.0: thêm nhóm mẫu \"Kính / Mica\" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha)."
     },
     {
@@ -207,10 +211,6 @@
     {
       "date": "2026-12-07",
       "text": "DoVatLieu v1.6.0: ô \"Nhận diện hình người, đổ màu riêng\" (chọn màu cho người, nút \"Đếm thử người nhận diện được\"): nhận theo tên có chữ nguoi/people/person/man/woman hoặc component quay về camera cao 1,0–2,2 m; phần còn lại đổ vật liệu chính, cây vẫn được chừa."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "DoVatLieu v1.5.0: thêm \"Thư viện mẫu\" (thép, phun sơn, phun hạt màu, bảng màu gồm màu đất nung): bấm ô màu là tạo vật liệu trong mô hình; danh sách vật liệu có ô màu xem trước bên cạnh tên, vật liệu có ảnh vân có dấu ▦."
     }
   ]
 }
