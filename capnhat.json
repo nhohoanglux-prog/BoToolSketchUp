@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
-  "date": "2026-12-05",
-  "notes": "Nút \"✎ Sửa\" để xoá tool vào \"🗑 Thùng rác\" (giữ 30 tool, lấy lại được; quá 30 thì tool cũ nhất chuyển vào _to_delete).",
+  "version": "1.5.0",
+  "date": "2026-12-07",
+  "notes": "Nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng.",
   "tools": [
     {
       "id": "ChayFileRb",
@@ -109,6 +109,7 @@
     "phuc_botool/icons.js",
     "phuc_botool/launcher.html",
     "phuc_botool/launcher.rb",
+    "phuc_botool/nut_hoan_tac.rb",
     "phuc_botool/tach_rieng.rb",
     "phuc_botool/tools/ChayFileRb/dialog.html",
     "phuc_botool/tools/ChayFileRb/icon.svg",
@@ -155,6 +156,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "Bộ Tool SketchUp v1.5.0: nút \"↩ Hoàn tác\" và \"↪\" tự hiện ở góc trên phải MỌI bảng của Bộ Tool (kể cả bảng này), bấm là hoàn tác 1 bước như Ctrl+Z, dùng khi Ctrl+Z không ăn vì đang bấm trong bảng."
+    },
+    {
+      "date": "2026-12-07",
       "text": "DoVatLieu v1.9.0: ô \"Chỉ đổ người, giữ nguyên mọi thứ khác\" (mặc định bật khi nhận diện người: tường, nền... không bị đổi); tự lưu bản dự phòng <tên file>_TruocKhiDo/TruocKhiDo.skp trước mỗi lần đổ; sửa: chỉ hủy thao tác khi tool đang mở thao tác (tránh hoàn tác nhầm bước trước)."
     },
     {
@@ -188,10 +193,6 @@
     {
       "date": "2026-12-05",
       "text": "ChayFileRb v1.0.0: tool mới \"Chạy file .rb (kéo thả)\": thả file vào bảng là chạy, hiện kết quả và lỗi."
-    },
-    {
-      "date": "2026-12-05",
-      "text": "Scale2Diem v1.0.0: tool mới \"Scale ảnh theo 2 điểm\": bấm 2 điểm trên ảnh/group, gõ kích thước thật (mm/cm/m)."
     }
   ]
 }

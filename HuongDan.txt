@@ -54,3 +54,4 @@ Xoá tool khỏi bảng: bấm "Sửa", bấm "Xoá"; vào Thùng rác (giữ 30
 Đổ một vật liệu: vật liệu có ảnh vân hiện ảnh map thật ở ô xem trước (hiện dần sau vài giây).
 Đổ một vật liệu: Thư viện mẫu có nhóm "Ảnh map" (Đất nung đỏ có ảnh vân thật).
 Đổ một vật liệu: có ô "Chỉ đổ người, giữ nguyên mọi thứ khác"; mỗi lần đổ tự lưu bản dự phòng trong thư mục <tên file>_TruocKhiDo.
+Mọi bảng của Bộ Tool có nút "↩ Hoàn tác" ở góc trên phải (dùng khi Ctrl+Z không ăn); bảng đang mở phải đóng và mở lại sau khi cập nhật.
