@@ -9,6 +9,14 @@
  .box{margin-top:8px;background:#eef3fc;padding:8px;border-radius:4px;line-height:1.6}
  #out{margin-top:10px;background:#f4f4f4;padding:8px;border-radius:4px;line-height:1.5}
 </style></head><body>
+<h3>⚡ Nhanh: chọn vật rồi thu nhỏ thẳng, không cần nhập cạnh</h3>
+<label>Vật đang ở tỷ lệ 1 / <input type="text" id="qfrom" value="1"></label>
+<label>Thu nhỏ về tỷ lệ 1 / <input type="text" id="qn" value="150"></label>
+<label>Giữ bản gốc, tạo bản thu nhỏ bên cạnh <input type="checkbox" id="qkeep" checked></label>
+<button onclick="quick()"><b>⚡ Thu nhỏ nhanh vật đang chọn</b></button>
+<div class="box">Dùng khi mô hình đang vẽ đúng kích thước thật (1/1). Chọn nhiều vật cùng lúc cũng được.</div>
+<hr>
+<h3>Cách chính xác: đo cạnh a</h3>
 <h3>1. Cạnh a</h3>
 <label>Kích thước gốc (thật), mm <input type="text" id="orig" value="180" oninput="calc()"></label>
 <label>Kích thước hiện tại, mm <input type="text" id="cur" value="180" oninput="calc()"></label>
@@ -43,7 +51,9 @@ function measured(m){
  done('Bấm vào chiều bạn coi là cạnh a.');
 }
 function apply(){sketchup.apply(JSON.stringify({orig:$('orig').value.replace(',','.'),cur:$('cur').value.replace(',','.'),n:$('n').value.replace(',','.'),keep:$('keep').checked}))}
+function quick(){sketchup.apply(JSON.stringify({quick:true,from:$('qfrom').value.replace(',','.'),n:$('qn').value.replace(',','.'),keep:$('qkeep').checked}))}
 function done(t,cur){$('out').textContent=t;if(cur){use(cur)}}
+function setQuick(p){$('qn').value=p.qn;$('qfrom').value=p.qfrom||1;$('qkeep').checked=p.qkeep!==false}
 function setParams(p){$('orig').value=p.orig;$('n').value=p.n;$('keep').checked=p.keep;calc()}
 window.onload=function(){calc();sketchup.ready()}
 </script></body></html>
