@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.4.0",
+      "version": "2.5.0",
       "date": "2026-12-07",
-      "notes": "Nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
+      "notes": "(1) ô SỐ THANH NGANG (chạy theo Dài X) và SỐ THANH DỌC (chạy theo Rộng Y), tính cả thanh biên, tối thiểu 2, 0 = tự tính; thay cho ô 'Số thanh đỡ' của v2.4.0; khi đã gõ thì bỏ qua ô hướng và khoảng cách tim. (2) Mục 'Liên kết: vít': tính số vít, chiều dài (khoảng 2,5 lần dày tấm, làm tròn lên cỡ thông dụng), khoảng cách, theo 4 loại mối (cạnh đứng giáp mí, mép tấm trên/đáy xuống tấm vách, tấm trên xuống khung, tấm vách vào khung), kèm cách liên kết (khoan mồi, chìm đầu, keo) và dựng vít (thân trụ đơn giản, group 'Vít') vào mô hình, tối đa 1200 con."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.5.0: (1) ô SỐ THANH NGANG (chạy theo Dài X) và SỐ THANH DỌC (chạy theo Rộng Y), tính cả thanh biên, tối thiểu 2, 0 = tự tính; thay cho ô 'Số thanh đỡ' của v2.4.0; khi đã gõ thì bỏ qua ô hướng và khoảng cách tim. (2) Mục 'Liên kết: vít': tính số vít, chiều dài (khoảng 2,5 lần dày tấm, làm tròn lên cỡ thông dụng), khoảng cách, theo 4 loại mối (cạnh đứng giáp mí, mép tấm trên/đáy xuống tấm vách, tấm trên xuống khung, tấm vách vào khung), kèm cách liên kết (khoan mồi, chìm đầu, keo) và dựng vít (thân trụ đơn giản, group 'Vít') vào mô hình, tối đa 1200 con."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.4.0: nhập thẳng SỐ thanh đỡ (tính cả 2 thanh ở đầu; 0 = tính theo khoảng cách tim, khi nhập số thì ô khoảng cách không còn bắt buộc) và, ở chế độ lưới, SỐ thanh dài. Khe giữa 2 thanh phải > 0, quá dày thì báo không tính được."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v1.0.0: tool mới Tính gỗ dàn tấm và khung treo. Đo khối đế đang chọn (kèm tỷ lệ 1/N), ô nhập khổ tấm/dày/khối lượng riêng/khe/hao mạch cưa; dàn tấm từng mặt (tự chọn chiều đặt ít mảnh), xếp mảnh lên tấm để ra số tấm, hao hụt, sơ đồ cắt, khối lượng; kiểm tra dầm khung treo (uốn, cắt, võng, lực mỗi điểm treo, gợi ý tiết diện) theo EN 338 C16/C24; nút dựng các tấm vào mô hình. Nguồn và giả định ghi trong tool."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "XuatDAE v1.2.0: bấm tool hỏi Có (xuất khối ra .dae) / Không (xuất file chữ thiết lập để gửi Claude đọc). Phần xuất file chữ chuyển từ LuuGiaoDien sang đây, dùng lại hàm đọc đăng ký của LuuGiaoDien."
     }
   ]
 }

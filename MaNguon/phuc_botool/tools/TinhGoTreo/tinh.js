@@ -115,16 +115,16 @@
   // "Thanh dài" (biên) nằm vuông góc với thanh đỡ; thanh đỡ nối giữa các thanh dài.
   function frame(p) {
     var L = p.L, W = p.W, bw = p.bw, sp = p.sp, dir = p.dir || 'auto';
-    var ncFix = Math.round(p.nc) >= 2 ? Math.round(p.nc) : 0, nrFix = Math.round(p.nr) >= 2 ? Math.round(p.nr) : 0;
-    if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && (sp > 0 || ncFix))) return null;
+    var nyFix = p.ny >= 1 ? Math.max(2, Math.round(p.ny)) : 0, nxFix = p.nx >= 1 ? Math.max(2, Math.round(p.nx)) : 0, counted = !!(nyFix || nxFix);
+    if (!(L > 0 && W > 0 && bw > 0 && p.bh > 0 && (sp > 0 || nyFix))) return null;
     if (2 * bw >= Math.min(L, W)) return null;
     var bh = p.H > 0 ? Math.min(p.bh, p.H) : p.bh;
     var railsX;                                   // true: thanh dài chạy theo X, thanh đỡ theo Y
-    if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
+    if (counted) railsX = true; else if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
     var lg = railsX ? L : W, sh = railsX ? W : L, sp2 = p.sp2 > 0 ? p.sp2 : sp;
-    var nr = dir === 'grid' ? (nrFix || Math.max(2, Math.ceil((sh - bw) / sp2) + 1)) : 2;
+    var nr = counted ? (nxFix || 2) : (dir === 'grid' ? Math.max(2, Math.ceil((sh - bw) / sp2) + 1) : 2);
     var stepR = (sh - bw) / (nr - 1);
-    var c = ncFix ? ncFix - 2 : Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
+    var c = nyFix ? nyFix - 2 : Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô
     var step = (lg - bw) / (c + 1), gap = stepR - bw;
     if (!(gap > 0) || !(step > bw)) return null;
     var z0 = Math.max(0, p.H - bh), bars = [], i, j;
@@ -141,8 +141,73 @@
     bars.forEach(function (b) { len += Math.max(b.dx, b.dy); });
     var vol = len * bw * bh / 1e9;
     return { bars: bars, nRail: nr, nCross: (c + 2) * (nr - 1), perRow: c + 2, nLoad: Math.max(1, (c + 1) * (nr - 1)),
-             step: step, stepR: stepR, clear: step - bw, span: gap, railsX: railsX, grid: nr > 2 || dir === 'grid',
+             step: step, stepR: stepR, clear: step - bw, span: gap, railsX: railsX, grid: nr > 2 || dir === 'grid', counted: counted,
              bw: bw, bh: bh, clipped: p.bh > bh, len: len, vol: vol, mass: vol * (p.rhoK || 0) };
+  }
+
+
+  // ---- vít liên kết (mm, toạ độ so với góc khối đế) ----
+  var STD_LEN = [16, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100, 120];
+  function stdLen(need, cap) {
+    var i, best = 0;
+    for (i = 0; i < STD_LEN.length; i++) if (STD_LEN[i] <= cap) best = STD_LEN[i];
+    for (i = 0; i < STD_LEN.length; i++) if (STD_LEN[i] >= need && STD_LEN[i] <= cap) return STD_LEN[i];
+    return best;
+  }
+  function spread(a, b, sp) {                       // các vị trí đều nhau trên đoạn [a,b], có cả 2 đầu
+    var len = b - a; if (len < 0) return [];
+    var n = Math.max(2, Math.ceil(len / sp) + 1), out = [], i;
+    if (len === 0) return [a];
+    for (i = 0; i < n; i++) out.push(a + len * i / (n - 1));
+    return out;
+  }
+  // p: {L,W,H,st,faces}, fr: kết quả frame() hoặc null, o: {sp,m}
+  function screws(p, fr, o) {
+    var st = p.st, F = p.faces, L = p.L, W = p.W, H = p.H, sp = o.sp > 0 ? o.sp : 150, m = o.m > 0 ? o.m : 20;
+    var need = 2.5 * st, list = [], res = { list: list, byClass: {} };
+    function add(c, x, y, z, dx, dy, dz, cap) {
+      var len = stdLen(need, cap);
+      if (!(len > 0)) return;
+      list.push({ c: c, x: x, y: y, z: z, dx: dx, dy: dy, dz: dz, len: len });
+      var b = res.byClass[c] || (res.byClass[c] = { n: 0, len: len }); b.n++; if (len < b.len) b.len = len;
+    }
+    var zs = spread(m, H - m, sp), i, k;
+    // 1. mối giáp mí ở 4 cạnh đứng: vít xuyên tấm trước/sau vào đầu tấm trái/phải
+    ['front', 'back'].forEach(function (fid) {
+      if (!F[fid]) return;
+      [['left', -st / 2], ['right', L + st / 2]].forEach(function (s) {
+        if (!F[s[0]]) return;
+        for (i = 0; i < zs.length; i++)
+          add('Cạnh đứng (tấm trước/sau vít vào đầu tấm trái/phải)', s[1], fid === 'front' ? -st : W + st, zs[i], 0, fid === 'front' ? 1 : -1, 0, W - 5);
+      });
+    });
+    // 2. mép tấm trên/đáy xuống đầu 4 tấm vách
+    [['top', H + st, -1], ['bottom', -st, 1]].forEach(function (tb) {
+      if (!F[tb[0]]) return;
+      var cls = 'Mép tấm ' + (tb[0] === 'top' ? 'trên' : 'đáy') + ' xuống đầu tấm vách';
+      var xs = spread(m, L - m, sp), ys = spread(m, W - m, sp);
+      if (F.front) xs.forEach(function (x) { add(cls, x, -st / 2, tb[1], 0, 0, tb[2], H - 5) });
+      if (F.back) xs.forEach(function (x) { add(cls, x, W + st / 2, tb[1], 0, 0, tb[2], H - 5) });
+      if (F.left) ys.forEach(function (y) { add(cls, -st / 2, y, tb[1], 0, 0, tb[2], H - 5) });
+      if (F.right) ys.forEach(function (y) { add(cls, L + st / 2, y, tb[1], 0, 0, tb[2], H - 5) });
+    });
+    if (fr) {
+      // 3. tấm trên xuống khung: dọc tim mỗi thanh
+      if (F.top) fr.bars.forEach(function (b) {
+        var cx = b.x + b.dx / 2, cy = b.y + b.dy / 2, cap = st + b.dz - 3, pos, j;
+        if (b.dx >= b.dy) { pos = spread(b.x + m, b.x + b.dx - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', pos[j], cy, H + st, 0, 0, -1, cap); }
+        else { pos = spread(b.y + m, b.y + b.dy - m, sp); for (j = 0; j < pos.length; j++) add('Tấm trên xuống khung', cx, pos[j], H + st, 0, 0, -1, cap); }
+      });
+      // 4. tấm vách vào khung: mỗi vị trí dọc vách mà phía trong có thanh
+      var zmid = H - fr.bh / 2;
+      function hit(x, y) { for (var q = 0; q < fr.bars.length; q++) { var b = fr.bars[q]; if (x >= b.x && x <= b.x + b.dx && y >= b.y && y <= b.y + b.dy && zmid >= H - b.dz - 1e-6) return b } return null }
+      var xs2 = spread(m, L - m, sp), ys2 = spread(m, W - m, sp);
+      if (F.front) xs2.forEach(function (x) { var b = hit(x, 3); if (b) add('Tấm vách vào khung', x, -st, zmid, 0, 1, 0, st + b.dy - 3) });
+      if (F.back) xs2.forEach(function (x) { var b = hit(x, W - 3); if (b) add('Tấm vách vào khung', x, W + st, zmid, 0, -1, 0, st + b.dy - 3) });
+      if (F.left) ys2.forEach(function (y) { var b = hit(3, y); if (b) add('Tấm vách vào khung', -st, y, zmid, 1, 0, 0, st + b.dx - 3) });
+      if (F.right) ys2.forEach(function (y) { var b = hit(L - 3, y); if (b) add('Tấm vách vào khung', L + st, y, zmid, -1, 0, 0, st + b.dx - 3) });
+    }
+    return res;
   }
 
   // dầm đơn giản trên 2 gối. q: {b,h,L,n,mode('point'|'udl'),E,fmd,fvd,rhoK,total(kg trừ dầm),dyn,kload,limit}
@@ -173,6 +238,6 @@
     return best;
   }
 
-  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, frame: frame, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
+  var api = { split: split, layoutFace: layoutFace, pack: pack, plan: plan, frame: frame, screws: screws, beam: beam, suggest: suggest, FACES: FACES, SECTIONS: SECTIONS, G: G };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tinh = api;
 })(this);
