@@ -87,7 +87,8 @@
 <div id="res"></div>
 <button class="main" onclick="build()">Dựng vào mô hình</button>
 <label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="bf" checked>kèm khung đỡ</label>
-<div class="note">Tạo group "Ốp gỗ" (tấm) và "Khung đỡ" (thanh) đúng trên khối đã đo. Hoàn tác bằng nút ↩.</div>
+<label style="display:inline-flex;margin-left:6px"><input type="checkbox" id="bs" checked>đặt kế bên khối đế</label>
+<div class="note">Tạo group "Ốp gỗ" (tấm) và "Khung đỡ" (thanh), đổ vật liệu gỗ (tấm màu gỗ sáng, khung màu gỗ đậm), đặt kế bên khối đã đo (bỏ tick thì dựng đè lên khối). Hoàn tác bằng nút ↩.</div>
 <div id="msg"></div>
 
 <details><summary>Sơ đồ cắt chi tiết (từng mặt, từng tấm)</summary>
@@ -246,14 +247,14 @@ function result(p,r,fr){
 function saveState(){
  var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','lim','nh'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
- o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
 }
 function loadState(o){
  if(!o)return;
  for(var k in o){if(k==='f'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
- ['rot','expl','bf'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
+ ['rot','expl','bf','bs'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  calc();
 }
@@ -265,7 +266,7 @@ function build(){
   for(var k=0;k<f.tiles.length;k++){var a=f.tiles[k];t.push({u:a.gu,v:a.gv,w:a.w,h:a.h})}
   out.push({id:f.id,name:f.name,tiles:t});}
  if(wantBars)bars=lastFr.bars;
- sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars}));
+ sketchup.build(JSON.stringify({N:num('N')||1,L:p.L,W:p.W,H:p.H,st:p.st,faces:out,bars:bars,beside:$('bs').checked}));
 }
 window.onload=function(){calc();sketchup.ready('')};
 </script></body></html>
