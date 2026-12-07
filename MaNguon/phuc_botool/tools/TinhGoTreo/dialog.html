@@ -57,6 +57,8 @@
 <label class="req"><span class="l">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (thanh đỡ chạy theo cạnh ngắn)</option><option value="x">Thanh đỡ chạy NGANG (theo X)</option><option value="y">Thanh đỡ chạy DỌC (theo Y)</option><option value="grid">Lưới: ngang + dọc</option></select></label>
 <label id="sp2row" style="display:none"><span class="l">Lưới: cách tim thanh dọc, mm</span><input type="text" id="sp2" value="400" oninput="calc()"></label>
 <div class="note">Thanh đỡ = thanh nhỏ đỡ tấm, vuông góc với 2 thanh dài ở biên. Chọn "Lưới" để có thêm thanh dài ở giữa (chống cả 2 hướng).</div>
+<label><span class="l">Hoặc nhập SỐ thanh đỡ (tính cả 2 thanh ở đầu), 0 = theo khoảng cách</span><input type="text" id="nc" value="0" oninput="calc()"></label>
+<label id="nrrow" style="display:none"><span class="l">Lưới: SỐ thanh dài, 0 = theo khoảng cách</span><input type="text" id="nr" value="0" oninput="calc()"></label>
 <label class="req"><span class="l">Vật treo / trưng bày, kg</span><input type="text" id="wv" value="50" oninput="calc()"></label>
 <label class="req"><span class="l">Số điểm treo (móc, dây)</span><input type="text" id="nh" value="4" oninput="calc()"></label>
 <details><summary>Thông số nâng cao (gỗ, hệ số, hao hụt)</summary>
@@ -186,12 +188,12 @@ function isoSvg(p,fr,r){
 var REQ=[['N','tỷ lệ 1/N'],['L','Dài'],['W','Rộng'],['H','Cao'],['sl','dài tấm'],['sw','rộng tấm'],['st','dày tấm'],['bb','rộng thanh đỡ'],['bh','cao thanh đỡ'],['sp','khoảng cách tim'],['wv','vật treo kg'],['nh','số điểm treo']];
 function missing(){
  var m=[];
- for(var i=0;i<REQ.length;i++){var el=$(REQ[i][0]),bad=!(num(REQ[i][0])>0);el.className=bad?'miss':'';if(bad)m.push(REQ[i][1])}
+ for(var i=0;i<REQ.length;i++){var el=$(REQ[i][0]),bad=!(num(REQ[i][0])>0)&&!(REQ[i][0]==='sp'&&num('nc')>=2);el.className=bad?'miss':'';if(bad)m.push(REQ[i][1])}
  return m;
 }
 function calc(){
  note('');
- $('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
+ $('sp2row').style.display=$('dir').value==='grid'?'flex':'none';$('nrrow').style.display=$('dir').value==='grid'?'flex':'none';
  var mis=missing(),p=params(),r;
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';return}
  try{
@@ -199,7 +201,7 @@ function calc(){
   r=Tinh.plan(p);
  }catch(e){last=null;$('res').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';return}
  last=r;
- var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),sp2:num('sp2')||num('sp'),dir:$('dir').value,rhoK:num('rhoK')});
+ var fr=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:num('bb'),bh:num('bh'),sp:num('sp'),sp2:num('sp2')||num('sp'),nc:num('nc'),nr:num('nr'),dir:$('dir').value,rhoK:num('rhoK')});
  lastFr=fr;
  $('iso').innerHTML=isoSvg(p,fr,r);
  result(p,r,fr);
@@ -224,7 +226,7 @@ function result(p,r,fr){
   h+='<tr><td>Kích thước ngoài sau khi ốp</td><td class="n">'+f0(r.outer.L)+' × '+f0(r.outer.W)+' × '+f0(r.outer.H)+'</td><td class="c">Dài × rộng × cao, mm. Tính cả độ dày '+f1(p.st)+' mm của từng tấm: mặt trên/đáy và trước/sau phủ qua mép, tấm trái/phải nằm giữa.</td></tr>';
   h+='<tr><td>Khối lượng tấm ốp</td><td class="n">'+f1(r.mass)+' kg</td><td class="c">'+f2(r.areaFace)+' m² mặt × dày '+f1(p.st)+' mm × '+f0(p.rho)+' kg/m³.</td></tr>';
  }else h+='<tr><td colspan="3">Chưa tick mặt nào để ốp.</td></tr>';
- if(!fr){h+='<tr><td colspan="3"><span class="bad">Chưa tính được khung đỡ:</span> thanh đỡ phải hẹp hơn nửa cạnh ngắn của khối, khoảng cách &gt; 0.</td></tr></table>';$('res').innerHTML=h;return}
+ if(!fr){h+='<tr><td colspan="3"><span class="bad">Chưa tính được khung đỡ:</span> thanh đỡ phải hẹp hơn nửa cạnh ngắn của khối, khoảng cách &gt; 0, và số thanh nhập không được dày kín (khe giữa 2 thanh phải &gt; 0).</td></tr></table>';$('res').innerHTML=h;return}
  var dirTxt=fr.grid?'lưới: '+fr.nRail+' thanh dài chạy theo '+(fr.railsX?'X':'Y')+', thanh nối chạy theo '+(fr.railsX?'Y':'X'):('thanh đỡ chạy theo cạnh '+(fr.railsX?'Y':'X')+' ('+(fr.railsX?'dọc':'ngang')+'), 2 thanh dài ở biên chạy theo '+(fr.railsX?'X':'Y'));
  h+='<tr><td>Thanh đỡ</td><td class="n">'+fr.nCross+' thanh đỡ + '+fr.nRail+' thanh dài</td><td class="c">Mặt cắt '+f0(fr.bw)+'×'+f0(fr.bh)+' mm; '+dirTxt+'; cách tim '+f0(fr.step)+' mm (khe hở '+f0(fr.clear)+' mm). Tổng dài '+f2(fr.len/1000)+' m, '+f1(fr.mass)+' kg.'+(fr.clipped?' <b>Cao thanh đã cắt bằng cao khối '+f0(fr.bh)+' mm.</b>':'')+'</td></tr>';
  var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM'),nh=Math.max(1,Math.round(num('nh')));
@@ -245,7 +247,7 @@ function result(p,r,fr){
  $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','lim','nh'],o={};
+ var ids=['N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nc','nr','lim','nh'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
