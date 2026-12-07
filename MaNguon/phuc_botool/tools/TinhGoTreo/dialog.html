@@ -52,8 +52,8 @@
 <div id="cpick" class="inl" style="gap:6px"><span class="l" style="flex-basis:100%">Kiểu góc giao (bấm để chọn)</span></div>
 <select id="run" style="display:none" onchange="calc()"><option value="x">x</option><option value="y">y</option></select>
 <label class="req"><span class="l">Tấm mặt trên</span><select class="w" id="topm" onchange="calc()"><option value="in">Lọt trong 4 vách (cao đúng số nhập)</option><option value="over">Trùm lên (cao thêm 1 dày tấm)</option></select></label>
-<label id="recrow" class="req"><span class="l">Thụt mặt trên xuống, mm (hố để chèn lớp khác)</span><input type="text" id="rec" value="0" oninput="calc()"></label>
-<div id="layrow" class="inl" style="margin-left:9px">Lớp chèn (mm): foamex <input type="text" id="l1" value="0" style="width:38px" oninput="calc()"> thạch cao <input type="text" id="l2" value="0" style="width:38px" oninput="calc()"> <span id="laychk" class="note" style="flex-basis:100%"></span></div>
+<label id="recrow" class="req" title="Luôn hiện. Gõ số lớn hơn 0 mà đang chọn Trùm lên thì tool tự chuyển sang Lọt trong 4 vách (vì thụt chỉ có nghĩa khi tấm trên nằm lọt trong)."><span class="l">Thụt mặt trên xuống, mm (hố để chèn lớp khác)</span><input type="text" id="rec" value="0" oninput="autoIn()"></label>
+<div id="layrow" class="inl" style="margin-left:9px">Lớp chèn (mm): foamex <input type="text" id="l1" value="0" style="width:38px" oninput="autoIn()"> thạch cao <input type="text" id="l2" value="0" style="width:38px" oninput="autoIn()"> lớp khác <input type="text" id="l3n" value="" placeholder="tên (vd Foamboard)" style="width:110px" oninput="calc()"> <input type="text" id="l3" value="0" style="width:38px" oninput="autoIn()"> <span id="laychk" class="note" style="flex-basis:100%"></span></div>
 <div class="chk"><b>Chi tiết nào dựng (bấm để bật/tắt; rê chuột xem gợi ý):</b><br><label class="tg" title="Nắp hộp. Cần nếu muốn đặt/đỡ vật lên trên."><input type="checkbox" id="f_top" checked onchange="calc()"><span>Mặt trên</span></label><label class="tg" title="Vách trước (theo Dài). Cần để hộp kín."><input type="checkbox" id="f_front" checked onchange="calc()"><span>Vách trước</span></label><label class="tg" title="Vách sau (theo Dài). Cần để hộp kín."><input type="checkbox" id="f_back" checked onchange="calc()"><span>Vách sau</span></label><label class="tg" title="Vách trái (theo Rộng). Cần để hộp kín."><input type="checkbox" id="f_left" checked onchange="calc()"><span>Vách trái</span></label><label class="tg" title="Vách phải (theo Rộng). Cần để hộp kín."><input type="checkbox" id="f_right" checked onchange="calc()"><span>Vách phải</span></label><label class="tg" title="Đáy. Thường KHÔNG cần nếu đặt sát sàn hoặc đã có khung đỡ; cần khi muốn hộp kín hoàn toàn."><input type="checkbox" id="f_bottom" onchange="calc()"><span>Đáy</span></label><br><label class="tg" title="2 thanh dài ở biên khung: nên có nếu dùng khung đỡ."><input type="checkbox" id="bar_rail" checked onchange="calc()"><span>Thanh biên</span></label><label class="tg" title="Thanh nối giữa 2 thanh biên: số lượng theo kết quả kiểm tra chịu lực, bỏ thì khung yếu hơn bảng tính."><input type="checkbox" id="bar_cross" checked onchange="calc()"><span>Thanh đỡ chạy ngang</span></label><label class="tg" title="Chỉ có khi đã nhập lớp chèn ở trên."><input type="checkbox" id="lay_on" checked onchange="calc()"><span>Lớp chèn (foamex, thạch cao)</span></label></div>
 <div class="inl"><span class="l">Màu/vật liệu TẤM trong SketchUp</span><select id="tm" onchange="calc()"><option value="type">Theo loại tấm đã chọn</option><option value="custom">Chọn màu</option></select><input type="color" id="tc" value="#deb887" onchange="document.getElementById('tm').value='custom'"></div>
 <div class="inl"><span class="l">Màu/vật liệu KHUNG trong SketchUp</span><select id="km" onchange="calc()"><option value="type">Theo loại gỗ khung</option><option value="same">Giống tấm</option><option value="custom">Chọn màu</option></select><input type="color" id="kc" value="#b8924f" onchange="document.getElementById('km').value='custom'"></div>
@@ -150,13 +150,14 @@ function onN(){setDims();calc()}
 function note(t){$('msg').textContent=t||''}
 // Số nhập (Dài/Rộng/Cao) là kích thước NGOÀI của hộp gỗ (mặc định) hoặc kích thước khối bên trong.
 // Ra kích thước KHỐI BÊN TRONG mà phần còn lại của tool dùng, kèm độ lệch gốc.
-function layers(){var a=[];if(num('l1')>0)a.push({name:'Foamex',t:num('l1')});if(num('l2')>0)a.push({name:'Thạch cao',t:num('l2')});return a}
+function autoIn(){if($('topm').value==='over'&&(num('rec')>0||num('l1')>0||num('l2')>0||num('l3')>0))$('topm').value='in';calc()}
+function layers(){var a=[];if(num('l1')>0)a.push({name:'Foamex',t:num('l1')});if(num('l2')>0)a.push({name:'Thạch cao',t:num('l2')});if(num('l3')>0)a.push({name:($('l3n').value||'Lớp khác'),t:num('l3')});return a}
 function layerNote(p){
  if($('topm').value!=='in'){return ''}
- var s=num('l1')+num('l2'),r=p.rec;
+ var s=num('l1')+num('l2')+num('l3'),r=p.rec;
  if(!(s>0))return r>0?'Hố chèn sâu '+f0(r)+' mm, chưa nhập lớp nào.':'Chưa thụt: mặt trên ngang mép vách. Nhập "Thụt" (hoặc độ dày lớp chèn) để chừa hố.';
  var diff=r-s;
- return diff===0?'<span class="ok">Hố sâu '+f0(r)+' mm = foamex '+f0(num('l1'))+' + thạch cao '+f0(num('l2'))+': các lớp vừa khít, tổng cao đúng '+f0(num('H'))+' mm.</span>':(diff>0?'Hố sâu '+f0(r)+' mm, lớp chèn '+f0(s)+' mm: còn trống '+f0(diff)+' mm dưới mép vách.':'<span class="bad">Lớp chèn '+f0(s)+' mm dày hơn hố '+f0(r)+' mm: vượt '+f0(-diff)+' mm, tăng ô Thụt.</span>');
+ return diff===0?'<span class="ok">Hố sâu '+f0(r)+' mm = foamex '+f0(num('l1'))+' + thạch cao '+f0(num('l2'))+(num('l3')>0?' + '+esc($('l3n').value||'lớp khác')+' '+f0(num('l3')):'')+': các lớp vừa khít, tổng cao đúng '+f0(num('H'))+' mm.</span>':(diff>0?'Hố sâu '+f0(r)+' mm, lớp chèn '+f0(s)+' mm: còn trống '+f0(diff)+' mm dưới mép vách.':'<span class="bad">Lớp chèn '+f0(s)+' mm dày hơn hố '+f0(r)+' mm: vượt '+f0(-diff)+' mm, tăng ô Thụt.</span>');
 }
 
 var CP_COL={a:['#FAC775','#EF9F27','#BA7517'],t:['#9FE1CB','#5DCAA5','#1D9E75'],p:['#CECBF6','#AFA9EC','#7F77DD']};
@@ -174,7 +175,7 @@ function cpDraw(){var cur=cpCur(),h='<span class="l" style="flex-basis:100%">Ki�
  CP.forEach(function(o){h+='<button type="button" onclick="cpSet(\''+o.k+'\')" title="'+o.n+'" style="padding:2px;border:2px solid '+(o.k===cur?'#2a7fb8':'#ccc')+';background:'+(o.k===cur?'#eef6fc':'#fff')+';border-radius:6px;cursor:pointer;width:23%;min-width:78px"><svg viewBox="0 0 160 140" width="100%" role="img" aria-label="'+o.n+'">'+o.s().join('')+'</svg><div style="font-size:11px">'+o.k+'. '+o.n+'</div></button>'});
  $('cpick').innerHTML=h}
 function cpSet(k){var m={A:['over','x',0],B:['in','x',0],C:['in','y',0],D:['in','x',14]}[k];$('topm').value=m[0];$('run').value=m[1];$('rec').value=m[2];calc()}
-function recEff(){var r=num('rec');return r>0?r:num('l1')+num('l2')}
+function recEff(){var r=num('rec');return r>0?r:num('l1')+num('l2')+num('l3')}
 function inner(){
  var st=num('st'),out=$('szm').value==='out',c=function(i){return $(i).checked},topIn=$('topm').value==='in';
  var eL=out&&c('f_left')?st:0,eR=out&&c('f_right')?st:0,eF=out&&c('f_front')?st:0,eB=out&&c('f_back')?st:0,eBt=out&&c('f_bottom')?st:0,eT=(out&&c('f_top')&&!topIn)?st:0;
@@ -238,7 +239,7 @@ function missing(){
 }
 function calc(){
  note('');cpDraw();
- $('recrow').style.display=$('layrow').style.display=$('topm').value==='in'?'flex':'none';$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
+ $('recrow').style.display=$('layrow').style.display='flex';$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
  var mis=missing(),p=params(),r;
  if(!mis.length&&!(p.L>0&&p.W>0&&p.H>0)){last=null;lastFr=null;$('res').innerHTML='<div class="box warn">Kích thước ngoài nhỏ hơn bề dày các tấm: tăng Dài/Rộng/Cao hoặc bỏ bớt mặt ốp.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';return}
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
@@ -364,7 +365,7 @@ function result(p,r,fr){
  $('res').innerHTML=h;
 }
 function saveState(){
- var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','lim','nh','vd','vs','vm'],o={};
+ var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};

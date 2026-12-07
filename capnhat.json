@@ -104,9 +104,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.12.0",
+      "version": "2.13.0",
       "date": "2026-12-07",
-      "notes": "(1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
+      "notes": "SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -196,6 +196,10 @@
   "news": [
     {
       "date": "2026-12-07",
+      "text": "TinhGoTreo v2.13.0: SỬA: ô 'Thụt mặt trên xuống' và các ô 'Lớp chèn' (foamex, thạch cao) trước đây tự ẩn khi chọn 'Trùm lên' nên người dùng không thấy chỗ nhập; nay LUÔN hiện, gõ số lớn hơn 0 mà đang 'Trùm lên' thì tự chuyển sang 'Lọt trong 4 vách'. THÊM ô 'lớp khác' (tự gõ tên + độ dày, ví dụ Foamboard) cho vật liệu chèn khác. Đã thử node/jsdom, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-07",
       "text": "TinhGoTreo v2.12.0: (1) NÚT BẬT/TẮT từng chi tiết: Mặt trên, Vách trước/sau/trái/phải, Đáy, Thanh biên, Thanh đỡ chạy ngang, Lớp chèn (rê chuột xem gợi ý nên có hay không, là suy luận của Claude); tắt khung thì vít vào khung cũng bỏ. (2) Chọn MÀU/VẬT LIỆU dựng trong SketchUp riêng cho TẤM (theo loại tấm hoặc chọn màu) và cho KHUNG (theo loại gỗ khung, giống tấm, hoặc chọn màu). Lý do: tấm và khung vốn là 2 vật liệu khác nhau nên trước đây tô 2 màu khác nhau."
     },
     {
@@ -229,10 +233,6 @@
     {
       "date": "2026-12-07",
       "text": "TinhGoTreo v2.6.0: ghi SỐ ĐO KIỂM TRA lên mô hình dựng ra (ô 'ghi số đo lên mô hình', mặc định bật): group 'Số đo kiểm tra' có kích thước Dài/Rộng/Cao tổng thể, Dài × Rộng từng tấm và độ dày; số do SketchUp đo từ hình thật. Trong tool có 'Bảng số đo để đối chiếu' (khối đế, kích thước ngoài, từng mặt, khung) kèm số chia theo tỷ lệ 1/N."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.5.0: (1) ô SỐ THANH NGANG (chạy theo Dài X) và SỐ THANH DỌC (chạy theo Rộng Y), tính cả thanh biên, tối thiểu 2, 0 = tự tính; thay cho ô 'Số thanh đỡ' của v2.4.0; khi đã gõ thì bỏ qua ô hướng và khoảng cách tim. (2) Mục 'Liên kết: vít': tính số vít, chiều dài (khoảng 2,5 lần dày tấm, làm tròn lên cỡ thông dụng), khoảng cách, theo 4 loại mối (cạnh đứng giáp mí, mép tấm trên/đáy xuống tấm vách, tấm trên xuống khung, tấm vách vào khung), kèm cách liên kết (khoan mồi, chìm đầu, keo) và dựng vít (thân trụ đơn giản, group 'Vít') vào mô hình, tối đa 1200 con."
     }
   ]
 }
