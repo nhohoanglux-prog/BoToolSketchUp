@@ -208,3 +208,5 @@ dãy dính liền, mỗi dãy một khối. core.rb = Ruby thuần (voxel 0,2 mm
 Hạn chế: bậc ô 0,2 mm trên mặt nghiêng; lỗ trống rộng hơn ô "Bịt lỗ" thì bên trong không đặc; phần làm dày có thể phình ra 0,4 mm.
 Thử Ruby + mock, CHƯA chạy trên SketchUp thật (face.mesh, savepanel).
 v1.1.0 (2026-12-08): người dùng muốn thấy trong SketchUp ("show" = SU, SUY LUẬN) và cắt thử trước, xuất STL sau. build_preview (add_faces_from_mesh, group nâng lên trên dãy gốc), cut (section plane trong group), save_stl dùng lưới đã tính. Chiều giữ/bỏ của mặt cắt CHƯA kiểm chứng (có nút Đảo phía).
+
+XuatDAE v1.3.0 (2026-12-08): người dùng báo đã có file .dae nhưng thanh trạng thái vẫn 'Đang xuất DAE', SketchUp đứng, phải tắt app. Nguyên nhân CHƯA xác định; suy luận: (a) model.export trả false dù đã ghi file nên tool xuất lại tới 4 lần, (b) hộp 'Đã xuất' bị khuất, (c) model.export không trả về. Sửa (a), (b); với (c) đọc %TEMP%\PhucXuatDAE\nhatky.txt (dòng 'bắt đầu' không có 'xong'). CHƯA chạy trên SketchUp thật.

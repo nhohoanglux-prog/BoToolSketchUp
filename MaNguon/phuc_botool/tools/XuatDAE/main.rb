@@ -2,8 +2,8 @@
 # @name: Xuất khối chọn ra DAE
 # @group: Xuất file
 # @desc: Chọn khối rồi bấm: xuất riêng phần đang chọn ra file .dae. Có thêm lựa chọn xuất file chữ thiết lập để gửi Claude đọc.
-# @version: 1.2.0
-# @date: 2026-12-07
+# @version: 1.3.0
+# @date: 2026-12-08
 # @icon: file-output
 # @module: PhucBoTool::XuatDAE
 require 'tmpdir'
@@ -102,7 +102,55 @@ module PhucBoTool
       UI.messagebox("Lỗi khi xuất file đọc: #{e.message}")
     end
 
+    def self.log_file
+      File.join(Dir.tmpdir, 'PhucXuatDAE', 'nhatky.txt')
+    end
+
+    # ghi từng bước ra file, để nếu SketchUp đứng thì biết đứng ở đâu (chỉ ghi thêm, không xoá)
+    def self.log(text)
+      FileUtils.mkdir_p(File.dirname(log_file))
+      File.open(log_file, 'a:UTF-8') { |f| f.puts("#{Time.now.strftime('%Y-%m-%d %H:%M:%S')}  #{text}") }
+    rescue StandardError
+      nil
+    end
+
+    def self.stamp(path)
+      File.file?(path) ? [File.mtime(path), File.size(path)] : nil
+    end
+
+    # file mới ghi (khác dấu thời gian/dung lượng cũ) và có thẻ đóng </COLLADA> ở cuối
+    def self.complete?(path, before)
+      now = stamp(path)
+      return false if now.nil? || now == before
+      File.open(path, 'rb') do |f|
+        f.seek([f.size - 4096, 0].max)
+        f.read.to_s.include?('</COLLADA>')
+      end
+    rescue StandardError
+      false
+    end
+
+    # một lần xuất; file đã đầy đủ thì coi là xong, kể cả khi model.export trả false hoặc báo lỗi
+    def self.attempt(model, path, opt, label)
+      before = stamp(path)
+      Sketchup.status_text = "Đang xuất DAE (#{label}), SketchUp sẽ đứng trong lúc xuất…"
+      log("bắt đầu #{label}")
+      ret = false
+      begin
+        ret = model.export(path, opt)
+      rescue StandardError => e
+        log("lỗi #{label}: #{e.message}")
+      end
+      full = complete?(path, before)
+      log("xong #{label}: SketchUp trả #{ret.inspect}, file đầy đủ: #{full}")
+      full || (ret == true && File.exist?(path))
+    end
+
     def self.show
+      if @busy
+        UI.messagebox('Đang xuất DAE lần trước, đợi xong rồi bấm lại.')
+        return
+      end
       model = Sketchup.active_model
       pick = UI.messagebox("Bạn muốn xuất gì?\nCó: khối đang chọn ra file .dae.\nKhông: file chữ thiết lập SketchUp để gửi Claude đọc.\nHủy: thôi.", MB_YESNOCANCEL)
       return if pick == IDCANCEL
@@ -116,8 +164,7 @@ module PhucBoTool
       return unless path
       path += '.dae' unless path.downcase.end_with?('.dae')
       textures = UI.messagebox("Kèm ảnh vật liệu?\nCó: tạo thêm thư mục ảnh cạnh file .dae.\nKhông: chỉ một file .dae, dễ gửi.", MB_YESNO) == IDYES
-      Sketchup.status_text = 'Đang xuất DAE, khối nặng có thể mất vài chục giây…'
-      return if @busy
+      Sketchup.status_text = 'Đang xuất DAE, khối nặng có thể mất vài phút…'
       @busy = true
       tid = nil
       # SketchUp có thể gọi lại hàm hẹn giờ khi bên trong có hộp thoại: dừng hẹn giờ ngay + khoá chạy lại
@@ -141,12 +188,9 @@ module PhucBoTool
                ['chỉ vùng chọn, không ảnh', { selectionset_only: true }]]
       ok = false
       used = nil
-      tries.each do |name, opt|
-        begin
-          ok = model.export(path, opt) && File.exist?(path)
-        rescue StandardError
-          ok = false
-        end
+      log("--- XuatDAE 1.3.0: #{path} (kèm ảnh: #{textures}, chọn #{model.selection.length} vật)")
+      tries.each_with_index do |(name, opt), i|
+        ok = attempt(model, path, opt, "lần #{i + 1}/4, #{name}")
         if ok
           used = name
           break
@@ -157,15 +201,15 @@ module PhucBoTool
         Dir.mkdir(tmpdir) unless File.directory?(tmpdir)
         tmp = File.join(tmpdir, 'khoi.dae').tr('\\', '/')
         begin
-          if model.export(tmp, { selectionset_only: true, texture_maps: textures }) && File.exist?(tmp)
-            require 'fileutils'
+          if attempt(model, tmp, { selectionset_only: true, texture_maps: textures }, 'lần 4/4, qua thư mục tạm')
             FileUtils.cp(tmp, path)
             src = File.join(tmpdir, 'khoi')
             FileUtils.cp_r(src, File.join(File.dirname(path), File.basename(path, '.dae'))) if textures && File.directory?(src)
             ok = File.exist?(path)
             used = 'qua thư mục tạm' if ok
           end
-        rescue StandardError
+        rescue StandardError => e
+          log("lỗi khi chép từ thư mục tạm: #{e.message}")
           ok = false
         end
       end
@@ -176,8 +220,10 @@ module PhucBoTool
                              "Nếu vẫn lỗi, gửi mình ảnh hộp thoại này.")
       end
       size = (File.size(path) / 1024.0).ceil
-      r = UI.messagebox("Đã xuất: #{File.basename(path)} (#{size} KB, cách: #{used}).\nMở thư mục chứa file?", MB_YESNO)
-      UI.openURL('file:///' + File.dirname(path).tr('\\', '/')) if r == IDYES
+      # không hỏi lại sau khi xong (hộp thoại có thể bị khuất làm SketchUp như đứng): mở luôn thư mục
+      log("THÀNH CÔNG: #{size} KB, cách: #{used}")
+      Sketchup.status_text = "ĐÃ XUẤT XONG: #{File.basename(path)} (#{size} KB)"
+      UI.openURL('file:///' + File.dirname(path).tr('\\', '/'))
     rescue StandardError => e
       Sketchup.status_text = ''
       UI.messagebox("Lỗi khi xuất DAE: #{e.message}")
