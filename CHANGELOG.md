@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-08
+- KhoiIn3D v1.0.0: tool mới "Khối đặc để in 3D": chọn một dãy nhà, đổ đặc bên trong, giữ ban công và mái, làm dày chi tiết mỏng tới 1 mm, bỏ chi tiết vụn, dính khe giữa hai hàng, xuất STL (mm) cho Bambu Studio. Không sửa mô hình. CHƯA chạy trên SketchUp thật.
+
 ## 2026-12-07
 - TinhGoTreo v2.21.1: người dùng báo 'cứ bấm chọn rồi nhập số lại từ đầu, lưu lựa chọn trước đó'. LỖI: lúc mở tool, onload gọi calc() và calc() ghi trạng thái MẶC ĐỊNH đè lên bản đã lưu trước khi Ruby kịp gửi lại (ready -> loadState). Sửa: cờ LOADED, chỉ lưu sau khi loadState chạy (Ruby luôn gọi loadState, null nếu chưa có); lưu thêm ô giá tấm (qp_sheet). Thử node+jsdom: mở lại tool giữ đúng Dài, Rộng, dày, giá, bảng nhanh. Nguyên nhân là SUY LUẬN từ đọc code, chưa tái hiện trên SketchUp thật. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.21.0: người dùng muốn 'bảng: nhập 3 số đo, khối lượng riêng, ra số tiền và khối lượng, thêm vào tool để xuất ra bản vẽ gỗ'. Khung 'Bảng tính nhanh' trong tool: mỗi dòng nhập tên, dài, rộng, dày, số lượng, khối lượng riêng (kg/m³), đơn giá (đ/m³) -> ra m³, kg, tiền và tổng; nút Thêm dòng, Lấy từ tool (điền sẵn tấm và thanh đang tính), lưu cùng trạng thái; in thêm vào tờ 2 của bản vẽ lắp. Đã thử node+jsdom (38,9 kg, 414.720 đ khớp tay). HIỂU (suy luận, chưa hỏi lại): đơn giá theo m³. CHƯA chạy trên SketchUp thật.

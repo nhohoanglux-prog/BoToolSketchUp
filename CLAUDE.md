@@ -199,3 +199,11 @@ TinhGoTreo v2.20.0 (2026-12-07): bản vẽ lắp viết lại thành 2 tờ A3 
 TinhGoTreo v2.20.1 (2026-12-07): QUY TẮC của người dùng: MỌI file xuất (báo giá PDF/Excel, bản vẽ) phải TRẮNG ĐEN, không nền màu. Thêm xuất mới thì dùng viền đen, nền trắng, in đậm để nhấn.
 TinhGoTreo v2.21.0 (2026-12-07): thêm Bảng tính nhanh (qc*) nhập tay 3 số đo + KLR + đơn giá/m³, in trong bản vẽ. Người dùng báo máy vẫn ra bản vẽ cũ 4 tờ có màu (nghi cửa sổ tool mở từ trước khi cập nhật, SUY LUẬN), đã dặn đóng tool rồi mở lại.
 TinhGoTreo v2.21.1 (2026-12-07): sửa lỗi mở tool bị mất lựa chọn (calc() ghi đè trạng thái đã lưu trước khi loadState). QUY TẮC: dialog nào lưu trạng thái phải có cờ LOADED, không save trước khi load; ô nhập mới phải thêm vào saveState.
+
+## Tool "Khối đặc để in 3D" (tools/KhoiIn3D, module PhucBoTool::KhoiIn3D)
+v1.0.0 (2026-12-08): người dùng in sa bàn quy hoạch 1/1000, Bambu Lab A1, đầu phun 0,4. Yêu cầu: bên trong các tầng đặc (in rỗng
+bằng infill), bên ngoài giữ viền/gờ/ban công nhô, mỏng hơn 1 mm thì làm dày, vụn thì bỏ, mái giữ nguyên, khe giữa hai hàng trong
+dãy dính liền, mỗi dãy một khối. core.rb = Ruby thuần (voxel 0,2 mm, mỗi hàng X là 1 số nguyên): align -> voxelize -> solidify
+(bịt khe, loang ngoài trời, lấp khe theo Y ở 30–70% bề sâu, làm dày) -> triangles (lưới kín) -> STL nhị phân. Các ngưỡng là SUY LUẬN.
+Hạn chế: bậc ô 0,2 mm trên mặt nghiêng; lỗ trống rộng hơn ô "Bịt lỗ" thì bên trong không đặc; phần làm dày có thể phình ra 0,4 mm.
+Thử Ruby + mock, CHƯA chạy trên SketchUp thật (face.mesh, savepanel).
