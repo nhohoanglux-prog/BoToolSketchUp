@@ -4,12 +4,13 @@
 body{font:13px "Segoe UI",sans-serif;margin:0;padding:12px;color:#222}
 label{display:flex;justify-content:space-between;align-items:center;margin:8px 0 2px}
 input{width:70px;padding:3px 6px}
+#pos{width:100%;margin:8px 0}.row{display:flex;gap:6px}.row button{margin:0;padding:5px}fieldset{margin-top:10px;border:1px solid #ccc}
 small{color:#666;display:block}
 button{width:100%;margin-top:12px;padding:8px;font-weight:600;cursor:pointer}
 #st{margin-top:10px;white-space:pre-wrap}
 #bar{height:6px;background:#eee;margin-top:10px}#fill{height:6px;width:0;background:#2a7de1}
 </style></head><body>
-<b>Chọn một dãy nhà (cả hai hàng, hiện đủ mái) rồi bấm Xuất.</b>
+<b>Chọn một dãy nhà (cả hai hàng, hiện đủ mái) rồi bấm Xem trước.</b>
 <label>Tỷ lệ 1/ <input id="scale" value="1000"></label>
 <label>Nét tối thiểu (mm khi in) <input id="min" value="1"></label>
 <small>Chi tiết mỏng hơn được làm dày; chi tiết vụn bị bỏ.</small>
@@ -17,19 +18,28 @@ button{width:100%;margin-top:12px;padding:8px;font-weight:600;cursor:pointer}
 <small>Nếu bên trong chưa đặc (cửa trống rộng), tăng lên 2–4.</small>
 <label>Dính khe giữa hai hàng (mm) <input id="gap" value="4"></label>
 <small>4 mm = khe 4 m thật ở 1/1000. Nhập 0 để giữ khe.</small>
-<button id="go" onclick="go()">Xuất STL</button>
+<button id="go" onclick="go()">1. Xem trước trong SketchUp</button>
+<fieldset><legend>Cắt thử bản xem trước</legend>
+<div class="row"><button onclick="cut('ngang')">Cắt ngang</button><button onclick="cut('doc')">Cắt dọc</button><button onclick="cut('bang')">Cắt bằng</button></div>
+<input id="pos" type="range" min="2" max="98" value="50" onchange="if(AX)cut(AX)">
+<div class="row"><button onclick="FLIP=!FLIP;if(AX)cut(AX)">Đảo phía</button><button onclick="cut('off')">Bỏ cắt</button></div>
+</fieldset>
+<button id="save" onclick="sketchup.save()" disabled>2. Xuất STL (khi đã ưng)</button>
 <div id="bar"><div id="fill"></div></div>
-<div id="st">Mô hình của bạn không bị sửa. Xem kết quả bằng Bambu Studio.</div>
+<div id="st">Dãy gốc không bị sửa. Bản xem trước dựng phía trên dãy gốc.</div>
 <script>
 var KEYS=['scale','min','seal','gap'], t0=0, timer=null, cur='';
 function $(i){return document.getElementById(i)}
-function go(){var p={};KEYS.forEach(function(k){p[k]=$(k).value.replace(',','.')});
-  $('go').disabled=true;t0=Date.now();cur='Chờ chọn chỗ lưu…';tick();timer=setInterval(tick,500);sketchup.run(JSON.stringify(p))}
+var AX='', FLIP=false;
+function cut(a){AX=a==='off'?'':a;sketchup.cut(a,$('pos').value,FLIP)}
+function ready_save(v){$('save').disabled=!v}
+function go(){ready_save(false);var p={};KEYS.forEach(function(k){p[k]=$(k).value.replace(',','.')});
+  $('go').disabled=true;t0=Date.now();cur='Đang chạy…';tick();timer=setInterval(tick,500);sketchup.run(JSON.stringify(p))}
 function tick(){$('st').textContent=cur+' ('+Math.round((Date.now()-t0)/1000)+' giây)'}
 function stop(msg){clearInterval(timer);$('go').disabled=false;$('st').textContent=msg}
 function progStep(i,n,name){cur='Bước '+i+'/'+n+': '+name;$('fill').style.width=((i-1)/n*100)+'%';tick()}
 function progDone(msg){$('fill').style.width='100%';stop(msg)}
 function progFail(msg){$('fill').style.width='0';stop(msg)}
 function load(s){if(!s)return;try{var p=JSON.parse(s.replace(/'/g,'"'));KEYS.forEach(function(k){if(p[k]!=null)$(k).value=p[k]})}catch(e){}}
-window.onload=function(){sketchup.ready()};
+window.onload=function(){KEYS.forEach(function(k){$(k).oninput=function(){ready_save(false)}});sketchup.ready()};
 </script></body></html>
