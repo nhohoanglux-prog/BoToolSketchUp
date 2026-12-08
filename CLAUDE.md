@@ -154,7 +154,7 @@ LuuGiaoDien v1.0.0 (2026-12-07): người dùng muốn lưu template giao diện
 ## KINH NGHIỆM RÚT RA (đọc trước khi sửa, người dùng yêu cầu lưu 2026-12-07)
 - Đổ/đổi hàng loạt trên mô hình lớn: luôn có bản dự phòng (save_copy) trước, thao tác chia đợt, start_operation/commit, abort chỉ khi @op_open. Chưa bao giờ đổ vật liệu 'chính' cho mọi thứ khi chế độ chỉ-người (bài học DoVatLieu v1.9.0).
 - Ctrl+Z có thể không ăn khi HtmlDialog giữ focus: có nút Hoàn tác dùng chung (nut_hoan_tac.rb), đặt ở dải mép trên, không đè lên nội dung.
-- UI.start_timer(repeat=false) có thể bị gọi lại nếu trong callback mở UI.messagebox: dùng `tid = UI.start_timer(..){ UI.stop_timer(tid); ... }` + cờ @busy.
+- QUY TẮC (người dùng yêu cầu 2026-12-08: mọi tool chỉ báo MỘT lần): KHÔNG gọi UI.start_timer(giây, false) trực tiếp; dùng `PhucBoTool.once(giây) { }` (phuc_botool/mot_lan.rb, tool tự `load File.expand_path('../../mot_lan.rb', __dir__)`). Hẹn giờ không dừng sẽ chạy lại khi UI.messagebox đang mở (đã xảy ra thật với ChayFileRb: một file chạy rất nhiều lần).
 - persistent_id KHÔNG giống nhau giữa các file: so khớp giữa 2 bản bằng chữ ký hình dạng (dãy diện tích mặt), không bằng id/tên (group không tên đổi tên).
 - Báo cáo 2 bản (BaoCaoVatLieu) -> khôi phục (KhoiPhucVatLieu): người dùng hay chọn nhầm file bản lỗi, tool phải tự chặn và in số liệu chẩn đoán.
 - model.export/save_copy với đường dẫn tiếng Việt có thể thất bại: thử nhiều cách + thư mục tạm tên không dấu.

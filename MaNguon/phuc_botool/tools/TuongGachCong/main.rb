@@ -2,11 +2,13 @@
 # @name: Tường gạch cong (mô hình)
 # @group: Mô hình
 # @desc: Thu nhỏ tường theo tỷ lệ, xếp gạch cong hoặc tròn theo kiểu xây thật (rỗng xen hàng, đan hở, nhiều tầng, dãy vòm, xem trước), đếm viên cần mua.
-# @version: 1.8.0
-# @date: 2026-12-05
+# @version: 1.8.1
+# @date: 2026-12-08
 # @icon: grid-3x3
 # @module: PhucBoTool::TuongGachCong
 require 'json'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module TuongGachCong
@@ -654,7 +656,7 @@ module PhucBoTool
           js("progStep(#{course}, #{n})")
           Sketchup.status_text = "Tường gạch: hàng #{course}/#{n}"
           if course < n
-            UI.start_timer(0.01, false) { step.call }
+            PhucBoTool.once(0.01) { step.call }
           else
             model.commit_operation
             @busy = false
@@ -668,7 +670,7 @@ module PhucBoTool
           js("progFail(#{"Lỗi khi dựng: #{e.message}".to_json})")
         end
       end
-      UI.start_timer(0.05, false) { step.call }
+      PhucBoTool.once(0.05) { step.call }
     end
 
     def self.build(p)

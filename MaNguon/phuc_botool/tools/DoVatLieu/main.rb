@@ -2,13 +2,15 @@
 # @name: Đổ một vật liệu
 # @group: Diễn họa
 # @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, kính/mica, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.10.0
-# @date: 2026-12-07
+# @version: 1.10.1
+# @date: 2026-12-08
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
 require 'json'
 require 'tmpdir'
 load File.join(File.dirname(__FILE__), '..', '..', 'tach_rieng.rb')
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module DoVatLieu
@@ -193,7 +195,7 @@ module PhucBoTool
     end
 
     def self.later
-      UI.start_timer(0.05, false) do
+      PhucBoTool.once(0.05) do
         begin
           yield
         rescue StandardError => e
@@ -390,7 +392,7 @@ module PhucBoTool
         end
       end
       js("thumbs(#{out.to_json})") unless out.empty?
-      UI.start_timer(0.05, false) { step_thumbs(names, from + 10, token) }
+      PhucBoTool.once(0.05) { step_thumbs(names, from + 10, token) }
     end
 
     def self.refresh

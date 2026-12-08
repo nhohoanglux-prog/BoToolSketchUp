@@ -2,12 +2,14 @@
 # @name: Tự lưu 5 phút
 # @group: Mô hình
 # @desc: Tự lưu định kỳ và mỗi lần Ctrl+S ra bản sao có giờ trong tên, đè lên bản cũ.
-# @version: 1.1.0
-# @date: 2026-12-05
+# @version: 1.1.1
+# @date: 2026-12-08
 # @icon: save
 # @module: PhucBoTool::TuLuu
 require 'json'
 require 'fileutils'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module TuLuu
@@ -49,7 +51,7 @@ module PhucBoTool
     # người dùng vừa Ctrl+S: cập nhật luôn bản sao có giờ
     def self.saved_by_hand
       return if @busy || !on? || mode == 'main' # @busy: chính tool đang lưu
-      UI.start_timer(0.2, false) { tick(true) }
+      PhucBoTool.once(0.2) { tick(true) }
     end
 
     def self.watch(model)

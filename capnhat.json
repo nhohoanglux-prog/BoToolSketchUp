@@ -1,7 +1,7 @@
 {
-  "version": "1.7.1",
-  "date": "2026-12-07",
-  "notes": "Mục \"🗑 Thùng rác\" (tool đã xoá, có Lấy lại) luôn hiện ở cuối bảng, kể cả khi trống, kèm hướng dẫn.",
+  "version": "1.7.2",
+  "date": "2026-12-08",
+  "notes": "Sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -13,16 +13,16 @@
     {
       "id": "ChayFileRb",
       "name": "Chạy file .rb (kéo thả)",
-      "version": "1.0.0",
-      "date": "2026-12-05",
-      "notes": "Tool mới \"Chạy file .rb (kéo thả)\": thả file vào bảng là chạy, hiện kết quả và lỗi."
+      "version": "1.0.1",
+      "date": "2026-12-08",
+      "notes": "Người dùng báo thả file .rb thì thông báo hiện liên tục. Nguyên nhân: hẹn giờ không dừng nên file chạy lại khi hộp thoại đang mở. Nay chạy đúng một lần và khoá chạy chồng. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.10.0",
-      "date": "2026-12-07",
-      "notes": "Thêm nhóm mẫu \"Kính / Mica\" (kính trong, xanh nhạt, xanh lục, khói xám, mờ; mica trong, sữa, đen mờ, cam, xanh dương) có độ trong suốt (alpha)."
+      "version": "1.10.1",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "DoiTyLe",
@@ -41,9 +41,9 @@
     {
       "id": "GiamLag",
       "name": "Giảm lag",
-      "version": "1.0.0",
-      "date": "2026-12-05",
-      "notes": "Tool mới \"Giảm lag\": chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng, trả như cũ."
+      "version": "1.0.1",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "HuongVan",
@@ -62,9 +62,9 @@
     {
       "id": "KhoiPhucVatLieu",
       "name": "Khôi phục vật liệu từ báo cáo",
-      "version": "1.1.0",
-      "date": "2026-12-07",
-      "notes": "Chặn khi chọn nhầm báo cáo của BẢN LỖI (quá nhiều mặt dùng vật liệu nhầm); hộp thoại luôn hiện số mặt trong báo cáo, số mặt nhầm trong mô hình đang mở, kể cả khi ra 0 để chẩn đoán."
+      "version": "1.1.1",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "LuuGiaoDien",
@@ -76,9 +76,9 @@
     {
       "id": "MatBangXien",
       "name": "Mặt bằng xiên",
-      "version": "1.7.1",
-      "date": "2026-12-07",
-      "notes": "Cùng lỗi hẹn giờ ở hộp thoại \"Đã xuất … Mở thư mục?\", sửa tương tự."
+      "version": "1.7.2",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "Scale2Diem",
@@ -118,16 +118,16 @@
     {
       "id": "TuLuu",
       "name": "Tự lưu 5 phút",
-      "version": "1.1.0",
-      "date": "2026-12-05",
-      "notes": "Mặc định giữ một bản sao tên có giờ, đè bản cũ; mỗi lần Ctrl+S cũng cập nhật bản này."
+      "version": "1.1.1",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "TuongGachCong",
       "name": "Tường gạch cong (mô hình)",
-      "version": "1.8.0",
-      "date": "2026-12-05",
-      "notes": "Thêm bảng kích thước gạch và mạch vữa (mô hình + thật), hình chi tiết có số đo, bảng cắt theo chiều dài; sửa mạch ngang cho đúng bằng số nhập."
+      "version": "1.8.1",
+      "date": "2026-12-08",
+      "notes": "Không còn chạy lặp khi có hộp thoại."
     },
     {
       "id": "XuatDAE",
@@ -145,6 +145,7 @@
     "phuc_botool/icons.js",
     "phuc_botool/launcher.html",
     "phuc_botool/launcher.rb",
+    "phuc_botool/mot_lan.rb",
     "phuc_botool/nut_hoan_tac.rb",
     "phuc_botool/tach_rieng.rb",
     "phuc_botool/tools/BaoCaoVatLieu/icon.svg",
@@ -207,43 +208,43 @@
   "news": [
     {
       "date": "2026-12-08",
+      "text": "Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb)."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "ChayFileRb v1.0.1: người dùng báo thả file .rb thì thông báo hiện liên tục. Nguyên nhân: hẹn giờ không dừng nên file chạy lại khi hộp thoại đang mở. Nay chạy đúng một lần và khoá chạy chồng. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "GiamLag v1.0.1: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "DoVatLieu v1.10.1: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "KhoiPhucVatLieu v1.1.1: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "TuongGachCong v1.8.1: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "MatBangXien v1.7.2: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
+      "text": "TuLuu v1.1.1: không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "date": "2026-12-08",
       "text": "XuatDAE v1.3.0: sửa lỗi xuất xong file mà SketchUp vẫn đứng ở \"Đang xuất DAE\": file đã đầy đủ thì không xuất lại; hiện đang thử lần mấy; xong thì mở luôn thư mục, bỏ hộp hỏi cuối; ghi nhật ký %TEMP%\\PhucXuatDAE\\nhatky.txt. CHƯA chạy trên SketchUp thật."
     },
     {
       "date": "2026-12-08",
       "text": "KhoiIn3D v1.1.0: người dùng muốn xem trước trong SketchUp rồi mới xuất. Nút \"Xem trước\" dựng khối đặc ngay phía trên dãy gốc (bản cũ chỉ ẩn, không xoá); cắt thử ngang, dọc, bằng (chỉ cắt bản xem trước); xuất STL thành nút riêng. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "KhoiIn3D v1.0.0: tool mới \"Khối đặc để in 3D\": chọn một dãy nhà, đổ đặc bên trong, giữ ban công và mái, làm dày chi tiết mỏng tới 1 mm, bỏ chi tiết vụn, dính khe giữa hai hàng, xuất STL (mm) cho Bambu Studio. Không sửa mô hình. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.21.1: người dùng báo 'cứ bấm chọn rồi nhập số lại từ đầu, lưu lựa chọn trước đó'. LỖI: lúc mở tool, onload gọi calc() và calc() ghi trạng thái MẶC ĐỊNH đè lên bản đã lưu trước khi Ruby kịp gửi lại (ready -> loadState). Sửa: cờ LOADED, chỉ lưu sau khi loadState chạy (Ruby luôn gọi loadState, null nếu chưa có); lưu thêm ô giá tấm (qp_sheet). Thử node+jsdom: mở lại tool giữ đúng Dài, Rộng, dày, giá, bảng nhanh. Nguyên nhân là SUY LUẬN từ đọc code, chưa tái hiện trên SketchUp thật. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.21.0: người dùng muốn 'bảng: nhập 3 số đo, khối lượng riêng, ra số tiền và khối lượng, thêm vào tool để xuất ra bản vẽ gỗ'. Khung 'Bảng tính nhanh' trong tool: mỗi dòng nhập tên, dài, rộng, dày, số lượng, khối lượng riêng (kg/m³), đơn giá (đ/m³) -> ra m³, kg, tiền và tổng; nút Thêm dòng, Lấy từ tool (điền sẵn tấm và thanh đang tính), lưu cùng trạng thái; in thêm vào tờ 2 của bản vẽ lắp. Đã thử node+jsdom (38,9 kg, 414.720 đ khớp tay). HIỂU (suy luận, chưa hỏi lại): đơn giá theo m³. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.20.1: người dùng gửi ảnh báo giá có nền xanh và nói 'toàn bộ là trắng đen nha'. Báo giá (trang in PDF) và Excel đổi sang trắng đen: viền đen, tiêu đề cột và dòng nhóm in đậm có đường kẻ, không nền màu, ghi chú đen; Excel bỏ nền xám của tiêu đề. Bản vẽ đã trắng đen từ v2.20.0 (dải khung ở sơ đồ cắt là xám nhạt). Đã chụp thử trang báo giá bằng Chrome. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.20.0: người dùng gửi ảnh bản vẽ tủ quần áo mẫu và nói 'xuất bản vẽ trong 1, 2 trang, dàn ra như vầy, trắng đen đánh số chú thích như kiến trúc'. Viết lại drawingHtml: 2 tờ A3 ngang trắng đen (thay 4 tờ có màu). Tờ 1: mặt đứng, mặt bằng 1 (có tấm trên), mặt bằng 2 (bỏ tấm trên, thấy khung, có chuỗi kích thước khoảng cách thanh đỡ), mặt cắt 1-1, chi tiết 1 (góc vách), chi tiết 2 (mép trên và lớp chèn), ghi chú, bảng cấu kiện đánh số, khung tên; mỗi hình có tỷ lệ riêng (tự chọn tỷ lệ chuẩn), đường kích thước gạch xiên, nét gạch chéo cho mặt cắt (tấm, gỗ khung, foamex chấm, thạch cao nét thưa), ký hiệu số tròn chỉ về bảng cấu kiện. Tờ 2: sơ đồ cắt trắng đen (dải khung màu xám), bảng vít, trình tự lắp (suy luận của Claude). Hộp thoại tạo SVG bằng ES5, chỉ trang HTML mở bằng trình duyệt mới dùng pattern SVG. Đã in thử bằng Chrome ra đúng 2 trang A3. Mặt cắt chọn qua tâm một thanh đỡ (hoặc giữa dài). CHƯA làm: vít vẽ trong mặt cắt, khung tên có logo/người vẽ, DXF/DWG. CHƯA chạy trên SketchUp thật (chỉ thử Chrome)."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.19.0: (1) người dùng chụp ảnh dàn phẳng bị đè số đo và nói 'dàn cho thẳng thớm ra': dàn phẳng đổi từ MỘT hàng ngang (dài hàng chục mét, số đo chồng lên nhau) sang các hàng song song canh thẳng mép trái, xếp từ trên xuống, cách nhau 420 mm cỡ thật, cách riêng giữa nhóm tấm/khung/lớp chèn, nhãn một dòng nằm trên chi tiết, số đo dài nằm dưới và số đo rộng bên phải. (2) người dùng muốn Excel để tự kiểm tra, 'ngay trong tool luôn': nút 'Xuất Excel kiểm tra' (checkRows/exportCheck trong dialog.html, export_check/xlsx_pack trong main.rb; xlsx_bytes dùng chung xlsx_pack, thêm kiểu số 0,00 và tiêu đề nền xám, fullCalcOnLoad): mục 1 số nhập, mục 2 phủ mép, mục 3 kích thước ngoài, mục 4 từng tấm (công thức Excel đặt cạnh số tool, cột OK/LỆCH), mục 5 khung, mục 6 số tấm tối thiểu, mục 7 giả định. Đã mở bằng LibreOffice tính lại, mọi dòng OK. (3) SỬA LỖI tìm ra khi đối chiếu: khối lượng khung ghép từ tấm trước đó tính theo khối lượng riêng gỗ khung (420) trong khi báo giá tính theo tấm (750); nay khung ghép dùng khối lượng riêng tấm ở mọi chỗ (khung 22,5 kg thành 40,3 kg trong ví dụ 2400x1200x100; tải kiểm vít tăng theo). CHƯA chạy trên SketchUp thật (UI.savepanel, add_3d_text, Dimension)."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.18.0: người dùng: 'từ mô hình đó vẽ dàn ra từng cấu kiện phẳng ra trên SU thẳng hàng luôn'. Nút 'Dàn phẳng từng cấu kiện' (build_flat trong main.rb, dùng chung dữ liệu với nút Dựng): mỗi tấm, mỗi thanh (dải ghép từng lớp), lớp chèn nằm phẳng trên mặt đất, xếp một hàng thẳng đặt phía trước khối đế (theo hướng khối), cách nhau và chừa chỗ cho nhãn, có số đo dài + rộng (Dimension) và nhãn chữ 3D (số thứ tự, tên, dài x rộng x dày); đổ vật liệu như bản dựng. Thanh: dài = cạnh dài, rộng = chiều cao thanh, dày = cạnh nhỏ (khớp dải cắt trong sơ đồ cắt). Thử Ruby mock (5 chi tiết, kích thước đúng), CHƯA chạy trên SketchUp thật (add_3d_text, Dimension chưa kiểm)."
-    },
-    {
-      "date": "2026-12-07",
-      "text": "TinhGoTreo v2.17.0: người dùng hỏi 'cả đống thanh cần dùng mà chỉ liệt kê mặt trên cùng, các thanh khác cắt từ đâu' (ảnh sơ đồ cắt chỉ có mặt trên, 1 tấm). LỖI: sơ đồ cắt và số tấm chỉ tính tấm ốp, thanh khung ghép không được xếp. Sửa: thanh khung ghép bị tách thành dải (số lớp × số thanh, dài = chiều dài thanh, rộng = cao thanh) rồi xếp CHUNG với tấm ốp (Tinh.plan nhận p.extra; màu vàng 'khung'); số tấm, hao hụt và tiền tấm (mục A) đã gồm dải khung, các dòng thanh khung ở mục B ghi 'đã tính trong tiền tấm' (trước đó tính theo diện tích dải, nay bỏ để khỏi tính 2 lần); khung gỗ nguyên thì hiện bảng chiều dài cưa. Khối lượng tấm ốp không còn cộng dải khung (khung tính riêng). Cách xếp theo hàng đơn giản (giả định). Thử node+jsdom (ví dụ 2400×1200×100: 3 tấm thay vì 1), CHƯA chạy trên SketchUp thật."
     }
   ]
 }

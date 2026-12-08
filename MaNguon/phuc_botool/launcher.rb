@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.7.1
-# @date: 2026-12-07
+# @version: 1.7.2
+# @date: 2026-12-08
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -12,6 +12,7 @@ require 'fileutils'
 
 module PhucBoTool
   ROOT = __dir__ unless defined?(ROOT)
+  load File.join(__dir__, 'mot_lan.rb') # hẹn giờ chạy đúng một lần
   load File.join(__dir__, 'nut_hoan_tac.rb') # nút ↩ Hoàn tác dùng chung cho mọi bảng
   REPO = 'nhohoanglux-prog/BoToolSketchUp'.freeze unless defined?(REPO)
   PREF = 'PhucBoTool'.freeze unless defined?(PREF)
@@ -176,7 +177,7 @@ module PhucBoTool
   # chạy tool từ bảng xong thì đóng bảng cho đỡ chật (bật/tắt bằng ô trong bảng); thanh tool nhỏ không bị đóng
   def self.close_panel_after_run
     return unless autohide?
-    UI.start_timer(0.3, false) { @dlg.close if @dlg && @dlg.visible? }
+    PhucBoTool.once(0.3) { @dlg.close if @dlg && @dlg.visible? }
   end
 
   def self.send_bar
@@ -420,7 +421,7 @@ module PhucBoTool
     tb.show if tb.get_last_state != TB_HIDDEN
     file_loaded('phuc_botool/launcher')
   end
-  UI.start_timer(2, false) { autostart }
-  UI.start_timer(5, false) { auto_update }
-  UI.start_timer(2.5, false) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
+  PhucBoTool.once(2) { autostart }
+  PhucBoTool.once(5) { auto_update }
+  PhucBoTool.once(2.5) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
 end

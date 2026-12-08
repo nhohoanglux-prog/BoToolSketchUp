@@ -2,11 +2,13 @@
 # @name: Giảm lag
 # @group: Mô hình
 # @desc: Bật chế độ dựng nhẹ, ẩn cây người, soi component và ảnh vật liệu nặng. Không xoá gì.
-# @version: 1.0.0
-# @date: 2026-12-05
+# @version: 1.0.1
+# @date: 2026-12-08
 # @icon: gauge
 # @module: PhucBoTool::GiamLag
 require 'json'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module GiamLag
@@ -122,7 +124,7 @@ module PhucBoTool
       return if @busy
       @busy = true
       report('Đang soi mô hình, mô hình lớn có thể mất vài chục giây…')
-      UI.start_timer(0.1, false) do
+      PhucBoTool.once(0.1) do
         begin
           model = Sketchup.active_model
           memo = {}

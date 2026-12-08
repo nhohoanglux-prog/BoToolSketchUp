@@ -2,11 +2,13 @@
 # @name: Khôi phục vật liệu từ báo cáo
 # @group: Kiểm tra
 # @desc: Lấy file báo cáo của bản gốc (tool Báo cáo vật liệu), trả lại vật liệu cũ cho các mặt đang bị đổ nhầm một vật liệu. Tự lưu bản dự phòng trước, hỏi xác nhận trước khi chạy.
-# @version: 1.1.0
-# @date: 2026-12-07
+# @version: 1.1.1
+# @date: 2026-12-08
 # @icon: refresh-cw
 # @module: PhucBoTool::KhoiPhucVatLieu
 require 'json'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module KhoiPhucVatLieu
@@ -149,7 +151,7 @@ module PhucBoTool
       done = [from + 3000, jobs.size].min
       Sketchup.status_text = "Đang khôi phục vật liệu #{done}/#{jobs.size} mặt…"
       if done < jobs.size
-        UI.start_timer(0.05, false) { safe(model) { step(model, jobs, done, st, bk) } }
+        PhucBoTool.once(0.05) { safe(model) { step(model, jobs, done, st, bk) } }
       else
         model.commit_operation
         @op_open = false
