@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tô đỏ chỗ mỏng</title>
+<style>
+body{font:13px Segoe UI,Arial,sans-serif;margin:12px;color:#222}
+label{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+input{width:90px;padding:4px;border:1px solid #bbb;border-radius:4px;text-align:right}
+button{width:100%;padding:9px;margin-top:8px;border:0;border-radius:6px;background:#c62828;color:#fff;font-weight:bold;cursor:pointer}
+button.o{background:#eee;color:#222}
+button:disabled{opacity:.5}
+#eq{color:#555}
+#bar{height:8px;background:#eee;border-radius:4px;margin-top:12px;overflow:hidden}
+#bar i{display:block;height:8px;width:0;background:#c62828}
+#msg{margin-top:8px;line-height:1.5}
+</style></head><body>
+<label>Mỏng nhất in được (mm trên bản in)<input id="p"></label>
+<label>Tỷ lệ in 1/<input id="r"></label>
+<div id="eq"></div>
+<button id="go">Tìm và tô đỏ</button>
+<button class="o" id="off">Tắt tô đỏ</button>
+<div id="bar"><i></i></div>
+<div id="msg">Chọn một dãy nhà (hoặc một căn) rồi bấm nút đỏ.<br>Tường: 0,45. Cột đứng riêng: 0,8.<br>Đỏ = tường mỏng hoặc khe hẹp. Mô hình không bị sửa.</div>
+<script>
+function $(id){return document.getElementById(id);}
+function num(id){return parseFloat(String($(id).value).replace(',','.'))||0;}
+function eq(){$('eq').innerHTML='Trong SketchUp: dưới <b>'+Math.round(num('p')*num('r'))+' mm</b> sẽ bị tô đỏ.';}
+function init(p,r){$('p').value=p;$('r').value=r;eq();}
+function prog(v,t){$('go').disabled=true;$('bar').firstChild.style.width=v+'%';$('msg').textContent=t;}
+function done(t){$('go').disabled=false;$('bar').firstChild.style.width='100%';$('msg').textContent=t;}
+function fail(t){$('go').disabled=false;$('bar').firstChild.style.width='0';$('msg').textContent=t;}
+$('p').oninput=eq;$('r').oninput=eq;
+$('go').onclick=function(){sketchup.run($('p').value,$('r').value);};
+$('off').onclick=function(){sketchup.off();};
+window.onload=function(){init(0.45,1000);if(window.sketchup)sketchup.ready();};
+</script></body></html>
