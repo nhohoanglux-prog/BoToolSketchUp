@@ -2,13 +2,15 @@
 # @name: Chạy file .rb (kéo thả)
 # @group: Tiện ích
 # @desc: Kéo file .rb thả vào bảng là chạy, kết quả và lỗi hiện ngay, không cần Ruby Console.
-# @version: 1.0.0
-# @date: 2026-12-05
+# @version: 1.0.1
+# @date: 2026-12-08
 # @icon: upload
 # @module: PhucBoTool::ChayFileRb
 require 'json'
 require 'fileutils'
 require 'stringio'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module ChayFileRb
@@ -75,12 +77,18 @@ module PhucBoTool
 
     def self.run_path(path)
       return say(false, 'Không thấy file.') unless path && File.file?(path)
+      return if @running
+      @running = true
       say(true, "Đang chạy #{File.basename(path)}… SketchUp có thể đứng một lúc, đừng tắt.")
-      UI.start_timer(0.2, false) do
-        ok, text = execute(path)
-        remember(path)
-        say(ok, text)
-        push_recent
+      PhucBoTool.once(0.2) do
+        begin
+          ok, text = execute(path)
+          remember(path)
+          say(ok, text)
+          push_recent
+        ensure
+          @running = false
+        end
       end
     end
 

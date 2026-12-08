@@ -3,6 +3,14 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-08
+- Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb).
+- ChayFileRb v1.0.1: người dùng báo thả file .rb thì thông báo hiện liên tục. Nguyên nhân: hẹn giờ không dừng nên file chạy lại khi hộp thoại đang mở. Nay chạy đúng một lần và khoá chạy chồng. CHƯA chạy trên SketchUp thật.
+- GiamLag v1.0.1: không còn chạy lặp khi có hộp thoại.
+- DoVatLieu v1.10.1: không còn chạy lặp khi có hộp thoại.
+- KhoiPhucVatLieu v1.1.1: không còn chạy lặp khi có hộp thoại.
+- TuongGachCong v1.8.1: không còn chạy lặp khi có hộp thoại.
+- MatBangXien v1.7.2: không còn chạy lặp khi có hộp thoại.
+- TuLuu v1.1.1: không còn chạy lặp khi có hộp thoại.
 - XuatDAE v1.3.0: sửa lỗi xuất xong file mà SketchUp vẫn đứng ở "Đang xuất DAE": file đã đầy đủ thì không xuất lại; hiện đang thử lần mấy; xong thì mở luôn thư mục, bỏ hộp hỏi cuối; ghi nhật ký %TEMP%\PhucXuatDAE\nhatky.txt. CHƯA chạy trên SketchUp thật.
 - KhoiIn3D v1.1.0: người dùng muốn xem trước trong SketchUp rồi mới xuất. Nút "Xem trước" dựng khối đặc ngay phía trên dãy gốc (bản cũ chỉ ẩn, không xoá); cắt thử ngang, dọc, bằng (chỉ cắt bản xem trước); xuất STL thành nút riêng. CHƯA chạy trên SketchUp thật.
 - KhoiIn3D v1.0.0: tool mới "Khối đặc để in 3D": chọn một dãy nhà, đổ đặc bên trong, giữ ban công và mái, làm dày chi tiết mỏng tới 1 mm, bỏ chi tiết vụn, dính khe giữa hai hàng, xuất STL (mm) cho Bambu Studio. Không sửa mô hình. CHƯA chạy trên SketchUp thật.

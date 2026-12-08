@@ -2,8 +2,8 @@
 # @name: Mặt bằng xiên
 # @group: Diễn họa
 # @desc: Biến mô hình thành ảnh mặt bằng xiên kiểu axonometric: cắt ngang, phần cắt tô màu, nền đen hoặc vẽ tay, xuất PNG.
-# @version: 1.7.1
-# @date: 2026-12-07
+# @version: 1.7.2
+# @date: 2026-12-08
 # @icon: layers
 # @module: PhucBoTool::MatBangXien
 #
@@ -14,6 +14,8 @@
 # giữ phẳng, phần thấp hơn đổ xiên theo góc g. Trong group đặt 1 mặt cắt ngang ở zc,
 # camera song song nhìn thẳng từ trên, đổi kiểu hiển thị (nền, nét, tô phần cắt), xuất PNG.
 require 'json'
+
+load File.expand_path('../../mot_lan.rb', __dir__)
 
 module PhucBoTool
   module MatBangXien
@@ -195,7 +197,7 @@ module PhucBoTool
         label = steps[idx][0]
         js("progStep(#{label.to_json}, #{idx}, #{n})")
         Sketchup.status_text = "#{title}: #{label} (bước #{idx + 1}/#{n})"
-        UI.start_timer(0.05, false) do
+        PhucBoTool.once(0.05) do
           begin
             r = steps[idx][1].call
             if r == false
