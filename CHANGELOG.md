@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-08
+- KhoiIn3D v1.1.0: người dùng muốn xem trước trong SketchUp rồi mới xuất. Nút "Xem trước" dựng khối đặc ngay phía trên dãy gốc (bản cũ chỉ ẩn, không xoá); cắt thử ngang, dọc, bằng (chỉ cắt bản xem trước); xuất STL thành nút riêng. CHƯA chạy trên SketchUp thật.
 - KhoiIn3D v1.0.0: tool mới "Khối đặc để in 3D": chọn một dãy nhà, đổ đặc bên trong, giữ ban công và mái, làm dày chi tiết mỏng tới 1 mm, bỏ chi tiết vụn, dính khe giữa hai hàng, xuất STL (mm) cho Bambu Studio. Không sửa mô hình. CHƯA chạy trên SketchUp thật.
 
 ## 2026-12-07

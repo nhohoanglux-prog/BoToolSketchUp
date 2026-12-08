@@ -246,6 +246,11 @@ module PhucBoTool
 
     # xoay cho tường thẳng theo lưới, cạnh dài của dãy nằm theo X (khe giữa hai hàng nằm theo Y)
     def self.align(tris)
+      align_angle(tris)[0]
+    end
+
+    # trả [tam giác đã xoay, góc đã xoay (độ)] để đặt bản xem trước đúng hướng cũ
+    def self.align_angle(tris)
       bins = Array.new(180, 0.0)
       sums = Array.new(180, 0.0)
       tris.each do |a, b, c|
@@ -264,8 +269,9 @@ module PhucBoTool
       out = rotate(tris, -ang)
       xs = out.flat_map { |t| t.map { |p| p[0] } }.minmax
       ys = out.flat_map { |t| t.map { |p| p[1] } }.minmax
-      out = rotate(out, 90) if ys[1] - ys[0] > xs[1] - xs[0]
-      out
+      turn = ys[1] - ys[0] > xs[1] - xs[0] ? 90 : 0
+      out = rotate(out, 90) if turn == 90
+      [out, turn - ang]
     end
 
     def self.rotate(tris, deg)
@@ -345,8 +351,8 @@ module PhucBoTool
       out
     end
 
-    # chia tam giác sao cho không có điểm nằm giữa cạnh (không hở lưới). Toạ độ theo ô.
-    def self.triangles(g)
+    # mỗi hình chữ nhật thành một đa giác, thêm đủ điểm của hàng xóm (không hở lưới). Toạ độ theo ô.
+    def self.rings(g)
       list = rects(g)
       verts = {}
       corners = list.map do |ax, dir, d, u0, u1, v0, v1|
@@ -361,8 +367,7 @@ module PhucBoTool
         end
         dir > 0 ? cs : cs.reverse
       end
-      tris = []
-      corners.each do |cs|
+      corners.map do |cs|
         ring = []
         4.times do |i|
           a = cs[i]
@@ -378,14 +383,26 @@ module PhucBoTool
             t += s
           end
         end
+        ring
+      end
+    end
+
+    def self.fan(rings)
+      tris = []
+      rings.each do |ring|
         if ring.size == 4
           tris << [ring[0], ring[1], ring[2]] << [ring[0], ring[2], ring[3]]
         else
-          c = (0..2).map { |q| (cs[0][q] + cs[2][q]) / 2.0 }
+          mn, mx = ring.transpose.map(&:minmax).transpose
+          c = (0..2).map { |q| (mn[q] + mx[q]) / 2.0 }
           ring.each_index { |i| tris << [c, ring[i], ring[(i + 1) % ring.size]] }
         end
       end
       tris
+    end
+
+    def self.triangles(g)
+      fan(rings(g))
     end
 
     def self.write_stl(path, tris, pitch)
