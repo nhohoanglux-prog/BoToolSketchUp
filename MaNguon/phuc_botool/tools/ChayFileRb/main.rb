@@ -2,7 +2,7 @@
 # @name: Chạy file .rb (kéo thả)
 # @group: Tiện ích
 # @desc: Kéo file .rb thả vào bảng là chạy, kết quả và lỗi hiện ngay, không cần Ruby Console.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-10
 # @icon: upload
 # @module: PhucBoTool::ChayFileRb
@@ -30,7 +30,24 @@ module PhucBoTool
     def self.search_dirs
       home = (ENV['USERPROFILE'] || Dir.home).tr('\\', '/')
       one = ENV['OneDrive'] ? ENV['OneDrive'].tr('\\', '/') : File.join(home, 'OneDrive')
-      %w[Downloads Desktop Documents].flat_map { |n| [File.join(home, n), File.join(one, n)] }.uniq.select { |d| File.directory?(d) }
+      base = %w[Downloads Desktop Documents].flat_map { |n| [File.join(home, n), File.join(one, n)] }
+      # thư mục tải về Phúc đã chọn + D:/Tải Về (thấy trong ảnh hộp Save As của Phúc, 10/12)
+      (extra_dirs + ['D:/Tải Về'] + base).uniq.select { |d| File.directory?(d) }
+    end
+
+    def self.extra_dirs
+      JSON.parse(Sketchup.read_default(PREF_RB, 'dirs', '').to_s.unpack1('m').to_s.force_encoding('UTF-8'))
+    rescue StandardError
+      []
+    end
+
+    def self.add_dir
+      d = UI.select_directory(title: 'Chọn thư mục hay lưu file .rb tải về', directory: 'D:/')
+      return unless d
+      list = ([d.tr('\\', '/')] + extra_dirs).uniq.first(5)
+      Sketchup.write_default(PREF_RB, 'dirs', [list.to_json].pack('m0'))
+      push_recent
+      say(true, "Đã thêm thư mục tìm file: #{d}")
     end
 
     # file .rb mới nhất (theo giờ sửa) trong các thư mục trên; chỉ xét tệp ngay trong thư mục, không đào thư mục con
@@ -123,7 +140,7 @@ module PhucBoTool
 
     def self.run_latest
       path = latest
-      return say(false, "Không thấy file .rb nào trong Downloads, Desktop, Documents.") unless path
+      return say(false, "Không thấy file .rb nào trong: #{search_dirs.join(', ')}. Bấm Chọn thêm thư mục tìm file.") unless path
       q = "Chạy file .rb mới nhất?\n\n#{File.basename(path)}\nThư mục: #{File.dirname(path)}\n(sửa lúc #{File.mtime(path).strftime('%d/%m %H:%M')})\n\nChỉ chạy file bạn biết rõ nguồn."
       run_path(path) if UI.messagebox(q, MB_YESNO) == IDYES
     end
@@ -138,6 +155,7 @@ module PhucBoTool
       return unless @dlg && @dlg.visible?
       @shown = recent
       @dlg.execute_script("recent(#{@shown.map { |f| File.basename(f) }.to_json})")
+      @dlg.execute_script("dirs(#{search_dirs.to_json})")
     end
 
     def self.show
@@ -149,6 +167,7 @@ module PhucBoTool
       @dlg.add_action_callback('drop') { |_c, json| dropped(json) }
       @dlg.add_action_callback('pick') { |_c, _a| pick }
       @dlg.add_action_callback('latest') { |_c, _a| run_latest }
+      @dlg.add_action_callback('adddir') { |_c, _a| add_dir }
       @dlg.add_action_callback('clear') { |_c, _a| clear_history }
       @dlg.add_action_callback('again') { |_c, i| run_path((@shown || [])[i.to_i]) }
       @dlg.show
