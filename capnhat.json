@@ -118,9 +118,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.28.0",
+      "version": "2.29.0",
       "date": "2026-12-09",
-      "notes": "Theo bản bạn sửa tay (file xuất_sửa.dae): chế độ Vách ván là thanh biên chỉ giữ vách ngăn giữa như bạn giữ (3 vách ở 341,8 / 683,5 / 1025,3 mm từ mép trong, ngắn hơn bề rộng trong 2 x 9 mm), bỏ thanh biên và 2 thanh đầu; cục móc 25 x 25 x 25 mm, cách vách 9 mm (ô mới), đỉnh cách tấm trên 5 mm, ở 2 góc cạnh treo (mặc định sau); nút Theo khung dựng tay đặt 5 vách (3 giữa) và cục 25. CHƯA chạy trên SketchUp thật."
+      "notes": "Ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -218,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "TinhGoTreo v2.29.0: ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "TinhGoTreo v2.28.0: theo bản bạn sửa tay (file xuất_sửa.dae): chế độ Vách ván là thanh biên chỉ giữ vách ngăn giữa như bạn giữ (3 vách ở 341,8 / 683,5 / 1025,3 mm từ mép trong, ngắn hơn bề rộng trong 2 x 9 mm), bỏ thanh biên và 2 thanh đầu; cục móc 25 x 25 x 25 mm, cách vách 9 mm (ô mới), đỉnh cách tấm trên 5 mm, ở 2 góc cạnh treo (mặc định sau); nút Theo khung dựng tay đặt 5 vách (3 giữa) và cục 25. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -251,10 +255,6 @@
     {
       "date": "2026-12-09",
       "text": "CayMoHinh v1.1.0: cây đúng tỷ lệ 1/N (nhập tán và chiều cao thật), 3 cỡ chẵn mm, tán và cành không chạm cây khác, thân dán dưới tán, bảng đếm vật liệu để làm thật. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-09",
-      "text": "CayMoHinh v1.0.0: tool mới \"Cây mô hình\": thay cây đang chọn (hoặc mọi cây giống nó) bằng cây kiểu sa bàn (tán đĩa mỏng xanh bán trong, cành cong, xen cành khô), cây cũ chỉ ẩn; rải cây lên mặt đang chọn. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
