@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.7.2
-# @date: 2026-12-08
+# @version: 1.8.0
+# @date: 2026-12-09
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -355,7 +355,7 @@ module PhucBoTool
     list = tools.map do |t|
       { id: t['id'], name: t['name'], group: t['group'] || 'Khác', desc: t['desc'].to_s, version: t['version'].to_s,
         date: t['date'].to_s, icon: t['icon'].to_s, svg: tool_svg(t), isNew: nid.include?(t['id']), hidden: hidden.include?(t['id']),
-        pinned: pin_ids.include?(t['id']) }
+        pinned: pin_ids.include?(t['id']), pinAt: pin_ids.index(t['id']) }
     end
     js("setList(#{{ version: version, date: date, tools: list, autohide: autohide?, autoupdate: autoupdate? }.to_json})")
   end

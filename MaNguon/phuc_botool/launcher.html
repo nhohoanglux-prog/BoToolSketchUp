@@ -63,6 +63,7 @@
 
 <script>
 var DATA = { tools: [] };
+var PINGRP = '📌 Đã ghim';
 var collapsed = {};
 var EDIT = false;
 var BIN = false;
@@ -89,21 +90,22 @@ function render() {
     if (t.hidden) return;
     var hay = plain(t.name + ' ' + t.group + ' ' + t.desc + ' ' + t.id);
     for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return;
-    if (!groups[t.group]) { groups[t.group] = []; order.push(t.group); }
-    groups[t.group].push(t);
+    var g = t.pinned ? PINGRP : t.group;
+    if (!groups[g]) { groups[g] = []; order.push(g); }
+    groups[g].push(t);
   });
-  order.sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+  order.sort(function (a, b) { if (a == PINGRP) return -1; if (b == PINGRP) return 1; return a.localeCompare(b, 'vi'); });
   var h = '';
   order.forEach(function (g) {
     var closed = collapsed[g] && !q;
     h += '<div class="grp" data-g="' + esc(g) + '">' + (closed ? '▸ ' : '▾ ') + esc(g) + ' <span class="n">(' + groups[g].length + ')</span></div>';
     if (closed) return;
-    groups[g].sort(function (a, b) { return a.name.localeCompare(b.name, 'vi'); }).forEach(function (t) {
+    groups[g].sort(function (a, b) { return g == PINGRP ? a.pinAt - b.pinAt : a.name.localeCompare(b.name, 'vi'); }).forEach(function (t) {
       h += '<div class="tool" data-id="' + esc(t.id) + '" title="Bấm để chạy">' +
         '<span class="ic">' + (t.svg ? '<img width="32" height="32" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
         '<div><div class="nm">' + esc(t.name) + (t.isNew ? '<span class="new">MỚI</span>' : '') + '</div>' +
         '<div class="ds">' + esc(t.desc) + '</div>' +
-        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + '<button class="pin' + (t.pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (t.pinned ? 'Bỏ ghim khỏi Thanh Tool' : 'Ghim lên Thanh Tool nhỏ') + '">📌</button>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
+        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + '<button class="pin' + (t.pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (t.pinned ? 'Bỏ ghim' : 'Ghim lên đầu bảng và Thanh Tool nhỏ') + '">📌</button>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
     });
   });
   if (!h) h = '<div class="empty">' + (DATA.tools.length ? 'Không có tool nào khớp "' + esc($('q').value) + '".' : 'Chưa có tool nào.') + '</div>';
