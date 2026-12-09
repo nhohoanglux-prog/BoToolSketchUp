@@ -210,3 +210,5 @@ Thử Ruby + mock, CHƯA chạy trên SketchUp thật (face.mesh, savepanel).
 v1.1.0 (2026-12-08): người dùng muốn thấy trong SketchUp ("show" = SU, SUY LUẬN) và cắt thử trước, xuất STL sau. build_preview (add_faces_from_mesh, group nâng lên trên dãy gốc), cut (section plane trong group), save_stl dùng lưới đã tính. Chiều giữ/bỏ của mặt cắt CHƯA kiểm chứng (có nút Đảo phía).
 
 XuatDAE v1.3.0 (2026-12-08): người dùng báo đã có file .dae nhưng thanh trạng thái vẫn 'Đang xuất DAE', SketchUp đứng, phải tắt app. Nguyên nhân CHƯA xác định; suy luận: (a) model.export trả false dù đã ghi file nên tool xuất lại tới 4 lần, (b) hộp 'Đã xuất' bị khuất, (c) model.export không trả về. Sửa (a), (b); với (c) đọc %TEMP%\PhucXuatDAE\nhatky.txt (dòng 'bắt đầu' không có 'xong'). CHƯA chạy trên SketchUp thật.
+
+Khung v1.8.0 (2026-12-09): người dùng muốn tool đã ghim nằm trên đầu bảng. Nhóm '📌 Đã ghim' (PINGRP trong launcher.html) đứng đầu, thứ tự theo pinAt; tool ghim không lặp lại ở nhóm cũ (HIỂU như vậy, chưa hỏi lại). Thử node, CHƯA chạy trên SketchUp thật.

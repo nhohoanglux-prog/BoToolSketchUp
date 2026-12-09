@@ -1,7 +1,7 @@
 {
-  "version": "1.7.2",
-  "date": "2026-12-08",
-  "notes": "Sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb).",
+  "version": "1.8.0",
+  "date": "2026-12-09",
+  "notes": "Tool đã ghim 📌 gom lên nhóm \"Đã ghim\" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -207,6 +207,10 @@
   ],
   "news": [
     {
+      "date": "2026-12-09",
+      "text": "Bộ Tool SketchUp v1.8.0: tool đã ghim 📌 gom lên nhóm \"Đã ghim\" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật."
+    },
+    {
       "date": "2026-12-08",
       "text": "Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb)."
     },
@@ -241,10 +245,6 @@
     {
       "date": "2026-12-08",
       "text": "XuatDAE v1.3.0: sửa lỗi xuất xong file mà SketchUp vẫn đứng ở \"Đang xuất DAE\": file đã đầy đủ thì không xuất lại; hiện đang thử lần mấy; xong thì mở luôn thư mục, bỏ hộp hỏi cuối; ghi nhật ký %TEMP%\\PhucXuatDAE\\nhatky.txt. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "KhoiIn3D v1.1.0: người dùng muốn xem trước trong SketchUp rồi mới xuất. Nút \"Xem trước\" dựng khối đặc ngay phía trên dãy gốc (bản cũ chỉ ẩn, không xoá); cắt thử ngang, dọc, bằng (chỉ cắt bản xem trước); xuất STL thành nút riêng. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
