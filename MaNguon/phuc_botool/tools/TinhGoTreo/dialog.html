@@ -46,6 +46,7 @@
 <label class="req"><span class="l">Dài (X), mm cỡ thật</span><input type="text" id="L" value="1200" oninput="calc()"></label>
 <label class="req"><span class="l">Rộng (Y), mm cỡ thật</span><input type="text" id="W" value="800" oninput="calc()"></label>
 <label class="req"><span class="l">Cao (Z), mm cỡ thật</span><input type="text" id="H" value="500" oninput="calc()"></label>
+<label><span class="l" title="Chiều cao vách gỗ, nhập số chẵn (vd 100) để dễ cắt. Có số thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có). Để trống = tự tính theo ô Cao.">Cao vách gỗ, mm (trống = theo ô Cao)</span><input type="text" id="wh" value="" style="width:56px" oninput="calc()"></label>
 
 <h3>2. Tấm gỗ ốp và khung đỡ</h3>
 <label class="req"><span class="l">Khổ tấm</span><select class="w" id="preset" onchange="pickSheet()"></select></label>
@@ -668,8 +669,9 @@ function missing(){
  for(var i=0;i<REQ.length;i++){var el=$(REQ[i][0]),bad=!(num(REQ[i][0])>0)&&!(REQ[i][0]==='sp'&&num('ny')>=1);el.className=bad?'miss':'';if(bad)m.push(REQ[i][1])}
  return m;
 }
+function syncWall(){var wh=num('wh');if(!(wh>0))return;var out=$('szm').value==='out',st=num('st'),c=function(i){return $(i).checked},ti=$('topm').value==='in',fo=foamV();$('H').value=out?+(wh+(c('f_bottom')?st:0)+((c('f_top')&&!ti)?st:0)+fo.t).toFixed(1):wh}
 function calc(){
- note('');cpDraw();
+ syncWall();note('');cpDraw();
  $('recrow').style.display=$('layrow').style.display='flex';$('lamnote').innerHTML=lamNote();updInfo();$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
  var mis=missing(),p=params(),r;
  if(!mis.length&&!(p.L>0&&p.W>0&&p.H>0)){last=null;lastFr=null;$('res').innerHTML='<div class="box warn">Kích thước ngoài nhỏ hơn bề dày các tấm: tăng Dài/Rộng/Cao hoặc bỏ bớt mặt ốp.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';return}
@@ -824,7 +826,7 @@ function qcTableHtml(){if(!QC.length)return '';var V=0,K=0,M=0;
 var LOADED=false;
 function persist(){if(LOADED){try{sketchup.save(JSON.stringify(saveState()))}catch(e){}}}
 function saveState(){
- var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','fo_l','fo_r','fo_f','fo_b','fo_t','hk_s','ex_gap','ex_tw','ex_tf','bmk','qp_sheet','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
+ var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','fo_l','fo_r','fo_f','fo_b','fo_t','hk_s','hk_g','wh','ex_gap','ex_tw','ex_tf','bmk','qp_sheet','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
  o.rot=$('rot').checked;o.expl=$('expl').checked;o.ex_on=$('ex_on').checked;o.hk_on=$('hk_on').checked;o.bar_wall=$('bar_wall').checked;o.hk_e=$('hk_e').value;o.mg_l=$('mg_l').checked;o.mg_r=$('mg_r').checked;o.mg_f=$('mg_f').checked;o.mg_b=$('mg_b').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.qc=QC;
