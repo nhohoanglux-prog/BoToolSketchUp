@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Cây mô hình (tán đĩa, cành khô)
 # @group: Mô hình
-# @desc: Thay cây đang chọn bằng cây kiểu sa bàn (đĩa xanh mỏng, cành cong), hoặc rải cây lên mặt đang chọn.
-# @version: 1.0.0
+# @desc: Cây sa bàn đúng tỷ lệ, tán không chạm nhau, 3 cỡ làm được thật; thay cây cũ, rải cây, bảng đếm vật liệu.
+# @version: 1.1.0
 # @date: 2026-12-09
 # @icon: layers
 # @module: PhucBoTool::CayMoHinh
@@ -11,21 +11,55 @@ require 'json'
 module PhucBoTool
   module CayMoHinh
     MAU = { 'non' => [[148, 190, 72], 0.85], 'nhat' => [[186, 212, 142], 0.55], 'lam' => [[188, 210, 205], 0.45] }.freeze unless defined?(MAU)
+    TEN_MAU = { 'non' => 'Đĩa xanh non', 'nhat' => 'Đĩa xanh nhạt', 'lam' => 'Đĩa xanh lam nhạt', 'kho' => 'Cành khô' }.freeze unless defined?(TEN_MAU)
     THAN = [62, 56, 38] unless defined?(THAN)
     TOI_DA = 3000 unless defined?(TOI_DA)
-    # đường cành (mm, cây chuẩn có tán đường kính 1000)
-    CANH = [
-      [[0, 0, 0], [50, 15, 380], [20, 40, 650], [190, 60, 880]],
-      [[0, 0, 0], [-70, 10, 330], [30, -30, 620], [-150, -90, 870]],
-      [[0, 0, 0], [20, -60, 420], [110, -20, 660], [130, 140, 890]]
-    ].freeze unless defined?(CANH)
+    PHONG = 100.0 unless defined?(PHONG) # dựng to 100 lần rồi thu lại để không mất mặt nhỏ
+    # thân cong, theo tỷ lệ chiều cao = 1; điểm cuối là chỗ dán dưới tâm tán
+    THAN_CONG = [
+      [[0, 0, 0], [0.07, 0.02, 0.38], [0.01, 0.06, 0.68], [0.10, 0.04, 1.0]],
+      [[0, 0, 0], [-0.08, 0.01, 0.34], [0.02, -0.04, 0.65], [-0.09, -0.06, 1.0]],
+      [[0, 0, 0], [0.02, -0.07, 0.42], [0.09, -0.01, 0.70], [0.05, 0.10, 1.0]]
+    ].freeze unless defined?(THAN_CONG)
 
     def self.mm(v)
       v / 25.4
     end
 
+    # 3 cỡ cây, đơn vị mm trong file (chẵn 0,5 mm để cắt được)
+    def self.cac_co(p)
+      k = 1000.0 / p['n'].to_f
+      [0.7, 1.0, 1.3].map do |h|
+        { dk: ((p['tan'].to_f * h * k) * 2).round / 2.0, cao: ((p['cao'].to_f * h * k) * 2).round / 2.0 }
+      end
+    end
+
+    # hình dạng một cây (mm): đường thân, tâm vùng chiếm chỗ (tx, ty), bán kính r
+    def self.hinh(kieu, co, so)
+      h = co[:cao]
+      if kieu == 'kho'
+        cao = h * 0.7
+        duong = THAN_CONG[so].map { |x, y, z| [x * co[:dk] * 2.2, y * co[:dk] * 2.2, z * cao] }
+        xs = duong.map { |q| q[0] }
+        ys = duong.map { |q| q[1] }
+        tx = (xs.min + xs.max) / 2.0
+        ty = (ys.min + ys.max) / 2.0
+        r = duong.map { |q| Math.hypot(q[0] - tx, q[1] - ty) }.max
+      else
+        duong = THAN_CONG[so].map { |x, y, z| [x * co[:dk], y * co[:dk], z * h] }
+        tx, ty = duong.last[0], duong.last[1]
+        r = co[:dk] / 2.0
+      end
+      dai = duong.each_cons(2).sum { |a, b| Math.sqrt((0..2).sum { |i| (a[i] - b[i])**2 }) }
+      { duong: duong, tx: tx, ty: ty, r: r, dai: dai }
+    end
+
+    def self.cham?(x, y, r, ds, khe)
+      ds.any? { |ox, oy, or_| Math.hypot(x - ox, y - oy) < r + or_ + khe }
+    end
+
     def self.pt(a)
-      Geom::Point3d.new(mm(a[0]), mm(a[1]), mm(a[2]))
+      Geom::Point3d.new(mm(a[0] * PHONG), mm(a[1] * PHONG), mm(a[2] * PHONG))
     end
 
     def self.vat_lieu(model, ten, rgb, alpha)
@@ -37,17 +71,17 @@ module PhucBoTool
       m
     end
 
-    # một đoạn cành: lăng trụ vuông mảnh từ a tới b
+    # một đoạn thân: lăng trụ vuông từ a tới b
     def self.doan(ents, a, b, r, mat)
       dir = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]
       u = [-dir[1], dir[0], 0.0]
-      len = Math.sqrt(u[0]**2 + u[1]**2)
+      len = Math.hypot(u[0], u[1])
       u = len < 1e-6 ? [1.0, 0.0, 0.0] : u.map { |x| x / len }
       v = [dir[1] * u[2] - dir[2] * u[1], dir[2] * u[0] - dir[0] * u[2], dir[0] * u[1] - dir[1] * u[0]]
       lv = Math.sqrt(v.sum { |x| x * x })
       v = v.map { |x| x / lv }
       goc = [[1, 1], [-1, 1], [-1, -1], [1, -1]]
-      vong = ->(p) { goc.map { |s, t| pt([0, 1, 2].map { |i| p[i] + r * (s * u[i] + t * v[i]) }) } }
+      vong = ->(q) { goc.map { |s, t| pt([0, 1, 2].map { |i| q[i] + r * (s * u[i] + t * v[i]) }) } }
       p0 = vong.call(a)
       p1 = vong.call(b)
       4.times do |i|
@@ -57,31 +91,26 @@ module PhucBoTool
       end
     end
 
-    # kiểu: 'non' | 'nhat' | 'lam' (tán đĩa) hoặc 'kho' (cành khô)
-    def self.dinh_nghia(model, kieu, so)
-      ten = "PhucCay_#{kieu}_#{so}"
+    def self.dinh_nghia(model, kieu, co, so, than_mm)
+      ten = "PhucCay_#{kieu}_D#{co[:dk]}_H#{co[:cao]}_T#{than_mm}_#{so}"
       d = model.definitions[ten]
       return d if d && d.entities.length > 0
       d = model.definitions.add(ten)
+      h = hinh(kieu, co, so)
       than = vat_lieu(model, 'PhucCay thân', THAN, 1.0)
-      duong = CANH[so]
-      if kieu == 'kho'
-        duong = duong.map { |x, y, z| [x * 2.0, y * 2.0, z * 0.7] }
-        duong.each_cons(2) { |a, b| doan(d.entities, a, b, 22, than) }
-        k = duong[2]
-        doan(d.entities, k, [k[0] - 160, k[1] + 150, k[2] + 170], 14, than)
-      else
+      h[:duong].each_cons(2) { |a, b| doan(d.entities, a, b, than_mm / 2.0, than) }
+      if kieu != 'kho'
         mau = vat_lieu(model, "PhucCay lá #{kieu}", *MAU[kieu])
-        duong.each_cons(2) { |a, b| doan(d.entities, a, b, 18, than) }
-        z = 780 + so * 45
-        canh = d.entities.add_circle(pt([0, 0, z]), Geom::Vector3d.new(0, 0, 1), mm(500), 28)
-        f = d.entities.add_face(canh)
+        tam = h[:duong].last
+        vien = d.entities.add_circle(pt([tam[0], tam[1], tam[2] + than_mm / 2.0]), Geom::Vector3d.new(0, 0, 1), mm(co[:dk] / 2.0 * PHONG), 28)
+        f = d.entities.add_face(vien)
         if f
-          f.reverse! if f.normal.z < 0
           f.material = mau
           f.back_material = mau
         end
       end
+      { 'kieu' => kieu, 'dk' => co[:dk], 'cao' => co[:cao], 'dai' => h[:dai].round(1), 'than' => than_mm,
+        'tx' => h[:tx], 'ty' => h[:ty], 'r' => h[:r] }.each { |k, v| d.set_attribute('PhucCay', k, v) }
       d
     end
 
@@ -89,17 +118,57 @@ module PhucBoTool
       model.layers['Cây mô hình'] || model.layers.add('Cây mô hình')
     end
 
-    def self.dat_cay(model, ents, diem, duong_kinh, p, rnd)
-      kho = rnd.rand * 100 < p['kho'].to_f
-      kieu = kho ? 'kho' : %w[non non nhat lam][rnd.rand(4)]
-      d = dinh_nghia(model, kieu, rnd.rand(3))
-      s = mm(duong_kinh) / mm(1000) * (0.8 + rnd.rand * 0.4)
-      t = Geom::Transformation.translation(diem) *
-          Geom::Transformation.rotation(ORIGIN, Geom::Vector3d.new(0, 0, 1), rnd.rand * 2 * Math::PI) *
-          Geom::Transformation.scaling(s)
-      i = ents.add_instance(d, t)
-      i.layer = lop(model)
-      i
+    # vùng chiếm chỗ [x, y, r] (inch) của các cây mô hình đã có trong một nơi
+    def self.da_co(ents)
+      ents.grep(Sketchup::ComponentInstance).reject(&:hidden?).map do |i|
+        d = i.definition
+        tx = d.get_attribute('PhucCay', 'tx')
+        next unless tx
+        c = Geom::Point3d.new(mm(tx * PHONG), mm(d.get_attribute('PhucCay', 'ty') * PHONG), 0).transform(i.transformation)
+        [c.x, c.y, mm(d.get_attribute('PhucCay', 'r'))]
+      end.compact
+    end
+
+    # thử đặt 1 cây tại điểm gốc; trả về instance hoặc nil nếu không đủ chỗ
+    def self.thu_dat(model, ents, diem, p, rnd, ds, trong_mat = nil)
+      kieu = rnd.rand * 100 < p['kho'].to_f ? 'kho' : %w[non non nhat lam][rnd.rand(4)]
+      co = cac_co(p)
+      so = rnd.rand(3)
+      goc = rnd.rand * 2 * Math::PI
+      khe = mm(p['khe'].to_f)
+      bat_dau = rnd.rand(3)
+      bat_dau.downto(0) do |i| # không vừa thì thử cỡ nhỏ hơn
+        h = hinh(kieu, co[i], so)
+        x = diem.x + mm(h[:tx] * Math.cos(goc) - h[:ty] * Math.sin(goc))
+        y = diem.y + mm(h[:tx] * Math.sin(goc) + h[:ty] * Math.cos(goc))
+        r = mm(h[:r])
+        next if cham?(x, y, r, ds, khe)
+        next if trong_mat && !gon_trong?(trong_mat, x, y, r)
+        d = dinh_nghia(model, kieu, co[i], so, p['than'].to_f)
+        t = Geom::Transformation.translation(diem) *
+            Geom::Transformation.rotation(ORIGIN, Geom::Vector3d.new(0, 0, 1), goc) *
+            Geom::Transformation.scaling(1.0 / PHONG)
+        inst = ents.add_instance(d, t)
+        inst.layer = lop(model)
+        ds << [x, y, r]
+        return inst
+      end
+      nil
+    end
+
+    def self.gon_trong?(f, x, y, r)
+      12.times.all? do |k|
+        a = k * Math::PI / 6
+        q = Geom::Point3d.new(x + r * Math.cos(a), y + r * Math.sin(a), f.bounds.center.z).project_to_plane(f.plane)
+        [Sketchup::Face::PointInside, Sketchup::Face::PointOnEdge].include?(f.classify_point(q))
+      end
+    end
+
+    def self.sai(p)
+      return 'Nhập tỷ lệ 1/N (file vẽ đúng cỡ thật thì ghi 1).' unless p['n'].to_f >= 1
+      return 'Đường kính tán, chiều cao, thân phải lớn hơn 0.' unless %w[tan cao than].all? { |k| p[k].to_f > 0 }
+      return 'Tán trong file nhỏ hơn 1,5 mm, không làm được. Kiểm lại tỷ lệ.' if cac_co(p)[0][:dk] < 1.5
+      nil
     end
 
     # các cây "giống" vật đang chọn (cùng component hoặc group sao chép)
@@ -112,28 +181,34 @@ module PhucBoTool
 
     def self.thay(p)
       model = Sketchup.active_model
+      return bao(sai(p)) if sai(p)
       ds = cay_cu(model, p['giong'])
       return bao('Hãy chọn cây cũ trước (chọn 1 cây mẫu, hoặc chọn nhiều cây).') if ds.empty?
       return bao("Có #{ds.size} cây, quá #{TOI_DA}. Hãy chọn ít lại.") if ds.size > TOI_DA
-      hoi = "Thay #{ds.size} vật đang là \"cây\" bằng cây mô hình?\nCây cũ chỉ bị ẨN, không xoá."
-      return unless UI.messagebox(hoi, MB_YESNO) == IDYES
+      return unless UI.messagebox("Thay #{ds.size} vật đang là \"cây\"?\nCây cũ chỉ bị ẨN, không xoá.", MB_YESNO) == IDYES
       rnd = Random.new
       thao_tac(model, 'Thay cây mô hình') do
+        cho = {}
+        moi = 0
         ds.each do |cu|
+          noi = cu.parent.entities
+          cho[cu.parent] ||= da_co(noi)
           bb = cu.bounds
-          dk = p['theocu'] ? [bb.width, bb.height].max * 25.4 : p['dk'].to_f
           goc = Geom::Point3d.new(bb.center.x, bb.center.y, bb.min.z)
-          dat_cay(model, cu.parent.entities, goc, dk, p, rnd)
+          next unless thu_dat(model, noi, goc, p, rnd, cho[cu.parent])
           cu.set_attribute('PhucCay', 'an', true)
           cu.hidden = true
+          moi += 1
         end
         model.selection.clear
-        "Đã thay #{ds.size} cây. Cây cũ đang ẩn."
+        con = ds.size - moi
+        "Đã thay #{moi} cây." + (con > 0 ? " #{con} cây quá sát cây khác nên GIỮ NGUYÊN cây cũ." : '')
       end
     end
 
     def self.rai(p)
       model = Sketchup.active_model
+      return bao(sai(p)) if sai(p)
       mat = model.selection.grep(Sketchup::Face)
       return bao('Hãy chọn mặt cỏ cần rải (đang mở group chứa mặt đó).') if mat.empty?
       n = p['so'].to_i
@@ -141,10 +216,9 @@ module PhucBoTool
       rnd = Random.new
       dt = mat.map(&:area)
       thao_tac(model, 'Rải cây mô hình') do
+        ds = da_co(model.active_entities)
         dem = 0
         lan = 0
-        cach = mm(p['dk'].to_f) * 0.55
-        da = []
         while dem < n && lan < n * 40
           lan += 1
           x = rnd.rand * dt.sum
@@ -158,13 +232,36 @@ module PhucBoTool
           q = Geom::Point3d.new(bb.min.x + rnd.rand * bb.width, bb.min.y + rnd.rand * bb.height, bb.center.z)
           q = q.project_to_plane(f.plane)
           next unless f.classify_point(q) == Sketchup::Face::PointInside
-          next if da.any? { |o| o.distance(q) < cach }
-          da << q
-          dat_cay(model, model.active_entities, q, p['dk'].to_f, p, rnd)
-          dem += 1
+          dem += 1 if thu_dat(model, model.active_entities, q, p, rnd, ds, p['trong'] ? f : nil)
         end
-        "Đã rải #{dem} cây." + (dem < n ? ' Mặt hết chỗ, giảm số cây hoặc đường kính.' : '')
+        "Đã rải #{dem} cây, không cây nào chạm nhau." + (dem < n ? ' Mặt hết chỗ cho số còn lại.' : '')
       end
+    end
+
+    def self.dem(ents, ra)
+      ents.each do |e|
+        next if e.hidden?
+        next unless e.is_a?(Sketchup::ComponentInstance) || e.is_a?(Sketchup::Group)
+        d = e.definition
+        k = d.get_attribute('PhucCay', 'kieu')
+        if k
+          ra[[k, d.get_attribute('PhucCay', 'dk'), d.get_attribute('PhucCay', 'cao'), d.get_attribute('PhucCay', 'dai'), d.get_attribute('PhucCay', 'than')]] += 1
+        else
+          dem(d.entities, ra)
+        end
+      end
+      ra
+    end
+
+    def self.bang
+      model = Sketchup.active_model
+      nguon = model.selection.empty? ? model.entities : model.selection.to_a
+      ra = dem(nguon, Hash.new(0))
+      return bao('Chưa thấy cây mô hình nào.') if ra.empty?
+      dong = ra.sort_by { |k, _| [k[0], k[1]] }.map do |(kieu, dk, cao, dai, than), sl|
+        [TEN_MAU[kieu], kieu == 'kho' ? '' : dk, cao, dai, than, sl]
+      end
+      @dlg.execute_script("bang(#{dong.to_json}, #{(!model.selection.empty?).to_json})") if @dlg && @dlg.visible?
     end
 
     def self.hien_lai
@@ -203,12 +300,13 @@ module PhucBoTool
         @dlg.bring_to_front
         return
       end
-      @dlg = UI::HtmlDialog.new(dialog_title: 'Cây mô hình', preferences_key: 'PhucCayMoHinh',
-                                width: 340, height: 430, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Cây mô hình', preferences_key: 'PhucCayMoHinh2',
+                                width: 400, height: 620, style: UI::HtmlDialog::STYLE_DIALOG)
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
       @dlg.add_action_callback('thay') { |_c, a| thay(JSON.parse(a)) }
       @dlg.add_action_callback('rai') { |_c, a| rai(JSON.parse(a)) }
       @dlg.add_action_callback('hien') { |_c, _a| hien_lai }
+      @dlg.add_action_callback('bang') { |_c, _a| bang }
       @dlg.show
     end
   end
