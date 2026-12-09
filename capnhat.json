@@ -11,6 +11,13 @@
       "notes": "Tool mới \"Báo cáo vật liệu (chỉ đọc)\": bấm một nút, gõ nhãn (goc/loi), xuất <tên file>_BaoCao_<nhãn>.txt và .json cạnh file .skp ghi mỗi vật liệu dùng cho bao nhiêu mặt từng tấm; không sửa mô hình."
     },
     {
+      "id": "CayMoHinh",
+      "name": "Cây mô hình (tán đĩa, cành khô)",
+      "version": "1.0.0",
+      "date": "2026-12-09",
+      "notes": "Tool mới \"Cây mô hình\": thay cây đang chọn (hoặc mọi cây giống nó) bằng cây kiểu sa bàn (tán đĩa mỏng xanh bán trong, cành cong, xen cành khô), cây cũ chỉ ẩn; rải cây lên mặt đang chọn. CHƯA chạy trên SketchUp thật."
+    },
+    {
       "id": "ChayFileRb",
       "name": "Chạy file .rb (kéo thả)",
       "version": "1.0.1",
@@ -150,6 +157,9 @@
     "phuc_botool/tach_rieng.rb",
     "phuc_botool/tools/BaoCaoVatLieu/icon.svg",
     "phuc_botool/tools/BaoCaoVatLieu/main.rb",
+    "phuc_botool/tools/CayMoHinh/dialog.html",
+    "phuc_botool/tools/CayMoHinh/icon.svg",
+    "phuc_botool/tools/CayMoHinh/main.rb",
     "phuc_botool/tools/ChayFileRb/dialog.html",
     "phuc_botool/tools/ChayFileRb/icon.svg",
     "phuc_botool/tools/ChayFileRb/main.rb",
@@ -208,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "CayMoHinh v1.0.0: tool mới \"Cây mô hình\": thay cây đang chọn (hoặc mọi cây giống nó) bằng cây kiểu sa bàn (tán đĩa mỏng xanh bán trong, cành cong, xen cành khô), cây cũ chỉ ẩn; rải cây lên mặt đang chọn. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "Bộ Tool SketchUp v1.8.0: tool đã ghim 📌 gom lên nhóm \"Đã ghim\" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -241,10 +255,6 @@
     {
       "date": "2026-12-08",
       "text": "TuLuu v1.1.1: không còn chạy lặp khi có hộp thoại."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "XuatDAE v1.3.0: sửa lỗi xuất xong file mà SketchUp vẫn đứng ở \"Đang xuất DAE\": file đã đầy đủ thì không xuất lại; hiện đang thử lần mấy; xong thì mở luôn thư mục, bỏ hộp hỏi cuối; ghi nhật ký %TEMP%\\PhucXuatDAE\\nhatky.txt. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
