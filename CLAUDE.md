@@ -217,3 +217,5 @@ v1.1.0 (2026-12-08): người dùng muốn thấy trong SketchUp ("show" = SU, S
 XuatDAE v1.3.0 (2026-12-08): người dùng báo đã có file .dae nhưng thanh trạng thái vẫn 'Đang xuất DAE', SketchUp đứng, phải tắt app. Nguyên nhân CHƯA xác định; suy luận: (a) model.export trả false dù đã ghi file nên tool xuất lại tới 4 lần, (b) hộp 'Đã xuất' bị khuất, (c) model.export không trả về. Sửa (a), (b); với (c) đọc %TEMP%\PhucXuatDAE\nhatky.txt (dòng 'bắt đầu' không có 'xong'). CHƯA chạy trên SketchUp thật.
 
 Khung v1.8.0 (2026-12-09): người dùng muốn tool đã ghim nằm trên đầu bảng. Nhóm '📌 Đã ghim' (PINGRP trong launcher.html) đứng đầu, thứ tự theo pinAt; tool ghim không lặp lại ở nhóm cũ (HIỂU như vậy, chưa hỏi lại). Thử node, CHƯA chạy trên SketchUp thật.
+
+CayMoHinh v1.0.0 (2026-12-09): người dùng gửi ảnh sa bàn (đĩa xanh mỏng chồng lớp, cành khô cong) và xin tool tạo/thay cây. Màu, dáng cành, tỷ lệ cành khô 35% là ƯỚC LƯỢNG từ ảnh. Cây là component PhucCay_<kiểu>_<0..2> dựng cỡ 1000 mm rồi thu nhỏ; tag 'Cây mô hình'; cây cũ hidden + attribute PhucCay/an. CHƯA chạy trên SketchUp thật.
