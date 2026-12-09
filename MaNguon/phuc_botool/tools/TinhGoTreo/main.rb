@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.27.0
+# @version: 2.28.0
 # @date: 2026-12-09
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -356,12 +356,13 @@ module PhucBoTool
         w = fo['wo'].map { |v| v.to_f * k }
         s = hk['s'].to_f * k
         e = p['st'].to_f * k
-        zlo = w[2] + @box[:oz]
-        zhi = w[5] + @box[:oz] - e
-        xa = w[0] + @box[:ox] + e
-        xb = w[3] + @box[:ox] - e - s
-        ya = w[1] + @box[:oy] + e
-        yb = w[4] + @box[:oy] - e - s
+        gg = (hk['g'] || hk[:g] || 9).to_f * k      # cách vách (bản bạn sửa tay: 9 mm)
+        zhi = w[5] + @box[:oz] - e - 5.0 * k        # đỉnh cục cách tấm trên 5 mm (đo từ bản sửa)
+        zlo = zhi - s
+        xa = w[0] + @box[:ox] + e + gg
+        xb = w[3] + @box[:ox] - e - s - gg
+        ya = w[1] + @box[:oy] + e + gg
+        yb = w[4] + @box[:oy] - e - s - gg
         # cạnh treo: 2 cục ở 2 góc trong của cạnh đó (mặc định 'sau' = phía trên bản đồ, SUY LUẬN từ ảnh khoanh đỏ)
         spots = case hk['e'].to_s
                 when 'front' then [[xa, ya], [xb, ya]]
@@ -374,7 +375,7 @@ module PhucBoTool
         hg.name = 'Cục móc treo (2 cục, gắn móc sau)'
         spots.each_with_index do |(ax, yy), i|
           g = hg.entities.add_group
-          g.name = format('Cục móc %d (%d x %d x %d mm)', i + 1, hk['s'].to_f.round, hk['s'].to_f.round, ((zhi - zlo) / k).round)
+          g.name = format('Cục móc %d (%d x %d x %d mm)', i + 1, hk['s'].to_f.round, hk['s'].to_f.round, hk['s'].to_f.round)
           add_box(g.entities, [ax, yy, zlo], [ax + s, yy + s, zhi])
           g.material = m_hk
           count += 1
