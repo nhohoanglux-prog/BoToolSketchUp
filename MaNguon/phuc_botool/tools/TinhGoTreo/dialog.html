@@ -97,7 +97,7 @@
 <div id="scr"></div>
 
 <h3>3. Hình sắp gỗ</h3>
-<label><span class="l">Hình xem trước: nâng tấm lên để thấy khung</span><input type="checkbox" id="expl" checked onchange="calc()"></label>
+<label><span class="l">Hình xem trước: tách lớp (bấm tên lớp để chỉ xem lớp đó)</span><input type="checkbox" id="expl" checked onchange="calc()"></label>
 <div id="iso"></div>
 <div class="legend note"><span style="background:#d9b77e"></span>thanh đỡ<span style="background:#f9dc7a"></span>tấm nguyên (vàng trong)<span style="background:#ffc77a"></span>mảnh cắt<span style="background:#fff;border-style:dashed"></span>khối đế. Hình chỉ vẽ khung và tấm mặt trên.</div>
 
@@ -613,22 +613,51 @@ function order(bs){
  function visit(i){if(st[i])return;st[i]=1;for(var j=0;j<bs.length;j++)if(j!==i&&before(bs[j],bs[i])&&!before(bs[i],bs[j]))visit(j);res.push(bs[i])}
  for(var i=0;i<bs.length;i++)visit(i);return res;
 }
+// các lớp của hình xem trước: bấm 1 lớp thì chỉ hiện lớp đó, bấm lại để hiện tất cả; giữ Shift hoặc Ctrl để chọn nhiều lớp
+var ISOL=[['xt','Xốp trên',['#f1eee6','#d6d2c8','#e4e0d6']],['gt','Gỗ trên',['#d9b77e','#b8924f','#c9a465']],['vg','Vách gỗ',['#d9b77e','#b8924f','#c9a465']],['kd','Thanh đỡ trong',['#cfa968','#a9833f','#bd9753']],['xv','Xốp vách',['#f4f2ec','#dad6cc','#e8e4da']],['mc','Cục móc',['#e8c58a','#c49a52','#d6b06c']]];
+var isoSel=[];
+function isoPick(k,ev){
+ var i=isoSel.indexOf(k);
+ if(ev&&(ev.shiftKey||ev.ctrlKey)){if(i>=0)isoSel.splice(i,1);else isoSel.push(k)}
+ else if(isoSel.length===1&&i===0)isoSel=[];else isoSel=[k];
+ calc();
+}
+function isoPickHtml(){
+ var s='<div class="inl" style="margin:4px 0">Xem lớp: ';
+ ISOL.forEach(function(l){var on=!isoSel.length||isoSel.indexOf(l[0])>=0;
+  s+='<button type="button" onclick="isoPick(\''+l[0]+'\',event)" style="margin:0 3px 3px 0;padding:2px 8px;border:1px solid #888;border-radius:10px;background:'+(on?l[2][0]:'#fff')+';opacity:'+(on?1:0.45)+';cursor:pointer">'+l[1]+'</button>'});
+ return s+'<button type="button" onclick="isoSel=[];calc()" style="padding:2px 8px;border:1px solid #888;border-radius:10px;background:#fff;cursor:pointer">Tất cả</button></div>';
+}
 function isoSvg(p,fr,r){
- var bs=[],lift=$('expl').checked?Math.max(p.st*3,fr?fr.bh*1.2:150):0,top=null;
- if(fr)fr.bars.forEach(function(b){bs.push({x:b.x,y:b.y,z:b.z,dx:b.dx,dy:b.dy,dz:b.dz,c:['#d9b77e','#b8924f','#c9a465']})});
+ var bs=[],ex=$('expl').checked,g=ex?(num('ex_gap')>0?num('ex_gap'):100):0,tw=ex?num('ex_tw'):0,tf=ex?num('ex_tf'):0,st=p.st,fo=foamV(),sh=inner().sh,wo=woodOuter().map(function(v,i){return v-sh[i%3]}),top=null,topIn=p.topIn;
+ var show=function(k){return !isoSel.length||isoSel.indexOf(k)>=0},col=function(k){for(var i=0;i<ISOL.length;i++)if(ISOL[i][0]===k)return ISOL[i][2]};
+ var add=function(k,x,y,z,dx,dy,dz){if(show(k)&&dx>0&&dy>0&&dz>0)bs.push({x:x,y:y,z:z,dx:dx,dy:dy,dz:dz,c:col(k)})};
+ if(fr)fr.bars.forEach(function(b){add('kd',b.x,b.y,b.z,b.dx,b.dy,b.dz)});
  for(var i=0;i<r.faces.length;i++)if(r.faces[i].id==='top')top=r.faces[i];
- if(top)top.tiles.forEach(function(t){bs.push({x:t.gu,y:t.gv,z:(p.topIn?p.H-p.rec-p.st:p.H)+lift,dx:t.w,dy:t.h,dz:p.st,op:0.42,c:t.full?['#f5c518','#d9a900','#e6b800']:['#ff9f1c','#e08500','#f09000']})});
- if(!bs.length)return '<div class="note">Chưa có khung hoặc mặt trên để vẽ.</div>';
- var all=[],ox=[[0,0,0],[p.L,0,0],[p.L,p.W,0],[0,p.W,0],[0,0,p.H],[p.L,0,p.H],[p.L,p.W,p.H],[0,p.W,p.H]];
- ox.forEach(function(q){all.push(P(q[0],q[1],q[2]))});
- bs.forEach(function(b){[[b.x,b.y,b.z],[b.x+b.dx,b.y+b.dy,b.z+b.dz],[b.x+b.dx,b.y,b.z+b.dz],[b.x,b.y+b.dy,b.z+b.dz]].forEach(function(q){all.push(P(q[0],q[1],q[2]))})});
+ if(top)top.tiles.forEach(function(t){add('gt',t.gu,t.gv,(topIn?p.H-p.rec-st:p.H)+(topIn?0:tw),t.w,t.h,st)});
+ var F=p.faces,L=p.L,W=p.W,H=p.H;
+ if(F.left)add('vg',-st-g,0,0,st,W,H);
+ if(F.right)add('vg',L+g,0,0,st,W,H);
+ if(F.front)add('vg',0,-st-g,0,L,st,H);
+ if(F.back)add('vg',0,W+g,0,L,st,H);
+ var zt=wo[5],fy0=wo[1]-fo.f,fy1=wo[4]+fo.b;
+ add('xv',wo[0]-fo.l-2*g,fy0,0,fo.l,fy1-fy0,zt);
+ add('xv',wo[3]+2*g,fy0,0,fo.r,fy1-fy0,zt);
+ add('xv',wo[0],wo[1]-fo.f-2*g,0,wo[3]-wo[0],fo.f,zt);
+ add('xv',wo[0],wo[4]+2*g,0,wo[3]-wo[0],fo.b,zt);
+ add('xt',wo[0]-fo.l,fy0,zt+tf,wo[3]-wo[0]+fo.l+fo.r,fy1-fy0,fo.t);
+ if($('hk_on').checked){var s=num('hk_s')>0?num('hk_s'):40;add('mc',0,0,0,s,s,H);add('mc',0,W-s,0,s,s,H)}
+ if(!bs.length)return '<div class="note">Chưa có lớp nào để vẽ (lớp đang chọn có thể đang để 0 mm).</div>';
+ var all=[],ox=[[0,0,0],[L,0,0],[L,W,0],[0,W,0],[0,0,H],[L,0,H],[L,W,H],[0,W,H]],whole=!isoSel.length;
+ if(whole)ox.forEach(function(q){all.push(P(q[0],q[1],q[2]))});
+ bs.forEach(function(b){[[b.x,b.y,b.z],[b.x+b.dx,b.y+b.dy,b.z+b.dz],[b.x+b.dx,b.y,b.z+b.dz],[b.x,b.y+b.dy,b.z+b.dz],[b.x,b.y+b.dy,b.z],[b.x+b.dx,b.y,b.z]].forEach(function(q){all.push(P(q[0],q[1],q[2]))})});
  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  all.forEach(function(q){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])});
- var pad=Math.max(x1-x0,y1-y1+1)*0.04+20;
+ var pad=(x1-x0)*0.04+20;
  var s='<svg viewBox="'+(x0-pad)+' '+(y0-pad)+' '+(x1-x0+2*pad)+' '+(y1-y0+2*pad)+'" xmlns="http://www.w3.org/2000/svg">';
- var e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],d='';
- e.forEach(function(k){var a=ox[k[0]],b=ox[k[1]],A=P(a[0],a[1],a[2]),B=P(b[0],b[1],b[2]);d+='M'+A[0].toFixed(1)+' '+A[1].toFixed(1)+'L'+B[0].toFixed(1)+' '+B[1].toFixed(1)});
- s+='<path d="'+d+'" fill="none" stroke="#888" stroke-dasharray="6 5" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+ if(whole){var e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],d='';
+  e.forEach(function(k){var a=ox[k[0]],b=ox[k[1]],A=P(a[0],a[1],a[2]),B=P(b[0],b[1],b[2]);d+='M'+A[0].toFixed(1)+' '+A[1].toFixed(1)+'L'+B[0].toFixed(1)+' '+B[1].toFixed(1)});
+  s+='<path d="'+d+'" fill="none" stroke="#888" stroke-dasharray="6 5" stroke-width="1" vector-effect="non-scaling-stroke"/>'}
  order(bs).forEach(function(b){s+=boxSvg(b,b.c)});
  return s+'</svg>';
 }
@@ -653,7 +682,7 @@ function calc(){
  }catch(e){last=null;$('res').innerHTML='<div class="box warn">'+esc(e.message)+'</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  last=r;
  var fr=lastFr;
- $('iso').innerHTML=isoSvg(p,fr,r);
+ $('iso').innerHTML=isoPickHtml()+isoSvg(p,fr,r);
  result(p,r,fr);
  $('laychk').innerHTML=layerNote(p);
  $('scr').innerHTML=screwHtml(p,fr,r);
