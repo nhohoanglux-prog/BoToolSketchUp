@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-09
+- TinhGoTreo v2.27.0: (1) 2 cục móc đặt ở cạnh treo chọn được (mặc định cạnh sau = phía trên bản đồ), không còn cố định ở đầu trái; (2) ô Vách ván là thanh biên: chỉ dựng vách ngăn giữa, không dựng thanh biên và thanh sát vách nên khi tách lớp không còn thanh thừa ở vị trí cũ; vách ngăn cách tim đều với 2 vách đầu (khung 1400: 2 vách giữa ở 452,7 và 914,3 mm). Nút Theo khung dựng tay đặt luôn bb 9, bh 82, 4 vách. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.26.0: hình xem trước vẽ lại theo kiểu tách lớp như bản dựng trong SketchUp (xốp trên, gỗ trên, vách gỗ, thanh đỡ trong, xốp vách, cục móc); bấm tên lớp thì chỉ hiện lớp đó, bấm lại hoặc nút Tất cả để hiện đủ, giữ Shift/Ctrl để chọn nhiều lớp. Khoảng tách lấy từ các ô tách lớp. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.25.0: ô Mối ghép (trái, phải, trước, sau): cạnh nào tick thì không bọc xốp, dùng khi cắt mô hình thành nhiều mảnh rồi ghép lại (mảnh trái tick phải, mảnh giữa tick trái và phải, mảnh phải tick trái). Gỗ tự lấp tới mép số nhập. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.24.0: bản tách lớp theo kiểu bạn trình bày: gỗ mặt trên nâng thẳng đứng 600 mm, xốp mặt trên nâng 925 mm (ô chỉnh được; lấy từ file .dae trình bày: nâng 597 và 923 mm), vách và xốp vách vẫn dang ra ngang, bản lắp ráp đặt bên cạnh. Xốp mặt trên màu be nhạt. CHƯA chạy trên SketchUp thật.
