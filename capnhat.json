@@ -118,9 +118,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.23.0",
+      "version": "2.24.0",
       "date": "2026-12-09",
-      "notes": "Nút \"Theo khung dựng tay\" (gỗ 9 mm, xốp vách 3 mm, xốp mặt trên 6 mm, không đáy), ô Xốp trên và 2 cục móc treo (gỗ vuông ở 2 góc trong một đầu, cạnh chỉnh được). Đo từ file .dae bạn dựng tay. CHƯA chạy trên SketchUp thật."
+      "notes": "Bản tách lớp theo kiểu bạn trình bày: gỗ mặt trên nâng thẳng đứng 600 mm, xốp mặt trên nâng 925 mm (ô chỉnh được; lấy từ file .dae trình bày: nâng 597 và 923 mm), vách và xốp vách vẫn dang ra ngang, bản lắp ráp đặt bên cạnh. Xốp mặt trên màu be nhạt. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -218,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "TinhGoTreo v2.24.0: bản tách lớp theo kiểu bạn trình bày: gỗ mặt trên nâng thẳng đứng 600 mm, xốp mặt trên nâng 925 mm (ô chỉnh được; lấy từ file .dae trình bày: nâng 597 và 923 mm), vách và xốp vách vẫn dang ra ngang, bản lắp ráp đặt bên cạnh. Xốp mặt trên màu be nhạt. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "TinhGoTreo v2.23.0: nút \"Theo khung dựng tay\" (gỗ 9 mm, xốp vách 3 mm, xốp mặt trên 6 mm, không đáy), ô Xốp trên và 2 cục móc treo (gỗ vuông ở 2 góc trong một đầu, cạnh chỉnh được). Đo từ file .dae bạn dựng tay. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -251,10 +255,6 @@
     {
       "date": "2026-12-08",
       "text": "GiamLag v1.0.1: không còn chạy lặp khi có hộp thoại."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "DoVatLieu v1.10.1: không còn chạy lặp khi có hộp thoại."
     }
   ]
 }
