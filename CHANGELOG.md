@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-10
+- ChayFileRb v1.1.0: nút "Chạy file .rb mới nhất" tìm cả Downloads, Desktop, Documents (và bản OneDrive của chúng), lấy file có giờ sửa mới nhất, hỏi xác nhận kèm thư mục; thêm nút "Xóa lịch sử đã chạy" (chỉ xoá danh sách Chạy lại, không xoá file nào); bỏ biểu tượng emoji trên nút vì nút hiện trống chữ trong ảnh bạn gửi (nguyên nhân là SUY LUẬN: phông emoji). CHƯA chạy trên SketchUp thật.
+
 ## 2026-12-09
 - TinhGoTreo v2.30.0: khi đã dựng vách trước/sau/trái/phải thì khung KHÔNG dựng thanh biên và thanh đầu nữa (tự bật Vách ván là thanh biên, ô khoá lại); bản tách lớp không còn khung hộp ở giữa trùng với vách đã đẩy ra. Tắt hết vách thì khung có thanh biên như cũ. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.29.0: ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật.
