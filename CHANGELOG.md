@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-09
+- CayMoHinh v1.1.0: cây đúng tỷ lệ 1/N (nhập tán và chiều cao thật), 3 cỡ chẵn mm, tán và cành không chạm cây khác, thân dán dưới tán, bảng đếm vật liệu để làm thật. CHƯA chạy trên SketchUp thật.
 - CayMoHinh v1.0.0: tool mới "Cây mô hình": thay cây đang chọn (hoặc mọi cây giống nó) bằng cây kiểu sa bàn (tán đĩa mỏng xanh bán trong, cành cong, xen cành khô), cây cũ chỉ ẩn; rải cây lên mặt đang chọn. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.8.0: tool đã ghim 📌 gom lên nhóm "Đã ghim" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật.
 
