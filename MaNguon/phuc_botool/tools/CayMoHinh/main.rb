@@ -2,17 +2,23 @@
 # @name: Cây mô hình (tán đĩa, cành khô)
 # @group: Mô hình
 # @desc: Cây sa bàn đúng tỷ lệ, tán không chạm nhau, 3 cỡ làm được thật; thay cây cũ, rải cây, bảng đếm vật liệu.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-09
 # @icon: layers
 # @module: PhucBoTool::CayMoHinh
 require 'json'
+load File.expand_path('../../tach_rieng.rb', __dir__)
 
 module PhucBoTool
   module CayMoHinh
-    MAU = { 'non' => [[148, 190, 72], 0.85], 'nhat' => [[186, 212, 142], 0.55], 'lam' => [[188, 210, 205], 0.45] }.freeze unless defined?(MAU)
-    TEN_MAU = { 'non' => 'Đĩa xanh non', 'nhat' => 'Đĩa xanh nhạt', 'lam' => 'Đĩa xanh lam nhạt', 'kho' => 'Cành khô' }.freeze unless defined?(TEN_MAU)
-    THAN = [62, 56, 38] unless defined?(THAN)
+    # tông màu: đĩa 3 sắc [màu, độ đục] và màu thân/cành
+    TONG = {
+      'xanh' => { ten: 'Xanh non', than: [62, 56, 38], 'non' => [[148, 190, 72], 0.85], 'nhat' => [[186, 212, 142], 0.55], 'lam' => [[188, 210, 205], 0.45] },
+      'dam' => { ten: 'Xanh đậm', than: [48, 40, 28], 'non' => [[84, 112, 52], 0.92], 'nhat' => [[118, 138, 80], 0.8], 'lam' => [[92, 122, 108], 0.75] },
+      'trangnhat' => { ten: 'Trắng nhạt', than: [150, 140, 118], 'non' => [[222, 232, 206], 0.75], 'nhat' => [[236, 240, 228], 0.6], 'lam' => [[224, 236, 234], 0.55] },
+      'trang' => { ten: 'Trắng hoàn toàn', than: [240, 240, 236], 'non' => [[255, 255, 255], 0.9], 'nhat' => [[248, 248, 244], 0.7], 'lam' => [[244, 246, 248], 0.55] }
+    }.freeze unless defined?(TONG)
+    TEN_LOAI = { 'non' => 'Đĩa sắc 1', 'nhat' => 'Đĩa sắc 2', 'lam' => 'Đĩa sắc 3', 'kho' => 'Cành khô' }.freeze unless defined?(TEN_LOAI)
     TOI_DA = 3000 unless defined?(TOI_DA)
     PHONG = 100.0 unless defined?(PHONG) # dựng to 100 lần rồi thu lại để không mất mặt nhỏ
     # thân cong, theo tỷ lệ chiều cao = 1; điểm cuối là chỗ dán dưới tâm tán
@@ -91,16 +97,17 @@ module PhucBoTool
       end
     end
 
-    def self.dinh_nghia(model, kieu, co, so, than_mm)
-      ten = "PhucCay_#{kieu}_D#{co[:dk]}_H#{co[:cao]}_T#{than_mm}_#{so}"
+    def self.dinh_nghia(model, kieu, co, so, than_mm, tong)
+      tong = 'xanh' unless TONG[tong]
+      ten = "PhucCay_#{kieu}_#{tong}_D#{co[:dk]}_H#{co[:cao]}_T#{than_mm}_#{so}"
       d = model.definitions[ten]
       return d if d && d.entities.length > 0
       d = model.definitions.add(ten)
       h = hinh(kieu, co, so)
-      than = vat_lieu(model, 'PhucCay thân', THAN, 1.0)
+      than = vat_lieu(model, "PhucCay thân #{TONG[tong][:ten]}", TONG[tong][:than], 1.0)
       h[:duong].each_cons(2) { |a, b| doan(d.entities, a, b, than_mm / 2.0, than) }
       if kieu != 'kho'
-        mau = vat_lieu(model, "PhucCay lá #{kieu}", *MAU[kieu])
+        mau = vat_lieu(model, "PhucCay lá #{TONG[tong][:ten]} #{kieu}", *TONG[tong][kieu])
         tam = h[:duong].last
         vien = d.entities.add_circle(pt([tam[0], tam[1], tam[2] + than_mm / 2.0]), Geom::Vector3d.new(0, 0, 1), mm(co[:dk] / 2.0 * PHONG), 28)
         f = d.entities.add_face(vien)
@@ -109,7 +116,7 @@ module PhucBoTool
           f.back_material = mau
         end
       end
-      { 'kieu' => kieu, 'dk' => co[:dk], 'cao' => co[:cao], 'dai' => h[:dai].round(1), 'than' => than_mm,
+      { 'kieu' => kieu, 'tong' => tong, 'so' => so, 'dk' => co[:dk], 'cao' => co[:cao], 'dai' => h[:dai].round(1), 'than' => than_mm,
         'tx' => h[:tx], 'ty' => h[:ty], 'r' => h[:r] }.each { |k, v| d.set_attribute('PhucCay', k, v) }
       d
     end
@@ -144,7 +151,7 @@ module PhucBoTool
         r = mm(h[:r])
         next if cham?(x, y, r, ds, khe)
         next if trong_mat && !gon_trong?(trong_mat, x, y, r)
-        d = dinh_nghia(model, kieu, co[i], so, p['than'].to_f)
+        d = dinh_nghia(model, kieu, co[i], so, p['than'].to_f, p['tong'])
         t = Geom::Transformation.translation(diem) *
             Geom::Transformation.rotation(ORIGIN, Geom::Vector3d.new(0, 0, 1), goc) *
             Geom::Transformation.scaling(1.0 / PHONG)
@@ -238,6 +245,43 @@ module PhucBoTool
       end
     end
 
+    def self.co_cay?(d)
+      return false if d.get_attribute('PhucCay', 'kieu')
+      d.entities.any? do |e|
+        (e.is_a?(Sketchup::ComponentInstance) || e.is_a?(Sketchup::Group)) &&
+          (e.definition.get_attribute('PhucCay', 'kieu') || co_cay?(e.definition))
+      end
+    end
+
+    def self.doi_trong(model, ds, tong, xong)
+      ds.each do |e|
+        next unless e.is_a?(Sketchup::ComponentInstance) || e.is_a?(Sketchup::Group)
+        d = e.definition
+        kieu = d.get_attribute('PhucCay', 'kieu')
+        if kieu
+          so = d.get_attribute('PhucCay', 'so') || d.name[/_(\d)(#\d+)?\z/, 1].to_i
+          co = { dk: d.get_attribute('PhucCay', 'dk'), cao: d.get_attribute('PhucCay', 'cao') }
+          e.definition = dinh_nghia(model, kieu, co, so, d.get_attribute('PhucCay', 'than'), tong)
+          xong[0] += 1
+        elsif !xong[1][d]
+          xong[1][d] = true
+          doi_trong(model, d.entities.to_a, tong, xong)
+        end
+      end
+      xong[0]
+    end
+
+    # đổi tông cây đã đặt: vùng đang chọn, không chọn gì thì cả file
+    def self.doi_mau(p)
+      model = Sketchup.active_model
+      chon = model.selection.to_a
+      thao_tac(model, 'Đổi tông màu cây') do
+        PhucBoTool::TachRieng.run(chon, ->(d) { co_cay?(d) }) unless chon.empty?
+        n = doi_trong(model, chon.empty? ? model.entities.to_a : chon, p['tong'], [0, {}])
+        n > 0 ? "Đã đổi #{n} cây sang tông #{TONG.fetch(p['tong'], TONG['xanh'])[:ten]}." : 'Không thấy cây mô hình nào để đổi.'
+      end
+    end
+
     def self.dem(ents, ra)
       ents.each do |e|
         next if e.hidden?
@@ -245,7 +289,7 @@ module PhucBoTool
         d = e.definition
         k = d.get_attribute('PhucCay', 'kieu')
         if k
-          ra[[k, d.get_attribute('PhucCay', 'dk'), d.get_attribute('PhucCay', 'cao'), d.get_attribute('PhucCay', 'dai'), d.get_attribute('PhucCay', 'than')]] += 1
+          ra[[k, d.get_attribute('PhucCay', 'tong') || 'xanh', d.get_attribute('PhucCay', 'dk'), d.get_attribute('PhucCay', 'cao'), d.get_attribute('PhucCay', 'dai'), d.get_attribute('PhucCay', 'than')]] += 1
         else
           dem(d.entities, ra)
         end
@@ -258,8 +302,8 @@ module PhucBoTool
       nguon = model.selection.empty? ? model.entities : model.selection.to_a
       ra = dem(nguon, Hash.new(0))
       return bao('Chưa thấy cây mô hình nào.') if ra.empty?
-      dong = ra.sort_by { |k, _| [k[0], k[1]] }.map do |(kieu, dk, cao, dai, than), sl|
-        [TEN_MAU[kieu], kieu == 'kho' ? '' : dk, cao, dai, than, sl]
+      dong = ra.sort_by { |k, _| [k[1], k[0], k[2]] }.map do |(kieu, tong, dk, cao, dai, than), sl|
+        ["#{TEN_LOAI[kieu]} (#{TONG[tong][:ten]})", kieu == 'kho' ? '' : dk, cao, dai, than, sl]
       end
       @dlg.execute_script("bang(#{dong.to_json}, #{(!model.selection.empty?).to_json})") if @dlg && @dlg.visible?
     end
@@ -307,6 +351,7 @@ module PhucBoTool
       @dlg.add_action_callback('rai') { |_c, a| rai(JSON.parse(a)) }
       @dlg.add_action_callback('hien') { |_c, _a| hien_lai }
       @dlg.add_action_callback('bang') { |_c, _a| bang }
+      @dlg.add_action_callback('doimau') { |_c, a| doi_mau(JSON.parse(a)) }
       @dlg.show
     end
   end
