@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-09
+- TinhGoTreo v2.22.0: ô Xốp bọc ngoài (trái, phải, trước, sau, mm) và Tách lớp khi dựng. Xốp nằm TRONG số nhập khi số nhập là kích thước ngoài (khung gỗ nhỏ lại), dựng thành 4 tấm xốp riêng, có trong Dàn phẳng. Tách lớp = thêm 1 bản bên cạnh: xốp và vách gỗ ra ngoài, lớp chèn nâng lên, khung gỗ ở giữa. CHƯA chạy trên SketchUp thật.
 - CayMoHinh v1.2.0: 4 tông màu (xanh non, xanh đậm, trắng nhạt, trắng hoàn toàn) và nút đổi tông cây đã đặt. CHƯA chạy trên SketchUp thật.
 - CayMoHinh v1.1.0: cây đúng tỷ lệ 1/N (nhập tán và chiều cao thật), 3 cỡ chẵn mm, tán và cành không chạm cây khác, thân dán dưới tán, bảng đếm vật liệu để làm thật. CHƯA chạy trên SketchUp thật.
 - CayMoHinh v1.0.0: tool mới "Cây mô hình": thay cây đang chọn (hoặc mọi cây giống nó) bằng cây kiểu sa bàn (tán đĩa mỏng xanh bán trong, cành cong, xen cành khô), cây cũ chỉ ẩn; rải cây lên mặt đang chọn. CHƯA chạy trên SketchUp thật.

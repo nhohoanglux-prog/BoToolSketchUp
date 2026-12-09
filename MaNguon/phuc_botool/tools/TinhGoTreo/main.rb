@@ -2,8 +2,8 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.21.1
-# @date: 2026-12-07
+# @version: 2.22.0
+# @date: 2026-12-09
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
 require 'json'
@@ -223,11 +223,24 @@ module PhucBoTool
       model.start_operation('Dựng tấm ốp gỗ', true)
       @op_open = true
       Sketchup.status_text = "Đang dựng #{total} tấm gỗ…"
-      wrap = model.active_entities.add_group
-      wrap.name = 'Ốp gỗ và khung (tool Tính gỗ)'
       frame = @box[:frame]
       count = 0
+      count_first = 0
       mats = model.materials
+      fo = p['foam']
+      eg_list = p['exGap'].to_f > 0 ? [0.0, p['exGap'].to_f] : [0.0] # bản lắp ráp + (tuỳ chọn) bản tách lớp
+      wraps = []
+      eg_list.each_with_index do |eg, vi|
+      count = 0
+      wrap = model.active_entities.add_group
+      wrap.name = vi.zero? ? 'Ốp gỗ và khung (tool Tính gỗ)' : 'Tách lớp (tool Tính gỗ)'
+      ex = eg * k
+      dirv = { 'left' => [-1, 0, 0], 'right' => [1, 0, 0], 'front' => [0, -1, 0], 'back' => [0, 1, 0], 'top' => [0, 0, 1], 'bottom' => [0, 0, -1] }
+      lift = lambda do |grp, id, mult|
+        v = dirv[id]
+        next if eg <= 0 || v.nil? || (id == 'top' && p['topIn'])
+        grp.transform!(Geom::Transformation.translation(v.map { |c| c * ex * mult }))
+      end
       m_tam = mats['Gỗ tấm (tool Tính gỗ)'] || mats.add('Gỗ tấm (tool Tính gỗ)')
       m_tam.color = hex_color(p['ct'], [222, 184, 135]) if m_tam.texture.nil?
       m_kh = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
@@ -257,6 +270,7 @@ module PhucBoTool
           tbs << { b: tb, out: [out.x, out.y, out.z] }
           count += 1
         end
+        lift.call(fg, f['id'], 1)
       end
       unless bars.empty?
         bg = wrap.entities.add_group
@@ -280,7 +294,7 @@ module PhucBoTool
         lg = wrap.entities.add_group
         lg.name = 'Lớp chèn (foamex, thạch cao)'
         zc = o[2] + d[2] - (p['rec'].to_f * k)
-        lay.each do |ly|
+        lay.each_with_index do |ly, li|
           t = ly['t'].to_f * k
           next unless t > 0
           gl = lg.entities.add_group
@@ -289,17 +303,45 @@ module PhucBoTool
           mm = model.materials[ly['name'] + ' (tool Tính gỗ)'] || model.materials.add(ly['name'] + ' (tool Tính gỗ)')
           mm.color = ly['name'] == 'Foamex' ? Sketchup::Color.new(245, 245, 240) : Sketchup::Color.new(225, 225, 220)
           gl.material = mm
+          gl.transform!(Geom::Transformation.translation([0, 0, ex * (li + 1)])) if eg > 0
           zc += t
         end
       end
-      if p['dims'] # số đo kiểm tra: kích thước tool dựng ra, do SketchUp đo từ hình thật
+      if fo && fo['wo'].is_a?(Array) && %w[l r f b].any? { |s| fo[s].to_f > 0 }
+        w = fo['wo'].map { |v| v.to_f * k }
+        x0 = w[0] + @box[:ox]
+        y0 = w[1] + @box[:oy]
+        z0 = w[2] + @box[:oz]
+        x1 = w[3] + @box[:ox]
+        y1 = w[4] + @box[:oy]
+        z1 = w[5] + @box[:oz]
+        fl, fr, ff, fb = %w[l r f b].map { |s| fo[s].to_f * k }
+        m_xop = mats['Xốp (tool Tính gỗ)'] || mats.add('Xốp (tool Tính gỗ)')
+        m_xop.color = Sketchup::Color.new(246, 246, 242) if m_xop.texture.nil?
+        xg = wrap.entities.add_group
+        xg.name = 'Xốp bọc ngoài'
+        [['left', 'trái', fl, [x0 - fl, y0 - ff, z0], [x0, y1 + fb, z1]],
+         ['right', 'phải', fr, [x1, y0 - ff, z0], [x1 + fr, y1 + fb, z1]],
+         ['front', 'trước', ff, [x0, y0 - ff, z0], [x1, y0, z1]],
+         ['back', 'sau', fb, [x0, y1, z0], [x1, y1 + fb, z1]]].each do |id, ten, t, a, b|
+          next unless t > 0
+          g = xg.entities.add_group
+          sz = [(b[0] - a[0]).abs, (b[1] - a[1]).abs, (b[2] - a[2]).abs].map { |v| (v / k).round }
+          g.name = format('Xốp %s dày %s mm (%d x %d x %d mm)', ten, (t / k).round(1), sz[0], sz[1], sz[2])
+          add_box(g.entities, a, b)
+          g.material = m_xop
+          lift.call(g, id, 2)
+          count += 1
+        end
+      end
+      if p['dims'] && vi.zero? # số đo kiểm tra: kích thước tool dựng ra, do SketchUp đo từ hình thật
         begin
           add_dims(wrap, tbs, thick)
         rescue StandardError => e
           Sketchup.status_text = "Không ghi được số đo: #{e.message}"
         end
       end
-      unless scr.empty?
+      unless scr.empty? || !vi.zero?
         sg = wrap.entities.add_group
         sg.name = "Vít (#{scr.size} con)"
         m_v = mats['Vít (tool Tính gỗ)'] || mats.add('Vít (tool Tính gỗ)')
@@ -311,16 +353,22 @@ module PhucBoTool
                     [sc['dx'].to_i, sc['dy'].to_i, sc['dz'].to_i], sc['len'].to_f * k, rad)
         end
       end
-      if p['beside'] # đặt cụm kế bên khối đế (dọc trục X riêng của khối), không chồng lên
-        gap = [d[0] * 0.1, 100.0 * k].max
-        wide = p['outerL'].to_f > 0 ? p['outerL'].to_f * k : d[0] + thick * 2
-        wrap.transform!(Geom::Transformation.translation([wide + gap, 0, 0]))
+      wraps << wrap
+      count_first = count if vi.zero?
       end
-      wrap.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
+      count = count_first
+      gap = [d[0] * 0.1, 100.0 * k].max
+      wide = p['outerL'].to_f > 0 ? p['outerL'].to_f * k : d[0] + thick * 2
+      step = wide + gap + 4.0 * p['exGap'].to_f * k
+      wraps.each_with_index do |wp, vi|
+        dx = (p['beside'] ? wide + gap : 0.0) + vi * step # cụm kế bên khối đế; bản tách lớp nằm tiếp bên cạnh
+        wp.transform!(Geom::Transformation.translation([dx, 0, 0])) if dx != 0
+        wp.transform!(frame) if frame # đưa cả cụm tấm về đúng hướng nghiêng của khối
+      end
       model.commit_operation
       @op_open = false
       Sketchup.status_text = ''
-      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\"#{p['beside'] ? ', đặt kế bên khối đế' : ''}, đã đổ vật liệu gỗ#{scr.empty? ? '' : ", #{scr.size} vít"}. Bấm Hoàn tác để bỏ.".to_json})")
+      js("note(#{"Đã dựng #{count} chi tiết (tấm + thanh) trong group \"Ốp gỗ và khung\"#{p['beside'] ? ', đặt kế bên khối đế' : ''}, đã đổ vật liệu gỗ#{scr.empty? ? '' : ", #{scr.size} vít"}.#{p['exGap'].to_f > 0 ? ' Có thêm 1 bản TÁCH LỚP đặt bên cạnh (bản này không có vít và số đo).' : ''} Bấm Hoàn tác để bỏ.".to_json})")
     rescue StandardError => e
       abort_if_open(Sketchup.active_model)
       Sketchup.status_text = ''
@@ -356,6 +404,16 @@ module PhucBoTool
           items << { name: ly['name'].to_s, l: p['L'].to_f, w: p['W'].to_f, t: ly['t'].to_f, mat: :lop }
         end
       end
+      fo = p['foam']
+      if fo && fo['wo'].is_a?(Array)
+        wo = fo['wo'].map(&:to_f)
+        hz = wo[5] - wo[2]
+        fl, fr, ff, fb = %w[l r f b].map { |s| fo[s].to_f }
+        [['Xốp trái', fl, wo[4] - wo[1] + ff + fb], ['Xốp phải', fr, wo[4] - wo[1] + ff + fb],
+         ['Xốp trước', ff, wo[3] - wo[0]], ['Xốp sau', fb, wo[3] - wo[0]]].each do |nm, t, ln|
+          items << { name: nm, l: ln, w: hz, t: t, mat: :xop } if t > 0
+        end
+      end
       raise 'Chưa có chi tiết nào để dàn.' if items.empty?
       raise "Có #{items.size} chi tiết, quá nhiều (tối đa #{MAX_TILES})." if items.size > MAX_TILES
       model = Sketchup.active_model
@@ -369,6 +427,8 @@ module PhucBoTool
       m_kh.color = hex_color(p['ck'], [184, 146, 79]) if m_kh.texture.nil?
       m_lop = mats['Lớp chèn (tool Tính gỗ)'] || mats.add('Lớp chèn (tool Tính gỗ)')
       m_lop.color = Sketchup::Color.new(235, 235, 228) if m_lop.texture.nil?
+      m_xop = mats['Xốp (tool Tính gỗ)'] || mats.add('Xốp (tool Tính gỗ)')
+      m_xop.color = Sketchup::Color.new(246, 246, 242) if m_xop.texture.nil?
       row = model.active_entities.add_group
       row.name = 'Dàn phẳng cấu kiện (tool Tính gỗ)'
       txth = 40.0 * k        # chiều cao chữ nhãn
@@ -387,7 +447,7 @@ module PhucBoTool
         g = row.entities.add_group
         g.name = format('%02d. %s (%d x %d x %s mm)', i + 1, it[:name], it[:l].round, it[:w].round, it[:t].round(1))
         add_box(g.entities, [0, y, 0], [l, y + w, t])
-        g.material = it[:mat] == :khung ? m_kh : (it[:mat] == :lop ? m_lop : m_tam)
+        g.material = { khung: m_kh, lop: m_lop, xop: m_xop }[it[:mat]] || m_tam
         begin # số đo: dài nằm dưới chi tiết, rộng nằm bên phải
           row.entities.add_dimension_linear(pt.call(0, y, t), pt.call(l, y, t), Geom::Vector3d.new(0, -dimo, 0))
           row.entities.add_dimension_linear(pt.call(l, y, t), pt.call(l, y + w, t), Geom::Vector3d.new(dimo, 0, 0))

@@ -118,9 +118,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.21.1",
-      "date": "2026-12-07",
-      "notes": "Người dùng báo 'cứ bấm chọn rồi nhập số lại từ đầu, lưu lựa chọn trước đó'. LỖI: lúc mở tool, onload gọi calc() và calc() ghi trạng thái MẶC ĐỊNH đè lên bản đã lưu trước khi Ruby kịp gửi lại (ready -> loadState). Sửa: cờ LOADED, chỉ lưu sau khi loadState chạy (Ruby luôn gọi loadState, null nếu chưa có); lưu thêm ô giá tấm (qp_sheet). Thử node+jsdom: mở lại tool giữ đúng Dài, Rộng, dày, giá, bảng nhanh. Nguyên nhân là SUY LUẬN từ đọc code, chưa tái hiện trên SketchUp thật. CHƯA chạy trên SketchUp thật."
+      "version": "2.22.0",
+      "date": "2026-12-09",
+      "notes": "Ô Xốp bọc ngoài (trái, phải, trước, sau, mm) và Tách lớp khi dựng. Xốp nằm TRONG số nhập khi số nhập là kích thước ngoài (khung gỗ nhỏ lại), dựng thành 4 tấm xốp riêng, có trong Dàn phẳng. Tách lớp = thêm 1 bản bên cạnh: xốp và vách gỗ ra ngoài, lớp chèn nâng lên, khung gỗ ở giữa. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -218,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "TinhGoTreo v2.22.0: ô Xốp bọc ngoài (trái, phải, trước, sau, mm) và Tách lớp khi dựng. Xốp nằm TRONG số nhập khi số nhập là kích thước ngoài (khung gỗ nhỏ lại), dựng thành 4 tấm xốp riêng, có trong Dàn phẳng. Tách lớp = thêm 1 bản bên cạnh: xốp và vách gỗ ra ngoài, lớp chèn nâng lên, khung gỗ ở giữa. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "CayMoHinh v1.2.0: 4 tông màu (xanh non, xanh đậm, trắng nhạt, trắng hoàn toàn) và nút đổi tông cây đã đặt. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -251,10 +255,6 @@
     {
       "date": "2026-12-08",
       "text": "KhoiPhucVatLieu v1.1.1: không còn chạy lặp khi có hộp thoại."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "TuongGachCong v1.8.1: không còn chạy lặp khi có hộp thoại."
     }
   ]
 }
