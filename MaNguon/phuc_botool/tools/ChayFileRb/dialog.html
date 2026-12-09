@@ -1,13 +1,14 @@
 <!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
  *{box-sizing:border-box}html,body{height:100%}
- body{font:13px Segoe UI,sans-serif;margin:0;padding:12px;color:#222;display:flex;flex-direction:column}
+ body{font:13px Segoe UI,sans-serif;margin:0;padding:12px;color:#222;display:flex;flex-direction:column;overflow-y:auto}
+body>*,#rec>*{flex:none}
  #zone{border:2px dashed #7ea6e0;border-radius:10px;background:#f2f7ff;text-align:center;padding:30px 10px;cursor:pointer}
  #zone.over{background:#d8e8ff;border-color:#2b6cd4}
  #zone b{display:block;font-size:16px;margin-bottom:4px}
  button{display:block;width:100%;margin:6px 0 0;padding:8px;border:1px solid #bbb;border-radius:4px;background:#f6f6f6;cursor:pointer;font:inherit}
  #rec button{text-align:left;font-size:12px;padding:5px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  h4{margin:10px 0 0;font-size:11px;color:#666;text-transform:uppercase}
- #out{flex:1;min-height:110px;margin-top:10px;width:100%;font:11px Consolas,monospace;border:1px solid #ccc;border-radius:4px;padding:6px;resize:none;white-space:pre;overflow:auto}
+ #out{flex:1 0 auto;min-height:110px;margin-top:10px;width:100%;font:11px Consolas,monospace;border:1px solid #ccc;border-radius:4px;padding:6px;resize:none;white-space:pre;overflow:auto}
  #out.err{border-color:#c0392b;background:#fff4f3}#out.ok{border-color:#1e8e3e}
  small{color:#888;margin-top:6px}
 </style></head><body>
