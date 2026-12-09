@@ -2,6 +2,11 @@
 
 Đọc file này thay vì đọc lại lịch sử chat dài.
 
+## LƯU Ý HÀNG ĐẦU (người dùng yêu cầu 2026-12-09)
+**LUÔN XUẤT RA FILE `.rb`** để người dùng bỏ vào SketchUp (tool "Chạy file .rb"). Không giao `.dae` hay định dạng khác thay cho `.rb`,
+trừ khi người dùng tự yêu cầu. Trước khi giao phải kiểm file chạy được với cỡ mô hình thật (phương án của họ có hàng trăm nghìn
+tam giác; đừng đặt mức chặn khiến file vô dụng). HIỂU (suy luận): áp cho mô hình/thao tác làm riêng; tool dùng lâu dài vẫn đưa vào Bộ Tool.
+
 ## Người dùng (phúc)
 - Luôn trả lời bằng tiếng Việt có dấu đầy đủ. Hỏi vài câu ngắn để hiểu đúng trước khi làm.
 - Không rành code: mỗi lần giao chỉ gửi MỘT file zip + hướng dẫn ngắn, từng bước.
