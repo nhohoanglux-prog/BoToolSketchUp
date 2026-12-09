@@ -27,15 +27,44 @@
  .pg button{display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 8px;font-size:12px;font-weight:normal}
  .chips button{display:inline-flex;align-items:center;width:auto;margin:3px 4px 0 0;padding:3px 8px;font-size:12px}
  .chips i{width:14px;height:14px;border:1px solid #888;border-radius:3px;margin-right:5px}
+ input[type=text],input[type=number]{box-sizing:border-box;padding:6px}
+ #scale{display:none;border:1px solid #2b6cd4;border-radius:4px;padding:6px 8px;margin-top:6px}
+ .row{display:flex;gap:6px;align-items:center}
+ .row button{margin:4px 0;padding:6px}
+ #sw,#nw{width:90px}
+ #nn{width:100%;margin-top:4px}
+ #drop{border:2px dashed #999;border-radius:4px;padding:10px;text-align:center;cursor:pointer;margin-top:6px}
+ #prev{max-width:100%;max-height:120px;display:none;margin:6px auto 0}
+ #mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+ #mine button{width:84px;margin:0;padding:4px;font-size:11px;overflow-wrap:anywhere}
+ #mine img{width:72px;height:54px;object-fit:cover;display:block;margin:0 auto 3px}
+ .note{color:#555;font-size:12px;overflow-wrap:anywhere;margin-top:6px}
 </style></head><body>
 <button class="main" onclick="sketchup.drop()">💧 Hút vật liệu từ mô hình</button>
 <div id="rec"></div>
 <label>Tìm vật liệu <input type="text" id="find" placeholder="Gõ tên, không cần dấu. Ví dụ: go, thach cao"></label>
 <div id="mat"></div>
 <div id="now"></div>
+<div id="scale"><b>Scale ảnh</b>: một ô ảnh rộng
+ <div class="row"><input type="number" id="sw" min="0.1" step="any"> cm
+  <button onclick="scaleBy(0.5)" title="Nhỏ đi một nửa">×0,5</button><button onclick="scaleBy(2)" title="To gấp đôi">×2</button></div>
+ <button onclick="applyScale()">Áp dụng scale</button>
+ <div class="note">Đổi cho mọi mặt đang dùng vật liệu này. Số lớn hơn thì hoa văn to hơn.</div></div>
 <button onclick="sketchup.ready()">Làm mới danh sách (lấy vật liệu đang cầm)</button>
 <label><input type="radio" name="scope" value="sel" checked> Chỉ vật đang chọn</label>
 <label><input type="radio" name="scope" value="all"> Cả mô hình</label>
+<details id="boxmine" open><summary>🖼 Vật liệu của tôi (tự thêm ảnh)</summary>
+<div id="mine"></div>
+<div id="drop">➕ Bấm để chọn ảnh, hoặc kéo ảnh JPG/PNG vào đây</div>
+<input type="file" id="file" accept="image/png,image/jpeg" style="display:none">
+<img id="prev" alt="">
+<div id="form" style="display:none">
+ <input type="text" id="nn" placeholder="Tên vật liệu, ví dụ: Gạch thẻ đỏ">
+ <div class="row" style="margin-top:6px">Một ô ảnh rộng <input type="number" id="nw" value="80" min="0.1" step="any"> cm ngoài đời</div>
+ <button class="main" onclick="save()">💾 Lưu vào thư viện</button></div>
+<div id="where" class="note"></div>
+<div class="row"><button onclick="sketchup.libchoose()">📁 Chọn thư mục chung</button><button onclick="sketchup.libreload()">⟳ Tải lại</button><button onclick="sketchup.libopen()">Mở thư mục</button></div>
+</details>
 <details><summary>🎨 Thư viện mẫu: thép, phun sơn, phun hạt, màu</summary>
 <div class="note" style="margin:6px 0;color:#555">Bấm một ô màu = thêm vào mô hình và chọn sẵn để đổ. Màu ước lượng bằng mắt, chỉnh lại trong Materials nếu cần.</div>
 <div id="lib"></div></details>
@@ -68,6 +97,7 @@ function draw(keep){var s=$('mat'),words=plain($('find').value).split(/\s+/).fil
   if(k===i)d.className='sel';d.onclick=function(){$('find').value='';draw(m[0])};s.appendChild(d)});
  var sel=s.querySelector('.sel');if(sel)sel.scrollIntoView({block:'nearest'});
  var n=$('now');n.innerHTML='';
+ var tex=i>=0&&list[i][3];$('scale').style.display=tex?'block':'none';if(tex)$('sw').value=list[i][4];
  if(i<0){n.textContent=words.length?'Không có vật liệu nào khớp':'Chưa chọn vật liệu'}
  else{var c2=document.createElement('i');if(list[i][2])c2.style.backgroundColor=list[i][2];setThumb(c2,list[i][0]);n.appendChild(c2);n.appendChild(document.createTextNode('Sẽ đổ: '+list[i][1]+(list[i][3]?' (có ảnh vân, ô xem trước là ảnh map)':'')))}}
 function fill(list,cur){var old=SEL;ALL=list;$('find').value='';draw(cur||old);fillP()}
@@ -93,5 +123,28 @@ function progStep(i,n){$('fill').style.width=Math.round(i/n*100)+'%';show('Đang
 function progDone(t){$('go').disabled=false;$('fill').style.width='100%';show('✓ '+t)}
 function progFail(t){$('go').disabled=false;show('✕ '+t)}
 $('find').oninput=function(){draw(SEL)}
+function applyScale(){sketchup.rescale(JSON.stringify({material:SEL,width:$('sw').value}))}
+function scaleBy(k){var v=parseFloat($('sw').value);if(!v){show('Nhập số cm trước.');return}$('sw').value=Math.round(v*k*100)/100;applyScale()}
+var PIC=null;
+// thu ảnh về tối đa max px để thư viện nhẹ, đồng bộ nhanh; PNG giữ nguyên nền trong
+function shrink(img,max,type){var k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL(type,0.9)}
+function pick(f){if(!f)return;if(!/^image\/(png|jpeg)$/.test(f.type)){show('Chỉ nhận ảnh JPG hoặc PNG.');return}
+ var r=new FileReader();r.onload=function(){var img=new Image();
+  img.onload=function(){PIC={data:shrink(img,2048,f.type),thumb:shrink(img,96,'image/jpeg')};
+   $('prev').src=PIC.data;$('prev').style.display='block';$('form').style.display='block';$('nn').value=f.name.replace(/\.[^.]+$/,'');show('Đặt tên, nhập cỡ rồi bấm "Lưu vào thư viện".')};
+  img.onerror=function(){show('Không mở được ảnh này.')};img.src=r.result};r.readAsDataURL(f)}
+$('drop').onclick=function(){$('file').click()}
+$('file').onchange=function(){pick(this.files[0]);this.value=''}
+window.ondragover=function(e){e.preventDefault()}
+window.ondrop=function(e){e.preventDefault();$('boxmine').open=true;pick(e.dataTransfer.files[0])}
+function save(){if(!PIC){show('Chưa chọn ảnh.');return}sketchup.libsave(JSON.stringify({name:$('nn').value,width:$('nw').value,data:PIC.data,thumb:PIC.thumb}))}
+function addDone(){PIC=null;$('prev').style.display='none';$('form').style.display='none'}
+function library(list,dir,chosen,ok){var b=$('mine');b.innerHTML='';
+ list.forEach(function(m){var t=document.createElement('button'),i=document.createElement('img');if(m[1])i.src=m[1];t.appendChild(i);t.appendChild(document.createTextNode(m[0]));
+  t.title=m[0]+' · ô rộng '+m[2]+' cm';t.onclick=function(){sketchup.libuse(JSON.stringify({name:m[0]}))};b.appendChild(t)});
+ if(!list.length)b.textContent=ok?'Chưa có vật liệu nào.':'Không thấy thư mục thư viện.';
+ $('where').textContent=(chosen?'Thư mục chung: ':'Đang lưu RIÊNG trên máy này. Muốn máy khác thấy, chọn một thư mục trong Google Drive hoặc OneDrive. Hiện ở: ')+dir}
 window.onload=function(){sketchup.ready()}
 </script></body></html>

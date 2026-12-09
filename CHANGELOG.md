@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-09
+- DoVatLieu v1.11.0: tự thêm vật liệu từ ảnh ngay trong tool (khung "Vật liệu của tôi": chọn hoặc kéo ảnh, đặt tên, cỡ, bấm Lưu); chọn thư mục Google Drive/OneDrive chung để máy khác thấy; nút scale ảnh (cm, ×0,5, ×2). CHƯA chạy trên SketchUp thật.
+
 ## 2026-12-08
 - Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb).
 - ChayFileRb v1.0.1: người dùng báo thả file .rb thì thông báo hiện liên tục. Nguyên nhân: hẹn giờ không dừng nên file chạy lại khi hộp thoại đang mở. Nay chạy đúng một lần và khoá chạy chồng. CHƯA chạy trên SketchUp thật.
