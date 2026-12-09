@@ -2,7 +2,7 @@
 # @name: Chạy file .rb (kéo thả)
 # @group: Tiện ích
 # @desc: Kéo file .rb thả vào bảng là chạy, kết quả và lỗi hiện ngay, không cần Ruby Console.
-# @version: 1.2.0
+# @version: 1.2.1
 # @date: 2026-12-10
 # @icon: upload
 # @module: PhucBoTool::ChayFileRb

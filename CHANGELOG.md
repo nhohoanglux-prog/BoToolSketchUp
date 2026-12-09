@@ -4,6 +4,7 @@ Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <Tê
 
 ## 2026-12-10
 - ChayFileRb v1.2.0: nút "Chạy file .rb mới nhất" không thấy file vì máy Phúc lưu tải về ở D:/Tải Về (ảnh hộp Save As), không phải C:/Users/.../Downloads. Tự tìm thêm D:/Tải Về; nút "Chọn thêm thư mục tìm file" (nhớ tối đa 5 thư mục, UI.select_directory); dòng "Đang tìm ở" hiện các thư mục đang quét. CHƯA chạy trên SketchUp thật.
+- ChayFileRb v1.2.1: sửa chữ nút tràn ra ngoài ô (ảnh Phúc 10/12): khung là cột flex cao bằng cửa sổ nên nút bị ép mỏng; thêm flex:none cho nút, cuộn dọc khi cửa sổ thấp. SUY LUẬN từ CSS, chưa xem trên SketchUp thật.
 - ChayFileRb v1.1.0: nút "Chạy file .rb mới nhất" tìm cả Downloads, Desktop, Documents (và bản OneDrive của chúng), lấy file có giờ sửa mới nhất, hỏi xác nhận kèm thư mục; thêm nút "Xóa lịch sử đã chạy" (chỉ xoá danh sách Chạy lại, không xoá file nào); bỏ biểu tượng emoji trên nút vì nút hiện trống chữ trong ảnh bạn gửi (nguyên nhân là SUY LUẬN: phông emoji). CHƯA chạy trên SketchUp thật.
 
 ## 2026-12-09
