@@ -14,6 +14,10 @@
 <div id="co"></div>
 <label>Thân (dây/cành), mm <input type="text" id="than" value="0.8"> Khe hở, mm <input type="text" id="khe" value="0.5"></label>
 <label>Tỷ lệ cành khô, % <input type="text" id="kho" value="35"></label>
+<label><b>Tông màu</b> <select id="tong">
+ <option value="xanh">Xanh non</option><option value="dam">Xanh đậm</option>
+ <option value="trangnhat">Trắng nhạt</option><option value="trang">Trắng hoàn toàn</option></select></label>
+<button onclick="gui('doimau')" title="Đổi vùng đang chọn; không chọn gì thì đổi cả file">Đổi tông cây đã đặt</button>
 <h4>1. Thay cây đang có</h4>
 <label><input type="checkbox" id="giong" checked> Thay mọi cây giống cây đang chọn</label>
 <button onclick="gui('thay')">Thay cây</button> <button onclick="sketchup.hien('')">Hiện lại cây cũ</button>
@@ -40,10 +44,10 @@ function bang(d,chon){
   $('msg').textContent='Tổng '+t+' cây'+(chon?' trong vùng chọn':' trong file'); $('tb').innerHTML=h+'</table>';
 }
 function gui(v){
-  var p={}; O.forEach(function(i){p[i]=so(i);}); C.forEach(function(i){p[i]=$(i).checked;});
+  var p={}; O.forEach(function(i){p[i]=so(i);}); C.forEach(function(i){p[i]=$(i).checked;}); p.tong=$('tong').value;
   try{localStorage.setItem('cay.p2',JSON.stringify(p));}catch(e){}
   bao('Đang làm…'); setTimeout(function(){sketchup[v](JSON.stringify(p));},50);
 }
-try{var s=JSON.parse(localStorage.getItem('cay.p2')||'null'); if(s){O.forEach(function(i){$(i).value=s[i]||'';}); C.forEach(function(i){$(i).checked=s[i];});}}catch(e){}
+try{var s=JSON.parse(localStorage.getItem('cay.p2')||'null'); if(s){O.forEach(function(i){$(i).value=s[i]||'';}); C.forEach(function(i){$(i).checked=s[i];}); $('tong').value=s.tong||'xanh';}}catch(e){}
 co();
 </script></body></html>

@@ -13,9 +13,9 @@
     {
       "id": "CayMoHinh",
       "name": "Cây mô hình (tán đĩa, cành khô)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-09",
-      "notes": "Cây đúng tỷ lệ 1/N (nhập tán và chiều cao thật), 3 cỡ chẵn mm, tán và cành không chạm cây khác, thân dán dưới tán, bảng đếm vật liệu để làm thật. CHƯA chạy trên SketchUp thật."
+      "notes": "4 tông màu (xanh non, xanh đậm, trắng nhạt, trắng hoàn toàn) và nút đổi tông cây đã đặt. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "ChayFileRb",
@@ -218,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "CayMoHinh v1.2.0: 4 tông màu (xanh non, xanh đậm, trắng nhạt, trắng hoàn toàn) và nút đổi tông cây đã đặt. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "CayMoHinh v1.1.0: cây đúng tỷ lệ 1/N (nhập tán và chiều cao thật), 3 cỡ chẵn mm, tán và cành không chạm cây khác, thân dán dưới tán, bảng đếm vật liệu để làm thật. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -251,10 +255,6 @@
     {
       "date": "2026-12-08",
       "text": "TuongGachCong v1.8.1: không còn chạy lặp khi có hộp thoại."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "MatBangXien v1.7.2: không còn chạy lặp khi có hộp thoại."
     }
   ]
 }
