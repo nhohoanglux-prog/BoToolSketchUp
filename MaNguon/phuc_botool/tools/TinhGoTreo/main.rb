@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.22.0
+# @version: 2.23.0
 # @date: 2026-12-09
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -307,7 +307,7 @@ module PhucBoTool
           zc += t
         end
       end
-      if fo && fo['wo'].is_a?(Array) && %w[l r f b].any? { |s| fo[s].to_f > 0 }
+      if fo && fo['wo'].is_a?(Array) && %w[l r f b t].any? { |s| fo[s].to_f > 0 }
         w = fo['wo'].map { |v| v.to_f * k }
         x0 = w[0] + @box[:ox]
         y0 = w[1] + @box[:oy]
@@ -315,7 +315,7 @@ module PhucBoTool
         x1 = w[3] + @box[:ox]
         y1 = w[4] + @box[:oy]
         z1 = w[5] + @box[:oz]
-        fl, fr, ff, fb = %w[l r f b].map { |s| fo[s].to_f * k }
+        fl, fr, ff, fb, ft = %w[l r f b t].map { |s| fo[s].to_f * k }
         m_xop = mats['Xốp (tool Tính gỗ)'] || mats.add('Xốp (tool Tính gỗ)')
         m_xop.color = Sketchup::Color.new(246, 246, 242) if m_xop.texture.nil?
         xg = wrap.entities.add_group
@@ -331,6 +331,35 @@ module PhucBoTool
           add_box(g.entities, a, b)
           g.material = m_xop
           lift.call(g, id, 2)
+          count += 1
+        end
+        if ft > 0 # xốp mặt trên: phủ cả mép xốp vách
+          g = xg.entities.add_group
+          g.name = format('Xốp trên dày %s mm (%d x %d mm)', (ft / k).round(1), ((x1 - x0 + fl + fr) / k).round, ((y1 - y0 + ff + fb) / k).round)
+          add_box(g.entities, [x0 - fl, y0 - ff, z1], [x1 + fr, y1 + fb, z1 + ft])
+          g.material = m_xop
+          lift.call(g, 'top', 2)
+          count += 1
+        end
+      end
+      hk = p['hook']
+      if hk && hk['on'] && fo && fo['wo'].is_a?(Array)
+        # 2 cục gỗ vuông ở 2 góc trong, đầu trái khung (suy luận vị trí từ ảnh), từ đáy tới dưới tấm mặt trên
+        w = fo['wo'].map { |v| v.to_f * k }
+        s = hk['s'].to_f * k
+        e = p['st'].to_f * k
+        ax = w[0] + @box[:ox] + e
+        zlo = w[2] + @box[:oz]
+        zhi = w[5] + @box[:oz] - e
+        ys = [w[1] + @box[:oy] + e, w[4] + @box[:oy] - e - s]
+        m_hk = mats['Gỗ khung (tool Tính gỗ)'] || mats.add('Gỗ khung (tool Tính gỗ)')
+        hg = wrap.entities.add_group
+        hg.name = 'Cục móc treo (2 cục, gắn móc sau)'
+        ys.each_with_index do |yy, i|
+          g = hg.entities.add_group
+          g.name = format('Cục móc %d (%d x %d x %d mm)', i + 1, hk['s'].to_f.round, hk['s'].to_f.round, ((zhi - zlo) / k).round)
+          add_box(g.entities, [ax, yy, zlo], [ax + s, yy + s, zhi])
+          g.material = m_hk
           count += 1
         end
       end
