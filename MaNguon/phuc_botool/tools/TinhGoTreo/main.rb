@@ -2,7 +2,7 @@
 # @name: Tính gỗ dàn tấm và khung treo
 # @group: Mô hình
 # @desc: Từ kích thước khối đế: vẽ hình sắp tấm gỗ + khung thanh đỡ, ra số tấm, hao hụt, khối lượng, kiểm tra thanh đỡ chịu tải; dựng vào mô hình. Có ô nhập khổ tấm.
-# @version: 2.23.0
+# @version: 2.24.0
 # @date: 2026-12-09
 # @icon: layout-grid
 # @module: PhucBoTool::TinhGoTreo
@@ -239,6 +239,12 @@ module PhucBoTool
       lift = lambda do |grp, id, mult|
         v = dirv[id]
         next if eg <= 0 || v.nil? || (id == 'top' && p['topIn'])
+        if id == 'top' # kiểu bạn dựng: gỗ trên và xốp trên nâng thẳng đứng xa hơn hẳn (mặc định 600 và 925 mm)
+          dz = (mult == 2 ? p['exTopF'] : p['exTopW'])
+          dz = (mult == 2 ? 925.0 : 600.0) if dz.nil?
+          grp.transform!(Geom::Transformation.translation([0, 0, dz.to_f * k]))
+          next
+        end
         grp.transform!(Geom::Transformation.translation(v.map { |c| c * ex * mult }))
       end
       m_tam = mats['Gỗ tấm (tool Tính gỗ)'] || mats.add('Gỗ tấm (tool Tính gỗ)')
@@ -337,7 +343,9 @@ module PhucBoTool
           g = xg.entities.add_group
           g.name = format('Xốp trên dày %s mm (%d x %d mm)', (ft / k).round(1), ((x1 - x0 + fl + fr) / k).round, ((y1 - y0 + ff + fb) / k).round)
           add_box(g.entities, [x0 - fl, y0 - ff, z1], [x1 + fr, y1 + fb, z1 + ft])
-          g.material = m_xop
+          m_xt = mats['Xốp mặt trên (tool Tính gỗ)'] || mats.add('Xốp mặt trên (tool Tính gỗ)')
+          m_xt.color = Sketchup::Color.new(228, 221, 206) if m_xt.texture.nil? # be nhạt như OldLace trong file của bạn (ƯỚC LƯỢNG)
+          g.material = m_xt
           lift.call(g, 'top', 2)
           count += 1
         end
