@@ -12,14 +12,15 @@
  small{color:#888;margin-top:6px}
 </style></head><body>
 <div id="zone" onclick="sketchup.pick()"><b>Thả file .rb vào đây</b>là chạy luôn (hoặc bấm để chọn file)</div>
-<button onclick="sketchup.latest()">⚡ Chạy file .rb mới nhất trong Downloads</button>
+<button id="bl" onclick="sketchup.latest()">Chạy file .rb mới nhất (Downloads, Desktop, Documents)</button>
 <div id="rec"></div>
+<button id="bc" onclick="sketchup.clear()" style="display:none">Xóa lịch sử đã chạy (không xóa file)</button>
 <textarea id="out" readonly placeholder="Kết quả và lỗi hiện ở đây"></textarea>
 <small>File .rb có toàn quyền trên máy: chỉ chạy file bạn biết rõ nguồn.</small>
 <script>
 function $(i){return document.getElementById(i)}
 function say(ok,t){var o=$('out');o.value=t;o.className=ok?'ok':'err'}
-function recent(l){var r=$('rec');r.innerHTML=l.length?'<h4>Chạy lại</h4>':'';l.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.title=n;b.onclick=function(){sketchup.again(i)};r.appendChild(b)})}
+function recent(l){var r=$('rec');r.innerHTML=l.length?'<h4>Chạy lại</h4>':'';$('bc').style.display=l.length?'block':'none';l.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.title=n;b.onclick=function(){sketchup.again(i)};r.appendChild(b)})}
 function take(file){if(!file)return;if(!/\.rb$/i.test(file.name)){say(false,'Chỉ nhận file đuôi .rb, bạn thả: '+file.name);return}
  var f=new FileReader();f.onload=function(){say(true,'Đã nhận '+file.name+'…');sketchup.drop(JSON.stringify({name:file.name,code:f.result}))};
  f.onerror=function(){say(false,'Không đọc được file.')};f.readAsText(file,'utf-8')}

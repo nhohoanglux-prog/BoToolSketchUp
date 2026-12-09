@@ -2,8 +2,8 @@
 # @name: Chạy file .rb (kéo thả)
 # @group: Tiện ích
 # @desc: Kéo file .rb thả vào bảng là chạy, kết quả và lỗi hiện ngay, không cần Ruby Console.
-# @version: 1.0.1
-# @date: 2026-12-08
+# @version: 1.1.0
+# @date: 2026-12-10
 # @icon: upload
 # @module: PhucBoTool::ChayFileRb
 require 'json'
@@ -26,10 +26,27 @@ module PhucBoTool
       File.join((ENV['APPDATA'] || Dir.home).tr('\\', '/'), 'BoToolSketchUp', 'file_da_chay')
     end
 
-    def self.latest(dir = downloads)
-      return nil unless File.directory?(dir)
-      list = Dir.entries(dir).select { |f| f.downcase.end_with?('.rb') }.map { |f| File.join(dir, f) }
+    # nơi trình duyệt/Zalo/máy hay lưu file tải về (HIỂU, suy luận: Downloads, Desktop, Documents, cả bản OneDrive)
+    def self.search_dirs
+      home = (ENV['USERPROFILE'] || Dir.home).tr('\\', '/')
+      one = ENV['OneDrive'] ? ENV['OneDrive'].tr('\\', '/') : File.join(home, 'OneDrive')
+      %w[Downloads Desktop Documents].flat_map { |n| [File.join(home, n), File.join(one, n)] }.uniq.select { |d| File.directory?(d) }
+    end
+
+    # file .rb mới nhất (theo giờ sửa) trong các thư mục trên; chỉ xét tệp ngay trong thư mục, không đào thư mục con
+    def self.latest(dirs = search_dirs)
+      list = dirs.flat_map do |dir|
+        Dir.entries(dir).select { |f| f.downcase.end_with?('.rb') }.map { |f| File.join(dir, f) }
+      end
       list.select { |f| File.file?(f) }.max_by { |f| File.mtime(f) }
+    end
+
+    # xoá DANH SÁCH "Chạy lại" (không xoá file nào trên máy, file đã chạy vẫn nằm trong file_da_chay)
+    def self.clear_history
+      Sketchup.write_default(PREF_RB, 'recent', '')
+      @shown = []
+      push_recent
+      say(true, 'Đã xoá danh sách Chạy lại. Không xoá file nào trên máy.')
     end
 
     def self.recent
@@ -106,8 +123,8 @@ module PhucBoTool
 
     def self.run_latest
       path = latest
-      return say(false, 'Trong Downloads không có file .rb nào.') unless path
-      q = "Chạy file mới nhất trong Downloads?\n\n#{File.basename(path)}\n(#{File.mtime(path).strftime('%d/%m %H:%M')})\n\nChỉ chạy file bạn biết rõ nguồn."
+      return say(false, "Không thấy file .rb nào trong Downloads, Desktop, Documents.") unless path
+      q = "Chạy file .rb mới nhất?\n\n#{File.basename(path)}\nThư mục: #{File.dirname(path)}\n(sửa lúc #{File.mtime(path).strftime('%d/%m %H:%M')})\n\nChỉ chạy file bạn biết rõ nguồn."
       run_path(path) if UI.messagebox(q, MB_YESNO) == IDYES
     end
 
@@ -132,6 +149,7 @@ module PhucBoTool
       @dlg.add_action_callback('drop') { |_c, json| dropped(json) }
       @dlg.add_action_callback('pick') { |_c, _a| pick }
       @dlg.add_action_callback('latest') { |_c, _a| run_latest }
+      @dlg.add_action_callback('clear') { |_c, _a| clear_history }
       @dlg.add_action_callback('again') { |_c, i| run_path((@shown || [])[i.to_i]) }
       @dlg.show
     end
