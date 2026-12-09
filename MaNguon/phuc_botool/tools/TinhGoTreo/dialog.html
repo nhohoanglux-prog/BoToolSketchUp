@@ -68,7 +68,7 @@
 <label class="req"><span class="l" title="Thanh đỡ vuông góc với 2 thanh dài ở biên. Chọn Lưới để có thêm thanh dài ở giữa.">Hướng thanh đỡ</span><select class="w" id="dir" onchange="calc()"><option value="auto">Tự động (theo cạnh ngắn)</option><option value="x">Đỡ chạy ngang (X)</option><option value="y">Đỡ chạy dọc (Y)</option><option value="grid">Lưới ngang + dọc</option></select></label>
 <label id="sp2row" style="display:none"><span class="l">Lưới: cách tim thanh dọc, mm</span><input type="text" id="sp2" value="400" oninput="calc()"></label>
 <div class="note">Thanh đỡ = thanh nhỏ đỡ tấm, vuông góc với 2 thanh dài ở biên. Chọn "Lưới" để có thêm thanh dài ở giữa (chống cả 2 hướng).</div>
-<label class="inl" title="Vách ván ở 4 cạnh đã là thanh biên (như khung bạn dựng tay): chỉ dựng vách ngăn ở giữa, không dựng thanh biên và thanh sát vách; số dọc tính cả 2 vách đầu"><input type="checkbox" id="bar_wall" onchange="calc()"> Vách ván là thanh biên (chỉ dựng vách ngăn giữa)</label>
+<label class="inl" title="Vách ván ở 4 cạnh đã là thanh biên (như khung bạn dựng tay): chỉ dựng vách ngăn ở giữa, không dựng thanh biên và thanh sát vách; số dọc tính cả 2 vách đầu"><input type="checkbox" id="bar_wall" onchange="wallUser=this.checked;calc()"> Vách ván là thanh biên (tự bật khi có vách trước/sau/trái/phải)</label>
 <div class="cnt inl"><span class="l" title="Tính cả thanh biên, tối thiểu 2. Ngang chạy suốt chiều Dài X, dọc nằm giữa các thanh ngang. 0 = tự tính theo khoảng cách. Đã gõ thì bỏ qua ô Hướng và Khoảng cách tim.">Số thanh (0 = tự tính)</span>ngang <input type="text" id="nx" value="0" style="width:44px" oninput="calc()"> dọc <input type="text" id="ny" value="0" style="width:44px" oninput="calc()"></div>
 <label class="req"><span class="l">Vật treo / trưng bày, kg</span><input type="text" id="wv" value="50" oninput="calc()"></label>
 <label class="req"><span class="l">Số điểm treo (móc, dây)</span><input type="text" id="nh" value="4" oninput="calc()"></label>
@@ -580,7 +580,7 @@ function inner(){
  return {L:num('L')-eL-eR-gl-gr,W:num('W')-eF-eB-gf-gb,H:num('H')-eBt-eT-gt,sh:[eL+gl,eF+gf,eBt],oL:num('L')+(out?0:(c('f_left')?st:0)+(c('f_right')?st:0)+fo.l+fo.r)};
 }
 function foamV(){var g=function(i){var v=num(i);return v>0?v:0};var j=function(i){return $(i)&&$(i).checked};return {l:j('mg_l')?0:g('fo_l'),r:j('mg_r')?0:g('fo_r'),f:j('mg_f')?0:g('fo_f'),b:j('mg_b')?0:g('fo_b'),t:g('fo_t')}}
-function presetTay(){$('st').value=9;$('fo_l').value=3;$('fo_r').value=3;$('fo_f').value=3;$('fo_b').value=3;$('fo_t').value=6;$('hk_on').checked=true;$('hk_e').value='back';$('bar_wall').checked=true;$('bb').value=9;$('bh').value=82;$('ny').value=5;$('hk_s').value=25;$('hk_g').value=9;$('nx').value=0;$('topm').value='over';$('szm').value='out';['f_top','f_left','f_right','f_front','f_back'].forEach(function(i){$(i).checked=true});$('f_bottom').checked=false;if(typeof custom==='function')custom();calc()}
+function presetTay(){$('st').value=9;$('fo_l').value=3;$('fo_r').value=3;$('fo_f').value=3;$('fo_b').value=3;$('fo_t').value=6;$('hk_on').checked=true;$('hk_e').value='back';wallUser=true;$('bar_wall').checked=true;$('bb').value=9;$('bh').value=82;$('ny').value=5;$('hk_s').value=25;$('hk_g').value=9;$('nx').value=0;$('topm').value='over';$('szm').value='out';['f_top','f_left','f_right','f_front','f_back'].forEach(function(i){$(i).checked=true});$('f_bottom').checked=false;if(typeof custom==='function')custom();calc()}
 // hộp ngoài của phần gỗ (mm, so với góc khối đế): xốp bọc quanh hộp này
 function woodOuter(){var q=inner(),st=num('st'),c=function(i){return $(i).checked},ti=$('topm').value==='in';
  return [q.sh[0]-(c('f_left')?st:0),q.sh[1]-(c('f_front')?st:0),q.sh[2]-(c('f_bottom')?st:0),q.sh[0]+q.L+(c('f_right')?st:0),q.sh[1]+q.W+(c('f_back')?st:0),q.sh[2]+q.H+((c('f_top')&&!ti)?st:0)]}
@@ -669,7 +669,10 @@ function missing(){
  for(var i=0;i<REQ.length;i++){var el=$(REQ[i][0]),bad=!(num(REQ[i][0])>0)&&!(REQ[i][0]==='sp'&&num('ny')>=1);el.className=bad?'miss':'';if(bad)m.push(REQ[i][1])}
  return m;
 }
-function syncWall(){var wh=num('wh');if(!(wh>0))return;var out=$('szm').value==='out',st=num('st'),c=function(i){return $(i).checked},ti=$('topm').value==='in',fo=foamV();$('H').value=out?+(wh+(c('f_bottom')?st:0)+((c('f_top')&&!ti)?st:0)+fo.t).toFixed(1):wh}
+var wallUser=false;
+function sideWalls(){return ['f_left','f_right','f_front','f_back'].some(function(i){return $(i).checked})}
+function wallsEff(){return sideWalls()||wallUser}
+function syncWall(){var sw=sideWalls();$('bar_wall').checked=sw||wallUser;$('bar_wall').disabled=sw;var wh=num('wh');if(!(wh>0))return;var out=$('szm').value==='out',st=num('st'),c=function(i){return $(i).checked},ti=$('topm').value==='in',fo=foamV();$('H').value=out?+(wh+(c('f_bottom')?st:0)+((c('f_top')&&!ti)?st:0)+fo.t).toFixed(1):wh}
 function calc(){
  syncWall();note('');cpDraw();
  $('recrow').style.display=$('layrow').style.display='flex';$('lamnote').innerHTML=lamNote();updInfo();$('sp2row').style.display=$('dir').value==='grid'?'flex':'none';
@@ -678,7 +681,7 @@ function calc(){
  if(mis.length){last=null;lastFr=null;$('res').innerHTML='<div class="box warn"><b>Thiếu thông số bắt buộc:</b> '+mis.join(', ')+'. Điền vào các ô viền đỏ ở trên.</div>';$('svgFaces').innerHTML='';$('svgSheets').innerHTML='';$('iso').innerHTML='';$('scr').innerHTML='';$('chk').innerHTML='';lastScr=null;return}
  try{
   if(!(p.sl>0&&p.sw>0&&p.st>0))throw new Error('Nhập khổ tấm lớn hơn 0.');
-  var fr0=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),walls:$('bar_wall').checked,dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))});
+  var fr0=Tinh.frame({L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:($('topm').value==='in'?recEff()+num('st'):0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),walls:wallsEff(),dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))});
   p.extra=stripList(fr0);
   r=Tinh.plan(p);
   lastFr=fr0;
@@ -754,7 +757,7 @@ function chkHtml(p,r,fr){
  return h+'</table><div class="note">Nếu số đo SketchUp ghi trong mô hình khác bảng này là tool dựng sai.</div>';
 }
 function st(x){return x<=1?'<span class="ok">đạt</span>':'<span class="bad">KHÔNG đạt</span>'}
-function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),walls:$('bar_wall').checked,dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))}}
+function frameArgs(p){return {L:p.L,W:p.W,H:p.H,bw:bbEff(),bh:num('bh'),sp:num('sp'),drop:(p.topIn?p.rec+p.st:0),sp2:num('sp2')||num('sp'),nx:num('nx'),ny:num('ny'),walls:wallsEff(),dir:$('dir').value,rhoK:($('bmk').value==='sheet'?num('rho'):num('rhoK'))}}
 function qOf(p,r,fr){
  var fmk=num('fmk'),fvk=num('fvk'),kmod=num('kmod'),gM=num('gM');
  return {b:fr.bw,h:fr.bh,L:fr.span,n:Math.max(1,fr.nLoad),mode:$('bmode').value,E:num('E'),fmd:fmk*kmod/gM,fvd:fvk*kmod/gM,rhoK:0,
@@ -828,7 +831,7 @@ function persist(){if(LOADED){try{sketchup.save(JSON.stringify(saveState()))}cat
 function saveState(){
  var ids=['tm','km','tc','kc','N','L','W','H','sl','sw','st','rho','gap','kerf','wv','kload','dyn','fmk','fvk','E','rhoK','kmod','gM','bb','bh','sp','sp2','nx','ny','rec','l1','l2','l3','l3n','fo_l','fo_r','fo_f','fo_b','fo_t','hk_s','hk_g','wh','ex_gap','ex_tw','ex_tf','bmk','qp_sheet','qp_m3','qp_hh','qp_vit','qp_l1','qp_l2','qp_l3','qp_cong','qp_vat','lim','nh','vd','vs','vm'],o={};
  for(var i=0;i<ids.length;i++)o[ids[i]]=$(ids[i]).value;
- o.rot=$('rot').checked;o.expl=$('expl').checked;o.ex_on=$('ex_on').checked;o.hk_on=$('hk_on').checked;o.bar_wall=$('bar_wall').checked;o.hk_e=$('hk_e').value;o.mg_l=$('mg_l').checked;o.mg_r=$('mg_r').checked;o.mg_f=$('mg_f').checked;o.mg_b=$('mg_b').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
+ o.rot=$('rot').checked;o.expl=$('expl').checked;o.ex_on=$('ex_on').checked;o.hk_on=$('hk_on').checked;o.bar_wall=wallUser;o.hk_e=$('hk_e').value;o.mg_l=$('mg_l').checked;o.mg_r=$('mg_r').checked;o.mg_f=$('mg_f').checked;o.mg_b=$('mg_b').checked;o.bf=$('bf').checked;o.bs=$('bs').checked;o.dm=$('dm').checked;o.vit=$('vit').checked;o.bar_rail=$('bar_rail').checked;o.bar_cross=$('bar_cross').checked;o.lay_on=$('lay_on').checked;o.bmode=$('bmode').value;o.dir=$('dir').value;o.vmode=$('vmode').value;o.vgrp=$('vgrp').value;o.szm=$('szm').value;o.topm=$('topm').value;o.run=$('run').value;o.preset=$('preset').value;o.mat=$('mat').value;o.wood=$('wood').value;
  o.qc=QC;
  o.f={top:$('f_top').checked,front:$('f_front').checked,back:$('f_back').checked,left:$('f_left').checked,right:$('f_right').checked,bottom:$('f_bottom').checked};
  return o;
@@ -837,7 +840,7 @@ function loadState(o){
  if(!o){LOADED=true;return}
  if(o.vmode)$('vmode').value=o.vmode;
  for(var k in o){if(k==='f'||k==='qc'||typeof o[k]==='boolean'||!$(k))continue;$(k).value=o[k]}
- ['rot','expl','ex_on','hk_on','bar_wall','mg_l','mg_r','mg_f','mg_b','bf','bs','dm','vit','bar_rail','bar_cross','lay_on'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});
+ ['rot','expl','ex_on','hk_on','mg_l','mg_r','mg_f','mg_b','bf','bs','dm','vit','bar_rail','bar_cross','lay_on'].forEach(function(k){if(typeof o[k]==='boolean')$(k).checked=o[k]});wallUser=o.bar_wall===true;$('bar_wall').checked=wallUser;
  if(o.f){for(var f in o.f)$('f_'+f).checked=o.f[f]}
  if(o.qc&&o.qc.length)QC=o.qc;
  if(o.qp_sheet)$('qp_sheet').dataset.u='1';
