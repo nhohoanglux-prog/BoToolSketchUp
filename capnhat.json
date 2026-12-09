@@ -20,9 +20,9 @@
     {
       "id": "DoVatLieu",
       "name": "Đổ một vật liệu",
-      "version": "1.10.1",
-      "date": "2026-12-08",
-      "notes": "Không còn chạy lặp khi có hộp thoại."
+      "version": "1.11.0",
+      "date": "2026-12-09",
+      "notes": "Tự thêm vật liệu từ ảnh ngay trong tool (khung \"Vật liệu của tôi\": chọn hoặc kéo ảnh, đặt tên, cỡ, bấm Lưu); chọn thư mục Google Drive/OneDrive chung để máy khác thấy; nút scale ảnh (cm, ×0,5, ×2). CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DoiTyLe",
@@ -158,6 +158,7 @@
     "phuc_botool/tools/DoVatLieu/main.rb",
     "phuc_botool/tools/DoVatLieu/map/dat_nung_do.jpg",
     "phuc_botool/tools/DoVatLieu/map/dat_nung_do_s.jpg",
+    "phuc_botool/tools/DoVatLieu/thu_vien.rb",
     "phuc_botool/tools/DoiTyLe/dialog.html",
     "phuc_botool/tools/DoiTyLe/icon.svg",
     "phuc_botool/tools/DoiTyLe/main.rb",
@@ -207,6 +208,10 @@
   ],
   "news": [
     {
+      "date": "2026-12-09",
+      "text": "DoVatLieu v1.11.0: tự thêm vật liệu từ ảnh ngay trong tool (khung \"Vật liệu của tôi\": chọn hoặc kéo ảnh, đặt tên, cỡ, bấm Lưu); chọn thư mục Google Drive/OneDrive chung để máy khác thấy; nút scale ảnh (cm, ×0,5, ×2). CHƯA chạy trên SketchUp thật."
+    },
+    {
       "date": "2026-12-08",
       "text": "Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb)."
     },
@@ -241,10 +246,6 @@
     {
       "date": "2026-12-08",
       "text": "XuatDAE v1.3.0: sửa lỗi xuất xong file mà SketchUp vẫn đứng ở \"Đang xuất DAE\": file đã đầy đủ thì không xuất lại; hiện đang thử lần mấy; xong thì mở luôn thư mục, bỏ hộp hỏi cuối; ghi nhật ký %TEMP%\\PhucXuatDAE\\nhatky.txt. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "KhoiIn3D v1.1.0: người dùng muốn xem trước trong SketchUp rồi mới xuất. Nút \"Xem trước\" dựng khối đặc ngay phía trên dãy gốc (bản cũ chỉ ẩn, không xoá); cắt thử ngang, dọc, bằng (chỉ cắt bản xem trước); xuất STL thành nút riêng. CHƯA chạy trên SketchUp thật."
     }
   ]
 }

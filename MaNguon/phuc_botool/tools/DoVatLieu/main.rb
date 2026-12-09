@@ -1,9 +1,9 @@
 # encoding: UTF-8
 # @name: Đổ một vật liệu
 # @group: Diễn họa
-# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Có thư viện mẫu (thép, phun sơn, phun hạt, kính/mica, màu) và nhận diện hình người để đổ màu riêng.
-# @version: 1.10.1
-# @date: 2026-12-08
+# @desc: Hút hoặc chọn rồi áp một vật liệu cho mọi mặt trong vật đang chọn hoặc cả mô hình, kể cả group, component lồng nhau. Tự thêm ảnh vật liệu, chỉnh scale. Có thư viện mẫu (thép, phun sơn, phun hạt, kính/mica, màu) và nhận diện hình người để đổ màu riêng.
+# @version: 1.11.0
+# @date: 2026-12-09
 # @icon: paintbrush
 # @module: PhucBoTool::DoVatLieu
 require 'json'
@@ -11,6 +11,7 @@ require 'tmpdir'
 load File.join(File.dirname(__FILE__), '..', '..', 'tach_rieng.rb')
 
 load File.expand_path('../../mot_lan.rb', __dir__)
+load File.join(File.dirname(__FILE__), 'thu_vien.rb')
 
 module PhucBoTool
   module DoVatLieu
@@ -399,7 +400,8 @@ module PhucBoTool
       mats = Sketchup.active_model.materials
       names = mats.map do |m|
         c = m.color
-        [m.name, m.display_name, format('#%02x%02x%02x', c.red, c.green, c.blue), m.texture ? 1 : 0]
+        [m.name, m.display_name, format('#%02x%02x%02x', c.red, c.green, c.blue), m.texture ? 1 : 0,
+         m.texture ? (m.texture.width * 2.54).round(1) : 0]
       end.sort_by { |_, d| plain(d) }
       cur = mats.current ? mats.current.name : ''
       js("fill(#{names.to_json}, #{cur.to_json})")
@@ -438,7 +440,13 @@ module PhucBoTool
       @dlg = UI::HtmlDialog.new(dialog_title: 'Đổ một vật liệu', preferences_key: 'PhucDoVatLieu',
                                 resizable: true, width: 380, height: 700)
       @dlg.set_file(File.join(DIR, 'dialog.html'))
-      @dlg.add_action_callback('ready') { |_c, _a| @thumb_cache = {}; send_presets; refresh }
+      @dlg.add_action_callback('ready') { |_c, _a| @thumb_cache = {}; send_presets; send_library; refresh }
+      @dlg.add_action_callback('libsave') { |_c, a| guard { lib_save(JSON.parse(a)) } }
+      @dlg.add_action_callback('libuse') { |_c, a| guard { lib_use(JSON.parse(a)) } }
+      @dlg.add_action_callback('libchoose') { |_c, _a| guard { lib_choose } }
+      @dlg.add_action_callback('libreload') { |_c, _a| guard { send_library; report('Đã tải lại thư viện.') } }
+      @dlg.add_action_callback('libopen') { |_c, _a| guard { lib_open } }
+      @dlg.add_action_callback('rescale') { |_c, a| guard { rescale(JSON.parse(a)) } }
       @dlg.add_action_callback('preset') { |_c, a| guard { add_preset(JSON.parse(a)) } }
       @dlg.add_action_callback('presetgroup') { |_c, a| guard { add_group(JSON.parse(a)) } }
       @dlg.add_action_callback('count') { |_c, a| guard { count_people(JSON.parse(a)) } }
