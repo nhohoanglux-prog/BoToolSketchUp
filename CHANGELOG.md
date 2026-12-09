@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-09
+- TinhGoTreo v2.30.0: khi đã dựng vách trước/sau/trái/phải thì khung KHÔNG dựng thanh biên và thanh đầu nữa (tự bật Vách ván là thanh biên, ô khoá lại); bản tách lớp không còn khung hộp ở giữa trùng với vách đã đẩy ra. Tắt hết vách thì khung có thanh biên như cũ. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.29.0: ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.28.0: theo bản bạn sửa tay (file xuất_sửa.dae): chế độ Vách ván là thanh biên chỉ giữ vách ngăn giữa như bạn giữ (3 vách ở 341,8 / 683,5 / 1025,3 mm từ mép trong, ngắn hơn bề rộng trong 2 x 9 mm), bỏ thanh biên và 2 thanh đầu; cục móc 25 x 25 x 25 mm, cách vách 9 mm (ô mới), đỉnh cách tấm trên 5 mm, ở 2 góc cạnh treo (mặc định sau); nút Theo khung dựng tay đặt 5 vách (3 giữa) và cục 25. CHƯA chạy trên SketchUp thật.
 - TinhGoTreo v2.27.0: (1) 2 cục móc đặt ở cạnh treo chọn được (mặc định cạnh sau = phía trên bản đồ), không còn cố định ở đầu trái; (2) ô Vách ván là thanh biên: chỉ dựng vách ngăn giữa, không dựng thanh biên và thanh sát vách nên khi tách lớp không còn thanh thừa ở vị trí cũ; vách ngăn cách tim đều với 2 vách đầu (khung 1400: 2 vách giữa ở 452,7 và 914,3 mm). Nút Theo khung dựng tay đặt luôn bb 9, bh 82, 4 vách. CHƯA chạy trên SketchUp thật.
