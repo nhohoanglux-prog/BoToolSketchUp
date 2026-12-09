@@ -135,6 +135,13 @@
     var railsX;                                   // true: thanh dài chạy theo X, thanh đỡ theo Y
     if (counted) railsX = true; else if (dir === 'x') railsX = false; else if (dir === 'y') railsX = true; else railsX = L >= W;
     var lg = railsX ? L : W, sh = railsX ? W : L, sp2 = p.sp2 > 0 ? p.sp2 : sp;
+    if (p.walls) {                                // vách ván ở 4 cạnh đã là thanh biên: chỉ dựng vách ngăn ở giữa, cách đều tim với 2 vách đầu
+      var cw = nyFix ? nyFix - 2 : Math.max(0, Math.ceil((lg + bw) / sp) - 1), stw = (lg + bw) / (cw + 1), zw = Math.max(0, p.H - drop - bh), bw2 = [], k2;
+      for (k2 = 1; k2 <= cw; k2++) bw2.push(railsX ? { x: -bw + k2 * stw, y: 0, z: zw, dx: bw, dy: sh, dz: bh, kind: 'cross' } : { x: 0, y: -bw + k2 * stw, z: zw, dx: sh, dy: bw, dz: bh, kind: 'cross' });
+      var lw = cw * sh, vw = lw * bw * bh / 1e9;
+      return { bars: bw2, nRail: 0, nCross: cw, perRow: cw, nLoad: cw + 1, step: stw, stepR: sh, clear: stw - bw, span: Math.max(1, sh - 2 * bw), railsX: railsX, grid: false, counted: counted,
+               bw: bw, bh: bh, clipped: p.bh > bh, len: lw, vol: vw, mass: vw * (p.rhoK || 0), walls: true };
+    }
     var nr = counted ? (nxFix || 2) : (dir === 'grid' ? Math.max(2, Math.ceil((sh - bw) / sp2) + 1) : 2);
     var stepR = (sh - bw) / (nr - 1);
     var c = nyFix ? nyFix - 2 : Math.max(0, Math.ceil((lg - bw) / sp) - 1);   // số thanh đỡ ở giữa mỗi ô

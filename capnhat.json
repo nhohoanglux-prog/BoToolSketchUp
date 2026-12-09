@@ -118,9 +118,9 @@
     {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
-      "version": "2.26.0",
+      "version": "2.27.0",
       "date": "2026-12-09",
-      "notes": "Hình xem trước vẽ lại theo kiểu tách lớp như bản dựng trong SketchUp (xốp trên, gỗ trên, vách gỗ, thanh đỡ trong, xốp vách, cục móc); bấm tên lớp thì chỉ hiện lớp đó, bấm lại hoặc nút Tất cả để hiện đủ, giữ Shift/Ctrl để chọn nhiều lớp. Khoảng tách lấy từ các ô tách lớp. CHƯA chạy trên SketchUp thật."
+      "notes": "(1) 2 cục móc đặt ở cạnh treo chọn được (mặc định cạnh sau = phía trên bản đồ), không còn cố định ở đầu trái; (2) ô Vách ván là thanh biên: chỉ dựng vách ngăn giữa, không dựng thanh biên và thanh sát vách nên khi tách lớp không còn thanh thừa ở vị trí cũ; vách ngăn cách tim đều với 2 vách đầu (khung 1400: 2 vách giữa ở 452,7 và 914,3 mm). Nút Theo khung dựng tay đặt luôn bb 9, bh 82, 4 vách. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TuLuu",
@@ -218,6 +218,10 @@
   "news": [
     {
       "date": "2026-12-09",
+      "text": "TinhGoTreo v2.27.0: (1) 2 cục móc đặt ở cạnh treo chọn được (mặc định cạnh sau = phía trên bản đồ), không còn cố định ở đầu trái; (2) ô Vách ván là thanh biên: chỉ dựng vách ngăn giữa, không dựng thanh biên và thanh sát vách nên khi tách lớp không còn thanh thừa ở vị trí cũ; vách ngăn cách tim đều với 2 vách đầu (khung 1400: 2 vách giữa ở 452,7 và 914,3 mm). Nút Theo khung dựng tay đặt luôn bb 9, bh 82, 4 vách. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-09",
       "text": "TinhGoTreo v2.26.0: hình xem trước vẽ lại theo kiểu tách lớp như bản dựng trong SketchUp (xốp trên, gỗ trên, vách gỗ, thanh đỡ trong, xốp vách, cục móc); bấm tên lớp thì chỉ hiện lớp đó, bấm lại hoặc nút Tất cả để hiện đủ, giữ Shift/Ctrl để chọn nhiều lớp. Khoảng tách lấy từ các ô tách lớp. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -251,10 +255,6 @@
     {
       "date": "2026-12-09",
       "text": "Bộ Tool SketchUp v1.8.0: tool đã ghim 📌 gom lên nhóm \"Đã ghim\" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-08",
-      "text": "Bộ Tool SketchUp v1.7.2: sửa lỗi một việc chạy lặp và thông báo hiện hàng loạt: hẹn giờ giờ chạy đúng một lần (mot_lan.rb)."
     }
   ]
 }
