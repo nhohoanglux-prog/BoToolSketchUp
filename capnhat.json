@@ -55,9 +55,9 @@
     {
       "id": "HoanDoiTang",
       "name": "Hoán đổi tầng 2 khối",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "date": "2026-12-10",
-      "notes": "Bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật."
+      "notes": "Chép lại bản dựng khối mới nhất (v12: gờ 500 mm, thụt vào ở hốc, gờ đỏ) để khối sau khi hoán đổi giống khối do file .rb dựng. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "HuongVan",
@@ -228,6 +228,10 @@
   "news": [
     {
       "date": "2026-12-10",
+      "text": "HoanDoiTang v1.2.1: chép lại bản dựng khối mới nhất (v12: gờ 500 mm, thụt vào ở hốc, gờ đỏ) để khối sau khi hoán đổi giống khối do file .rb dựng. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-10",
       "text": "HoanDoiTang v1.2.0: bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -261,10 +265,6 @@
     {
       "date": "2026-12-09",
       "text": "TinhGoTreo v2.30.0: khi đã dựng vách trước/sau/trái/phải thì khung KHÔNG dựng thanh biên và thanh đầu nữa (tự bật Vách ván là thanh biên, ô khoá lại); bản tách lớp không còn khung hộp ở giữa trùng với vách đã đẩy ra. Tắt hết vách thì khung có thanh biên như cũ. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-09",
-      "text": "TinhGoTreo v2.29.0: ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật."
     }
   ]
 }

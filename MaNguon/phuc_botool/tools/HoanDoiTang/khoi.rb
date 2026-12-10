@@ -7,13 +7,17 @@
 #   -> sửa trong bảng DON_NGUYEN (cột 4 = tầng max, cột 5 = tầng dựng). Luật bậc thang: tầng ở = max(5, cap - 1 - 3 x số bậc 70 m tính từ khối ngoài nhất của lô).
 # [Phúc 10/12 12:37] Số tầng max Nhi ghi TÍNH CẢ TẦNG TRỆT: tầng ở tối đa = số ghi - 1 (cap 15 -> trệt + 14 tầng ở). Cột 4 = số Nhi ghi, cột 5 = tầng Ở dựng.
 # ĐÁNH DẤU (Phúc 10/12 12:40): gờ sàn của tầng 5, 10, 15... (đếm cả trệt, trệt = tầng 1) tô ĐỎ, nhô và dày hơn gờ thường.
+# [Phúc 10/12 13:06] PHƯƠNG ÁN CỦA PHÚC (file CHUẨN_BỊ_FILE_IN_3D_NHI-0.dae, đo từ độ cao thật) + 2 luật: tối thiểu 7 tầng GỒM trệt (= 6 tầng ở); 2 khối kề nhau lệch tối đa 3 tầng.
+# [Phúc 10/12 13:26] Mọi đơn nguyên = bản copy y chang 1 module có HỐC; không lấp hốc. Diện tích: 420 / 305 / 280 m2 theo 3 khuôn.
 # Cao: trệt 4 m, tầng ở 3,3 m; hộ = tầng ở x 4 (đơn nguyên), x 8 (ellipse, giả định). Đơn nguyên có tên L<lô>-<mã CAD>.
-# v2 (10/12 12:30, Phúc chê): mỗi đơn nguyên = BẢN COPY xoay/lật của 1 khuôn chuẩn (3 khuôn: 420 m2, đầu cung 305, đầu cung 280), khe hẹp trong khuôn đã được lấp; bỏ tam giác thừa L2-43 (mảnh CAD dư ở góc).
+# v2 (10/12 12:30, Phúc chê): mỗi đơn nguyên = BẢN COPY xoay/lật của 1 khuôn chuẩn (3 khuôn: 420 m2, đầu cung 305, đầu cung 280), KHUÔN GIỮ NGUYÊN HỐC (2 hốc/đơn nguyên) như mặt bằng CAD [Phúc 10/12 13:26]; bỏ tam giác thừa L2-43 (mảnh CAD dư ở góc).
 # CHƯA chạy trên SketchUp thật; hình học đã thử ngoài SketchUp. shortcut: không tách tầng/lô gờ hành lang nối ellipse (CAD mới khác).
 module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ liệu mặt bằng). Sửa khối thì sửa file gốc trong KienThucKienTruc rồi chép lại.
   M = 39.37007874015748 unless defined?(M)
   H0 = 4.0; HF = 3.3
-  GO_NHO = 0.5; GO_DAY = 0.5
+  GO_NHO = 0.5; GO_DAY = 0.5   # gờ nhô 0,5 m ở mép ngoài (Phúc 10/12 13:31: in PDF phải 500); ở hốc hẹp gờ thụt vào trong (HOC_THUT)
+  HOC_XET = 2.0; HOC_THUT = 0.25   # [Phúc 10/12 13:35] hốc rộng < HOC_XET (m): gờ THỤT VÀO trong diện tích khối 0,25 m (không nhô ra) -> hốc giữ nguyên bề rộng CAD + 0,5 m
+  PHIEN_BAN = 'v12'
   LAN_CAN_CAO = 1.2; LAN_CAN_DAY = 0.45
   KT_CAO = 3.5; KT_NHO = 0.5; KT_SAN = 0.35; KT_DON_NGUYEN = [8.0, 9.0]
   # [nhãn, vòng ngoài (m), góc cạnh dài (rad), tầng max Nhi ghi, tầng dựng]
@@ -45,6 +49,45 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
         out << [b[0] + (n1[0] + n2[0]) / k * d, b[1] + (n1[1] + n2[1]) / k * d]
       end
       out
+    end
+
+    # độ nhô gờ cho TỪNG CẠNH: bắn tia từ giữa cạnh ra ngoài; chạm cạnh đối diện trong HOC_XET m (= cạnh của hốc hẹp, rộng w)
+    # thì gờ THỤT vào -HOC_THUT (ds âm) để hốc không bị hẹp; còn lại nhô GO_NHO.
+    def self.go_dists(p)
+      p = clean(p); n = p.size; sg = area2(p) > 0 ? 1.0 : -1.0
+      (0...n).map do |i|
+        a = p[i]; b = p[(i + 1) % n]; e = [b[0] - a[0], b[1] - a[1]]; l = Math.hypot(*e); next GO_NHO if l < 1e-6
+        nx = sg * e[1] / l; ny = -sg * e[0] / l; mx = (a[0] + b[0]) / 2.0; my = (a[1] + b[1]) / 2.0
+        tmin = nil
+        n.times do |j|
+          next if j == i
+          c = p[j]; d = p[(j + 1) % n]; ex = d[0] - c[0]; ey = d[1] - c[1]
+          den = nx * ey - ny * ex; next if den.abs < 1e-9
+          t = ((c[0] - mx) * ey - (c[1] - my) * ex) / den
+          u = ((c[0] - mx) * ny - (c[1] - my) * nx) / den
+          tmin = t if t > 0.02 && u >= 0 && u <= 1 && (tmin.nil? || t < tmin)
+        end
+        tmin && tmin < HOC_XET ? -HOC_THUT : GO_NHO
+      end
+    end
+
+    # offset với độ nhô khác nhau mỗi cạnh (ds[i] cho cạnh p[i] -> p[i+1]); nối góc bằng giao 2 đường song song
+    def self.offset_var(p, ds)
+      p = clean(p); n = p.size; return p if n < 3
+      sg = area2(p) > 0 ? 1.0 : -1.0
+      nr = (0...n).map { |i| a = p[i]; b = p[(i + 1) % n]; e = [b[0] - a[0], b[1] - a[1]]; l = Math.hypot(*e); [sg * e[1] / l, -sg * e[0] / l] }
+      (0...n).map do |i|
+        b = p[i]; k = (i - 1) % n; n1 = nr[k]; n2 = nr[i]; d1 = ds[k]; d2 = ds[i]
+        det = n1[0] * n2[1] - n1[1] * n2[0]
+        if det.abs < 0.05
+          [b[0] + n1[0] * d1, b[1] + n1[1] * d1]
+        else
+          r1 = n1[0] * b[0] + n1[1] * b[1] + d1; r2 = n2[0] * b[0] + n2[1] * b[1] + d2
+          x = (r1 * n2[1] - r2 * n1[1]) / det; y = (n1[0] * r2 - n2[0] * r1) / det
+          lim = 3.0 * [d1.abs, d2.abs].max + 0.01; dx = x - b[0]; dy = y - b[1]; m = Math.hypot(dx, dy)
+          m > lim && m > 0 ? [b[0] + dx / m * lim, b[1] + dy / m * lim] : [x, y]
+        end
+      end
     end
     def self.centroid(p)
       a = area2(p); cx = 0.0; cy = 0.0
@@ -104,14 +147,15 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
     sub = lambda { |ten| x = e.add_group; x.name = ten; x.entities }
     prism(sub.call('thân'), lp, 0, top)
     eg = sub.call('gờ sàn')
+    ds = Geo.go_dists(lp)   # độ nhô từng cạnh: 0,5 m, hốc hẹp thì ít hơn để còn khe hở
     (0..nfloor).each do |k|
       z = H0 + k * HF
       if (k + 1) % 5 == 0   # ĐÁNH DẤU: tầng thứ 5, 10, 15... (đếm cả trệt) = gờ sàn ĐỎ, nhô hơn + dày hơn
         mg = sub.call("gờ ĐỎ tầng #{k + 1}"); zt = (k == nfloor) ? z - 0.03 : z   # tầng trên cùng: hạ 3 cm để không trùng mặt mái (hết vệt đỏ gạch)
-        prism(mg, Geo.offset(lp, GO_NHO + 0.4), zt - GO_DAY - 0.2, zt)
+        prism(mg, Geo.offset_var(lp, ds), zt - GO_DAY - 0.2, zt)
         mg.grep(Sketchup::Face).each { |f| f.material = mats[:do]; f.back_material = mats[:do] }
       else
-        prism(eg, Geo.offset(lp, GO_NHO), z - GO_DAY, z)
+        prism(eg, Geo.offset_var(lp, ds), z - GO_DAY, z)
       end
     end
     vanh(sub.call('lan can mái'), lp, Geo.offset(lp, -LAN_CAN_DAY), top, top + LAN_CAN_CAO)
@@ -238,7 +282,7 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
     model = Sketchup.active_model
     sel = model.selection.grep(Sketchup::Group).select { |g| (g.get_attribute('PhucBinhKhoiNhiMoi', 'ok') || g.get_attribute('PhucBinhKhoiNhi', 'ok')) && !g.hidden? }
     return hoan_doi(model, sel) if sel.size == 2 && model.selection.size == 2   # chọn đúng 2 khối rồi chạy file = hoán đổi tầng
-    return don_khoi_an(model) if model.selection.empty?   # không chọn gì = dọn khối đã ẩn
+    return don_khoi_an(model) if model.selection.empty?
     return UI.messagebox('Chọn ĐÚNG 2 khối chung cư để hoán đổi tầng. (Không chọn gì rồi bấm = xoá các khối đã ẩn.)')
     lo = UI.messagebox("1) Sửa khung 80 lô biệt thự cho khớp nhà 3D?\n(Dịch từng lô ~0,15 m; nhà giữ nguyên.)", MB_YESNO) == IDYES
     cc = UI.messagebox("2) Dựng lại bình khối chung cư theo CAD mới (40 đơn nguyên + 3 ellipse, tầng = bảng DON_NGUYEN)?", MB_YESNO) == IDYES
@@ -254,7 +298,7 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
         ELLIPSE.each { |cx, cy, a, b, ang, f, nh| (n += 1; ho += f * 8) if dung(model, ellipse_loop(cx, cy, a, b, ang), :ellipse, ang, f, nh, mats) }
       end
       model.commit_operation
-      msg = "Đã sửa #{nlo}/80 lô biệt thự. Dựng #{n} khối chung cư, tổng #{ho} hộ (cần >= #{TOI_THIEU})."
+      msg = "[#{PHIEN_BAN}] Đã sửa #{nlo}/80 lô biệt thự. Dựng #{n} khối chung cư, tổng #{ho} hộ (cần >= #{TOI_THIEU})."
       msg += " Đã ẩn #{hoc} nhóm cũ." if hoc > 0
       msg += " THIẾU hộ!" if cc && ho < TOI_THIEU
       puts msg; Sketchup.status_text = msg
