@@ -174,22 +174,39 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
     done
   end
 
+  # Đọc mặt bằng/số tầng của 1 khối: ưu tiên thuộc tính đã lưu; khối dựng bằng bản cũ thì đọc từ nhóm "thân" (mặt đáy) + tên "CCNhi <nhãn> <n> tầng".
+  # [Claude, SUY LUẬN] khối cũ: kind = ellipse nếu nhãn bắt đầu bằng E; góc khối kỹ thuật = cạnh dài nhất của bao lồi (chỉ ảnh hưởng hướng ô cam).
+  def self.doc_khoi(g)
+    at = lambda { |k| g.get_attribute('PhucBinhKhoiNhiMoi', k) }
+    if at.call('lp')
+      return [at.call('lp').split(';').map { |t| t.split(',').map(&:to_f) }, at.call('kind').to_sym, at.call('ang'), at.call('nf'), at.call('nhan')]
+    end
+    m = g.name.to_s.match(/\ACCNhi (\S+) (\d+) tầng/) or return nil
+    than = g.entities.grep(Sketchup::Group).find { |x| x.name == 'thân' } or return nil
+    fs = than.entities.grep(Sketchup::Face).select { |f| f.normal.z.abs > 0.9 }
+    f = fs.min_by { |x| x.bounds.min.z } or return nil
+    tr = g.transformation * than.transformation
+    lp = Geo.clean(f.outer_loop.vertices.map { |v| q = v.position.transform(tr); [q.x / M, q.y / M] })
+    h = Geo.hull(lp); ang = 0.0; best = 0.0
+    h.each_with_index { |p0, i| p1 = h[(i + 1) % h.size]; l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); (best = l; ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0])) if l > best }
+    [lp, m[1].start_with?('E') ? :ellipse : :sega, ang, m[2].to_i, m[1]]
+  end
+
   # HOÁN ĐỔI TẦNG giữa 2 khối đang chọn: mỗi khối GIỮ NGUYÊN mặt bằng, vị trí, hướng; chỉ đổi số tầng cho nhau (khối cũ bị ẨN, không xoá).
   def self.hoan_doi(model, gs)
     a, b = gs
-    at = lambda { |g, k| g.get_attribute('PhucBinhKhoiNhiMoi', k) }
-    return UI.messagebox('Khối chọn chưa có dữ liệu (dựng bằng bản cũ). Chạy file này 1 lần để dựng lại rồi chọn 2 khối.') if gs.any? { |g| at.call(g, 'lp').nil? }
-    pa, pb = gs.map { |g| at.call(g, 'lp').split(';').map { |t| t.split(',').map(&:to_f) } }
-    na, nb = at.call(a, 'nf'), at.call(b, 'nf')
+    ds = gs.map { |g| doc_khoi(g) }
+    return UI.messagebox('Không đọc được mặt bằng của khối chọn (không có nhóm "thân"). Chạy file này 1 lần để dựng lại.') if ds.any?(&:nil?)
+    pa, ka, aa, na, la = ds[0]; pb, kb, ab, nb, lb = ds[1]
     return UI.messagebox("Hai khối cùng #{na} tầng, không cần đổi.") if na == nb
     model.start_operation('Hoán đổi tầng 2 khối', true)
     begin
       mats = vat_lieu(model)
-      dung(model, pa, at.call(a, 'kind').to_sym, at.call(a, 'ang'), nb, at.call(a, 'nhan'), mats)
-      dung(model, pb, at.call(b, 'kind').to_sym, at.call(b, 'ang'), na, at.call(b, 'nhan'), mats)
-      gs.each { |g| g.set_attribute('PhucBinhKhoiNhiMoi', 'ok', false); g.hidden = true }
+      dung(model, pa, ka, aa, nb, la, mats)
+      dung(model, pb, kb, ab, na, lb, mats)
+      gs.each { |g| g.set_attribute('PhucBinhKhoiNhiMoi', 'ok', false); g.set_attribute('PhucBinhKhoiNhi', 'ok', false); g.hidden = true }
       model.commit_operation
-      msg = "Đã đổi: #{at.call(a, 'nhan')} #{na} -> #{nb} tầng; #{at.call(b, 'nhan')} #{nb} -> #{na} tầng. Khối cũ bị ẩn."
+      msg = "Đã đổi: #{la} #{na} -> #{nb} tầng; #{lb} #{nb} -> #{na} tầng. Khối cũ bị ẩn."
       puts msg; UI.messagebox(msg)
     rescue StandardError => ex
       model.abort_operation
@@ -199,7 +216,7 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
 
   def self.run
     model = Sketchup.active_model
-    sel = model.selection.grep(Sketchup::Group).select { |g| g.get_attribute('PhucBinhKhoiNhiMoi', 'ok') && !g.hidden? }
+    sel = model.selection.grep(Sketchup::Group).select { |g| (g.get_attribute('PhucBinhKhoiNhiMoi', 'ok') || g.get_attribute('PhucBinhKhoiNhi', 'ok')) && !g.hidden? }
     return hoan_doi(model, sel) if sel.size == 2 && model.selection.size == 2   # chọn đúng 2 khối rồi chạy file = hoán đổi tầng
     return UI.messagebox('Hãy chọn ĐÚNG 2 khối chung cư (group CCNhi dựng bằng file Binh_khoi_Nhi_mat_bang_moi.rb) rồi bấm lại tool.')
     lo = UI.messagebox("1) Sửa khung 80 lô biệt thự cho khớp nhà 3D?\n(Dịch từng lô ~0,15 m; nhà giữ nguyên.)", MB_YESNO) == IDYES

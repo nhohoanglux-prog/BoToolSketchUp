@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-10
+- HoanDoiTang v1.1.0: đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm "thân", số tầng từ tên) nên không còn báo "chưa có dữ liệu"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật.
 - HoanDoiTang v1.0.0: tool mới: chọn đúng 2 khối chung cư (do Binh_khoi_Nhi_mat_bang_moi.rb dựng) rồi bấm, hai khối đổi số tầng cho nhau, giữ nguyên chỗ, góc, hướng; khối cũ bị ẩn, không xoá. Khối dựng bằng bản cũ phải dựng lại 1 lần. CHƯA chạy trên SketchUp thật.
 - ChayFileRb v1.2.0: nút "Chạy file .rb mới nhất" không thấy file vì máy Phúc lưu tải về ở D:/Tải Về (ảnh hộp Save As), không phải C:/Users/.../Downloads. Tự tìm thêm D:/Tải Về; nút "Chọn thêm thư mục tìm file" (nhớ tối đa 5 thư mục, UI.select_directory); dòng "Đang tìm ở" hiện các thư mục đang quét. CHƯA chạy trên SketchUp thật.
 - ChayFileRb v1.2.1: sửa chữ nút tràn ra ngoài ô (ảnh Phúc 10/12): khung là cột flex cao bằng cửa sổ nên nút bị ép mỏng; thêm flex:none cho nút, cuộn dọc khi cửa sổ thấp. SUY LUẬN từ CSS, chưa xem trên SketchUp thật.
