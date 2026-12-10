@@ -1,7 +1,7 @@
 {
-  "version": "1.8.0",
-  "date": "2026-12-09",
-  "notes": "Tool đã ghim 📌 gom lên nhóm \"Đã ghim\" ở đầu bảng, xếp theo thứ tự ghim; bỏ ghim thì về nhóm cũ. CHƯA chạy trên SketchUp thật.",
+  "version": "1.8.1",
+  "date": "2026-12-10",
+  "notes": "Tool có dòng `# @keepopen: true` ở đầu file thì bảng KHÔNG tự đóng sau khi bấm (dù ô \"Tự đóng bảng\" đang bật); các tool khác giữ nguyên. CHƯA chạy trên SketchUp thật.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -55,9 +55,9 @@
     {
       "id": "HoanDoiTang",
       "name": "Hoán đổi tầng 2 khối",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "date": "2026-12-10",
-      "notes": "Đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm \"thân\", số tầng từ tên) nên không còn báo \"chưa có dữ liệu\"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật."
+      "notes": "Đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối."
     },
     {
       "id": "HuongVan",
@@ -228,6 +228,14 @@
   "news": [
     {
       "date": "2026-12-10",
+      "text": "Bộ Tool SketchUp v1.8.1: tool có dòng `# @keepopen: true` ở đầu file thì bảng KHÔNG tự đóng sau khi bấm (dù ô \"Tự đóng bảng\" đang bật); các tool khác giữ nguyên. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-10",
+      "text": "HoanDoiTang v1.1.1: đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối."
+    },
+    {
+      "date": "2026-12-10",
       "text": "HoanDoiTang v1.1.0: đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm \"thân\", số tầng từ tên) nên không còn báo \"chưa có dữ liệu\"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -257,14 +265,6 @@
     {
       "date": "2026-12-09",
       "text": "TinhGoTreo v2.28.0: theo bản bạn sửa tay (file xuất_sửa.dae): chế độ Vách ván là thanh biên chỉ giữ vách ngăn giữa như bạn giữ (3 vách ở 341,8 / 683,5 / 1025,3 mm từ mép trong, ngắn hơn bề rộng trong 2 x 9 mm), bỏ thanh biên và 2 thanh đầu; cục móc 25 x 25 x 25 mm, cách vách 9 mm (ô mới), đỉnh cách tấm trên 5 mm, ở 2 góc cạnh treo (mặc định sau); nút Theo khung dựng tay đặt 5 vách (3 giữa) và cục 25. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-09",
-      "text": "TinhGoTreo v2.27.0: (1) 2 cục móc đặt ở cạnh treo chọn được (mặc định cạnh sau = phía trên bản đồ), không còn cố định ở đầu trái; (2) ô Vách ván là thanh biên: chỉ dựng vách ngăn giữa, không dựng thanh biên và thanh sát vách nên khi tách lớp không còn thanh thừa ở vị trí cũ; vách ngăn cách tim đều với 2 vách đầu (khung 1400: 2 vách giữa ở 452,7 và 914,3 mm). Nút Theo khung dựng tay đặt luôn bb 9, bh 82, 4 vách. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-09",
-      "text": "TinhGoTreo v2.26.0: hình xem trước vẽ lại theo kiểu tách lớp như bản dựng trong SketchUp (xốp trên, gỗ trên, vách gỗ, thanh đỡ trong, xốp vách, cục móc); bấm tên lớp thì chỉ hiện lớp đó, bấm lại hoặc nút Tất cả để hiện đủ, giữ Shift/Ctrl để chọn nhiều lớp. Khoảng tách lấy từ các ô tách lớp. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
