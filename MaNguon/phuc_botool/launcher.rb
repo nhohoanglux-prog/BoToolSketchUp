@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.8.0
-# @date: 2026-12-09
+# @version: 1.8.1
+# @date: 2026-12-10
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -130,7 +130,7 @@ module PhucBoTool
     set_new_ids(new_ids - [id])
     send_list
     mod.show
-    close_panel_after_run if from_panel
+    close_panel_after_run if from_panel && t['keepopen'] != 'true'   # tool có dòng "# @keepopen: true" thì bảng KHÔNG tự đóng (Phúc 10/12)
   rescue StandardError, ScriptError => e
     UI.messagebox("Lỗi khi chạy tool #{id}: #{e.message}")
     puts e.backtrace.first(8).join("\n")
