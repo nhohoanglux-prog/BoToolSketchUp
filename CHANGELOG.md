@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-10
+- HoanDoiTang v1.2.0: bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.8.1: tool có dòng `# @keepopen: true` ở đầu file thì bảng KHÔNG tự đóng sau khi bấm (dù ô "Tự đóng bảng" đang bật); các tool khác giữ nguyên. CHƯA chạy trên SketchUp thật.
 - HoanDoiTang v1.1.1: đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối.
 - HoanDoiTang v1.1.0: đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm "thân", số tầng từ tên) nên không còn báo "chưa có dữ liệu"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật.

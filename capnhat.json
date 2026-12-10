@@ -55,9 +55,9 @@
     {
       "id": "HoanDoiTang",
       "name": "Hoán đổi tầng 2 khối",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "date": "2026-12-10",
-      "notes": "Đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối."
+      "notes": "Bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "HuongVan",
@@ -228,6 +228,10 @@
   "news": [
     {
       "date": "2026-12-10",
+      "text": "HoanDoiTang v1.2.0: bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-10",
       "text": "Bộ Tool SketchUp v1.8.1: tool có dòng `# @keepopen: true` ở đầu file thì bảng KHÔNG tự đóng sau khi bấm (dù ô \"Tự đóng bảng\" đang bật); các tool khác giữ nguyên. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -261,10 +265,6 @@
     {
       "date": "2026-12-09",
       "text": "TinhGoTreo v2.29.0: ô Cao vách gỗ (mm): nhập số chẵn (vd 100) thì ô Cao tự tính = cao vách + tấm gỗ trên + xốp trên (+ đáy nếu có); để trống thì theo ô Cao như cũ. Lưu cả ô cách vách của cục móc. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-09",
-      "text": "TinhGoTreo v2.28.0: theo bản bạn sửa tay (file xuất_sửa.dae): chế độ Vách ván là thanh biên chỉ giữ vách ngăn giữa như bạn giữ (3 vách ở 341,8 / 683,5 / 1025,3 mm từ mép trong, ngắn hơn bề rộng trong 2 x 9 mm), bỏ thanh biên và 2 thanh đầu; cục móc 25 x 25 x 25 mm, cách vách 9 mm (ô mới), đỉnh cách tấm trên 5 mm, ở 2 góc cạnh treo (mặc định sau); nút Theo khung dựng tay đặt 5 vách (3 giữa) và cục 25. CHƯA chạy trên SketchUp thật."
     }
   ]
 }

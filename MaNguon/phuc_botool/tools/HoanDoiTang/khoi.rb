@@ -10,7 +10,7 @@
 # Cao: trệt 4 m, tầng ở 3,3 m; hộ = tầng ở x 4 (đơn nguyên), x 8 (ellipse, giả định). Đơn nguyên có tên L<lô>-<mã CAD>.
 # v2 (10/12 12:30, Phúc chê): mỗi đơn nguyên = BẢN COPY xoay/lật của 1 khuôn chuẩn (3 khuôn: 420 m2, đầu cung 305, đầu cung 280), khe hẹp trong khuôn đã được lấp; bỏ tam giác thừa L2-43 (mảnh CAD dư ở góc).
 # CHƯA chạy trên SketchUp thật; hình học đã thử ngoài SketchUp. shortcut: không tách tầng/lô gờ hành lang nối ellipse (CAD mới khác).
-module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ liệu mặt bằng, chỉ còn dựng + hoán đổi). Sửa khối thì sửa file gốc trong KienThucKienTruc rồi chép lại.
+module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ liệu mặt bằng). Sửa khối thì sửa file gốc trong KienThucKienTruc rồi chép lại.
   M = 39.37007874015748 unless defined?(M)
   H0 = 4.0; HF = 3.3
   GO_NHO = 0.5; GO_DAY = 0.5
@@ -192,6 +192,26 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
     [lp, m[1].start_with?('E') ? :ellipse : :sega, ang, m[2].to_i, m[1]]
   end
 
+  # DỌN: xoá hẳn các khối chung cư đang ẨN (do dựng lại hoặc hoán đổi) cho nhẹ file. Hỏi xác nhận; Ctrl+Z hoàn tác được.
+  # Chỉ đụng group cấp ngoài cùng tên bắt đầu "CCNhi " + đang ẩn + có dấu của file này; khối đang hiện không bị đụng.
+  def self.don_khoi_an(model)
+    gs = model.active_entities.grep(Sketchup::Group).select do |g|
+      g.hidden? && g.name.to_s.start_with?('CCNhi ') && (g.attribute_dictionary('PhucBinhKhoiNhiMoi') || g.attribute_dictionary('PhucBinhKhoiNhi'))
+    end
+    return UI.messagebox('Không có khối chung cư nào đang ẩn để xoá.') if gs.empty?
+    return unless UI.messagebox("XOÁ HẲN #{gs.size} khối chung cư đang ẨN (khối đang hiện giữ nguyên)?\nCó thể Ctrl+Z ngay sau đó; nên lưu file trước.", MB_YESNO) == IDYES
+    model.start_operation('Xoá khối chung cư đã ẩn', true)
+    begin
+      gs.each { |g| g.erase! if g.valid? }
+      model.definitions.purge_unused
+      model.commit_operation
+      UI.messagebox("Đã xoá #{gs.size} khối ẩn và dọn định nghĩa không dùng.")
+    rescue StandardError => ex
+      model.abort_operation
+      UI.messagebox("Lỗi, chưa xoá gì: #{ex.message}")
+    end
+  end
+
   # HOÁN ĐỔI TẦNG giữa 2 khối đang chọn: mỗi khối GIỮ NGUYÊN mặt bằng, vị trí, hướng; chỉ đổi số tầng cho nhau (khối cũ bị ẨN, không xoá).
   def self.hoan_doi(model, gs)
     a, b = gs
@@ -218,7 +238,8 @@ module PhucBinhKhoiNhiMoi   # BẢN RÚT GỌN cho tool HoanDoiTang (bỏ dữ l
     model = Sketchup.active_model
     sel = model.selection.grep(Sketchup::Group).select { |g| (g.get_attribute('PhucBinhKhoiNhiMoi', 'ok') || g.get_attribute('PhucBinhKhoiNhi', 'ok')) && !g.hidden? }
     return hoan_doi(model, sel) if sel.size == 2 && model.selection.size == 2   # chọn đúng 2 khối rồi chạy file = hoán đổi tầng
-    return UI.messagebox('Hãy chọn ĐÚNG 2 khối chung cư (group CCNhi dựng bằng file Binh_khoi_Nhi_mat_bang_moi.rb) rồi bấm lại tool.')
+    return don_khoi_an(model) if model.selection.empty?   # không chọn gì = dọn khối đã ẩn
+    return UI.messagebox('Chọn ĐÚNG 2 khối chung cư để hoán đổi tầng. (Không chọn gì rồi bấm = xoá các khối đã ẩn.)')
     lo = UI.messagebox("1) Sửa khung 80 lô biệt thự cho khớp nhà 3D?\n(Dịch từng lô ~0,15 m; nhà giữ nguyên.)", MB_YESNO) == IDYES
     cc = UI.messagebox("2) Dựng lại bình khối chung cư theo CAD mới (40 đơn nguyên + 3 ellipse, tầng = bảng DON_NGUYEN)?", MB_YESNO) == IDYES
     return unless lo || cc
