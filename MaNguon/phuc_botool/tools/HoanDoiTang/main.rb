@@ -2,7 +2,7 @@
 # @name: Hoán đổi tầng 2 khối
 # @group: Mô hình
 # @desc: Chọn 2 khối chung cư rồi bấm: đổi số tầng cho nhau, giữ chỗ, góc, hướng. Không chọn gì rồi bấm: xoá các khối đã ẩn.
-# @version: 1.2.0
+# @version: 1.2.1
 # @date: 2026-12-10
 # @icon: refresh-cw
 # @keepopen: true
