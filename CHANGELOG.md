@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.12.0: hai nút "Mở lại file" và "Chạy .rb" ngay trên dải đầu bảng, cạnh nút Hoàn tác.
 - KhoiDongLai v1.0.0: một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm.
 - Bộ Tool SketchUp v1.11.0: thêm tool Khởi động lại và mở lại file.
 - Bộ Tool SketchUp v1.10.1: Gom plugin không còn bỏ sót file nạp bắt đầu bằng "_" (vd. JHS) và plugin "su_" của hãng khác; bỏ D5 (cài bằng bộ cài D5).

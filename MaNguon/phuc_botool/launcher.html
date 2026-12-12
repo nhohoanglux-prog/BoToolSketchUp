@@ -310,5 +310,22 @@ $('list').addEventListener('click', function (e) {
 });
 window.onload = function () { $('q').focus(); sketchup.ready(''); };
 </script>
+<script>
+// Nút tắt cho 2 tool hay dùng, nằm cùng dải trên đầu với nút Hoàn tác (dải do nut_hoan_tac.rb chèn sau).
+(function(){
+  var n=0, t=setInterval(function(){
+    var bar=document.getElementById('phucUndoBar');
+    if(++n>40) clearInterval(t);
+    if(!bar) return;
+    clearInterval(t);
+    [['KhoiDongLai','Mở lại file','Lưu, tắt SketchUp rồi mở lại đúng file này'],['ChayFileRb','Chạy .rb','Mở tool chạy file .rb']].forEach(function(d,i){
+      var x=document.createElement('button'); x.textContent=d[1]; x.title=d[2];
+      x.style.cssText='width:auto;margin:0 0 0 '+(i?'0':'auto')+';padding:1px 9px;height:20px;line-height:16px;border:1px solid #aaa;border-radius:4px;background:#fff;color:#1d1d1f;cursor:pointer;font:11.5px Segoe UI,sans-serif';
+      x.onclick=function(){ sketchup.run(d[0]); };
+      bar.appendChild(x);
+    });
+  },300);
+})();
+</script>
 </body>
 </html>
