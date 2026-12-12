@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.9.3: thêm mục "Giới thiệu" trong bảng tool.
 - Bộ Tool SketchUp v1.9.2: tab Extensions tự tìm thư mục kho PluginSketchUp (Documents/GitHub, OneDrive, ổ D, E), không phải chọn tay. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.9.1: tab Extensions có thanh phần trăm và danh sách plugin đã chép; 2 nút một chạm "Gom cái mới vào kho" và "Thêm cái còn thiếu" (trùng thì bỏ qua); cập nhật xong bảng tự mở lại. Đã sửa lỗi phải đóng mở bảng mới dùng được tab.
 - Bộ Tool SketchUp v1.9.0: thêm tab "Extensions" cho plugin tải ngoài: hiện/tắt thanh công cụ gốc, ghim nút bật tắt lên Thanh Tool nhỏ, gom plugin đã tick vào thư mục kho riêng tư và cài lại ở máy khác. CHƯA chạy trên SketchUp thật.
