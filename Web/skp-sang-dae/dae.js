@@ -1,6 +1,7 @@
 // Một hoặc nhiều .skp/.skb -> .zip(.dae + textures), tách riêng hoặc gộp. Đọc file: openskp (MIT). Xuất DAE: phần này.
 import { buildInstancedScene } from 'openskp';
 import { zipSync, strToU8 } from 'fflate';
+import { summarize } from './summary.js';
 
 const esc = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
   .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -78,7 +79,7 @@ export function readModel(bytes, name, k) {
 
   const b = scene.bounds; // mét, trục Y hướng lên
   return {
-    name, files, images, effects, materials, geometries, tree, triangles, textures: texFile.length, bounds: b,
+    name, summary: summarize(scene), files, images, effects, materials, geometries, tree, triangles, textures: texFile.length, bounds: b,
     size: b ? [b.max[0] - b.min[0], b.max[2] - b.min[2], b.max[1] - b.min[1]] : null
   };
 }
@@ -133,7 +134,13 @@ export function convert(inputs, merge, onProgress) {
       files[dir + p.name + '.dae'] = writeDae([p], '', p.tree);
     }
   }
+  const daes = Object.keys(files).filter(f => f.endsWith('.dae'));
+  const text = `# Mô hình SketchUp đã đổi (${parts.length})\n` +
+    (merged ? 'Trong file gộp, các mô hình xếp theo trục X cách nhau 1 m; toạ độ dưới đây là toạ độ riêng của từng mô hình.\n' : '') +
+    parts.map(p => `\n## ${p.name}\n${p.summary}`).join('') +
+    failed.map(f => `\nKHÔNG đọc được ${f.name}: ${f.error}\n`).join('');
   return {
+    text, dae: daes.length === 1 ? files[daes[0]].slice() : null,
     zip: zipSync(files), merged, failed,
     filename: (parts.length === 1 ? parts[0].name : merged ? 'gop-chung' : `${parts.length}-mo-hinh`) + '-dae.zip',
     models: parts.map(p => ({ name: p.name, size: p.size, materials: p.materials.length, textures: p.textures }))
