@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.10.1: Gom plugin không còn bỏ sót file nạp bắt đầu bằng "_" (vd. JHS) và plugin "su_" của hãng khác; bỏ D5 (cài bằng bộ cài D5).
 - Bộ Tool SketchUp v1.10.0: giao diện trắng tinh tế, chỉ đen trắng xám, bỏ emoji; icon tool vẽ lại thành khối 3D có màu như icon extension.
 - Bộ Tool SketchUp v1.9.3: thêm mục "Giới thiệu" trong bảng tool.
 - Bộ Tool SketchUp v1.9.2: tab Extensions tự tìm thư mục kho PluginSketchUp (Documents/GitHub, OneDrive, ổ D, E), không phải chọn tay. CHƯA chạy trên SketchUp thật.

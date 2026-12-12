@@ -1,7 +1,7 @@
 {
-  "version": "1.10.0",
+  "version": "1.10.1",
   "date": "2026-12-13",
-  "notes": "Giao diện trắng tinh tế, chỉ đen trắng xám, bỏ emoji; icon tool vẽ lại thành khối 3D có màu như icon extension.",
+  "notes": "Gom plugin không còn bỏ sót file nạp bắt đầu bằng \"_\" (vd. JHS) và plugin \"su_\" của hãng khác; bỏ D5 (cài bằng bộ cài D5).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -256,6 +256,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.10.1: Gom plugin không còn bỏ sót file nạp bắt đầu bằng \"_\" (vd. JHS) và plugin \"su_\" của hãng khác; bỏ D5 (cài bằng bộ cài D5)."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.10.0: giao diện trắng tinh tế, chỉ đen trắng xám, bỏ emoji; icon tool vẽ lại thành khối 3D có màu như icon extension."
     },
     {
@@ -289,10 +293,6 @@
     {
       "date": "2026-12-12",
       "text": "ThepI v1.0.0: tool mới \"Thép I\": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-12",
-      "text": "TamTron v1.0.4: mặt tròn có nhiều nét bên trong (chia tam giác, hoạ tiết) vẫn ra tâm, lấy theo viền ngoài cùng. CHƯA chạy trên SketchUp thật."
     }
   ]
 }

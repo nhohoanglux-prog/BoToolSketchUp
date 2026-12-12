@@ -12,6 +12,8 @@ module PhucBoTool
   module KhoNgoai
     LIC = /\.(lic|license|activation)\z/i unless defined?(LIC)
     LIBRARY = /(lib|library|tt_core|amorph)/i unless defined?(LIBRARY)
+    # bỏ qua: đồ có sẵn của SketchUp, D5 (cần bộ cài riêng, lõi nằm ngoài Plugins), Bộ Tool, thùng _to_delete
+    SKIP = /\A(\.|_to_delete|phuc_(botool|mat_bang_xien)|su_(advancedcameratools|dynamiccomponents|sandbox|trimble_?connect)(\.|\z)|su_to_d5render|d5_)/i unless defined?(SKIP)
     @busy = false unless defined?(@busy)
 
     def self.slash(p)
@@ -85,7 +87,7 @@ module PhucBoTool
       found = {}
       return found unless File.directory?(dir)
       Dir.children(dir).each do |n|
-        next if n =~ /\A(\.|_|su_)/i || n =~ /\Aphuc_(botool|mat_bang_xien)/i
+        next if n =~ SKIP
         path = File.join(dir, n)
         if File.directory?(path)
           (found[n] ||= []) << n
