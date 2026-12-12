@@ -2,7 +2,7 @@
 # @name: Tâm đường tròn
 # @group: Mô hình
 # @desc: Chọn đường tròn, cung hoặc mặt tròn rồi bấm: đặt điểm dẫn và dấu + đúng tâm, hiện đường kính. Đường tròn đã vỡ thành đoạn thẳng vẫn tìm được.
-# @version: 1.0.1
+# @version: 1.0.2
 # @date: 2026-12-12
 # @icon: circle
 # @module: PhucBoTool::TamTron
@@ -21,8 +21,10 @@ module PhucBoTool
       [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
     end
 
+    KHIT = 0.0001 # đỉnh thật của đường tròn khớp gần như tuyệt đối
+
     # points: các đỉnh [x,y,z]. Trả về [tâm, bán kính, pháp tuyến] hoặc nil nếu không phải đường tròn.
-    def self.circle(points)
+    def self.circle(points, tol = SAI_SO)
       return nil if points.size < 3
       p0 = points[0]
       p1 = points.max_by { |p| dot(sub(p, p0), sub(p, p0)) }
@@ -39,9 +41,32 @@ module PhucBoTool
       unit = n.map { |x| x / Math.sqrt(n2) }
       ok = points.all? do |p|
         d = sub(p, center)
-        (Math.sqrt(dot(d, d)) - r).abs <= SAI_SO * r && dot(d, unit).abs <= SAI_SO * r
+        (Math.sqrt(dot(d, d)) - r).abs <= tol * r && dot(d, unit).abs <= tol * r
       end
       ok ? [center, r, unit] : nil
+    end
+
+    # Mặt tròn bị đường thẳng cắt ngang: đỉnh ở chỗ cắt nằm giữa đoạn của đường tròn nên lệch vào trong.
+    # Lấy đường tròn có nhiều đỉnh nằm khít nhất (ít nhất 8 đỉnh và 60% số đỉnh), bỏ qua đỉnh lệch.
+    def self.circle_most(points)
+      return nil if points.size < 8
+      rnd = Random.new(1) # cố định để bấm lần nào cũng ra như nhau
+      best = []
+      300.times do
+        c = circle(points.sample(3, random: rnd))
+        next unless c
+        center, r, unit = c
+        on = points.select do |p|
+          d = sub(p, center)
+          (Math.sqrt(dot(d, d)) - r).abs <= KHIT * r && dot(d, unit).abs <= KHIT * r
+        end
+        best = on if on.size > best.size
+      end
+      best.size >= 8 && best.size >= 0.6 * points.size ? circle(best, KHIT) : nil
+    end
+
+    def self.fit(points)
+      circle(points, KHIT) || circle_most(points) || circle(points)
     end
 
     # Gom cạnh: cạnh cùng một đường cong đi chung; cạnh rời thì gom theo chỗ nối đỉnh.
@@ -73,12 +98,12 @@ module PhucBoTool
       found = []
       bad = 0
       chains(edges).each do |chain|
-        c = circle(chain.flat_map(&:vertices).uniq.map { |vt| vt.position.to_a.map(&:to_f) })
+        c = fit(chain.flat_map(&:vertices).uniq.map { |vt| vt.position.to_a.map(&:to_f) })
         next bad += 1 unless c
         found << c unless found.any? { |o| Math.sqrt(dot(sub(o[0], c[0]), sub(o[0], c[0]))) < 0.05 }
       end
       if found.empty?
-        UI.messagebox('Không tìm được đường tròn trong phần đang chọn (cần cung có từ 3 đỉnh).')
+        UI.messagebox("Không tìm được đường tròn trong phần đang chọn (#{edges.size} cạnh). Thử chọn riêng một cung tròn.")
         return
       end
       model.start_operation('Tâm đường tròn', true)
