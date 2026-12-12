@@ -1,7 +1,7 @@
 {
-  "version": "1.9.0",
+  "version": "1.9.1",
   "date": "2026-12-13",
-  "notes": "Thêm tab \"Extensions\" cho plugin tải ngoài: hiện/tắt thanh công cụ gốc, ghim nút bật tắt lên Thanh Tool nhỏ, gom plugin đã tick vào thư mục kho riêng tư và cài lại ở máy khác. CHƯA chạy trên SketchUp thật.",
+  "notes": "Tab Extensions có thanh phần trăm và danh sách plugin đã chép; 2 nút một chạm \"Gom cái mới vào kho\" và \"Thêm cái còn thiếu\" (trùng thì bỏ qua); cập nhật xong bảng tự mở lại. Đã sửa lỗi phải đóng mở bảng mới dùng được tab.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -256,6 +256,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.9.1: tab Extensions có thanh phần trăm và danh sách plugin đã chép; 2 nút một chạm \"Gom cái mới vào kho\" và \"Thêm cái còn thiếu\" (trùng thì bỏ qua); cập nhật xong bảng tự mở lại. Đã sửa lỗi phải đóng mở bảng mới dùng được tab."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.9.0: thêm tab \"Extensions\" cho plugin tải ngoài: hiện/tắt thanh công cụ gốc, ghim nút bật tắt lên Thanh Tool nhỏ, gom plugin đã tick vào thư mục kho riêng tư và cài lại ở máy khác. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -289,10 +293,6 @@
     {
       "date": "2026-12-12",
       "text": "TamTron v1.0.2: nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-12",
-      "text": "TamTron v1.0.1: sửa lỗi bấm tool báo \"syntax error\" trên SketchUp 2021 (Ruby 2.7 không hiểu cách viết hàm một dòng). CHƯA chạy trên SketchUp thật."
     }
   ]
 }

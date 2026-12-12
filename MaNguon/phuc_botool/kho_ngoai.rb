@@ -169,21 +169,27 @@ module PhucBoTool
 
     # chép từng gói một để bảng kịp hiện tiến độ
     def self.run_copy(keys, done, &one)
+      PhucBoTool.js("progStart(#{keys.size})")
       total = keys.size
       errors = []
       step = lambda do |i|
         if i == total
           @busy = false
+          PhucBoTool.js("progDone(#{errors.size})")
           done.call(errors)
           send_state
         else
-          PhucBoTool.js("showMsg(#{"Đang chép #{i + 1}/#{total}: #{keys[i]}…".to_json}, false)")
-          PhucBoTool.once(0.05) do
+          PhucBoTool.js("progStep(#{i}, #{total}, #{keys[i].to_json})")
+          Sketchup.status_text = "Bộ Tool: đang chép #{i + 1}/#{total}: #{keys[i]}"
+          PhucBoTool.once(0.15) do
+            good = true
             begin
               one.call(keys[i])
             rescue StandardError => e
+              good = false
               errors << "#{keys[i]}: #{e.message}"
             end
+            PhucBoTool.js("progItem(#{keys[i].to_json}, #{good}, #{i + 1}, #{total})")
             step.call(i + 1)
           end
         end

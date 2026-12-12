@@ -49,6 +49,11 @@
   .row img { width: 20px; height: 20px; }
   .row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .row small { color: #888; }
+  #prog { display: none; padding: 6px 8px; background: #fff; border-top: 1px solid #ddd; }
+  #progBar { height: 8px; background: #e5e5e5; border-radius: 4px; overflow: hidden; margin: 4px 0; }
+  #progFill { height: 100%; width: 0; background: #1e8e3e; }
+  #progLog { max-height: 96px; overflow-y: auto; font-size: 11px; color: #444; }
+  .acts.big button { flex: 1; padding: 7px; font-weight: 600; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 </style>
 </head>
@@ -60,6 +65,7 @@
   <button class="main" onclick="sketchup.doupdate('')">⬇ Cập nhật ngay</button>
 </div>
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
+<div id="prog"><b id="progTxt"></b><div id="progBar"><div id="progFill"></div></div><div id="progLog"></div></div>
 <div id="msg"></div>
 <div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
 <div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">▭ Thanh Tool</button></div>
@@ -76,6 +82,11 @@ var collapsed = {};
 var EDIT = false;
 var BIN = false;
 var TAB = 0, EXT = null, OPEN = { tb: true }, TICK = { pack: {}, inst: {} };
+function progStart(n) { $('prog').style.display = 'block'; $('progLog').innerHTML = ''; $('progFill').style.width = '0'; $('progTxt').textContent = '0% · 0/' + n; showMsg(''); }
+function pct(i, n) { return Math.round(i * 100 / n) + '% · ' + i + '/' + n; }
+function progStep(i, n, name) { $('progTxt').textContent = pct(i, n) + ' · đang chép ' + name + '…'; }
+function progItem(name, ok, i, n) { $('progFill').style.width = (i * 100 / n) + '%'; $('progTxt').textContent = pct(i, n); $('progLog').innerHTML = '<div>' + (ok ? '✔ ' : '✖ lỗi: ') + esc(name) + '</div>' + $('progLog').innerHTML; }
+function progDone(err) { $('progTxt').textContent = err ? 'Xong, có ' + err + ' plugin lỗi (xem dấu ✖)' : '100% · Đã xong'; }
 function kho(o) { if (typeof sketchup.kho != 'function') return showMsg('Đóng bảng rồi mở lại để dùng tab Extensions.', true); sketchup.kho(JSON.stringify(o)); }
 function setTab(n) {
   TAB = n; $('tabT').className = n ? '' : 'on'; $('tabE').className = n ? 'on' : '';
@@ -97,7 +108,8 @@ function renderExt() {
   var q = plain($('q').value).trim();
   function hit(x) { return !q || plain(x.name + ' ' + (x.key || '')).indexOf(q) >= 0; }
   var tb = EXT.toolbars.filter(hit), here = EXT.here.filter(hit), repo = EXT.repo.filter(hit);
-  var h = head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
+  var h = '<div class="acts big"><button class="main" data-act="packnew">⬆ Gom cái mới vào kho</button><button class="green" data-act="installnew">⬇ Thêm cái còn thiếu</button></div>';
+  h += head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
   if (OPEN.tb) h += tb.map(function (t) {
     return '<div class="row">' + (t.img ? '<img alt="" src="' + t.img + '">' : '') + '<span class="t">' + esc(t.name) + (t.missing ? ' <small>· chưa cài</small>' : '') + '</span>' +
       '<button data-tb="' + esc(t.name) + '" class="' + (t.on ? 'main' : '') + '" title="Hiện ra rồi kéo đến chỗ bạn muốn">' + (t.on ? 'Đang hiện' : 'Hiện') + '</button>' +
@@ -121,6 +133,14 @@ function extClick(el) {
     render();
   }
   else if (a('data-tick')) { if (el.checked) TICK[a('data-tick')][el.value] = true; else delete TICK[a('data-tick')][el.value]; }
+  else if (a('data-act') == 'packnew' || a('data-act') == 'installnew') {
+    // một chạm: cái nào trùng thì bỏ qua, chưa có thì thêm
+    var up = a('data-act') == 'packnew';
+    if (!EXT.dir) return kho({ do: 'dir' }), true;
+    var miss = (up ? EXT.here : EXT.repo).filter(function (p) { return !(up ? p.stored : p.have); }).map(function (p) { return p.key; });
+    if (!miss.length) showMsg(up ? 'Kho đã có đủ plugin của máy này.' : 'Máy này không thiếu plugin nào trong kho.', false);
+    else kho({ do: up ? 'pack' : 'install', keys: miss });
+  }
   else if (a('data-act')) {
     var act = a('data-act'), t = TICK[act == 'pack' ? 'pack' : 'inst'];
     var keys = Object.keys(t).filter(function (k) { return t[k]; });
