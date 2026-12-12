@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-12
+- TamTron v1.0.2: nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật.
 - TamTron v1.0.1: sửa lỗi bấm tool báo "syntax error" trên SketchUp 2021 (Ruby 2.7 không hiểu cách viết hàm một dòng). CHƯA chạy trên SketchUp thật.
 - TamTron v1.0.0: tool mới "Tâm đường tròn": chọn đường tròn/cung/mặt tròn (kể cả đã vỡ thành đoạn) rồi bấm, đặt điểm dẫn + dấu + tại tâm, hiện đường kính; Ctrl+Z một lần là hoàn tác. CHƯA chạy trên SketchUp thật.
 

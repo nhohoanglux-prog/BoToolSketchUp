@@ -125,9 +125,9 @@
     {
       "id": "TamTron",
       "name": "Tâm đường tròn",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "date": "2026-12-12",
-      "notes": "Sửa lỗi bấm tool báo \"syntax error\" trên SketchUp 2021 (Ruby 2.7 không hiểu cách viết hàm một dòng). CHƯA chạy trên SketchUp thật."
+      "notes": "Nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TinhGoTreo",
@@ -237,6 +237,10 @@
   "news": [
     {
       "date": "2026-12-12",
+      "text": "TamTron v1.0.2: nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-12",
       "text": "TamTron v1.0.1: sửa lỗi bấm tool báo \"syntax error\" trên SketchUp 2021 (Ruby 2.7 không hiểu cách viết hàm một dòng). CHƯA chạy trên SketchUp thật."
     },
     {
@@ -270,10 +274,6 @@
     {
       "date": "2026-12-10",
       "text": "ChayFileRb v1.2.0: nút \"Chạy file .rb mới nhất\" không thấy file vì máy Phúc lưu tải về ở D:/Tải Về (ảnh hộp Save As), không phải C:/Users/.../Downloads. Tự tìm thêm D:/Tải Về; nút \"Chọn thêm thư mục tìm file\" (nhớ tối đa 5 thư mục, UI.select_directory); dòng \"Đang tìm ở\" hiện các thư mục đang quét. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-10",
-      "text": "ChayFileRb v1.2.1: sửa chữ nút tràn ra ngoài ô (ảnh Phúc 10/12): khung là cột flex cao bằng cửa sổ nên nút bị ép mỏng; thêm flex:none cho nút, cuộn dọc khi cửa sổ thấp. SUY LUẬN từ CSS, chưa xem trên SketchUp thật."
     }
   ]
 }
