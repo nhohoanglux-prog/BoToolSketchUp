@@ -39,6 +39,13 @@
       "notes": "Thêm khung \"⚡ Nhanh\": chọn vật rồi thu nhỏ thẳng về 1/N (mặc định 1/150), không cần nhập cạnh a; vật đang ở 1/1 (hoặc 1/M tự nhập); chọn mặt/cạnh rời thì tự gom group; nhớ số lần trước."
     },
     {
+      "id": "DucLoTuong",
+      "name": "Đục lỗ tường cong",
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "notes": "Tool mới \"Đục lỗ tường cong\": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật."
+    },
+    {
       "id": "GhiChu",
       "name": "Ghi chú: tắt, bật, xoá",
       "version": "1.0.0",
@@ -185,6 +192,8 @@
     "phuc_botool/tools/DoiTyLe/dialog.html",
     "phuc_botool/tools/DoiTyLe/icon.svg",
     "phuc_botool/tools/DoiTyLe/main.rb",
+    "phuc_botool/tools/DucLoTuong/icon.svg",
+    "phuc_botool/tools/DucLoTuong/main.rb",
     "phuc_botool/tools/GhiChu/dialog.html",
     "phuc_botool/tools/GhiChu/icon.svg",
     "phuc_botool/tools/GhiChu/main.rb",
@@ -237,6 +246,10 @@
   "news": [
     {
       "date": "2026-12-12",
+      "text": "DucLoTuong v1.0.0: tool mới \"Đục lỗ tường cong\": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-12",
       "text": "TamTron v1.0.2: nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -270,10 +283,6 @@
     {
       "date": "2026-12-10",
       "text": "HoanDoiTang v1.0.0: tool mới: chọn đúng 2 khối chung cư (do Binh_khoi_Nhi_mat_bang_moi.rb dựng) rồi bấm, hai khối đổi số tầng cho nhau, giữ nguyên chỗ, góc, hướng; khối cũ bị ẩn, không xoá. Khối dựng bằng bản cũ phải dựng lại 1 lần. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-10",
-      "text": "ChayFileRb v1.2.0: nút \"Chạy file .rb mới nhất\" không thấy file vì máy Phúc lưu tải về ở D:/Tải Về (ảnh hộp Save As), không phải C:/Users/.../Downloads. Tự tìm thêm D:/Tải Về; nút \"Chọn thêm thư mục tìm file\" (nhớ tối đa 5 thư mục, UI.select_directory); dòng \"Đang tìm ở\" hiện các thư mục đang quét. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
