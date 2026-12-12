@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.9.1: tab Extensions có thanh phần trăm và danh sách plugin đã chép; 2 nút một chạm "Gom cái mới vào kho" và "Thêm cái còn thiếu" (trùng thì bỏ qua); cập nhật xong bảng tự mở lại. Đã sửa lỗi phải đóng mở bảng mới dùng được tab.
 - Bộ Tool SketchUp v1.9.0: thêm tab "Extensions" cho plugin tải ngoài: hiện/tắt thanh công cụ gốc, ghim nút bật tắt lên Thanh Tool nhỏ, gom plugin đã tick vào thư mục kho riêng tư và cài lại ở máy khác. CHƯA chạy trên SketchUp thật.
 - Web skp-sang-dae v1.2.0: tải bản tóm tắt .txt cho Claude đọc; tải DAE không nén (.dae.txt); .zip chỉ còn khi cần ảnh vật liệu hoặc nhiều file.
 - Web skp-sang-dae v1.1.0: thả nhiều file một lần; tách riêng từng file hoặc gộp một .dae (mỗi mô hình một component, cách nhau 1 m). CHƯA thử nhập vào SketchUp thật.

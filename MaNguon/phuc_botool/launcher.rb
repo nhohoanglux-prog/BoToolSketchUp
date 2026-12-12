@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.9.0
+# @version: 1.9.1
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -317,7 +317,11 @@ module PhucBoTool
         @pending = nil
         @loaded = {} # lần bấm tool sau sẽ nạp code mới
         begin; load File.join(ROOT, 'launcher.rb'); rescue StandardError, ScriptError => e; puts e.message; end
-        @dlg.set_file(File.join(ROOT, 'launcher.html')) if @dlg && @dlg.visible?
+        if @dlg && @dlg.visible? # mở lại bảng để nhận đủ lệnh mới
+          @dlg.close
+          @dlg = nil
+          PhucBoTool.once(0.5) { show }
+        end
         names = info['items'].map { |i| "#{i['name']} v#{i['version']}" }.join(', ')
         if auto
           # tự cập nhật: không bật hộp thoại chặn, chỉ ghi thanh trạng thái + dòng báo khi mở bảng
