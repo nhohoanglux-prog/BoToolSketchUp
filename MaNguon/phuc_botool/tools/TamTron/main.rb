@@ -2,7 +2,7 @@
 # @name: Tâm đường tròn
 # @group: Mô hình
 # @desc: Chọn đường tròn, cung hoặc mặt tròn rồi bấm: đặt điểm dẫn và dấu + đúng tâm, hiện đường kính. Đường tròn đã vỡ thành đoạn thẳng vẫn tìm được.
-# @version: 1.0.0
+# @version: 1.0.1
 # @date: 2026-12-12
 # @icon: circle
 # @module: PhucBoTool::TamTron
@@ -11,9 +11,15 @@ module PhucBoTool
   module TamTron
     SAI_SO = 0.005 # cho phép lệch 0,5% bán kính
 
-    def self.sub(a, b) = a.zip(b).map { |x, y| x - y }
-    def self.dot(a, b) = a.zip(b).sum { |x, y| x * y }
-    def self.cross(a, b) = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    def self.sub(a, b)
+      a.zip(b).map { |x, y| x - y }
+    end
+    def self.dot(a, b)
+      a.zip(b).sum { |x, y| x * y }
+    end
+    def self.cross(a, b)
+      [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    end
 
     # points: các đỉnh [x,y,z]. Trả về [tâm, bán kính, pháp tuyến] hoặc nil nếu không phải đường tròn.
     def self.circle(points)
