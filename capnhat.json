@@ -1,7 +1,7 @@
 {
-  "version": "1.12.0",
+  "version": "1.12.1",
   "date": "2026-12-13",
-  "notes": "Hai nút \"Mở lại file\" và \"Chạy .rb\" ngay trên dải đầu bảng, cạnh nút Hoàn tác.",
+  "notes": "Nút \"Cập nhật\" khi có bản mới đổi sang xanh lá cho dễ thấy.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -265,6 +265,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.12.1: nút \"Cập nhật\" khi có bản mới đổi sang xanh lá cho dễ thấy."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.12.0: hai nút \"Mở lại file\" và \"Chạy .rb\" ngay trên dải đầu bảng, cạnh nút Hoàn tác."
     },
     {
@@ -298,10 +302,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.9.0: thêm tab \"Extensions\" cho plugin tải ngoài: hiện/tắt thanh công cụ gốc, ghim nút bật tắt lên Thanh Tool nhỏ, gom plugin đã tick vào thư mục kho riêng tư và cài lại ở máy khác. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Web skp-sang-dae v1.2.0: tải bản tóm tắt .txt cho Claude đọc; tải DAE không nén (.dae.txt); .zip chỉ còn khi cần ảnh vật liệu hoặc nhiều file."
     }
   ]
 }
