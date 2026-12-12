@@ -2,7 +2,7 @@
 # @name: Tâm đường tròn
 # @group: Mô hình
 # @desc: Chọn đường tròn, cung hoặc mặt tròn rồi bấm: đặt điểm dẫn và dấu + đúng tâm, hiện đường kính. Đường tròn đã vỡ thành đoạn thẳng vẫn tìm được.
-# @version: 1.0.2
+# @version: 1.0.3
 # @date: 2026-12-12
 # @icon: circle
 # @module: PhucBoTool::TamTron
@@ -50,6 +50,13 @@ module PhucBoTool
     # Lấy đường tròn có nhiều đỉnh nằm khít nhất (ít nhất 8 đỉnh và 60% số đỉnh), bỏ qua đỉnh lệch.
     def self.circle_most(points)
       return nil if points.size < 8
+      best = consensus(points)
+      best.size >= 8 && best.size >= 0.6 * points.size ? circle(best, KHIT) : nil
+    end
+
+    # các đỉnh cùng nằm trên một đường tròn, nhiều nhất có thể
+    def self.consensus(points)
+      return [] if points.size < 3
       rnd = Random.new(1) # cố định để bấm lần nào cũng ra như nhau
       best = []
       300.times do
@@ -62,11 +69,23 @@ module PhucBoTool
         end
         best = on if on.size > best.size
       end
-      best.size >= 8 && best.size >= 0.6 * points.size ? circle(best, KHIT) : nil
+      best
+    end
+
+    # Vành tròn (mặt trên tường tròn): hai vòng đồng tâm nối với nhau. Trả về vòng nhiều đỉnh hơn.
+    def self.ring(points)
+      first = consensus(points)
+      second = consensus(points - first)
+      return nil if second.size < 8 || first.size + second.size < 0.6 * points.size
+      a = circle(first, KHIT)
+      b = circle(second, KHIT)
+      return nil unless a && b
+      d = sub(a[0], b[0])
+      Math.sqrt(dot(d, d)) <= 0.001 * a[1] ? a : nil
     end
 
     def self.fit(points)
-      circle(points, KHIT) || circle_most(points) || circle(points)
+      circle(points, KHIT) || circle_most(points) || ring(points) || circle(points)
     end
 
     # Gom cạnh: cạnh cùng một đường cong đi chung; cạnh rời thì gom theo chỗ nối đỉnh.

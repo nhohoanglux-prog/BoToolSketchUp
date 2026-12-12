@@ -132,9 +132,9 @@
     {
       "id": "TamTron",
       "name": "Tâm đường tròn",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "date": "2026-12-12",
-      "notes": "Nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật."
+      "notes": "Tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TinhGoTreo",
@@ -246,6 +246,10 @@
   "news": [
     {
       "date": "2026-12-12",
+      "text": "TamTron v1.0.3: tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-12",
       "text": "DucLoTuong v1.0.0: tool mới \"Đục lỗ tường cong\": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -279,10 +283,6 @@
     {
       "date": "2026-12-10",
       "text": "HoanDoiTang v1.1.0: đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm \"thân\", số tầng từ tên) nên không còn báo \"chưa có dữ liệu\"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-10",
-      "text": "HoanDoiTang v1.0.0: tool mới: chọn đúng 2 khối chung cư (do Binh_khoi_Nhi_mat_bang_moi.rb dựng) rồi bấm, hai khối đổi số tầng cho nhau, giữ nguyên chỗ, góc, hướng; khối cũ bị ẩn, không xoá. Khối dựng bằng bản cũ phải dựng lại 1 lần. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
