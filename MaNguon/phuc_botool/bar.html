@@ -9,17 +9,18 @@
  button img{width:32px;height:32px;display:block}
  .menu{font-size:18px;color:#555}
  .empty{color:#777;padding:6px;line-height:1.4;width:100%}
+ body{background:#fff} button{border-color:transparent;border-radius:9px} button:hover{background:#f5f5f7;border-color:#d2d2d7}
 </style></head><body>
 <script>
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function setBar(items){
- var h='<button class="menu" title="Mở bảng Bộ Tool (chọn tool để ghim 📌)" data-panel="1">☰</button>';
+ var h='<button class="menu" title="Mở bảng Bộ Tool (chọn tool để ghim)" data-panel="1">☰</button>';
  items.forEach(function(t){
   var ic=t.img?'<img alt="" src="'+t.img+'">':t.svg?'<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t.svg)+'">':window.TL_iconSvg({icon:t.icon,name:t.name,file:t.id},24);
   h+='<button title="'+esc(t.name)+'" data-id="'+esc(t.id)+'">'+ic+'</button>';
  });
- if(!items.length)h+='<div class="empty">Chưa ghim tool nào.<br>Mở bảng ☰, bấm 📌 ở tool cần ghim.</div>';
+ if(!items.length)h+='<div class="empty">Chưa ghim tool nào.<br>Mở bảng ☰, bấm biểu tượng ghim ở tool cần ghim.</div>';
  document.body.innerHTML=h;
 }
 document.addEventListener('click',function(e){

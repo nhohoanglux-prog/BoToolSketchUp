@@ -52,6 +52,9 @@ Thanh công cụ lấy bằng ObjectSpace (chỉ thấy thanh do Ruby tạo, kh�
 v1.9.1 (2026-12-13): người dùng cần thấy % và plugin nào đã xong; đồng bộ một chạm, trùng thì bỏ qua. Bản 1.9.0 cập nhật khi bảng đang mở thì tab kẹt "Đang đọc plugin" (thiếu callback): từ nay do_update đóng rồi mở lại bảng.
 v1.9.2: người dùng không muốn tự chọn thư mục: find_repo dò bản clone PluginSketchUp; nút chọn tay vẫn giữ.
 
+## Giao diện (v1.10.0, 2026-12-13)
+Phúc: phải đẹp, sạch sẽ, trắng, tinh tế kiểu Apple. Khung chỉ đen/trắng/xám, không emoji; màu chỉ ở icon. Icon tool = khối trục đo có màu, nền trong suốt, vẽ bằng `python3 ve_icon.py` (tool mới thì thêm hình vào đó; thay quy ước ô màu bo góc cũ). Không dùng flex gap (CEF cũ). CHƯA chạy trên SketchUp thật.
+
 ## Thêm tool mới
 **SketchUp 2021 chạy Ruby 2.7** (lỗi thật 2026-12-12, TamTron v1.0.0): không dùng cú pháp Ruby 3 như `def x(a) = ...`. `ruby -c` của Ruby 3 KHÔNG bắt được; kiểm bằng gem `parser` (`require 'parser/ruby27'`, Parser::Ruby27) trước khi đẩy.
 1. Tạo MaNguon/phuc_botool/tools/<Id>/main.rb (+ dialog.html nếu cần), module riêng `PhucBoTool::<Id>` có `self.show`.
@@ -67,7 +70,7 @@ v1.9.2: người dùng không muốn tự chọn thư mục: find_repo dò bản
    # @module: PhucBoTool::<Id>
    ```
    Không đăng ký menu/extension riêng trong tool (bảng lo). Không dùng hằng số VERSION (đọc @version từ file).
-   BẮT BUỘC vẽ icon riêng tools/<Id>/icon.svg (48x48, nền màu bo góc, hình trắng/vàng đúng việc tool làm); dong_goi.py chặn nếu thiếu.
+   BẮT BUỘC vẽ icon riêng trong ve_icon.py (khối 3D có màu, nền trong suốt, đúng việc tool làm); dong_goi.py chặn nếu thiếu.
 2. CHANGELOG.md thêm `- <Id> v1.0.0: ...` (thiếu thì dong_goi.py báo lỗi).
 
 ## Khi sửa tool / bảng
