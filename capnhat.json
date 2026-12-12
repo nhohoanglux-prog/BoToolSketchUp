@@ -132,9 +132,9 @@
     {
       "id": "TamTron",
       "name": "Tâm đường tròn",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "date": "2026-12-12",
-      "notes": "Tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật."
+      "notes": "Mặt tròn có nhiều nét bên trong (chia tam giác, hoạ tiết) vẫn ra tâm, lấy theo viền ngoài cùng. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TinhGoTreo",
@@ -246,6 +246,10 @@
   "news": [
     {
       "date": "2026-12-12",
+      "text": "TamTron v1.0.4: mặt tròn có nhiều nét bên trong (chia tam giác, hoạ tiết) vẫn ra tâm, lấy theo viền ngoài cùng. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-12",
       "text": "TamTron v1.0.3: tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật."
     },
     {
@@ -279,10 +283,6 @@
     {
       "date": "2026-12-10",
       "text": "HoanDoiTang v1.1.1: đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối."
-    },
-    {
-      "date": "2026-12-10",
-      "text": "HoanDoiTang v1.1.0: đọc được cả khối dựng bằng bản cũ (mặt bằng lấy từ nhóm \"thân\", số tầng từ tên) nên không còn báo \"chưa có dữ liệu\"; góc ô kỹ thuật của khối cũ là suy luận. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
