@@ -56,33 +56,93 @@
   #progLog { max-height: 96px; overflow-y: auto; font-size: 11px; color: #444; }
   .acts.big button { flex: 1; padding: 7px; font-weight: 600; }
   .acts { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
+  /* Trắng tinh tế (v1.10.0): theo DESIGN.md Apple. Không dùng flex gap: CEF của SketchUp 2021 cũ. */
+  body { background:#fff; color:#1d1d1f; }
+  .top { padding:12px 12px 6px; border-bottom:0; }
+  .tabs { gap:0; background:#f5f5f7; border-radius:9px; padding:2px; margin-bottom:8px; }
+  .tabs button, .tabs button:hover { background:transparent; border-color:transparent; color:#1d1d1f; }
+  .tabs button.on { background:#fff; color:#1d1d1f; border-color:#e0e0e0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  #q { background:#f5f5f7; border-color:transparent; border-radius:9px; padding:7px 10px; }
+  #q:focus { background:#fff; border-color:#0071e3; }
+  #list { padding:0 12px 10px; }
+  .grp { margin:14px 0 0; padding-bottom:5px; border-bottom:1px solid #e8e8ed; font-size:13px; color:#1d1d1f; text-transform:none; letter-spacing:0; }
+  .grp .n { color:#7a7a7a; }
+  .tool, .row { gap:0; margin:0; border:0; border-bottom:1px solid #e8e8ed; border-radius:0; background:transparent; }
+  .tool { padding:9px 2px; align-items:center; }
+  .row { padding:6px 2px; }
+  .tool:hover { background:#f5f5f7; }
+  .tool .ic { margin-right:10px; padding:0; }
+  .tool .nm { font-weight:600; }
+  .tool .ds { color:#7a7a7a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tool > div { flex:1; }
+  .tool .vr { display:none; }
+  .row img, .row input, .row .t { margin-right:8px; }
+  .row button { margin-left:6px; }
+  .new { background:#0071e3; }
+  button { border:1px solid transparent; border-radius:14px; background:#f5f5f7; color:#0071e3; padding:4px 11px; }
+  button:hover { background:#e8e8ed; border-color:transparent; }
+  button.main, button.green { background:#0071e3; border-color:#0071e3; color:#fff; }
+  button.del { background:#fff0f0; border-color:transparent; color:#c4161c; }
+  .pin, .pin:hover { background:transparent; }
+  .acts { gap:0; } .acts button { margin:0 6px 4px 0; }
+  .opt { border-top:0; padding:3px 12px; color:#7a7a7a; }
+  .opt:first-of-type { border-top:1px solid #e8e8ed; padding-top:7px; }
+  .opt button { margin-left:8px; }
+  .bottom { border-top:1px solid #e8e8ed; padding:8px 12px; gap:0; }
+  .bottom button { margin-left:6px; }
+  #intro { margin:2px 12px 6px; color:#7a7a7a; }
+  #upd { background:#f5f5f7; border-color:transparent; border-radius:10px; margin:6px 12px 0; }
+  #progFill { background:#0071e3; }
+  /* Sang và tiết chế: khung chỉ đen, trắng, xám; màu chỉ nằm ở icon tool. */
+  body { font-family:"Segoe UI",Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+  #q:focus { border-color:#1d1d1f; }
+  .grp { border-bottom:0; margin:16px 0 2px; font-size:11px; font-weight:600; color:#86868b; text-transform:uppercase; letter-spacing:.8px; }
+  .grp .n { color:#b0b0b5; }
+  .tool { border-bottom-color:#f0f0f2; padding:10px 2px; }
+  .tool:hover { background:#fafafa; }
+  .tool .ic { margin-right:12px; }
+  .tool .nm { font-size:12.5px; }
+  .tool .ds { color:#86868b; font-size:11px; margin-top:2px; }
+  .row { border-bottom-color:#f0f0f2; }
+  button { background:#fff; border:1px solid #d2d2d7; color:#1d1d1f; font-weight:400; }
+  button:hover { background:#f5f5f7; border-color:#b0b0b5; }
+  button.main, button.green, button.main:hover, button.green:hover { background:#1d1d1f; border-color:#1d1d1f; color:#fff; }
+  button.del { background:#fff; border-color:#e6c3c3; color:#a1141a; }
+  .new { background:#1d1d1f; font-weight:600; letter-spacing:.4px; }
+  .pin, .pin:hover { border-color:transparent; background:transparent; color:#86868b; padding:2px 4px; opacity:0; line-height:0; }
+  .tool:hover .pin { opacity:1; }
+  .pin.on, .tool:hover .pin.on { opacity:1; color:#1d1d1f; }
+  #progFill { background:#1d1d1f; }
+  input[type=checkbox] { filter:grayscale(1) contrast(1.8); }
+  .tool .ic { margin-right:10px; line-height:0; }
 </style>
 </head>
 <body>
 <div class="top"><div class="tabs"><button id="tabT" class="on" onclick="setTab(0)">Tool của mình</button><button id="tabE" onclick="setTab(1)">Extensions</button></div><input id="q" type="text" placeholder="Tìm tool (gõ không dấu cũng được)…" autocomplete="off"></div>
 <div id="upd">
-  <b>🔔 Có bản mới</b>
+  <b>Có bản mới</b>
   <ul id="updList"></ul>
-  <button class="main" onclick="sketchup.doupdate('')">⬇ Cập nhật ngay</button>
+  <button class="main" onclick="sketchup.doupdate('')">Cập nhật ngay</button>
 </div>
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
 <div id="prog"><b id="progTxt"></b><div id="progBar"><div id="progFill"></div></div><div id="progLog"></div></div>
 <div id="msg"></div>
 <details id="intro"><summary>Giới thiệu</summary>
   <p><b>Bộ Tool SketchUp của Nho.</b> Những việc dựng mô hình kiến trúc lặp đi lặp lại: bấm một lần là xong.</p>
-  <p>Gõ tên để tìm (không cần dấu) · 📌 ghim tool hay dùng · ⬇ Cập nhật để lấy bản mới · tab Extensions mang plugin sang máy khác.</p>
+  <p>Gõ tên để tìm (không cần dấu) · Ghim tool hay dùng · bấm Cập nhật để lấy bản mới · tab Extensions mang plugin sang máy khác.</p>
 </details>
 <div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
-<div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">▭ Thanh Tool</button></div>
+<div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">Thanh Tool</button></div>
 <div class="bottom">
   <span class="v" id="ver">Bộ Tool SketchUp</span>
-  <button id="btnEdit" onclick="toggleEdit()" title="Xoá tool khỏi bảng hoặc lấy lại">✎ Sửa</button>
-  <button id="btnUpd" onclick="sketchup.check('')" title="Kiểm tra bản mới trên GitHub">⬇ Cập nhật</button>
+  <button id="btnEdit" onclick="toggleEdit()" title="Xoá tool khỏi bảng hoặc lấy lại">Sửa</button>
+  <button id="btnUpd" onclick="sketchup.check('')" title="Kiểm tra bản mới trên GitHub">Cập nhật</button>
 </div>
 
 <script>
 var DATA = { tools: [] };
-var PINGRP = '📌 Đã ghim';
+var PINGRP = 'Đã ghim';
+var PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8 6 14v2h12v-2l-3-3.2V4h1V2H8v2h1z"/></svg>';
 var collapsed = {};
 var EDIT = false;
 var BIN = false;
@@ -113,12 +173,12 @@ function renderExt() {
   var q = plain($('q').value).trim();
   function hit(x) { return !q || plain(x.name + ' ' + (x.key || '')).indexOf(q) >= 0; }
   var tb = EXT.toolbars.filter(hit), here = EXT.here.filter(hit), repo = EXT.repo.filter(hit);
-  var h = '<div class="acts big"><button class="main" data-act="packnew">⬆ Gom cái mới vào kho</button><button class="green" data-act="installnew">⬇ Thêm cái còn thiếu</button></div>';
+  var h = '<div class="acts big"><button class="main" data-act="packnew">Gom cái mới vào kho</button><button class="green" data-act="installnew">Thêm cái còn thiếu</button></div>';
   h += head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
   if (OPEN.tb) h += tb.map(function (t) {
     return '<div class="row">' + (t.img ? '<img alt="" src="' + t.img + '">' : '') + '<span class="t">' + esc(t.name) + (t.missing ? ' <small>· chưa cài</small>' : '') + '</span>' +
       '<button data-tb="' + esc(t.name) + '" class="' + (t.on ? 'main' : '') + '" title="Hiện ra rồi kéo đến chỗ bạn muốn">' + (t.on ? 'Đang hiện' : 'Hiện') + '</button>' +
-      '<button data-tbpin="' + esc(t.name) + '" data-on="' + (t.pinned ? 0 : 1) + '" class="' + (t.pinned ? 'green' : '') + '" title="Ghim lên Thanh Tool nhỏ">📌</button></div>';
+      '<button data-tbpin="' + esc(t.name) + '" data-on="' + (t.pinned ? 0 : 1) + '" class="' + (t.pinned ? 'green' : '') + '" title="Ghim lên Thanh Tool nhỏ">' + PIN + '</button></div>';
   }).join('') || '<div class="empty">Không thấy thanh công cụ nào.</div>';
   h += head('pack', 'Gom mang đi <span class="n">(' + here.length + ' plugin trên máy này)</span>');
   if (OPEN.pack) h += '<div class="acts"><button data-act="dir">Chọn thư mục kho</button>' + (EXT.dir ? '<button data-act="open">Mở thư mục</button>' : '') + '</div><div class="row"><span class="t"><small>Kho: ' + esc(EXT.dir || 'chưa chọn') + '</small></span></div>' +
@@ -156,7 +216,7 @@ function extClick(el) {
   else return false;
   return true;
 }
-function toggleEdit() { EDIT = !EDIT; $('btnEdit').textContent = EDIT ? '✔ Xong' : '✎ Sửa'; $('btnEdit').className = EDIT ? 'main' : ''; render(); }
+function toggleEdit() { EDIT = !EDIT; $('btnEdit').textContent = EDIT ? 'Xong' : 'Sửa'; $('btnEdit').className = EDIT ? 'main' : ''; render(); }
 try { collapsed = JSON.parse(localStorage.getItem('bt.collapsed') || '{}'); } catch (e) { collapsed = {}; }
 
 function $(id) { return document.getElementById(id); }
@@ -192,17 +252,17 @@ function render() {
     if (closed) return;
     groups[g].sort(function (a, b) { return g == PINGRP ? a.pinAt - b.pinAt : a.name.localeCompare(b.name, 'vi'); }).forEach(function (t) {
       h += '<div class="tool" data-id="' + esc(t.id) + '" title="Bấm để chạy">' +
-        '<span class="ic">' + (t.svg ? '<img width="32" height="32" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
+        '<span class="ic">' + (t.svg ? '<img width="40" height="40" alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(t.svg) + '">' : window.TL_iconSvg({ icon: t.icon, name: t.name, file: t.id }, 24)) + '</span>' +
         '<div><div class="nm">' + esc(t.name) + (t.isNew ? '<span class="new">MỚI</span>' : '') + '</div>' +
         '<div class="ds">' + esc(t.desc) + '</div>' +
-        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + '<button class="pin' + (t.pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (t.pinned ? 'Bỏ ghim' : 'Ghim lên đầu bảng và Thanh Tool nhỏ') + '">📌</button>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
+        '<div class="vr">v' + esc(t.version) + (t.date ? ' · ' + esc(t.date) : '') + '</div></div>' + '<button class="pin' + (t.pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (t.pinned ? 'Bỏ ghim' : 'Ghim lên đầu bảng và Thanh Tool nhỏ') + '">' + PIN + '</button>' + (EDIT ? '<button class="del" data-del="' + esc(t.id) + '">✕ Xoá</button>' : '') + '</div>';
     });
   });
   if (!h) h = '<div class="empty">' + (DATA.tools.length ? 'Không có tool nào khớp "' + esc($('q').value) + '".' : 'Chưa có tool nào.') + '</div>';
   var gone = DATA.tools.filter(function (t) { return t.hidden; });
   if (!q) {
     var open = BIN || EDIT;
-    h += '<div class="grp" data-bin="1">' + (open ? '▾ ' : '▸ ') + '🗑 Thùng rác <span class="n">(' + gone.length + '/30)</span></div>';
+    h += '<div class="grp" data-bin="1">' + (open ? '▾ ' : '▸ ') + 'Thùng rác <span class="n">(' + gone.length + '/30)</span></div>';
     if (open) gone.forEach(function (t) { h += '<div class="gone"><span>' + esc(t.name) + '</span><button data-back="' + esc(t.id) + '">↩ Lấy lại</button></div>'; });
     if (open && !gone.length) h += '<div class="empty">Thùng rác đang trống. Tool bạn bấm ✎ Sửa rồi ✕ Xoá sẽ nằm ở đây, bấm ↩ Lấy lại để đưa về.</div>';
   }
@@ -210,7 +270,7 @@ function render() {
 }
 
 function showUpdate(items) {
-  if (!items || !items.length) { $('upd').style.display = 'none'; $('btnUpd').className = ''; $('btnUpd').textContent = '⬇ Cập nhật'; return; }
+  if (!items || !items.length) { $('upd').style.display = 'none'; $('btnUpd').className = ''; $('btnUpd').textContent = 'Cập nhật'; return; }
   var h = '';
   items.forEach(function (i) {
     h += '<li><b>' + esc(i.name) + ' v' + esc(i.version) + '</b>' + (i.isNew ? ' (tool mới)' : '') + (i.notes ? ': ' + esc(i.notes) : '') + '</li>';
@@ -218,10 +278,10 @@ function showUpdate(items) {
   $('updList').innerHTML = h;
   $('upd').style.display = 'block';
   $('btnUpd').className = 'green';
-  $('btnUpd').textContent = '⬇ Cập nhật (' + items.length + ')';
+  $('btnUpd').textContent = 'Cập nhật (' + items.length + ')';
 }
 
-function setChecking(on) { $('btnUpd').disabled = !!on; if (on) $('btnUpd').textContent = 'Đang kiểm tra…'; else if ($('btnUpd').className != 'green') $('btnUpd').textContent = '⬇ Cập nhật'; }
+function setChecking(on) { $('btnUpd').disabled = !!on; if (on) $('btnUpd').textContent = 'Đang kiểm tra…'; else if ($('btnUpd').className != 'green') $('btnUpd').textContent = 'Cập nhật'; }
 
 function showMsg(t, isErr) { var m = $('msg'); m.textContent = t || ''; m.className = isErr ? 'err' : 'ok'; }
 
