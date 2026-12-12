@@ -118,8 +118,31 @@ module PhucBoTool
       {}
     end
 
+    # thư mục kho đã nhớ; chưa có (hoặc đã dời đi) thì tự tìm bản clone PluginSketchUp và nhớ luôn
     def self.repo_dir
-      slash(pref('khodir64').unpack1('m').to_s.force_encoding('UTF-8'))
+      saved = slash(pref('khodir64').unpack1('m').to_s.force_encoding('UTF-8'))
+      return saved if !saved.empty? && File.directory?(saved)
+      found = find_repo
+      return '' unless found
+      set_pref('khodir64', [found].pack('m0'))
+      found
+    end
+
+    # chỗ GitHub Desktop hay để kho: Documents/GitHub, OneDrive, ổ D, E
+    def self.search_roots
+      home = slash(ENV['USERPROFILE'] || Dir.home).dup.force_encoding('UTF-8')
+      bases = [home] + Dir.children(home).grep(/\AOneDrive/i).map { |n| File.join(home, n) }
+      bases.flat_map { |b| ["#{b}/Documents/GitHub", "#{b}/GitHub", "#{b}/Desktop"] } +
+        %w[D E].flat_map { |d| ["#{d}:/GitHub", "#{d}:/Documents/GitHub", "#{d}:"] }
+    rescue StandardError
+      []
+    end
+
+    def self.find_repo(roots = search_roots)
+      roots.map { |r| "#{r}/PluginSketchUp" }.find do |d|
+        cfg = File.join(d, '.git', 'config')
+        File.file?(cfg) && File.read(cfg, encoding: 'UTF-8').scrub =~ /PluginSketchUp/i
+      end
     end
 
     def self.pick_dir
