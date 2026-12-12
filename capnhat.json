@@ -1,7 +1,7 @@
 {
-  "version": "1.9.2",
+  "version": "1.9.3",
   "date": "2026-12-13",
-  "notes": "Tab Extensions tự tìm thư mục kho PluginSketchUp (Documents/GitHub, OneDrive, ổ D, E), không phải chọn tay. CHƯA chạy trên SketchUp thật.",
+  "notes": "Thêm mục \"Giới thiệu\" trong bảng tool.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -256,6 +256,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.9.3: thêm mục \"Giới thiệu\" trong bảng tool."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.9.2: tab Extensions tự tìm thư mục kho PluginSketchUp (Documents/GitHub, OneDrive, ổ D, E), không phải chọn tay. CHƯA chạy trên SketchUp thật."
     },
     {
@@ -289,10 +293,6 @@
     {
       "date": "2026-12-12",
       "text": "TamTron v1.0.3: tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-12",
-      "text": "DucLoTuong v1.0.0: tool mới \"Đục lỗ tường cong\": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật."
     }
   ]
 }

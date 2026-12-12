@@ -42,6 +42,7 @@
   #msg { padding: 0 8px 6px; background: #fff; font-size: 11px; min-height: 0; }
   #msg.err { color: #c0392b; }
   #msg.ok { color: #1e7d32; }
+  #intro { margin:2px 8px; font-size:11px; opacity:.85; } #intro summary { cursor:pointer; } #intro p { margin:4px 0; line-height:1.45; }
   .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
   .tabs button { flex: 1; }
   .tabs button.on { background: #2b6cd4; color: #fff; border-color: #2b6cd4; font-weight: 600; }
@@ -67,6 +68,10 @@
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
 <div id="prog"><b id="progTxt"></b><div id="progBar"><div id="progFill"></div></div><div id="progLog"></div></div>
 <div id="msg"></div>
+<details id="intro"><summary>Giới thiệu</summary>
+  <p><b>Bộ Tool SketchUp của Nho.</b> Những việc dựng mô hình kiến trúc lặp đi lặp lại: bấm một lần là xong.</p>
+  <p>Gõ tên để tìm (không cần dấu) · 📌 ghim tool hay dùng · ⬇ Cập nhật để lấy bản mới · tab Extensions mang plugin sang máy khác.</p>
+</details>
 <div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
 <div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">▭ Thanh Tool</button></div>
 <div class="bottom">
