@@ -42,6 +42,7 @@ disable_old(): đổi tên Plugins/phuc_mat_bang_xien.rb (bản cài riêng v1.0
 Mô phỏng kiểm thử: Ruby thường + mock Sketchup::Http/UI (không nằm trong kho). CHƯA chạy trên SketchUp thật.
 
 ## Thêm tool mới
+**SketchUp 2021 chạy Ruby 2.7** (lỗi thật 2026-12-12, TamTron v1.0.0): không dùng cú pháp Ruby 3 như `def x(a) = ...`. `ruby -c` của Ruby 3 KHÔNG bắt được; kiểm bằng gem `parser` (`require 'parser/ruby27'`, Parser::Ruby27) trước khi đẩy.
 1. Tạo MaNguon/phuc_botool/tools/<Id>/main.rb (+ dialog.html nếu cần), module riêng `PhucBoTool::<Id>` có `self.show`.
    Đầu file:
    ```

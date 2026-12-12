@@ -34,6 +34,8 @@ for tid in sorted(os.listdir(tdir)):
     f = os.path.join(tdir, tid, 'main.rb')
     if not os.path.isfile(f): continue
     h = header(f)
+    # SketchUp 2021 chạy Ruby 2.7: chặn hàm một dòng "def x(a) = ..." (chỉ có từ Ruby 3.0)
+    assert not re.search(r'^\s*def\s+[\w.?!]+(\([^)\n]*\))?[ \t]+=[ \t]', open(f, encoding='utf-8').read(), re.M), 'Cú pháp Ruby 3 trong %s' % f
     assert os.path.isfile(os.path.join(tdir, tid, 'icon.svg')), 'Thiếu icon.svg riêng cho tool %s' % tid
     for k in ('name', 'group', 'desc', 'version', 'date', 'module'):
         assert h.get(k), 'Thiếu @%s trong %s' % (k, f)
