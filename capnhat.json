@@ -137,6 +137,13 @@
       "notes": "Mặt tròn có nhiều nét bên trong (chia tam giác, hoạ tiết) vẫn ra tâm, lấy theo viền ngoài cùng. CHƯA chạy trên SketchUp thật."
     },
     {
+      "id": "ThepI",
+      "name": "Thép I",
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "notes": "Tool mới \"Thép I\": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật."
+    },
+    {
       "id": "TinhGoTreo",
       "name": "Tính gỗ dàn tấm và khung treo",
       "version": "2.30.0",
@@ -230,6 +237,8 @@
     "phuc_botool/tools/SuaThanhGo/main.rb",
     "phuc_botool/tools/TamTron/icon.svg",
     "phuc_botool/tools/TamTron/main.rb",
+    "phuc_botool/tools/ThepI/icon.svg",
+    "phuc_botool/tools/ThepI/main.rb",
     "phuc_botool/tools/TinhGoTreo/dialog.html",
     "phuc_botool/tools/TinhGoTreo/icon.svg",
     "phuc_botool/tools/TinhGoTreo/main.rb",
@@ -244,6 +253,10 @@
     "phuc_botool/tools/XuatDAE/main.rb"
   ],
   "news": [
+    {
+      "date": "2026-12-12",
+      "text": "ThepI v1.0.0: tool mới \"Thép I\": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật."
+    },
     {
       "date": "2026-12-12",
       "text": "TamTron v1.0.4: mặt tròn có nhiều nét bên trong (chia tam giác, hoạ tiết) vẫn ra tâm, lấy theo viền ngoài cùng. CHƯA chạy trên SketchUp thật."
@@ -279,10 +292,6 @@
     {
       "date": "2026-12-10",
       "text": "Bộ Tool SketchUp v1.8.1: tool có dòng `# @keepopen: true` ở đầu file thì bảng KHÔNG tự đóng sau khi bấm (dù ô \"Tự đóng bảng\" đang bật); các tool khác giữ nguyên. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-10",
-      "text": "HoanDoiTang v1.1.1: đặt @keepopen để bảng giữ mở, đổi liên tiếp nhiều cặp khối."
     }
   ]
 }
