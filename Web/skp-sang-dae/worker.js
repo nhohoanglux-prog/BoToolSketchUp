@@ -1,7 +1,8 @@
-import { skpToDae } from './dae.js';
+import { convert } from './dae.js';
 self.onmessage = e => {
   try {
-    const r = skpToDae(new Uint8Array(e.data.buffer), e.data.name);
+    const inputs = e.data.files.map(f => ({ name: f.name, bytes: new Uint8Array(f.buffer) }));
+    const r = convert(inputs, e.data.merge, i => self.postMessage({ progress: i }));
     self.postMessage(r, [r.zip.buffer]);
   } catch (err) { self.postMessage({ error: String(err && err.message || err) }); }
 };

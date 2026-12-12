@@ -4,9 +4,10 @@
   if (!box) return;
   box.innerHTML =
     '<label class="cd" id="s2d-drop" style="display:block;border:2px dashed var(--line);text-align:center;padding:32px 16px;cursor:pointer">' +
-    '<b>Kéo file .skp hoặc .skb vào đây</b><span style="display:block">hoặc bấm để chọn file</span>' +
-    '<input type="file" id="s2d-file" accept=".skp,.skb" hidden></label>' +
-    '<p id="s2d-msg" role="status" aria-live="polite"></p>' +
+    '<b>Kéo một hoặc nhiều file .skp, .skb vào đây</b><span style="display:block">hoặc bấm để chọn file</span>' +
+    '<input type="file" id="s2d-file" accept=".skp,.skb" multiple hidden></label>' +
+    '<p><label><input type="checkbox" id="s2d-merge"> Gộp các file vào một file .dae (mỗi mô hình một khối riêng, xếp cách nhau 1 m)</label></p>' +
+    '<p id="s2d-msg" role="status" aria-live="polite"></p><ul id="s2d-list"></ul>' +
     '<button type="button" id="s2d-save" class="chip" hidden>Tải file .zip (.dae + ảnh vật liệu)</button>';
   var $ = function (i) { return document.getElementById(i); };
   var drop = $('s2d-drop'), msg = $('s2d-msg'), save = $('s2d-save'), worker, timer, out;
@@ -14,32 +15,44 @@
   function say(t) { msg.textContent = t; }
   function stop() { clearInterval(timer); if (worker) worker.terminate(); worker = null; }
   function fail(t) { stop(); say('Không đổi được: ' + t); }
-  function run(file) {
-    if (!file) return;
-    stop(); out = null; save.hidden = true;
-    var m = file.name.match(/^(.*)\.(skp|skb)$/i);
-    if (!m) return say('Chỉ nhận file .skp hoặc .skb. File .zip thì giải nén trước.');
-    var name = m[1].replace(/[^\p{L}\p{N} ._-]/gu, '_') || 'mo-hinh', t0 = Date.now();
-    var tick = function () { say('Đang đổi ' + file.name + '… ' + Math.round((Date.now() - t0) / 1000) + ' giây (file nặng có thể lâu)'); };
+  var last = [];
+  function item(t) { var li = document.createElement('li'); li.textContent = t; $('s2d-list').appendChild(li); }
+  function dims(s) { return s ? s.map(function (v) { return v.toFixed(2).replace('.', ','); }).join(' × ') + ' m (rộng × sâu × cao)' : 'không rõ kích thước'; }
+  function run(files) {
+    if (!files.length) return;
+    stop(); out = null; save.hidden = true; $('s2d-list').textContent = ''; last = files;
+    var picked = [];
+    files.forEach(function (f) {
+      var m = f.name.match(/^(.*)\.(skp|skb)$/i);
+      if (m) picked.push({ file: f, name: m[1].replace(/[^\p{L}\p{N} ._-]/gu, '_') || 'mo-hinh' });
+      else item('Bỏ qua ' + f.name + ': chỉ nhận .skp, .skb (file .zip thì giải nén trước).');
+    });
+    if (!picked.length) return say('Chưa có file .skp hoặc .skb nào.');
+    var merge = $('s2d-merge').checked, t0 = Date.now(), k = 0;
+    var tick = function () { say('Đang đổi file ' + (k + 1) + '/' + picked.length + ': ' + picked[k].file.name + '… ' + Math.round((Date.now() - t0) / 1000) + ' giây'); };
     tick(); timer = setInterval(tick, 1000);
     try { worker = new Worker('tool/skp-worker.js'); } catch (e) { return fail('trình duyệt không chạy được bộ chuyển đổi.'); }
     var w = worker;
-    w.onerror = function () { fail('bộ chuyển đổi bị dừng (có thể file quá nặng so với máy).'); };
+    w.onerror = function () { fail('bộ chuyển đổi bị dừng (có thể file quá nặng so với máy; thử ít file hơn).'); };
     w.onmessage = function (e) {
       var r = e.data;
+      if (r.progress != null) { k = r.progress; return tick(); }
       if (r.error) return fail(r.error);
       stop();
-      out = { filename: name + '-dae.zip', data: new Blob([r.zip], { type: 'application/zip' }) };
-      var size = r.size ? ' Kích thước: ' + r.size.map(function (v) { return v.toFixed(2).replace('.', ','); }).join(' × ') + ' m (rộng × sâu × cao).' : '';
-      say('Xong: ' + r.materials + ' vật liệu, ' + r.textures + ' ảnh vật liệu.' + size + ' Đối chiếu kích thước này với mô hình gốc.');
+      out = { filename: r.filename, data: new Blob([r.zip], { type: 'application/zip' }) };
+      r.models.forEach(function (m) { item(m.name + ': ' + dims(m.size) + ', ' + m.materials + ' vật liệu, ' + m.textures + ' ảnh.'); });
+      r.failed.forEach(function (f) { item('LỖI ' + f.name + ': ' + f.error); });
+      say('Xong ' + r.models.length + '/' + picked.length + ' file' + (r.merged ? ', đã gộp một file' : '') + '. Đối chiếu kích thước với mô hình gốc.');
       save.hidden = false;
     };
-    file.arrayBuffer().then(function (buf) { if (w === worker) w.postMessage({ buffer: buf, name: name }, [buf]); },
-      function () { fail('không đọc được file.'); });
+    Promise.all(picked.map(function (p) { return p.file.arrayBuffer().then(function (b) { return { name: p.name, buffer: b }; }); }))
+      .then(function (list) { if (w === worker) w.postMessage({ files: list, merge: merge }, list.map(function (x) { return x.buffer; })); },
+        function () { fail('không đọc được file.'); });
   }
-  $('s2d-file').onchange = function () { run(this.files[0]); this.value = ''; };
+  $('s2d-file').onchange = function () { run(Array.from(this.files)); this.value = ''; };
   drop.ondragover = function (e) { e.preventDefault(); };
-  drop.ondrop = function (e) { e.preventDefault(); run(e.dataTransfer.files[0]); };
+  drop.ondrop = function (e) { e.preventDefault(); run(Array.from(e.dataTransfer.files)); };
+  $('s2d-merge').onchange = function () { run(last); };
   save.onclick = function () {
     downloads.then(function (d) {
       if (!d) return say('Trang này chưa cho tải file. Mở bằng link claude.ai khi đã đăng nhập tài khoản chủ trang.');
