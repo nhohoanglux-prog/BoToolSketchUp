@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.8.1
-# @date: 2026-12-10
+# @version: 1.9.0
+# @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -14,6 +14,7 @@ module PhucBoTool
   ROOT = __dir__ unless defined?(ROOT)
   load File.join(__dir__, 'mot_lan.rb') # hẹn giờ chạy đúng một lần
   load File.join(__dir__, 'nut_hoan_tac.rb') # nút ↩ Hoàn tác dùng chung cho mọi bảng
+  load File.join(__dir__, 'kho_ngoai.rb') # tab Extensions (plugin tải ngoài)
   REPO = 'nhohoanglux-prog/BoToolSketchUp'.freeze unless defined?(REPO)
   PREF = 'PhucBoTool'.freeze unless defined?(PREF)
   @dlg = nil unless defined?(@dlg)
@@ -185,7 +186,7 @@ module PhucBoTool
     pins = pin_ids
     list = tools.select { |t| pins.include?(t['id']) && !hidden_ids.include?(t['id']) }.sort_by { |t| pins.index(t['id']) }
     items = list.map { |t| { id: t['id'], name: t['name'], svg: tool_svg(t), icon: t['icon'].to_s } }
-    @bar.execute_script("setBar(#{items.to_json})")
+    @bar.execute_script("setBar(#{(items + KhoNgoai.bar_items).to_json})")
   end
 
   def self.show_bar
@@ -197,7 +198,10 @@ module PhucBoTool
                               resizable: true, width: 64, height: 260, style: UI::HtmlDialog::STYLE_UTILITY)
     @bar.set_file(File.join(ROOT, 'bar.html'))
     @bar.add_action_callback('ready') { |_c, _a| send_bar }
-    @bar.add_action_callback('run') { |_c, id| run(id.to_s, false) }
+    @bar.add_action_callback('run') do |_c, id|
+      s = id.to_s.dup.force_encoding('UTF-8')
+      s.start_with?('tb:') ? KhoNgoai.toggle(s[3..-1]) : run(s, false)
+    end
     @bar.add_action_callback('panel') { |_c, _a| show }
     @bar.set_on_closed { Sketchup.write_default(PREF, 'baropen', false) }
     Sketchup.write_default(PREF, 'baropen', true)
@@ -378,6 +382,7 @@ module PhucBoTool
       end
       check_update(true)
     end
+    @dlg.add_action_callback('kho') { |_c, a| KhoNgoai.handle(a) }
     @dlg.add_action_callback('autoupd') { |_c, a| set_autoupdate(a.to_s == '1') }
     @dlg.add_action_callback('run') { |_c, id| run(id.to_s, true) }
     @dlg.add_action_callback('pin') { |_c, a| i, on = a.to_s.split('|'); set_pin(i, on == '1') }

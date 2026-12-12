@@ -21,6 +21,11 @@ TOOL HIỆN CÓ
   đếm số gạch cần mua.
 - Xuất khối chọn ra DAE: chọn khối rồi bấm, xuất riêng phần đang chọn ra file .dae.
 
+TAB EXTENSIONS (plugin tải ngoài)
+- Thanh công cụ: bấm "Hiện" rồi kéo thanh đến chỗ muốn; bấm ghim để có nút bật tắt trên Thanh Tool nhỏ.
+- Gom mang đi: chọn thư mục kho (kho GitHub riêng tư), tick plugin, bấm "Gom vào kho", rồi Commit và Push.
+- Máy kia: Pull kho về, chọn thư mục đó, tick, bấm "Cài vào máy này", tắt mở lại SketchUp.
+
 GỠ: Extension Manager > Bộ Tool SketchUp (Phúc) > Uninstall.
 
 Đổi tỷ lệ 1/N (nhóm Mô hình): nhập kích thước gốc cạnh a, đo cạnh a hiện tại, nhập N, chọn group/component rồi bấm "Scale vật đang chọn".
