@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-13
+- Web skp-sang-dae v1.1.0: thả nhiều file một lần; tách riêng từng file hoặc gộp một .dae (mỗi mô hình một component, cách nhau 1 m). CHƯA thử nhập vào SketchUp thật.
+
 ## 2026-12-12
 - Web skp-sang-dae v1.0.0: tool web đổi .skp/.skb sang .dae (chạy trong trình duyệt, không thuộc Bộ Tool cài trong SketchUp). CHƯA thử nhập lại vào SketchUp thật.
 - ThepI v1.0.0: tool mới "Thép I": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật.

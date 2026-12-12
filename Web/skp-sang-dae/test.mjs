@@ -1,15 +1,13 @@
-// Phép tự kiểm: node test.mjs <file.skp ...>  (ghi ra /tmp/skp-test/)
+// Phép tự kiểm: node test.mjs <file.skp ...>  (đổi tách riêng và gộp, ghi ra /tmp/skp-test/)
 import fs from 'node:fs';
 import { build } from 'esbuild';
 await build({ entryPoints: ['dae.js'], bundle: true, format: 'esm', platform: 'node', outfile: '/tmp/skp-test/dae.mjs', logLevel: 'error' });
-const { skpToDae } = await import('/tmp/skp-test/dae.mjs');
-let bad = 0;
-for (const f of process.argv.slice(2)) {
-  const name = f.split('/').pop().replace(/\.sk[pb]$/i, '');
-  try {
-    const r = skpToDae(new Uint8Array(fs.readFileSync(f)), name);
-    fs.writeFileSync(`/tmp/skp-test/${name}.zip`, r.zip);
-    console.log('OK  ', name, r.triangles, 'tam giác', r.textures, 'ảnh', r.size?.map(v => v.toFixed(3)).join('x'));
-  } catch (e) { bad++; console.log('LỖI ', name, e.message); }
+const { convert } = await import('/tmp/skp-test/dae.mjs');
+for (const merge of [false, true]) {
+  const inputs = process.argv.slice(2).map(f => ({ name: f.split('/').pop().replace(/\.sk[pb]$/i, ''), bytes: new Uint8Array(fs.readFileSync(f)) }));
+  const r = convert(inputs, merge);
+  const out = `/tmp/skp-test/${merge ? 'gop' : 'tach'}.zip`;
+  fs.writeFileSync(out, r.zip);
+  console.log(out, r.models.length, 'mô hình', r.failed.map(f => 'LỖI ' + f.name).join(' '));
+  if (!r.models.length) process.exitCode = 1;
 }
-process.exitCode = bad ? 1 : 0;

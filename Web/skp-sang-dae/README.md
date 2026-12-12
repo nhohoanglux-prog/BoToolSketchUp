@@ -3,6 +3,7 @@
 Chạy ở: trang "Kiến thức kiến trúc" > Công cụ > Đổi SKP sang DAE
 (https://claude.ai/artifact/G3MbL2ECZ2xzELxfNaMurm#skp). File không gửi đi đâu, xử lý ngay trong trình duyệt.
 
+- Nhiều file một lần: tách riêng (mỗi mô hình một thư mục trong .zip) hoặc gộp một .dae (mỗi mô hình một component, cách nhau 1 m).
 - `dae.js`: đọc bằng openskp 1.8.0 (MIT, bên thứ ba), tự xuất COLLADA 1.4.1. `worker.js`, `ui.js`: chạy nền và giao diện.
 - Sửa: `npm install && npm run build`, đăng `dist/skp2dae.js`, `dist/skp-worker.js` lên trang ở đường dẫn `tool/`.
 - Tự kiểm: `node test.mjs <file.skp ...>`.
