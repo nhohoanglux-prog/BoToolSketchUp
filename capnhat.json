@@ -1,7 +1,7 @@
 {
-  "version": "1.10.1",
+  "version": "1.11.0",
   "date": "2026-12-13",
-  "notes": "Gom plugin không còn bỏ sót file nạp bắt đầu bằng \"_\" (vd. JHS) và plugin \"su_\" của hãng khác; bỏ D5 (cài bằng bộ cài D5).",
+  "notes": "Thêm tool Khởi động lại và mở lại file.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -72,6 +72,13 @@
       "version": "1.2.0",
       "date": "2026-12-05",
       "notes": "Chỉnh vân trên vật đang chọn không còn làm đổi các bản copy khác."
+    },
+    {
+      "id": "KhoiDongLai",
+      "name": "Khởi động lại và mở lại file",
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "notes": "Một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm."
     },
     {
       "id": "KhoiIn3D",
@@ -214,6 +221,8 @@
     "phuc_botool/tools/HuongVan/dialog.html",
     "phuc_botool/tools/HuongVan/icon.svg",
     "phuc_botool/tools/HuongVan/main.rb",
+    "phuc_botool/tools/KhoiDongLai/icon.svg",
+    "phuc_botool/tools/KhoiDongLai/main.rb",
     "phuc_botool/tools/KhoiIn3D/core.rb",
     "phuc_botool/tools/KhoiIn3D/dialog.html",
     "phuc_botool/tools/KhoiIn3D/icon.svg",
@@ -256,6 +265,14 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "KhoiDongLai v1.0.0: một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.11.0: thêm tool Khởi động lại và mở lại file."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.10.1: Gom plugin không còn bỏ sót file nạp bắt đầu bằng \"_\" (vd. JHS) và plugin \"su_\" của hãng khác; bỏ D5 (cài bằng bộ cài D5)."
     },
     {
@@ -285,14 +302,6 @@
     {
       "date": "2026-12-13",
       "text": "Web skp-sang-dae v1.1.0: thả nhiều file một lần; tách riêng từng file hoặc gộp một .dae (mỗi mô hình một component, cách nhau 1 m). CHƯA thử nhập vào SketchUp thật."
-    },
-    {
-      "date": "2026-12-12",
-      "text": "Web skp-sang-dae v1.0.0: tool web đổi .skp/.skb sang .dae (chạy trong trình duyệt, không thuộc Bộ Tool cài trong SketchUp). CHƯA thử nhập lại vào SketchUp thật."
-    },
-    {
-      "date": "2026-12-12",
-      "text": "ThepI v1.0.0: tool mới \"Thép I\": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
