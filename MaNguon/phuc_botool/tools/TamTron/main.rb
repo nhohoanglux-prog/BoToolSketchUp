@@ -2,7 +2,7 @@
 # @name: Tâm đường tròn
 # @group: Mô hình
 # @desc: Chọn đường tròn, cung hoặc mặt tròn rồi bấm: đặt điểm dẫn và dấu + đúng tâm, hiện đường kính. Đường tròn đã vỡ thành đoạn thẳng vẫn tìm được.
-# @version: 1.0.3
+# @version: 1.0.4
 # @date: 2026-12-12
 # @icon: circle
 # @module: PhucBoTool::TamTron
@@ -88,6 +88,35 @@ module PhucBoTool
       circle(points, KHIT) || circle_most(points) || ring(points) || circle(points)
     end
 
+    # Viền ngoài cùng của cả phần chọn (bao lồi): bên trong có bao nhiêu nét cũng không ảnh hưởng.
+    # Chỉ nhận khi đường tròn ôm trọn mọi điểm, nên chọn nhiều đường tròn rời vẫn ra từng tâm.
+    def self.outer(points)
+      return nil if points.size < 8
+      p0 = points[0]
+      a = sub(points.max_by { |p| d = sub(p, p0); dot(d, d) }, p0)
+      b = sub(points.max_by { |p| c = cross(a, sub(p, p0)); dot(c, c) }, p0)
+      n = cross(a, b)
+      size = Math.sqrt(dot(a, a))
+      return nil if Math.sqrt(dot(n, n)) <= 1e-6 * size * size
+      n = n.map { |x| x / Math.sqrt(dot(n, n)) }
+      return nil unless points.all? { |p| dot(sub(p, p0), n).abs <= SAI_SO * size } # không cùng mặt phẳng
+      u = a.map { |x| x / size }
+      v = cross(n, u)
+      flat = points.map { |p| d = sub(p, p0); [dot(d, u), dot(d, v), p] }.sort_by { |q| [q[0], q[1]] }
+      turn = ->(o, q, r) { (q[0] - o[0]) * (r[1] - o[1]) - (q[1] - o[1]) * (r[0] - o[0]) }
+      half = lambda do |list|
+        list.each_with_object([]) do |q, h|
+          h.pop while h.size >= 2 && turn.call(h[-2], h[-1], q) <= 1e-9 * size * size
+          h << q
+        end[0...-1]
+      end
+      hull = (half.call(flat) + half.call(flat.reverse)).map { |q| q[2] }
+      return nil if hull.size < 8
+      c = fit(hull)
+      return nil unless c && points.all? { |p| d = sub(p, c[0]); Math.sqrt(dot(d, d)) <= c[1] * (1 + SAI_SO) }
+      c
+    end
+
     # Gom cạnh: cạnh cùng một đường cong đi chung; cạnh rời thì gom theo chỗ nối đỉnh.
     def self.chains(edges)
       curved, loose = edges.partition(&:curve)
@@ -116,7 +145,9 @@ module PhucBoTool
       end
       found = []
       bad = 0
-      chains(edges).each do |chain|
+      whole = outer(edges.flat_map(&:vertices).uniq.map { |vt| vt.position.to_a.map(&:to_f) })
+      found << whole if whole
+      (whole ? [] : chains(edges)).each do |chain|
         c = fit(chain.flat_map(&:vertices).uniq.map { |vt| vt.position.to_a.map(&:to_f) })
         next bad += 1 unless c
         found << c unless found.any? { |o| Math.sqrt(dot(sub(o[0], c[0]), sub(o[0], c[0]))) < 0.05 }
