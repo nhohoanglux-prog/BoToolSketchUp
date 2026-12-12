@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-12
+- TamTron v1.0.0: tool mới "Tâm đường tròn": chọn đường tròn/cung/mặt tròn (kể cả đã vỡ thành đoạn) rồi bấm, đặt điểm dẫn + dấu + tại tâm, hiện đường kính; Ctrl+Z một lần là hoàn tác. CHƯA chạy trên SketchUp thật.
+
 ## 2026-12-10
 - HoanDoiTang v1.2.1: chép lại bản dựng khối mới nhất (v12: gờ 500 mm, thụt vào ở hốc, gờ đỏ) để khối sau khi hoán đổi giống khối do file .rb dựng. CHƯA chạy trên SketchUp thật.
 - HoanDoiTang v1.2.0: bấm khi KHÔNG chọn gì = xoá hẳn các khối chung cư đang ẩn (hỏi xác nhận, Ctrl+Z được, dọn định nghĩa không dùng) cho nhẹ file. CHƯA chạy trên SketchUp thật.
