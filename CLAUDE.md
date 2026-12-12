@@ -19,6 +19,8 @@ Người dùng hay chia sẻ bộ tool cho người khác, nên mỗi phần m�
 - Phần mềm mới (InDesign, AutoCAD…) thì tạo kho mới BoTool<TênPhầnMềm>, có CLAUDE.md + CHANGELOG.md riêng.
 Không để code SketchUp vào kho Photoshop và ngược lại.
 
+Tool web (chạy trong trình duyệt, người dùng yêu cầu 2026-12-12) nằm ở `Web/<tên>/`, không vào `MaNguon/`; đọc README.md trong đó. Danh sách chung: kho KienThucKienTruc `Cong-cu/README.md`.
+
 ## Cấu trúc kho: MỘT bộ "Bộ Tool SketchUp" (người dùng yêu cầu 2026-11-26: giống bộ Photoshop, không đặt theo tên 1 tool)
 ```
 MaNguon/                         = đúng cấu trúc thư mục Plugins của SketchUp (cũng là nội dung .rbz)
