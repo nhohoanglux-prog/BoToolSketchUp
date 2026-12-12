@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-12
+- TamTron v1.0.3: tìm được tâm của vành tròn (mặt trên tường tròn, hai vòng đồng tâm nối nhau). CHƯA chạy trên SketchUp thật.
 - DucLoTuong v1.0.0: tool mới "Đục lỗ tường cong": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật.
 - TamTron v1.0.2: nhận được mặt tròn bị đường thẳng cắt ngang (bỏ qua đỉnh ở chỗ cắt, lấy đường tròn nhiều đỉnh khớp nhất); báo lỗi có ghi số cạnh đang chọn. CHƯA chạy trên SketchUp thật.
 - TamTron v1.0.1: sửa lỗi bấm tool báo "syntax error" trên SketchUp 2021 (Ruby 2.7 không hiểu cách viết hàm một dòng). CHƯA chạy trên SketchUp thật.
