@@ -50,6 +50,7 @@ TUYỆT ĐỐI không đưa plugin bên thứ ba vào kho này (công khai). Plu
 kho cục bộ, người dùng tự Push/Pull bằng GitHub Desktop. Không chép file khoá bản quyền; không xoá, không ghi đè plugin đã cài.
 Thanh công cụ lấy bằng ObjectSpace (chỉ thấy thanh do Ruby tạo, không thấy thanh gốc của SketchUp). Đã thử bằng Ruby mock.
 v1.9.1 (2026-12-13): người dùng cần thấy % và plugin nào đã xong; đồng bộ một chạm, trùng thì bỏ qua. Bản 1.9.0 cập nhật khi bảng đang mở thì tab kẹt "Đang đọc plugin" (thiếu callback): từ nay do_update đóng rồi mở lại bảng.
+v1.9.2: người dùng không muốn tự chọn thư mục: find_repo dò bản clone PluginSketchUp; nút chọn tay vẫn giữ.
 
 ## Thêm tool mới
 **SketchUp 2021 chạy Ruby 2.7** (lỗi thật 2026-12-12, TamTron v1.0.0): không dùng cú pháp Ruby 3 như `def x(a) = ...`. `ruby -c` của Ruby 3 KHÔNG bắt được; kiểm bằng gem `parser` (`require 'parser/ruby27'`, Parser::Ruby27) trước khi đẩy.
