@@ -42,10 +42,18 @@
   #msg { padding: 0 8px 6px; background: #fff; font-size: 11px; min-height: 0; }
   #msg.err { color: #c0392b; }
   #msg.ok { color: #1e7d32; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+  .tabs button { flex: 1; }
+  .tabs button.on { background: #2b6cd4; color: #fff; border-color: #2b6cd4; font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 6px; padding: 3px 7px; margin: 2px 0; background: #fff; border: 1px solid #e2e2e2; border-radius: 6px; }
+  .row img { width: 20px; height: 20px; }
+  .row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .row small { color: #888; }
+  .acts { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0; }
 </style>
 </head>
 <body>
-<div class="top"><input id="q" type="text" placeholder="Tìm tool (gõ không dấu cũng được)…" autocomplete="off"></div>
+<div class="top"><div class="tabs"><button id="tabT" class="on" onclick="setTab(0)">Tool của mình</button><button id="tabE" onclick="setTab(1)">Extensions</button></div><input id="q" type="text" placeholder="Tìm tool (gõ không dấu cũng được)…" autocomplete="off"></div>
 <div id="upd">
   <b>🔔 Có bản mới</b>
   <ul id="updList"></ul>
@@ -67,6 +75,62 @@ var PINGRP = '📌 Đã ghim';
 var collapsed = {};
 var EDIT = false;
 var BIN = false;
+var TAB = 0, EXT = null, OPEN = { tb: true }, TICK = { pack: {}, inst: {} };
+function kho(o) { if (typeof sketchup.kho != 'function') return showMsg('Đóng bảng rồi mở lại để dùng tab Extensions.', true); sketchup.kho(JSON.stringify(o)); }
+function setTab(n) {
+  TAB = n; $('tabT').className = n ? '' : 'on'; $('tabE').className = n ? 'on' : '';
+  $('q').value = ''; $('q').placeholder = n ? 'Tìm plugin…' : 'Tìm tool (gõ không dấu cũng được)…';
+  if (n) kho({ do: 'list' });
+  render();
+}
+function khoState(d) { EXT = d; if (TAB) render(); }
+function head(id, text) { return '<div class="grp" data-sec="' + id + '">' + (OPEN[id] ? '▾ ' : '▸ ') + text + '</div>'; }
+function ticks(id, list, off, offText) {
+  return list.map(function (p) {
+    var dis = off && p[off];
+    return '<label class="row"><input type="checkbox" data-tick="' + id + '" value="' + esc(p.key) + '"' + (dis ? ' disabled' : '') + (TICK[id][p.key] ? ' checked' : '') + '><span class="t">' + esc(p.name) +
+      (p.lib ? ' <small>· thư viện</small>' : '') + (dis ? ' <small>· ' + offText + '</small>' : '') + (id == 'pack' && p.stored ? ' <small>· đã có trong kho</small>' : '') + '</span></label>';
+  }).join('');
+}
+function renderExt() {
+  if (!EXT) { $('list').innerHTML = '<div class="empty">Đang đọc plugin trên máy…</div>'; return; }
+  var q = plain($('q').value).trim();
+  function hit(x) { return !q || plain(x.name + ' ' + (x.key || '')).indexOf(q) >= 0; }
+  var tb = EXT.toolbars.filter(hit), here = EXT.here.filter(hit), repo = EXT.repo.filter(hit);
+  var h = head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
+  if (OPEN.tb) h += tb.map(function (t) {
+    return '<div class="row">' + (t.img ? '<img alt="" src="' + t.img + '">' : '') + '<span class="t">' + esc(t.name) + (t.missing ? ' <small>· chưa cài</small>' : '') + '</span>' +
+      '<button data-tb="' + esc(t.name) + '" class="' + (t.on ? 'main' : '') + '" title="Hiện ra rồi kéo đến chỗ bạn muốn">' + (t.on ? 'Đang hiện' : 'Hiện') + '</button>' +
+      '<button data-tbpin="' + esc(t.name) + '" data-on="' + (t.pinned ? 0 : 1) + '" class="' + (t.pinned ? 'green' : '') + '" title="Ghim lên Thanh Tool nhỏ">📌</button></div>';
+  }).join('') || '<div class="empty">Không thấy thanh công cụ nào.</div>';
+  h += head('pack', 'Gom mang đi <span class="n">(' + here.length + ' plugin trên máy này)</span>');
+  if (OPEN.pack) h += '<div class="acts"><button data-act="dir">Chọn thư mục kho</button>' + (EXT.dir ? '<button data-act="open">Mở thư mục</button>' : '') + '</div><div class="row"><span class="t"><small>Kho: ' + esc(EXT.dir || 'chưa chọn') + '</small></span></div>' +
+    '<div class="acts"><button data-all="pack">Tick hết</button><button data-none="pack">Bỏ tick</button><button class="main" data-act="pack">Gom vào kho</button></div>' + ticks('pack', here);
+  h += head('inst', 'Cài từ kho <span class="n">(' + repo.length + ')</span>');
+  if (OPEN.inst) h += repo.length ? '<div class="acts"><button data-all="inst">Tick hết</button><button data-none="inst">Bỏ tick</button><button class="main" data-act="install">Cài vào máy này</button></div>' + ticks('inst', repo, 'have', 'đã cài') : '<div class="empty">Kho trống hoặc chưa chọn thư mục kho.</div>';
+  $('list').innerHTML = h;
+}
+function extClick(el) {
+  var a = function (n) { return el.getAttribute && el.getAttribute(n); };
+  if (a('data-sec')) { OPEN[a('data-sec')] = !OPEN[a('data-sec')]; render(); }
+  else if (a('data-tb')) kho({ do: 'toggle', name: a('data-tb') });
+  else if (a('data-tbpin')) kho({ do: 'pin', name: a('data-tbpin'), on: a('data-on') == '1' });
+  else if (a('data-all') || a('data-none')) {
+    var id = a('data-all') || a('data-none'); TICK[id] = {};
+    if (a('data-all')) (id == 'pack' ? EXT.here : EXT.repo).forEach(function (p) { if (!(id == 'inst' && p.have)) TICK[id][p.key] = true; });
+    render();
+  }
+  else if (a('data-tick')) { if (el.checked) TICK[a('data-tick')][el.value] = true; else delete TICK[a('data-tick')][el.value]; }
+  else if (a('data-act')) {
+    var act = a('data-act'), t = TICK[act == 'pack' ? 'pack' : 'inst'];
+    var keys = Object.keys(t).filter(function (k) { return t[k]; });
+    // thư viện dùng chung đi kèm, thiếu thì plugin khác không chạy
+    if (keys.length && (act == 'pack' || act == 'install')) (act == 'pack' ? EXT.here : EXT.repo).forEach(function (p) { if (p.lib && !p.have && keys.indexOf(p.key) < 0) keys.push(p.key); });
+    kho({ do: act, keys: keys });
+  }
+  else return false;
+  return true;
+}
 function toggleEdit() { EDIT = !EDIT; $('btnEdit').textContent = EDIT ? '✔ Xong' : '✎ Sửa'; $('btnEdit').className = EDIT ? 'main' : ''; render(); }
 try { collapsed = JSON.parse(localStorage.getItem('bt.collapsed') || '{}'); } catch (e) { collapsed = {}; }
 
@@ -83,6 +147,7 @@ function setList(d) {
 }
 
 function render() {
+  if (TAB) return renderExt();
   var q = plain($('q').value).trim();
   var words = q ? q.split(/\s+/) : [];
   var groups = {}, order = [];
@@ -137,11 +202,12 @@ function showMsg(t, isErr) { var m = $('msg'); m.textContent = t || ''; m.classN
 
 $('q').addEventListener('input', render);
 $('q').addEventListener('keydown', function (e) {
-  if (e.key == 'Enter') { var first = document.querySelector('.tool'); if (first && !EDIT) sketchup.run(first.getAttribute('data-id')); }
+  if (e.key == 'Enter' && !TAB) { var first = document.querySelector('.tool'); if (first && !EDIT) sketchup.run(first.getAttribute('data-id')); }
   if (e.key == 'Escape') { $('q').value = ''; render(); }
 });
 $('list').addEventListener('click', function (e) {
   var el = e.target;
+  if (TAB) { while (el && el != this && !extClick(el)) el = el.parentNode; return; }
   while (el && el != this) {
     if (el.getAttribute('data-bin')) { BIN = !BIN; render(); return; }
     if (el.getAttribute('data-pin')) { var pid = el.getAttribute('data-pin'); var on = el.className.indexOf(' on') < 0; sketchup.pin(pid + '|' + (on ? '1' : '0')); return; }

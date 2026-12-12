@@ -16,7 +16,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 function setBar(items){
  var h='<button class="menu" title="Mở bảng Bộ Tool (chọn tool để ghim 📌)" data-panel="1">☰</button>';
  items.forEach(function(t){
-  var ic=t.svg?'<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t.svg)+'">':window.TL_iconSvg({icon:t.icon,name:t.name,file:t.id},24);
+  var ic=t.img?'<img alt="" src="'+t.img+'">':t.svg?'<img alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t.svg)+'">':window.TL_iconSvg({icon:t.icon,name:t.name,file:t.id},24);
   h+='<button title="'+esc(t.name)+'" data-id="'+esc(t.id)+'">'+ic+'</button>';
  });
  if(!items.length)h+='<div class="empty">Chưa ghim tool nào.<br>Mở bảng ☰, bấm 📌 ở tool cần ghim.</div>';

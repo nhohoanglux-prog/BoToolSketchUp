@@ -43,6 +43,13 @@ nạp lại launcher.rb + tải lại trang, tool nạp lại ở lần bấm sa
 disable_old(): đổi tên Plugins/phuc_mat_bang_xien.rb (bản cài riêng v1.0–1.2) thành .rb.cu.
 Mô phỏng kiểm thử: Ruby thường + mock Sketchup::Http/UI (không nằm trong kho). CHƯA chạy trên SketchUp thật.
 
+## Tab Extensions (phuc_botool/kho_ngoai.rb, v1.9.0, 2026-12-13)
+Người dùng muốn mang plugin tải ngoài giữa máy nhà và văn phòng (cả hai chiều), "quét hết, mình tick chọn", cất trên kho
+GitHub RIÊNG TƯ, "kéo ra màn hình" bằng cả hai cách (thanh gốc + ghim Thanh Tool). Tab nhỏ, không chiếm chỗ tool của mình.
+TUYỆT ĐỐI không đưa plugin bên thứ ba vào kho này (công khai). Plugin không đặt token: tool chỉ chép file vào thư mục
+kho cục bộ, người dùng tự Push/Pull bằng GitHub Desktop. Không chép file khoá bản quyền; không xoá, không ghi đè plugin đã cài.
+Thanh công cụ lấy bằng ObjectSpace (chỉ thấy thanh do Ruby tạo, không thấy thanh gốc của SketchUp). Đã thử bằng Ruby mock.
+
 ## Thêm tool mới
 **SketchUp 2021 chạy Ruby 2.7** (lỗi thật 2026-12-12, TamTron v1.0.0): không dùng cú pháp Ruby 3 như `def x(a) = ...`. `ruby -c` của Ruby 3 KHÔNG bắt được; kiểm bằng gem `parser` (`require 'parser/ruby27'`, Parser::Ruby27) trước khi đẩy.
 1. Tạo MaNguon/phuc_botool/tools/<Id>/main.rb (+ dialog.html nếu cần), module riêng `PhucBoTool::<Id>` có `self.show`.
