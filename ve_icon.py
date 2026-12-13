@@ -70,6 +70,7 @@ I['KhoiDongLai'] = box(-14, -14, -18, 28, 28, 6, C['dark']) + line('M36 17 A13 1
 I['TatThanhCongCu'] = box(-17, -12, -14, 34, 24, 5, C['gray']) + box(-17, -12, -4, 34, 24, 5, C['blue']) + dot(33, 33, 12, C['red']) + line('M28 28 L38 38 M38 28 L28 38', C['white'], 2.6)
 I['MauThanhCongCu'] = box(-18, -13, -12, 36, 26, 5, C['gray']) + box(-15, -10, -3, 13, 9, 6, C['blue']) + box(2, -10, -3, 13, 9, 6, C['green']) + box(-15, 2, -3, 13, 9, 6, C['orange']) + box(2, 2, -3, 13, 9, 6, C['red'])
 I['DanChay'] = box(-18, -13, -12, 36, 26, 5, C['gray']) + box(-15, -10, -3, 30, 20, 4, C['blue']) + shape('M19 14 L34 24 L19 34 Z', C['green']) + line('M14 17 L18 21 M14 25 L18 25', C['white'], 2)
+I['LenhMoi'] = box(-16, -12, -10, 32, 24, 8, C['violet']) + shape('M27 6 L14 27 L23 27 L19 42 L34 19 L25 19 Z', C['orange'])
 I['XuatDAE'] = cube(C['violet'], 19, 30, 19) + arrow(27, 23, 43, 6, C['orange'])
 
 if __name__ == '__main__':

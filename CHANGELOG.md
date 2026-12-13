@@ -2,6 +2,10 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-14
+- Bộ Tool SketchUp v1.19.0: thêm tool Chạy lệnh mới của Claude.
+- LenhMoi v1.0.0: một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file.
+
 ## 2026-12-13
 - Bộ Tool SketchUp v1.18.0: tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ.
 - MauThanhCongCu v1.1.0: đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt.
