@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Tắt thanh công cụ
 # @group: Tiện ích
-# @desc: Một bấm tắt hết thanh công cụ của plugin, bấm lần nữa bật lại đúng những thanh vừa tắt.
-# @version: 1.0.0
+# @desc: Một bấm tắt hết thanh công cụ plugin, tắt luôn cả lần mở sau. Bấm lần nữa để bật lại.
+# @version: 1.1.0
 # @date: 2026-12-13
 # @icon: minimize
 # @module: PhucBoTool::TatThanhCongCu
@@ -12,19 +12,41 @@ module PhucBoTool
     PREF = 'PhucBoTool' unless defined?(PREF)
     KEY = 'thanh_da_tat' unless defined?(KEY)
 
+    HOLD = 'thanh_giu_tat' unless defined?(HOLD)
+
     # shortcut: chỉ thấy thanh do plugin tạo (Ruby); thanh gốc của SketchUp giữ nguyên.
-    def self.show
-      bars = ObjectSpace.each_object(UI::Toolbar).reject { |t| t.name == 'Bộ Tool SketchUp' }
+    def self.bars
+      ObjectSpace.each_object(UI::Toolbar).reject { |t| t.name == 'Bộ Tool SketchUp' }
+    end
+
+    def self.saved
+      Sketchup.read_default(PREF, KEY, '').to_s.unpack1('m').to_s.force_encoding('UTF-8').split("\n")
+    end
+
+    def self.hide_on
       on = bars.select(&:visible?)
-      if on.empty?
-        names = Sketchup.read_default(PREF, KEY, '').to_s.unpack1('m').to_s.force_encoding('UTF-8').split("\n")
+      Sketchup.write_default(PREF, KEY, [(saved | on.map(&:name)).join("\n")].pack('m0')) unless on.empty?
+      on.each(&:hide)
+      on.size
+    end
+
+    # Gọi lúc mở SketchUp: plugin nào tự bật thanh lại thì tắt tiếp.
+    def self.keep_off
+      hide_on if Sketchup.read_default(PREF, HOLD, false) == true
+    end
+
+    def self.show
+      if bars.any?(&:visible?) || Sketchup.read_default(PREF, HOLD, false) != true
+        n = hide_on
+        Sketchup.write_default(PREF, HOLD, true)
+        Sketchup.status_text = "Đã tắt #{n} thanh, lần mở sau cũng tắt. Bấm lần nữa để bật lại."
+      else
+        names = saved
         back = bars.select { |t| names.include?(t.name) }
         back.each(&:show)
+        Sketchup.write_default(PREF, HOLD, false)
+        Sketchup.write_default(PREF, KEY, '')
         Sketchup.status_text = "Đã bật lại #{back.size} thanh công cụ."
-      else
-        Sketchup.write_default(PREF, KEY, [on.map(&:name).join("\n")].pack('m0'))
-        on.each(&:hide)
-        Sketchup.status_text = "Đã tắt #{on.size} thanh. Bấm lần nữa để bật lại."
       end
     end
   end
