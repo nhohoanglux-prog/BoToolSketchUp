@@ -259,3 +259,4 @@ TatThanhCongCu v1.1.0 + khung v1.14.0 (2026-12-13): [Phúc] 'thêm cái tắt n�
 MauThanhCongCu v1.0.0 + khung v1.15.0 (2026-12-13): [Phúc] tick thanh plugin muốn hiện, lưu/cập nhật template, sang máy khác bấm là ra. Template là JSON tên thanh trong <kho PluginSketchUp>/mau_thanh_cong_cu (chưa có kho: AppData), có xuất/nạp file. Thanh đã bỏ tick bị ẩn lại mỗi lần mở SketchUp. CHƯA chạy trên SketchUp thật.
 [Phúc] 2026-12-13: tool ít dùng thì KHÔNG đặt nút ra thanh ngoài, chỉ để trong bảng Bộ Tool (khung v1.15.1).
 [Phúc] 2026-12-13 (khung v1.16.0): template thanh công cụ phải nằm TRONG tab Extensions, không làm tool riêng. MauThanhCongCu chỉ còn là mã nền, ẩn khỏi bảng.
+[Phúc] 2026-12-13: cập nhật thành công thì KHÔNG bật hộp thông báo (khung v1.16.1).

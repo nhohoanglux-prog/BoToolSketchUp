@@ -1,7 +1,7 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "date": "2026-12-13",
-  "notes": "Template thanh công cụ chuyển vào tab Extensions; phần tùy chọn cuối bảng thu gọn, dòng báo tự ẩn.",
+  "notes": "Cập nhật xong không bật hộp thông báo nữa.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -284,6 +284,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.16.1: cập nhật xong không bật hộp thông báo nữa."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.0: template thanh công cụ chuyển vào tab Extensions; phần tùy chọn cuối bảng thu gọn, dòng báo tự ẩn."
     },
     {
@@ -317,10 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.12.1: nút \"Cập nhật\" khi có bản mới đổi sang xanh lá cho dễ thấy."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.12.0: hai nút \"Mở lại file\" và \"Chạy .rb\" ngay trên dải đầu bảng, cạnh nút Hoàn tác."
     }
   ]
 }
