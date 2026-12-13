@@ -2,7 +2,7 @@
 # @name: Tắt thanh công cụ
 # @group: Tiện ích
 # @desc: Một bấm tắt hết thanh công cụ plugin, tắt luôn cả lần mở sau. Bấm lần nữa để bật lại.
-# @version: 1.1.1
+# @version: 1.1.2
 # @date: 2026-12-13
 # @icon: minimize
 # @module: PhucBoTool::TatThanhCongCu
@@ -26,7 +26,7 @@ module PhucBoTool
     def self.hide_on
       on = bars.select(&:visible?)
       Sketchup.write_default(PREF, KEY, [(saved | on.map(&:name)).join("\n")].pack('m0')) unless on.empty?
-      on.each(&:hide)
+      bars.each(&:hide) # tắt cả thanh báo "đang ẩn" mà vẫn còn trên màn hình
       on.size
     end
 
@@ -34,13 +34,13 @@ module PhucBoTool
     def self.keep_off
       return unless Sketchup.read_default(PREF, HOLD, false) == true
       hide_on
-      bars.each(&:hide) # cả thanh plugin chưa kịp báo là đang hiện
     end
 
     def self.show
       if bars.any?(&:visible?) || Sketchup.read_default(PREF, HOLD, false) != true
         n = hide_on
         Sketchup.write_default(PREF, HOLD, true)
+        PhucBoTool.once(1.5) { keep_off } if PhucBoTool.respond_to?(:once) # quét lại lần nữa
         Sketchup.status_text = "Đã tắt #{n} thanh, lần mở sau cũng tắt. Bấm lần nữa để bật lại."
       else
         names = saved

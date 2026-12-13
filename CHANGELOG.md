@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.16.4: tắt thanh công cụ không còn sót.
+- TatThanhCongCu v1.1.2: tắt mọi thanh plugin, kể cả thanh báo sai là đang ẩn.
 - Bộ Tool SketchUp v1.16.3: sửa lỗi cập nhật xong vẫn báo có bản mới hoài.
 - Bộ Tool SketchUp v1.16.2: mở file khác vẫn giữ thanh công cụ đã tắt.
 - TatThanhCongCu v1.1.1: tắt cả thanh plugin bật trễ.
