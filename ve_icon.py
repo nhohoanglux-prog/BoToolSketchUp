@@ -67,6 +67,7 @@ I['TuLuu'] = shape('M6 6 H29 L34 11 V34 H6 Z', C['blue']) + shape('M12 6 H26 V15
 def brick(x, y, z, l=15): return box(x, y, z, l, 8, 6, C['brick'])
 I['TuongGachCong'] = brick(-17, 2, -15) + brick(-1, -3, -15) + brick(14, -10, -15, 11) + brick(-10, 0, -8) + brick(6, -6, -8) + brick(-3, -2, -1)
 I['KhoiDongLai'] = box(-14, -14, -18, 28, 28, 6, C['dark']) + line('M36 17 A13 13 0 1 0 37 25', C['green'], 4) + poly([(30, 17), (43, 9), (42, 24)], C['green'], deep(C['green'], .45), 1) + shape('M19 17 L30 23 L19 30 Z', C['orange'])
+I['TatThanhCongCu'] = box(-17, -12, -14, 34, 24, 5, C['gray']) + box(-17, -12, -4, 34, 24, 5, C['blue']) + dot(33, 33, 12, C['red']) + line('M28 28 L38 38 M38 28 L28 38', C['white'], 2.6)
 I['XuatDAE'] = cube(C['violet'], 19, 30, 19) + arrow(27, 23, 43, 6, C['orange'])
 
 if __name__ == '__main__':
