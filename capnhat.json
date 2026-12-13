@@ -1,7 +1,7 @@
 {
-  "version": "1.15.1",
+  "version": "1.16.0",
   "date": "2026-12-13",
-  "notes": "Bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng.",
+  "notes": "Template thanh công cụ chuyển vào tab Extensions; phần tùy chọn cuối bảng thu gọn, dòng báo tự ẩn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -284,6 +284,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.16.0: template thanh công cụ chuyển vào tab Extensions; phần tùy chọn cuối bảng thu gọn, dòng báo tự ẩn."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.15.1: bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng."
     },
     {
@@ -317,10 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.12.0: hai nút \"Mở lại file\" và \"Chạy .rb\" ngay trên dải đầu bảng, cạnh nút Hoàn tác."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "KhoiDongLai v1.0.0: một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm."
     }
   ]
 }
