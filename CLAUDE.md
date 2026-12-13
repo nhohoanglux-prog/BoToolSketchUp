@@ -264,3 +264,4 @@ MauThanhCongCu v1.0.0 + khung v1.15.0 (2026-12-13): [Phúc] tick thanh plugin mu
 LỖI ĐÃ MẮC (v1.16.0–1.16.2): ẩn tool khỏi `tools` làm `diff` tưởng là tool mới, báo cập nhật mãi. Muốn ẩn tool: chỉ lọc ở `tools`, `diff` dùng `all_tools`; trước khi giao thử diff(capnhat.json) phải rỗng.
 TatThanhCongCu v1.1.2: SU 2022 vẫn sót thanh (ClothWorks, Vertex Tools...). SUY LUẬN visible? trả sai nên hide tất cả. CHƯA xác nhận trên máy thật; còn sót thì xin danh sách từ Ruby Console.
 [Phúc] 2026-12-13: cuối bảng phải hiện GIỜ cập nhật (v1.16.5; dong_goi.py tự ghi giờ VN vào @date khi phiên bản bộ đổi).
+DanChay v1.0.0 (2026-12-13): [Phúc] muốn bấm một cái là code vào Ruby Console, càng nhanh càng tốt. Đọc clipboard (PowerShell), chạy, chép kết quả (clip). Hỏi trước nếu code có lệnh xoá/đụng file. CHƯA chạy trên SketchUp/Windows thật.
