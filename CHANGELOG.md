@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.18.0: tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ.
+- MauThanhCongCu v1.1.0: đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt.
 - Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console.
 - DanChay v1.0.0: chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn.
 - Bộ Tool SketchUp v1.16.5: cuối bảng hiện cả giờ cập nhật.
