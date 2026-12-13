@@ -180,7 +180,7 @@ function renderExt() {
   if (OPEN.mau) h += (EXT.mau || []).map(function (t) {
     var d = ' data-name="' + esc(t.name) + '"';
     return '<div class="row"><span class="t">' + esc(t.name) + ' <small>· ' + t.n + ' thanh</small></span><button class="main" data-tpl="use"' + d + '>Dùng</button><button data-tpl="update"' + d + '>Cập nhật</button><button data-tpl="export"' + d + '>Xuất</button></div>';
-  }).join('') + '<div class="row"><input id="mauName" type="text" style="flex:1;min-width:0" placeholder="Tên template mới"><button data-tpl="new">Lưu template</button></div><div class="acts"><button data-tpl="import">Nạp từ file…</button></div>';
+  }).join('') + '<div class="row"><input id="mauName" type="text" style="flex:1;min-width:0" placeholder="Tên template mới"><button data-tpl="new">Lưu template</button></div><div class="acts"><button class="main" data-tpl="sync">Đồng bộ GitHub</button><button data-tpl="import">Nạp từ file…</button></div>';
   h += head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
   if (OPEN.tb) h += tb.map(function (t) {
     return '<div class="row">' + (t.img ? '<img alt="" src="' + t.img + '">' : '') + '<span class="t">' + esc(t.name) + (t.missing ? ' <small>· chưa cài</small>' : '') + '</span>' +

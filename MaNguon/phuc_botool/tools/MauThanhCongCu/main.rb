@@ -2,7 +2,7 @@
 # @name: Template thanh công cụ
 # @group: Tiện ích
 # @desc: Tick thanh công cụ plugin muốn hiện, lưu thành template, sang máy khác bấm là ra như cũ.
-# @version: 1.0.1
+# @version: 1.1.0
 # @date: 2026-12-13
 # @icon: layout-grid
 # @module: PhucBoTool::MauThanhCongCu
@@ -131,6 +131,18 @@ module PhucBoTool
       say("Đã nạp \"#{name}\". Bấm \"Dùng\" để áp dụng.")
     end
 
+    def self.sync
+      load File.join(DIR, 'dong_bo.rb')
+      return say('Đang đồng bộ, chờ chút.') if PhucBoTool::DongBo.busy?
+      app = (ENV['APPDATA'] || Dir.home).to_s.tr('\\', '/').dup.force_encoding('UTF-8')
+      home = (ENV['USERPROFILE'] || Dir.home).to_s.tr('\\', '/').dup.force_encoding('UTF-8')
+      say('Đang đồng bộ GitHub…')
+      PhucBoTool::DongBo.sync(PhucBoTool::KhoNgoai.repo_dir.to_s, home, File.join(app, 'BoToolSketchUp', 'mau_thanh_cong_cu')) do |text|
+        say(text)
+        PhucBoTool::KhoNgoai.send_state
+      end
+    end
+
     def self.say(text)
       @note = text
     end
@@ -153,6 +165,7 @@ module PhucBoTool
       when 'update' then save(arg, true)
       when 'export' then export(arg)
       when 'import' then import
+      when 'sync' then sync
       end
     rescue StandardError => e
       say("Lỗi: #{e.message}")

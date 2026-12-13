@@ -1,7 +1,7 @@
 {
-  "version": "1.17.0",
-  "date": "2026-12-13 23:18",
-  "notes": "Thêm tool Dán vào Ruby Console.",
+  "version": "1.18.0",
+  "date": "2026-12-13 23:26",
+  "notes": "Tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -118,9 +118,9 @@
     {
       "id": "MauThanhCongCu",
       "name": "Template thanh công cụ",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "date": "2026-12-13",
-      "notes": "Tắt cả thanh plugin bật trễ."
+      "notes": "Đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt."
     },
     {
       "id": "Scale2Diem",
@@ -259,6 +259,7 @@
     "phuc_botool/tools/MatBangXien/icon.svg",
     "phuc_botool/tools/MatBangXien/main.rb",
     "phuc_botool/tools/MauThanhCongCu/dialog.html",
+    "phuc_botool/tools/MauThanhCongCu/dong_bo.rb",
     "phuc_botool/tools/MauThanhCongCu/icon.svg",
     "phuc_botool/tools/MauThanhCongCu/main.rb",
     "phuc_botool/tools/Scale2Diem/icon.svg",
@@ -293,6 +294,14 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.18.0: tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "MauThanhCongCu v1.1.0: đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console."
     },
     {
@@ -322,14 +331,6 @@
     {
       "date": "2026-12-13",
       "text": "TatThanhCongCu v1.1.1: tắt cả thanh plugin bật trễ."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "MauThanhCongCu v1.0.1: tắt cả thanh plugin bật trễ."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.16.1: cập nhật xong không bật hộp thông báo nữa."
     }
   ]
 }
