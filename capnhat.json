@@ -1,7 +1,7 @@
 {
-  "version": "1.15.0",
+  "version": "1.15.1",
   "date": "2026-12-13",
-  "notes": "Thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn.",
+  "notes": "Bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -284,6 +284,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.15.1: bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.15.0: thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn."
     },
     {
@@ -317,10 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "KhoiDongLai v1.0.0: một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.11.0: thêm tool Khởi động lại và mở lại file."
     }
   ]
 }
