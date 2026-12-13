@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-14
+- Bộ Tool SketchUp v1.20.0: tool Chạy lệnh mới có danh sách và lịch sử.
+- LenhMoi v1.1.0: hiện lệnh mới nhất và lịch sử (tối đa 6), bấm Chạy.
 - Bộ Tool SketchUp v1.19.0: thêm tool Chạy lệnh mới của Claude.
 - LenhMoi v1.0.0: một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file.
 
