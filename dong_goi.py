@@ -27,7 +27,18 @@ def header(path):
     for k, v in re.findall(r'@(\w+):[ \t]*([^\r\n]+)', t): h.setdefault(k, v.strip())
     return h
 
-lh = header(os.path.join(SRC, 'phuc_botool', 'launcher.rb'))
+# phiên bản bộ đổi thì ghi giờ Việt Nam vào @date (Phúc muốn thấy giờ cập nhật trên bảng)
+_lp = os.path.join(SRC, 'phuc_botool', 'launcher.rb')
+try:
+    _cu = json.load(open(os.path.join(ROOT, 'capnhat.json'), encoding='utf-8'))['version']
+except (OSError, ValueError, KeyError):
+    _cu = None
+if header(_lp)['version'] != _cu:
+    import datetime
+    _gio = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%Y-%m-%d %H:%M')
+    _t = open(_lp, encoding='utf-8', newline='').read()
+    open(_lp, 'w', encoding='utf-8', newline='').write(re.sub(r'(# @date: )[^\r\n]*', lambda g: g.group(1) + _gio, _t, count=1))
+lh = header(_lp)
 tools = []
 tdir = os.path.join(SRC, 'phuc_botool', 'tools')
 for tid in sorted(os.listdir(tdir)):
