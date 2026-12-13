@@ -1,7 +1,7 @@
 {
-  "version": "1.16.1",
+  "version": "1.16.2",
   "date": "2026-12-13",
-  "notes": "Cập nhật xong không bật hộp thông báo nữa.",
+  "notes": "Mở file khác vẫn giữ thanh công cụ đã tắt.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -111,9 +111,9 @@
     {
       "id": "MauThanhCongCu",
       "name": "Template thanh công cụ",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "date": "2026-12-13",
-      "notes": "Tick thanh muốn hiện, lưu/cập nhật template, mang sang máy khác."
+      "notes": "Tắt cả thanh plugin bật trễ."
     },
     {
       "id": "Scale2Diem",
@@ -153,9 +153,9 @@
     {
       "id": "TatThanhCongCu",
       "name": "Tắt thanh công cụ",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "date": "2026-12-13",
-      "notes": "Tắt lâu dài, bấm lần nữa mới bật lại."
+      "notes": "Tắt cả thanh plugin bật trễ."
     },
     {
       "id": "ThepI",
@@ -284,6 +284,18 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.16.2: mở file khác vẫn giữ thanh công cụ đã tắt."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "TatThanhCongCu v1.1.1: tắt cả thanh plugin bật trễ."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "MauThanhCongCu v1.0.1: tắt cả thanh plugin bật trễ."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.1: cập nhật xong không bật hộp thông báo nữa."
     },
     {
@@ -309,18 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "TatThanhCongCu v1.1.0: tắt lâu dài, bấm lần nữa mới bật lại."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.13.0: thêm nút tắt/bật thanh công cụ plugin cạnh nút Bộ Tool."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "TatThanhCongCu v1.0.0: một bấm tắt hết thanh công cụ của plugin, bấm lại để bật."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.12.1: nút \"Cập nhật\" khi có bản mới đổi sang xanh lá cho dễ thấy."
     }
   ]
 }

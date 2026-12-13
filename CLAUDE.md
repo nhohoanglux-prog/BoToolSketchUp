@@ -260,3 +260,4 @@ MauThanhCongCu v1.0.0 + khung v1.15.0 (2026-12-13): [Phúc] tick thanh plugin mu
 [Phúc] 2026-12-13: tool ít dùng thì KHÔNG đặt nút ra thanh ngoài, chỉ để trong bảng Bộ Tool (khung v1.15.1).
 [Phúc] 2026-12-13 (khung v1.16.0): template thanh công cụ phải nằm TRONG tab Extensions, không làm tool riêng. MauThanhCongCu chỉ còn là mã nền, ẩn khỏi bảng.
 [Phúc] 2026-12-13: cập nhật thành công thì KHÔNG bật hộp thông báo (khung v1.16.1).
+[Phúc] 2026-12-13 (v1.16.2): mở file khác trong SU 2022 thanh plugin hiện lại. Nguyên nhân CHƯA xác nhận (suy luận: plugin tự .show, hoặc chưa bấm tool tắt). Thêm AppObserver + áp lại 1/4/12/30 s. CHƯA chạy trên SketchUp thật.

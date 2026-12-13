@@ -2,7 +2,7 @@
 # @name: Tắt thanh công cụ
 # @group: Tiện ích
 # @desc: Một bấm tắt hết thanh công cụ plugin, tắt luôn cả lần mở sau. Bấm lần nữa để bật lại.
-# @version: 1.1.0
+# @version: 1.1.1
 # @date: 2026-12-13
 # @icon: minimize
 # @module: PhucBoTool::TatThanhCongCu
@@ -32,7 +32,9 @@ module PhucBoTool
 
     # Gọi lúc mở SketchUp: plugin nào tự bật thanh lại thì tắt tiếp.
     def self.keep_off
-      hide_on if Sketchup.read_default(PREF, HOLD, false) == true
+      return unless Sketchup.read_default(PREF, HOLD, false) == true
+      hide_on
+      bars.each(&:hide) # cả thanh plugin chưa kịp báo là đang hiện
     end
 
     def self.show
