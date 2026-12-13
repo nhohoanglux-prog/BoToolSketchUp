@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console.
+- DanChay v1.0.0: chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn.
 - Bộ Tool SketchUp v1.16.5: cuối bảng hiện cả giờ cập nhật.
 - Bộ Tool SketchUp v1.16.4: tắt thanh công cụ không còn sót.
 - TatThanhCongCu v1.1.2: tắt mọi thanh plugin, kể cả thanh báo sai là đang ẩn.

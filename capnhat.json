@@ -1,7 +1,7 @@
 {
-  "version": "1.16.5",
-  "date": "2026-12-13 23:17",
-  "notes": "Cuối bảng hiện cả giờ cập nhật.",
+  "version": "1.17.0",
+  "date": "2026-12-13 23:18",
+  "notes": "Thêm tool Dán vào Ruby Console.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -23,6 +23,13 @@
       "version": "1.2.1",
       "date": "2026-12-10",
       "notes": "Sửa chữ nút tràn ra ngoài ô (ảnh Phúc 10/12): khung là cột flex cao bằng cửa sổ nên nút bị ép mỏng; thêm flex:none cho nút, cuộn dọc khi cửa sổ thấp. SUY LUẬN từ CSS, chưa xem trên SketchUp thật."
+    },
+    {
+      "id": "DanChay",
+      "name": "Dán vào Ruby Console",
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "notes": "Chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn."
     },
     {
       "id": "DoVatLieu",
@@ -213,6 +220,8 @@
     "phuc_botool/tools/ChayFileRb/dialog.html",
     "phuc_botool/tools/ChayFileRb/icon.svg",
     "phuc_botool/tools/ChayFileRb/main.rb",
+    "phuc_botool/tools/DanChay/icon.svg",
+    "phuc_botool/tools/DanChay/main.rb",
     "phuc_botool/tools/DoVatLieu/dialog.html",
     "phuc_botool/tools/DoVatLieu/icon.svg",
     "phuc_botool/tools/DoVatLieu/main.rb",
@@ -284,6 +293,14 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "DanChay v1.0.0: chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.5: cuối bảng hiện cả giờ cập nhật."
     },
     {
@@ -313,14 +330,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.1: cập nhật xong không bật hộp thông báo nữa."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.16.0: template thanh công cụ chuyển vào tab Extensions; phần tùy chọn cuối bảng thu gọn, dòng báo tự ẩn."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.15.1: bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng."
     }
   ]
 }
