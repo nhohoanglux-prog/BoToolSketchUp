@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.16.0
+# @version: 1.16.1
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -328,8 +328,7 @@ module PhucBoTool
           Sketchup.status_text = "Bộ Tool SketchUp đã tự cập nhật: #{names}"
           Sketchup.write_default(PREF, 'autonote', "Đã tự cập nhật: #{names}")
         else
-          UI.messagebox("Đã cập nhật Bộ Tool SketchUp (#{names}).\n" \
-                        'Tool đang mở thì đóng hộp thoại tool rồi bấm lại. Nếu thấy lạ, tắt mở lại SketchUp.')
+          Sketchup.status_text = "Đã cập nhật: #{names}" # [Phúc] không bật hộp thông báo
         end
       end
     end
