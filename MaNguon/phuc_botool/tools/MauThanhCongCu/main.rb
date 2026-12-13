@@ -2,7 +2,7 @@
 # @name: Template thanh công cụ
 # @group: Tiện ích
 # @desc: Tick thanh công cụ plugin muốn hiện, lưu thành template, sang máy khác bấm là ra như cũ.
-# @version: 1.0.0
+# @version: 1.0.1
 # @date: 2026-12-13
 # @icon: layout-grid
 # @module: PhucBoTool::MauThanhCongCu
@@ -77,7 +77,7 @@ module PhucBoTool
     def self.keep
       return if Sketchup.read_default(PREF, 'thanh_giu_tat', false) == true
       names = Sketchup.read_default(PREF, 'thanh_an', '').to_s.unpack1('m').to_s.force_encoding('UTF-8').split("\n")
-      bars.each { |n, t| t.hide if names.include?(n) && t.visible? }
+      bars.each { |n, t| t.hide if names.include?(n) }
     end
 
     def self.tick(name, on)
