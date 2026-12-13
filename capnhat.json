@@ -1,7 +1,7 @@
 {
-  "version": "1.16.4",
-  "date": "2026-12-13",
-  "notes": "Tắt thanh công cụ không còn sót.",
+  "version": "1.16.5",
+  "date": "2026-12-13 23:17",
+  "notes": "Cuối bảng hiện cả giờ cập nhật.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -284,6 +284,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.16.5: cuối bảng hiện cả giờ cập nhật."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.4: tắt thanh công cụ không còn sót."
     },
     {
@@ -317,10 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.15.1: bỏ nút tắt thanh công cụ ở ngoài, tool vẫn nằm trong bảng."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.15.0: thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn."
     }
   ]
 }
