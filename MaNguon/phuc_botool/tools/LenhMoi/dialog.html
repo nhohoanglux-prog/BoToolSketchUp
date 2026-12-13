@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{font:13px "Segoe UI",sans-serif;margin:0;padding:14px;color:#111;background:#fff}
+h3{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
+.r{display:table;width:100%;border:1px solid #e5e5e5;border-radius:10px;margin-bottom:6px}
+.r>div{display:table-cell;vertical-align:middle;padding:10px}
+.r small{display:block;color:#888;margin-top:2px}
+.b{width:66px;text-align:right}
+button{font:inherit;border:1px solid #111;background:#fff;border-radius:8px;padding:5px 14px;cursor:pointer}
+.new button{background:#111;color:#fff}
+#m{color:#888}
+</style></head><body><div id="m">Đang lấy danh sách…</div><div id="l"></div><script>
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function row(i,n){return '<div class="r'+(n?'':' new')+'"><div>'+esc(i.ten)+'<small>'+esc(i.ngay)+(i.chay?' · đã chạy '+esc(i.chay):' · chưa chạy')+
+'</small></div><div class="b"><button onclick="sketchup.run(\''+esc(i.file)+'\')">Chạy</button></div></div>';}
+function render(a){var m=document.getElementById('m'),h='',n;
+if(!a){m.innerHTML='Không lấy được danh sách. Kiểm tra mạng rồi mở lại.';return;}
+m.innerHTML=a.length?'':'Chưa có lệnh nào.';
+if(a.length){h='<h3>Mới nhất</h3>'+row(a[0],0);if(a.length>1)h+='<h3>Lịch sử</h3>';for(n=1;n<a.length;n++)h+=row(a[n],n);}
+document.getElementById('l').innerHTML=h;}
+window.onload=function(){sketchup.ready();};
+</script></body></html>
