@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.13.0: thêm nút tắt/bật thanh công cụ plugin cạnh nút Bộ Tool.
+- TatThanhCongCu v1.0.0: một bấm tắt hết thanh công cụ của plugin, bấm lại để bật.
 - Bộ Tool SketchUp v1.12.1: nút "Cập nhật" khi có bản mới đổi sang xanh lá cho dễ thấy.
 - Bộ Tool SketchUp v1.12.0: hai nút "Mở lại file" và "Chạy .rb" ngay trên dải đầu bảng, cạnh nút Hoàn tác.
 - KhoiDongLai v1.0.0: một nút lưu file, tắt SketchUp rồi tự mở lại đúng file đang làm.
