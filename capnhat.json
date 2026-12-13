@@ -1,7 +1,7 @@
 {
-  "version": "1.16.2",
+  "version": "1.16.3",
   "date": "2026-12-13",
-  "notes": "Mở file khác vẫn giữ thanh công cụ đã tắt.",
+  "notes": "Sửa lỗi cập nhật xong vẫn báo có bản mới hoài.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -284,6 +284,10 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.16.3: sửa lỗi cập nhật xong vẫn báo có bản mới hoài."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.2: mở file khác vẫn giữ thanh công cụ đã tắt."
     },
     {
@@ -317,10 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.14.0: thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "TatThanhCongCu v1.1.0: tắt lâu dài, bấm lần nữa mới bật lại."
     }
   ]
 }
