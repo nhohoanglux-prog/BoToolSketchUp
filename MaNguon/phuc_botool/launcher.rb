@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.15.0
+# @version: 1.15.1
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -444,10 +444,6 @@ module PhucBoTool
     cmd.status_bar_text = 'Mở bảng Bộ Tool SketchUp: tìm và chạy tool'
     tb = UI::Toolbar.new('Bộ Tool SketchUp')
     tb.add_item(cmd)
-    off = UI::Command.new('Tắt/bật thanh công cụ') { run('TatThanhCongCu') }
-    off.small_icon = off.large_icon = File.join(ROOT, 'tools', 'TatThanhCongCu', 'icon.svg')
-    off.tooltip = 'Tắt hết thanh công cụ plugin (bấm lại để bật)'
-    tb.add_item(off)
     tb.restore
     tb.show if tb.get_last_state != TB_HIDDEN
     file_loaded('phuc_botool/launcher')

@@ -257,3 +257,4 @@ KhoiDongLai v1.0.0 (2026-12-13): người dùng hay phải tắt SketchUp rồi 
 TatThanhCongCu v1.0.0 + khung v1.13.0 (2026-12-13): [Phúc] mới cài SU 2022, plugin bật quá nhiều thanh, muốn một nút tắt lẹ. Toggle ẩn/hiện mọi UI::Toolbar Ruby (trừ Bộ Tool). CHƯA chạy trên SketchUp thật.
 TatThanhCongCu v1.1.0 + khung v1.14.0 (2026-12-13): [Phúc] 'thêm cái tắt nút lâu dài vô tool'. HIỂU: tắt thì lần mở SketchUp sau vẫn tắt. CHƯA chạy trên SketchUp thật.
 MauThanhCongCu v1.0.0 + khung v1.15.0 (2026-12-13): [Phúc] tick thanh plugin muốn hiện, lưu/cập nhật template, sang máy khác bấm là ra. Template là JSON tên thanh trong <kho PluginSketchUp>/mau_thanh_cong_cu (chưa có kho: AppData), có xuất/nạp file. Thanh đã bỏ tick bị ẩn lại mỗi lần mở SketchUp. CHƯA chạy trên SketchUp thật.
+[Phúc] 2026-12-13: tool ít dùng thì KHÔNG đặt nút ra thanh ngoài, chỉ để trong bảng Bộ Tool (khung v1.15.1).
