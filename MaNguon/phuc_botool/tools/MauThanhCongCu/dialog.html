@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{font:13px "Segoe UI",sans-serif;margin:0;padding:14px;color:#111;background:#fff}
+h3{font-size:12px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em;color:#666}
+.row{display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #eee}
+.row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+label.row{cursor:pointer}label.row input{margin:0 8px 0 0}
+button{font:inherit;border:1px solid #ccc;background:#fff;border-radius:6px;padding:3px 9px;margin-left:5px;cursor:pointer}
+button.main{background:#111;border-color:#111;color:#fff}
+input[type=text]{font:inherit;flex:1;border:1px solid #ccc;border-radius:6px;padding:4px 8px}
+#note{min-height:18px;margin-top:8px}
+small{color:#888;display:block;margin-top:6px;word-break:break-all}
+</style></head><body>
+<h3>Template đã lưu</h3><div id="list"></div>
+<div class="row" style="border:0"><input type="text" id="name" placeholder="Tên template, vd: Dựng hình"><button class="main" onclick="go('new',document.getElementById('name').value)">Lưu template mới</button></div>
+<div id="note"></div>
+<h3>Thanh công cụ plugin (tick = hiện)</h3><div id="bars"></div>
+<p><button style="margin:0" onclick="go('import')">Nạp từ file...</button></p>
+<small id="folder"></small>
+<script>
+function go(w,a,on){sketchup.act(w,a||'',on===true)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function btn(text,w,name,cls){var b=el('button',cls,text);b.onclick=function(){go(w,name)};return b}
+function render(s){
+  var L=document.getElementById('list'),B=document.getElementById('bars');L.innerHTML='';B.innerHTML='';
+  s.list.forEach(function(t){var r=el('div','row');r.appendChild(el('span','t',t.name+' ('+t.n+')'));
+    r.appendChild(btn('Dùng','use',t.name,'main'));r.appendChild(btn('Cập nhật','update',t.name));r.appendChild(btn('Xuất','export',t.name));L.appendChild(r)});
+  if(!s.list.length)L.appendChild(el('div','row','Chưa có template nào.'));
+  s.bars.forEach(function(t){var r=el('label','row'),c=el('input');c.type='checkbox';c.checked=t.on;
+    c.onchange=function(){go('tick',t.name,c.checked)};r.appendChild(c);r.appendChild(el('span','t',t.name));B.appendChild(r)});
+  document.getElementById('note').textContent=s.note;
+  document.getElementById('folder').textContent='Nơi lưu: '+s.folder;
+}
+sketchup.ready();
+</script></body></html>

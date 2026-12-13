@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-13
+- Bộ Tool SketchUp v1.15.0: thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn.
+- MauThanhCongCu v1.0.0: tick thanh muốn hiện, lưu/cập nhật template, mang sang máy khác.
 - Bộ Tool SketchUp v1.14.0: thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp.
 - TatThanhCongCu v1.1.0: tắt lâu dài, bấm lần nữa mới bật lại.
 - Bộ Tool SketchUp v1.13.0: thêm nút tắt/bật thanh công cụ plugin cạnh nút Bộ Tool.
