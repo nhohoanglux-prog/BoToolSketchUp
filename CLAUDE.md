@@ -267,6 +267,8 @@ TatThanhCongCu v1.1.2: SU 2022 vẫn sót thanh (ClothWorks, Vertex Tools...). S
 DanChay v1.0.0 (2026-12-13): [Phúc] muốn bấm một cái là code vào Ruby Console, càng nhanh càng tốt. Đọc clipboard (PowerShell), chạy, chép kết quả (clip). Hỏi trước nếu code có lệnh xoá/đụng file. CHƯA chạy trên SketchUp/Windows thật.
 Đồng bộ template (bộ v1.18.0, 2026-12-13): [Phúc] muốn lưu xong bấm một nút là lên GitHub. tools/MauThanhCongCu/dong_bo.rb gọi git chính thức (Git for Windows hoặc git kèm GitHub Desktop), đăng nhập qua Git Credential Manager; KHÔNG nhúng token vào tool, không force push, chỉ đẩy thư mục mau_thanh_cong_cu vào kho RIÊNG TƯ. Thay ghi chú v1.7.0 'CHƯA làm gửi ngược lên GitHub'. Đã thử bằng Ruby + git thật với kho giả trên Linux, CHƯA chạy trên Windows/SketchUp thật.
 
+OngKinh v1.0.0 (2026-12-14): [Phúc] muốn trong SU chỉnh được tiêu cự/góc nhìn như bảng Camera của D5. Tiêu cự quy theo bề ngang 36 mm (suy đoán khớp D5, chờ Phúc so). CHƯA chạy trên SketchUp thật.
+
 ## [Phúc 2026-12-14] KHÔNG BẮT PHÚC TẢI FILE
 Mỗi script .rb làm riêng cho Phúc: thêm file `LenhMoi/<ten_khong_dau>.rb` và chèn một mục vào ĐẦU `LenhMoi/danh_sach.json` ({file, ten, ngay}), giữ tối đa 6 mục (mục cũ rời danh sách), đẩy lên main; Phúc bấm tool "Chạy lệnh mới của Claude" rồi bấm Chạy (không cần cập nhật bộ). Script phải chạy lại được sau khi hoàn tác. Kho CÔNG KHAI: không đưa dữ liệu riêng vào script. Vẫn viết Ruby 2.7, chạy ruby -c.
 
