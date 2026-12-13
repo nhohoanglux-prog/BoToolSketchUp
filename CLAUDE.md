@@ -262,3 +262,4 @@ MauThanhCongCu v1.0.0 + khung v1.15.0 (2026-12-13): [Phúc] tick thanh plugin mu
 [Phúc] 2026-12-13: cập nhật thành công thì KHÔNG bật hộp thông báo (khung v1.16.1).
 [Phúc] 2026-12-13 (v1.16.2): mở file khác trong SU 2022 thanh plugin hiện lại. Nguyên nhân CHƯA xác nhận (suy luận: plugin tự .show, hoặc chưa bấm tool tắt). Thêm AppObserver + áp lại 1/4/12/30 s. CHƯA chạy trên SketchUp thật.
 LỖI ĐÃ MẮC (v1.16.0–1.16.2): ẩn tool khỏi `tools` làm `diff` tưởng là tool mới, báo cập nhật mãi. Muốn ẩn tool: chỉ lọc ở `tools`, `diff` dùng `all_tools`; trước khi giao thử diff(capnhat.json) phải rỗng.
+TatThanhCongCu v1.1.2: SU 2022 vẫn sót thanh (ClothWorks, Vertex Tools...). SUY LUẬN visible? trả sai nên hide tất cả. CHƯA xác nhận trên máy thật; còn sót thì xin danh sách từ Ruby Console.
