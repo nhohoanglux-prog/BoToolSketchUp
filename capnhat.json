@@ -1,7 +1,7 @@
 {
-  "version": "1.18.0",
-  "date": "2026-12-13 23:26",
-  "notes": "Tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ.",
+  "version": "1.19.0",
+  "date": "2026-12-13 23:59",
+  "notes": "Thêm tool Chạy lệnh mới của Claude.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -100,6 +100,13 @@
       "version": "1.1.1",
       "date": "2026-12-08",
       "notes": "Không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "id": "LenhMoi",
+      "name": "Chạy lệnh mới của Claude",
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "notes": "Một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file."
     },
     {
       "id": "LuuGiaoDien",
@@ -252,6 +259,8 @@
     "phuc_botool/tools/KhoiIn3D/main.rb",
     "phuc_botool/tools/KhoiPhucVatLieu/icon.svg",
     "phuc_botool/tools/KhoiPhucVatLieu/main.rb",
+    "phuc_botool/tools/LenhMoi/icon.svg",
+    "phuc_botool/tools/LenhMoi/main.rb",
     "phuc_botool/tools/LuuGiaoDien/dialog.html",
     "phuc_botool/tools/LuuGiaoDien/icon.svg",
     "phuc_botool/tools/LuuGiaoDien/main.rb",
@@ -293,6 +302,14 @@
   ],
   "news": [
     {
+      "date": "2026-12-14",
+      "text": "Bộ Tool SketchUp v1.19.0: thêm tool Chạy lệnh mới của Claude."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "LenhMoi v1.0.0: một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file."
+    },
+    {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.18.0: tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ."
     },
@@ -323,14 +340,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.16.3: sửa lỗi cập nhật xong vẫn báo có bản mới hoài."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.16.2: mở file khác vẫn giữ thanh công cụ đã tắt."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "TatThanhCongCu v1.1.1: tắt cả thanh plugin bật trễ."
     }
   ]
 }
