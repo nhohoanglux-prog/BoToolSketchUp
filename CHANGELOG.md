@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-14
+- LenhMoi/doi_cay_3d.rb: đổi cây 2D CT_cay_ thành cây 3D mẫu đang chọn.
 - Bộ Tool SketchUp v1.21.0: thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng).
 - OngKinh v1.0.0: bảng tiêu cự / góc nhìn như D5, dựng thẳng đường đứng, trả lại góc cũ.
 - LenhMoi/boi_canh_xa.rb: sửa lỗi 'reference to deleted Group' (SketchUp xoá nhóm rỗng khi chốt thao tác; tạo nhóm lúc đổ hình).

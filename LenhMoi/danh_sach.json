@@ -1,4 +1,5 @@
 [
+  {"file": "doi_cay_3d.rb", "ten": "Đổi cây 2D thành cây 3D (chọn cây mẫu trước)", "ngay": "14.12.2026"},
   {"file": "boi_canh_xa.rb", "ten": "Dựng khối bối cảnh xa (nhà, rừng, núi)", "ngay": "14.12.2026"},
   {"file": "tra_khuc_kenh.rb", "ten": "Trả lại đất khúc kênh bị cắt", "ngay": "14.12.2026"},
   {"file": "cat_song_rach.rb", "ten": "Cắt bù sông rạch (bản đầy đủ)", "ngay": "14.12.2026"},
