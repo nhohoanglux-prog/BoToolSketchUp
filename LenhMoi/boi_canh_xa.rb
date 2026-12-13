@@ -2978,8 +2978,16 @@ module PhucBoiCanh
     m
   end
 
+  # SketchUp tự xoá nhóm rỗng khi chốt thao tác: chỉ tạo nhóm ngay lúc sắp đổ hình vào
+  def self.root
+    return @root if @root && @root.valid?
+    @root = @model.entities.add_group
+    @root.name = NAME
+    @root
+  end
+
   def self.nha(list)
-    ents = @root.entities.add_group.entities
+    ents = root.entities.add_group.entities
     tuong = Geom::PolygonMesh.new
     mai = Array.new(4) { Geom::PolygonMesh.new }
     list.each do |mau, h, *xy|
@@ -3011,6 +3019,7 @@ module PhucBoiCanh
 
   def self.cay(list)
     d = mau_cay
+    @cay = root.entities.add_group unless @cay && @cay.valid?
     list.each do |x, y, z, s|
       @cay.entities.add_instance(d, Geom::Transformation.new(pt(x, y, z)) * Geom::Transformation.scaling(s))
     end
@@ -3019,6 +3028,7 @@ module PhucBoiCanh
   def self.nui(rows)
     bd = @model.materials['BanDo_VeTinh']
     xanh = mat('BoiCanh_La', [62, 92, 56])
+    @nui = root.entities.add_group unless @nui && @nui.valid?
     ents = @nui.entities
     rows.each do |j|
       (NUI[0].size - 1).times do |i|
@@ -3041,20 +3051,20 @@ module PhucBoiCanh
   end
 
   def self.viec
-    v = [['Dọn khối cũ', lambda {
+    @root = @cay = @nui = nil
+    dau, *con = NHA.each_slice(250).to_a
+    # dọn khối cũ chung bước với lô nhà đầu, để bước đầu không rỗng (Ctrl+Z không lấn sang việc trước)
+    v = [['Dọn khối cũ, dựng nhà', lambda {
       @model.entities.grep(Sketchup::Group).select { |g| g.name == NAME }.each { |g| g.locked = false; g.erase! }
-      @root = @model.entities.add_group
-      @root.name = NAME
-      @cay = @root.entities.add_group
-      @nui = @root.entities.add_group
+      nha(dau)
     }]]
-    NHA.each_slice(250) { |s| v << ['Dựng nhà', lambda { nha(s) }] }
+    con.each { |s| v << ['Dựng nhà', lambda { nha(s) }] }
     (0...NUI.size - 1).each_slice(4) { |s| v << ['Dựng núi', lambda { nui(s) }] }
     CAY.each_slice(700) { |s| v << ['Trồng cây', lambda { cay(s) }] }
     v << ['Hoàn tất', lambda {
       ban_do = @model.entities.grep(Sketchup::Group).find { |g| g.name == 'BanDo_VeTinh' }
-      @root.transformation = ban_do.transformation if ban_do
-      @root.layer = @model.layers.add('BoiCanh')
+      root.transformation = ban_do.transformation if ban_do
+      root.layer = @model.layers.add('BoiCanh')
     }]
   end
 

@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-14
+- LenhMoi/boi_canh_xa.rb: sửa lỗi 'reference to deleted Group' (SketchUp xoá nhóm rỗng khi chốt thao tác; tạo nhóm lúc đổ hình).
 - Bộ Tool SketchUp v1.20.0: tool Chạy lệnh mới có danh sách và lịch sử.
 - LenhMoi v1.1.0: hiện lệnh mới nhất và lịch sử (tối đa 6), bấm Chạy.
 - Bộ Tool SketchUp v1.19.0: thêm tool Chạy lệnh mới của Claude.
