@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.14.0
+# @version: 1.15.0
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -411,6 +411,15 @@ module PhucBoTool
     puts "Bộ Tool: không tắt được thanh công cụ: #{e.message}"
   end
 
+  def self.giu_mau_thanh
+    path = File.join(ROOT, 'tools', 'MauThanhCongCu', 'main.rb')
+    return if Sketchup.read_default('PhucBoTool', 'thanh_an', '').to_s.empty? || !File.exist?(path)
+    load path
+    PhucBoTool::MauThanhCongCu.keep
+  rescue StandardError, ScriptError => e
+    puts "Bộ Tool: không áp được template thanh công cụ: #{e.message}"
+  end
+
   def self.autostart
     path = File.join(ROOT, 'tools', 'TuLuu', 'main.rb')
     return unless Sketchup.read_default('PhucTuLuu', 'on', false) == true && File.exist?(path)
@@ -444,7 +453,7 @@ module PhucBoTool
     file_loaded('phuc_botool/launcher')
   end
   PhucBoTool.once(2) { autostart }
-  [4, 12].each { |sec| PhucBoTool.once(sec) { giu_tat_thanh } }
+  [4, 12].each { |sec| PhucBoTool.once(sec) { giu_tat_thanh; giu_mau_thanh } }
   PhucBoTool.once(5) { auto_update }
   PhucBoTool.once(2.5) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
 end

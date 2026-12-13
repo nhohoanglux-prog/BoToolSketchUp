@@ -1,7 +1,7 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "date": "2026-12-13",
-  "notes": "Thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp.",
+  "notes": "Thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -107,6 +107,13 @@
       "version": "1.7.2",
       "date": "2026-12-08",
       "notes": "Không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "id": "MauThanhCongCu",
+      "name": "Template thanh công cụ",
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "notes": "Tick thanh muốn hiện, lưu/cập nhật template, mang sang máy khác."
     },
     {
       "id": "Scale2Diem",
@@ -242,6 +249,9 @@
     "phuc_botool/tools/MatBangXien/dialog.html",
     "phuc_botool/tools/MatBangXien/icon.svg",
     "phuc_botool/tools/MatBangXien/main.rb",
+    "phuc_botool/tools/MauThanhCongCu/dialog.html",
+    "phuc_botool/tools/MauThanhCongCu/icon.svg",
+    "phuc_botool/tools/MauThanhCongCu/main.rb",
     "phuc_botool/tools/Scale2Diem/icon.svg",
     "phuc_botool/tools/Scale2Diem/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
@@ -274,6 +284,14 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.15.0: thêm tool Template thanh công cụ, mở SketchUp thì áp lại lựa chọn."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "MauThanhCongCu v1.0.0: tick thanh muốn hiện, lưu/cập nhật template, mang sang máy khác."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.14.0: thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp."
     },
     {
@@ -303,14 +321,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.11.0: thêm tool Khởi động lại và mở lại file."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.10.1: Gom plugin không còn bỏ sót file nạp bắt đầu bằng \"_\" (vd. JHS) và plugin \"su_\" của hãng khác; bỏ D5 (cài bằng bộ cài D5)."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.10.0: giao diện trắng tinh tế, chỉ đen trắng xám, bỏ emoji; icon tool vẽ lại thành khối 3D có màu như icon extension."
     }
   ]
 }
