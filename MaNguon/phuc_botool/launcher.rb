@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.16.2
+# @version: 1.16.3
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -42,13 +42,19 @@ module PhucBoTool
     header(File.join(ROOT, 'launcher.rb'))['date'].to_s
   end
 
+  # tool hiện trong bảng và menu (template nằm trong tab Extensions nên không liệt kê)
   def self.tools
+    all_tools.reject { |h| h['id'] == 'MauThanhCongCu' }
+  end
+
+  # mọi tool đang cài, dùng để so phiên bản khi cập nhật
+  def self.all_tools
     Dir.glob(File.join(ROOT, 'tools', '*', 'main.rb')).sort.map do |f|
       h = header(f)
       h['id'] = File.basename(File.dirname(f))
       h['file'] = f
       h
-    end.select { |h| h['name'] && h['module'] && h['id'] != 'MauThanhCongCu' } # template nằm trong tab Extensions
+    end.select { |h| h['name'] && h['module'] }
   end
 
   def self.new_ids
@@ -243,7 +249,7 @@ module PhucBoTool
       items << { 'name' => 'Bảng Bộ Tool', 'version' => info['version'], 'notes' => info['notes'].to_s, 'id' => '' }
     end
     local = {}
-    tools.each { |t| local[t['id']] = t['version'] }
+    all_tools.each { |t| local[t['id']] = t['version'] }
     gone = gone_ids
     (info['tools'] || []).each do |t|
       next if gone.include?(t['id'])
