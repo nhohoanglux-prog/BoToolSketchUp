@@ -1,6 +1,6 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.15.1
+# @version: 1.16.0
 # @date: 2026-12-13
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
@@ -48,7 +48,7 @@ module PhucBoTool
       h['id'] = File.basename(File.dirname(f))
       h['file'] = f
       h
-    end.select { |h| h['name'] && h['module'] }
+    end.select { |h| h['name'] && h['module'] && h['id'] != 'MauThanhCongCu' } # template nằm trong tab Extensions
   end
 
   def self.new_ids

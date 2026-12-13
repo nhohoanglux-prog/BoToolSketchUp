@@ -129,12 +129,12 @@
 <div id="list"><div class="empty">Đang đọc danh sách tool…</div></div>
 <div id="prog"><b id="progTxt"></b><div id="progBar"><div id="progFill"></div></div><div id="progLog"></div></div>
 <div id="msg"></div>
-<details id="intro"><summary>Giới thiệu</summary>
+<details id="intro"><summary>Tùy chọn</summary>
+<div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
+<div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">Thanh Tool</button></div>
   <p><b>Bộ Tool SketchUp của Nho.</b> Những việc dựng mô hình kiến trúc lặp đi lặp lại: bấm một lần là xong.</p>
   <p>Gõ tên để tìm (không cần dấu) · Ghim tool hay dùng · bấm Cập nhật để lấy bản mới · tab Extensions mang plugin sang máy khác.</p>
 </details>
-<div class="opt"><label><input type="checkbox" id="autoupd" onchange="sketchup.autoupd(this.checked ? '1' : '0')"> Tự cập nhật khi mở SketchUp</label></div>
-<div class="opt"><label><input type="checkbox" id="auto" onchange="sketchup.autohide(this.checked ? '1' : '0')"> Tự đóng bảng khi chạy tool</label><button onclick="sketchup.bar('')" title="Mở thanh nhỏ chỉ có icon các tool đã ghim 📌">Thanh Tool</button></div>
 <div class="bottom">
   <span class="v" id="ver">Bộ Tool SketchUp</span>
   <button id="btnEdit" onclick="toggleEdit()" title="Xoá tool khỏi bảng hoặc lấy lại">Sửa</button>
@@ -148,7 +148,7 @@ var PIN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="c
 var collapsed = {};
 var EDIT = false;
 var BIN = false;
-var TAB = 0, EXT = null, OPEN = { tb: true }, TICK = { pack: {}, inst: {} };
+var TAB = 0, EXT = null, OPEN = { mau: true, tb: true }, TICK = { pack: {}, inst: {} };
 function progStart(n) { $('prog').style.display = 'block'; $('progLog').innerHTML = ''; $('progFill').style.width = '0'; $('progTxt').textContent = '0% · 0/' + n; showMsg(''); }
 function pct(i, n) { return Math.round(i * 100 / n) + '% · ' + i + '/' + n; }
 function progStep(i, n, name) { $('progTxt').textContent = pct(i, n) + ' · đang chép ' + name + '…'; }
@@ -161,7 +161,7 @@ function setTab(n) {
   if (n) kho({ do: 'list' });
   render();
 }
-function khoState(d) { EXT = d; if (TAB) render(); }
+function khoState(d) { EXT = d; if (TAB) render(); if (d.mauNote) showMsg(d.mauNote, false); }
 function head(id, text) { return '<div class="grp" data-sec="' + id + '">' + (OPEN[id] ? '▾ ' : '▸ ') + text + '</div>'; }
 function ticks(id, list, off, offText) {
   return list.map(function (p) {
@@ -176,6 +176,11 @@ function renderExt() {
   function hit(x) { return !q || plain(x.name + ' ' + (x.key || '')).indexOf(q) >= 0; }
   var tb = EXT.toolbars.filter(hit), here = EXT.here.filter(hit), repo = EXT.repo.filter(hit);
   var h = '<div class="acts big"><button class="main" data-act="packnew">Gom cái mới vào kho</button><button class="green" data-act="installnew">Thêm cái còn thiếu</button></div>';
+  h += head('mau', 'Template thanh công cụ <span class="n">(' + (EXT.mau || []).length + ')</span>');
+  if (OPEN.mau) h += (EXT.mau || []).map(function (t) {
+    var d = ' data-name="' + esc(t.name) + '"';
+    return '<div class="row"><span class="t">' + esc(t.name) + ' <small>· ' + t.n + ' thanh</small></span><button class="main" data-tpl="use"' + d + '>Dùng</button><button data-tpl="update"' + d + '>Cập nhật</button><button data-tpl="export"' + d + '>Xuất</button></div>';
+  }).join('') + '<div class="row"><input id="mauName" type="text" style="flex:1;min-width:0" placeholder="Tên template mới"><button data-tpl="new">Lưu template</button></div><div class="acts"><button data-tpl="import">Nạp từ file…</button></div>';
   h += head('tb', 'Thanh công cụ <span class="n">(' + tb.length + ')</span>');
   if (OPEN.tb) h += tb.map(function (t) {
     return '<div class="row">' + (t.img ? '<img alt="" src="' + t.img + '">' : '') + '<span class="t">' + esc(t.name) + (t.missing ? ' <small>· chưa cài</small>' : '') + '</span>' +
@@ -192,6 +197,7 @@ function renderExt() {
 function extClick(el) {
   var a = function (n) { return el.getAttribute && el.getAttribute(n); };
   if (a('data-sec')) { OPEN[a('data-sec')] = !OPEN[a('data-sec')]; render(); }
+  else if (a('data-tpl')) kho({ do: 'tpl', w: a('data-tpl'), name: a('data-tpl') == 'new' ? $('mauName').value : a('data-name') });
   else if (a('data-tb')) kho({ do: 'toggle', name: a('data-tb') });
   else if (a('data-tbpin')) kho({ do: 'pin', name: a('data-tbpin'), on: a('data-on') == '1' });
   else if (a('data-all') || a('data-none')) {
@@ -285,7 +291,8 @@ function showUpdate(items) {
 
 function setChecking(on) { $('btnUpd').disabled = !!on; if (on) $('btnUpd').textContent = 'Đang kiểm tra…'; else if ($('btnUpd').className != 'green') $('btnUpd').textContent = 'Cập nhật'; }
 
-function showMsg(t, isErr) { var m = $('msg'); m.textContent = t || ''; m.className = isErr ? 'err' : 'ok'; }
+var msgTimer; // báo thành công tự ẩn, báo lỗi giữ lại
+function showMsg(t, isErr) { var m = $('msg'); m.textContent = t || ''; m.className = isErr ? 'err' : 'ok'; clearTimeout(msgTimer); if (t && !isErr) msgTimer = setTimeout(function () { m.textContent = ''; }, 5000); }
 
 $('q').addEventListener('input', render);
 $('q').addEventListener('keydown', function (e) {

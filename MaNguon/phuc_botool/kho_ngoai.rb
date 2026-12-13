@@ -54,6 +54,7 @@ module PhucBoTool
       tb = toolbars[name]
       return UI.messagebox("Không thấy thanh công cụ \"#{name}\" trên máy này (chưa cài hoặc đang tắt plugin).") unless tb
       tb.visible? ? tb.hide : tb.show
+      mau.remember
     end
 
     # ảnh của nút đầu tiên trên thanh, dạng data URI
@@ -177,8 +178,16 @@ module PhucBoTool
       }
     end
 
+    # phần template thanh công cụ (dùng lại mã của MauThanhCongCu)
+    def self.mau
+      load File.join(PhucBoTool::ROOT, 'tools', 'MauThanhCongCu', 'main.rb') unless defined?(PhucBoTool::MauThanhCongCu)
+      PhucBoTool::MauThanhCongCu
+    end
+
     def self.send_state
-      PhucBoTool.js("khoState(#{state.to_json})")
+      extra = mau.state
+      PhucBoTool.js("khoState(#{state.merge(mau: extra[:list], mauNote: extra[:note]).to_json})")
+      mau.say('')
     end
 
     # ---------- chép ----------
@@ -284,6 +293,7 @@ module PhucBoTool
       return UI.messagebox('Đang chép, chờ xong đã.') if @busy && a['do'] != 'list'
       case a['do']
       when 'toggle' then toggle(a['name'])
+      when 'tpl' then mau.act(a['w'], a['name'].to_s)
       when 'pin'
         set_pin(a['name'], a['on'])
         PhucBoTool.show_bar if a['on']
