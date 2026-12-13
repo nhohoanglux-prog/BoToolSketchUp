@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<style>
+body{font:14px "Segoe UI",sans-serif;margin:0;padding:16px;color:#1d1d1f;background:#fff}
+label{display:block;margin:0 0 4px;color:#6e6e73}
+.r{margin-bottom:14px}
+input[type=range]{width:100%;margin:6px 0 0;box-sizing:border-box}
+input[type=number]{width:90px;padding:6px 8px;border:1px solid #d2d2d7;border-radius:8px;font:inherit}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #1d1d1f;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.on{background:#1d1d1f;color:#fff}
+</style>
+<div class="r"><label>Tiêu cự (mm)</label><input id="mm" type="number" min="8" max="300" step="1">
+<input id="sl" type="range" min="10" max="135" step="1"></div>
+<div class="r"><label>Góc nhìn ngang (độ)</label><input id="fov" type="number" min="7" max="132" step="0.1"></div>
+<div class="r" id="sets"></div>
+<button class="on" onclick="sketchup.level()">Dựng thẳng đường đứng</button>
+<button onclick="sketchup.back()">Trả lại góc cũ</button>
+<script>
+function $(i){return document.getElementById(i)}
+function state(m,f){
+  if(document.activeElement!==$('mm')) $('mm').value=m;
+  if(document.activeElement!==$('fov')) $('fov').value=f;
+  if(document.activeElement!==$('sl')) $('sl').value=m;
+}
+$('mm').onchange=function(){sketchup.mm(this.value)};
+$('fov').onchange=function(){sketchup.fov(this.value)};
+$('sl').oninput=function(){$('mm').value=this.value;sketchup.mm(this.value)};
+[18,24,28,35,50,85].forEach(function(n){
+  var b=document.createElement('button');b.textContent=n;b.onclick=function(){sketchup.mm(n)};$('sets').appendChild(b);
+});
+window.onload=function(){sketchup.ready()};
+</script>
+</html>

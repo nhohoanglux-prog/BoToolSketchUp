@@ -1,7 +1,7 @@
 {
-  "version": "1.20.0",
-  "date": "2026-12-14 00:03",
-  "notes": "Tool Chạy lệnh mới có danh sách và lịch sử.",
+  "version": "1.21.0",
+  "date": "2026-12-14 00:37",
+  "notes": "Thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -128,6 +128,13 @@
       "version": "1.1.0",
       "date": "2026-12-13",
       "notes": "Đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt."
+    },
+    {
+      "id": "OngKinh",
+      "name": "Chỉnh ống kính (như D5)",
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "notes": "Bảng tiêu cự / góc nhìn như D5, dựng thẳng đường đứng, trả lại góc cũ."
     },
     {
       "id": "Scale2Diem",
@@ -272,6 +279,9 @@
     "phuc_botool/tools/MauThanhCongCu/dong_bo.rb",
     "phuc_botool/tools/MauThanhCongCu/icon.svg",
     "phuc_botool/tools/MauThanhCongCu/main.rb",
+    "phuc_botool/tools/OngKinh/dialog.html",
+    "phuc_botool/tools/OngKinh/icon.svg",
+    "phuc_botool/tools/OngKinh/main.rb",
     "phuc_botool/tools/Scale2Diem/icon.svg",
     "phuc_botool/tools/Scale2Diem/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
@@ -304,6 +314,18 @@
   "news": [
     {
       "date": "2026-12-14",
+      "text": "Bộ Tool SketchUp v1.21.0: thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng)."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "OngKinh v1.0.0: bảng tiêu cự / góc nhìn như D5, dựng thẳng đường đứng, trả lại góc cũ."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "LenhMoi/boi_canh_xa.rb: sửa lỗi 'reference to deleted Group' (SketchUp xoá nhóm rỗng khi chốt thao tác; tạo nhóm lúc đổ hình)."
+    },
+    {
+      "date": "2026-12-14",
       "text": "Bộ Tool SketchUp v1.20.0: tool Chạy lệnh mới có danh sách và lịch sử."
     },
     {
@@ -329,18 +351,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "DanChay v1.0.0: chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.16.5: cuối bảng hiện cả giờ cập nhật."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.16.4: tắt thanh công cụ không còn sót."
     }
   ]
 }
