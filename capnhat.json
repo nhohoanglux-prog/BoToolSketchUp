@@ -1,7 +1,7 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "date": "2026-12-13",
-  "notes": "Thêm nút tắt/bật thanh công cụ plugin cạnh nút Bộ Tool.",
+  "notes": "Thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -146,9 +146,9 @@
     {
       "id": "TatThanhCongCu",
       "name": "Tắt thanh công cụ",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-13",
-      "notes": "Một bấm tắt hết thanh công cụ của plugin, bấm lại để bật."
+      "notes": "Tắt lâu dài, bấm lần nữa mới bật lại."
     },
     {
       "id": "ThepI",
@@ -274,6 +274,14 @@
   "news": [
     {
       "date": "2026-12-13",
+      "text": "Bộ Tool SketchUp v1.14.0: thanh đã tắt thì tắt tiếp mỗi lần mở SketchUp."
+    },
+    {
+      "date": "2026-12-13",
+      "text": "TatThanhCongCu v1.1.0: tắt lâu dài, bấm lần nữa mới bật lại."
+    },
+    {
+      "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.13.0: thêm nút tắt/bật thanh công cụ plugin cạnh nút Bộ Tool."
     },
     {
@@ -303,14 +311,6 @@
     {
       "date": "2026-12-13",
       "text": "Bộ Tool SketchUp v1.10.0: giao diện trắng tinh tế, chỉ đen trắng xám, bỏ emoji; icon tool vẽ lại thành khối 3D có màu như icon extension."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.9.3: thêm mục \"Giới thiệu\" trong bảng tool."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.9.2: tab Extensions tự tìm thư mục kho PluginSketchUp (Documents/GitHub, OneDrive, ổ D, E), không phải chọn tay. CHƯA chạy trên SketchUp thật."
     }
   ]
 }
