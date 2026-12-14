@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<style>
+ body{font:13px -apple-system,"Segoe UI",Arial,sans-serif;margin:16px 16px 90px;color:#1d1d1f;background:#fff}
+ h3{font-size:13px;margin:0 0 8px}
+ section{border:1px solid #e3e3e6;border-radius:10px;padding:12px;margin-bottom:12px}
+ input[type=text]{border:1px solid #d2d2d7;border-radius:6px;padding:5px 7px;font:inherit}
+ #link{width:100%;box-sizing:border-box}
+ .r{margin:8px 0 0}
+ .r input{width:70px}
+ button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #d2d2d7;background:#fff;cursor:pointer;margin:8px 6px 0 0}
+ button.main{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+ small{display:block;color:#6e6e73;margin-top:8px;line-height:1.45}
+ #prog{position:fixed;left:0;right:0;bottom:0;background:#f5f5f7;border-top:1px solid #e3e3e6;padding:10px 16px;line-height:1.4;max-height:120px;overflow:auto}
+ #bar{height:4px;background:#e3e3e6;border-radius:2px;margin-bottom:6px}
+ #fill{height:4px;width:0;background:#1d1d1f;border-radius:2px}
+</style></head><body>
+<section>
+ <h3>Từ bản đồ (địa hình, đường, nước, khối nhà)</h3>
+ <input type="text" id="link" placeholder="Dán link Google Maps hoặc: 10.7769, 106.7009">
+ <div class="r">Rộng (đông tây) <input type="text" id="w" value="500"> m</div>
+ <div class="r">Dài (bắc nam) <input type="text" id="h" value="500"> m</div>
+ <div class="r"><label><input type="checkbox" id="flat"> Khu đất bằng (đồng bằng, nội thành): làm phẳng địa hình</label></div>
+ <button class="main" onclick="online()">Tải và dựng</button>
+ <button onclick="sketchup.from_file()">Dựng lại từ file đã lưu</button>
+ <small>Tâm khu vực là điểm trong link, đặt tại gốc mô hình, trục xanh lá là hướng bắc. Cao độ vệ tinh chỉ đúng tương đối, đừng dùng làm số đo.</small>
+</section>
+<section>
+ <h3>Địa hình từ số liệu đo (chính xác hơn)</h3>
+ <div>Cạnh tam giác dài nhất <input type="text" id="edge" value="40" style="width:60px"> m</div>
+ <div class="r">Cộng thêm cao độ <input type="text" id="offset" value="0"> m</div>
+ <button class="main" onclick="meas('from_selection')">Từ đường đồng mức / điểm đang chọn</button>
+ <button onclick="meas('from_csv')">Từ file x,y,z</button>
+ <small>File CAD có khi lưu đường đồng mức lệch một số cố định so với cao độ ghi chữ: đối chiếu rồi điền vào ô cộng thêm.</small>
+</section>
+<div id="prog"><div id="bar"><div id="fill"></div></div><div id="msg">Sẵn sàng.</div></div>
+<script>
+function $(i){return document.getElementById(i)}
+function num(i){return parseFloat($(i).value.replace(',','.'))||0}
+function online(){sketchup.online(JSON.stringify({link:$('link').value,w:num('w'),h:num('h'),flat:$('flat').checked}))}
+function meas(n){sketchup[n](JSON.stringify({edge:num('edge'),offset:$('offset').value}))}
+function say(t,p,done){$('msg').textContent=t;if(p!==null){$('fill').style.width=p+'%'}}
+</script></body></html>

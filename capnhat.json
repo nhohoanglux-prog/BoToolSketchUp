@@ -1,7 +1,7 @@
 {
-  "version": "1.21.0",
-  "date": "2026-12-14 00:37",
-  "notes": "Thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng).",
+  "version": "1.22.0",
+  "date": "2026-12-14 21:47",
+  "notes": "Thêm tool Dựng bối cảnh địa hình.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -51,6 +51,13 @@
       "version": "1.0.0",
       "date": "2026-12-12",
       "notes": "Tool mới \"Đục lỗ tường cong\": chọn một mặt phẳng vẽ trước tường rồi bấm, đục xuyên tường và dựng má lỗ. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "id": "DungBoiCanh",
+      "name": "Dựng bối cảnh địa hình",
+      "version": "1.0.0",
+      "date": "2026-12-14",
+      "notes": "Dán link Google Maps để dựng địa hình, đường, nước, khối nhà; hoặc địa hình từ điểm cao độ CAD."
     },
     {
       "id": "GhiChu",
@@ -246,6 +253,10 @@
     "phuc_botool/tools/DoiTyLe/main.rb",
     "phuc_botool/tools/DucLoTuong/icon.svg",
     "phuc_botool/tools/DucLoTuong/main.rb",
+    "phuc_botool/tools/DungBoiCanh/core.rb",
+    "phuc_botool/tools/DungBoiCanh/dialog.html",
+    "phuc_botool/tools/DungBoiCanh/icon.svg",
+    "phuc_botool/tools/DungBoiCanh/main.rb",
     "phuc_botool/tools/GhiChu/dialog.html",
     "phuc_botool/tools/GhiChu/icon.svg",
     "phuc_botool/tools/GhiChu/main.rb",
@@ -314,6 +325,18 @@
   "news": [
     {
       "date": "2026-12-14",
+      "text": "Bộ Tool SketchUp v1.22.0: thêm tool Dựng bối cảnh địa hình."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "DungBoiCanh v1.0.0: dán link Google Maps để dựng địa hình, đường, nước, khối nhà; hoặc địa hình từ điểm cao độ CAD."
+    },
+    {
+      "date": "2026-12-14",
+      "text": "LenhMoi/doi_cay_3d.rb: đổi cây 2D CT_cay_ thành cây 3D mẫu đang chọn."
+    },
+    {
+      "date": "2026-12-14",
       "text": "Bộ Tool SketchUp v1.21.0: thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng)."
     },
     {
@@ -339,18 +362,6 @@
     {
       "date": "2026-12-14",
       "text": "LenhMoi v1.0.0: một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.18.0: tab Extensions có nút Đồng bộ GitHub cho template thanh công cụ."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "MauThanhCongCu v1.1.0: đẩy/kéo template qua kho riêng PluginSketchUp, đăng nhập bằng trình duyệt."
-    },
-    {
-      "date": "2026-12-13",
-      "text": "Bộ Tool SketchUp v1.17.0: thêm tool Dán vào Ruby Console."
     }
   ]
 }

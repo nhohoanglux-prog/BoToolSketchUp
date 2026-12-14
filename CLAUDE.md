@@ -276,3 +276,5 @@ Mỗi script .rb làm riêng cho Phúc: thêm file `LenhMoi/<ten_khong_dau>.rb` 
 - Ưu tiên model nhẹ, ít token: việc không quá khó dùng **Haiku** (kể cả khi giao việc cho subagent); Haiku làm không được mới dùng **Sonnet**. Kết quả vẫn phải chính xác.
 - **Không dùng Opus** hoặc model nặng hơn, trừ khi Phúc cho phép.
 - AI không tự đổi được model của đoạn chat: chat đang ở model nặng thì nhắc Phúc 1 dòng để đổi.
+
+DungBoiCanh v1.0.0 (2026-12-14): đúc từ việc dựng map UIA Yongding. Online: Overpass (nhà, đường, nước, cỏ) + SRTM30m (opentopodata, 100 điểm/lượt), lọc trung vị 5x5, ô "đất bằng"; lưu JSON vào Documents/BoiCanh và dựng lại được từ file (thêm nhà thiếu vào "elements"). Offline: Delaunay từ đường/điểm chọn hoặc CSV. core.rb là Ruby thuần. Đã thử SketchUp mock với OSM + cao độ thật (TP.HCM; OSM lấy từ api.openstreetmap.org đổi sang dạng out geom, Overpass chưa gọi thật), CHƯA chạy trên SketchUp thật. Chưa làm: ảnh vệ tinh, mái nhà, cầu, lỗ trong khối nhà. Quy trình: kho KienThucKienTruc Cong-cu/Dung-boi-canh-dia-hinh/.
