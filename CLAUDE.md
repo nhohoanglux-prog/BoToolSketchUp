@@ -12,7 +12,7 @@ tam giác; đừng đặt mức chặn khiến file vô dụng). HIỂU (suy lu�
 ## Người dùng (phúc)
 - Luôn trả lời bằng tiếng Việt có dấu đầy đủ. Hỏi vài câu ngắn để hiểu đúng trước khi làm.
 - Không rành code: mỗi lần giao chỉ gửi MỘT file zip + hướng dẫn ngắn, từng bước.
-- SketchUp 2021 trên Windows 11, làm kiến trúc.
+- SketchUp 2022 trên Windows 11, làm kiến trúc (Phúc dặn 15.12.2026; trước ghi 2021). Vẫn viết Ruby 2.7.
 
 ## MỖI PHẦN MỀM MỘT KHO (người dùng yêu cầu 2026-11-26)
 Người dùng hay chia sẻ bộ tool cho người khác, nên mỗi phần mềm có kho GitHub riêng:
