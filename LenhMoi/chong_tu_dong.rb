@@ -84,10 +84,20 @@ module PhucChongTuDong
         c.material = e.material
         c.layer = e.layer
       when Sketchup::Edge
-        ents.add_line(e.start.position, e.end.position)
+        l = ents.add_line(e.start.position, e.end.position)
+        if l
+          l.soft = e.soft?
+          l.smooth = e.smooth?
+        end
       when Sketchup::Face
         f = ents.add_face(e.outer_loop.vertices.map(&:position))
-        f.material = e.material if f
+        next unless f
+        f.material = e.material
+        f.back_material = e.back_material
+        e.loops.reject(&:outer?).each do |hole|
+          h = ents.add_face(hole.vertices.map(&:position))
+          ents.erase_entities(h) if h
+        end
       end
     end
   end
@@ -223,7 +233,9 @@ module PhucChongTuDong
     span = pts.combination(2).map { |p, q| Math.hypot(p.x - q.x, p.y - q.y) }.max
     kind = if dz > span * 5 then :dung
            elsif span > dz * 4 then :ngang
-           else :xien
+           else
+             d = pts.map { |q| Math.sqrt((q.x - pts[0].x)**2 + (q.y - pts[0].y)**2 + (q.z - pts[0].z)**2) }.sort
+             d[2] < d[-1] * 0.15 ? :xien : :tam
            end
     [kind, pts]
   end
@@ -234,7 +246,7 @@ module PhucChongTuDong
       t = tr * e.transformation
       box = wood_box(e, t)
       if box
-        out[box[0]] << box[1]
+        (out[box[0]] ||= []) << box[1]
       else
         scan(e.definition.entities, t, out)
       end
@@ -296,17 +308,17 @@ module PhucChongTuDong
     end
   end
 
-  # những gì thuộc phương án: đang hiện và nằm gọn quanh cụm thanh đứng
+  # mọi thứ đang hiện; chỉ bỏ vật ở rất xa (địa hình, bối cảnh) và chống cũ
   def self.around(model, picks)
     xs = picks.map { |p| p[:x] }
     ys = picks.map { |p| p[:y] }
-    pad = [(xs.max - xs.min), (ys.max - ys.min)].max * 0.5
+    pad = [(xs.max - xs.min), (ys.max - ys.min)].max * 3
     model.active_entities.to_a.select do |e|
-      next false unless e.is_a?(Sketchup::Drawingelement) && !e.hidden? && e.layer.visible?
       next false unless group?(e) || e.is_a?(Sketchup::Edge) || e.is_a?(Sketchup::Face)
+      next false if e.hidden? || !e.layer.visible?
       next false if group?(e) && old_prop?(e)
-      b = e.bounds
-      b.min.x >= xs.min - pad && b.max.x <= xs.max + pad && b.min.y >= ys.min - pad && b.max.y <= ys.max + pad
+      c = e.bounds.center
+      c.x >= xs.min - pad && c.x <= xs.max + pad && c.y >= ys.min - pad && c.y <= ys.max + pad
     end
   end
 
