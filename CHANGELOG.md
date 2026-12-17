@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.36.0: treo dây thì trần tự ẩn.
+- DayTreo v1.2.0: chọn trần xong trần tạm ẩn để bấm điểm, Esc hoặc Enter thì hiện lại.
 - Bộ Tool SketchUp v1.35.0: móc dây treo lên trần.
 - DayTreo v1.1.0: chọn trần rồi bấm từng điểm trên vật, dây nối thẳng đứng lên trần; cách chọn nét giữ nguyên.
 - Bộ Tool SketchUp v1.34.1: sửa khung gân.
