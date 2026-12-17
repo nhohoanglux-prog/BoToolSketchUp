@@ -1,7 +1,7 @@
 {
-  "version": "1.23.0",
-  "date": "2026-12-17 11:04",
-  "notes": "Thêm tool Pavilion Yongding.",
+  "version": "1.24.0",
+  "date": "2026-12-17 11:06",
+  "notes": "Thêm tool Móc dây treo.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -30,6 +30,13 @@
       "version": "1.0.0",
       "date": "2026-12-13",
       "notes": "Chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn."
+    },
+    {
+      "id": "DayTreo",
+      "name": "Móc dây treo (cáp căng)",
+      "version": "1.0.0",
+      "date": "2026-12-17",
+      "notes": "Chọn nét, ra đoạn cáp căng có móc treo ở hai đầu."
     },
     {
       "id": "DoVatLieu",
@@ -250,6 +257,8 @@
     "phuc_botool/tools/ChayFileRb/main.rb",
     "phuc_botool/tools/DanChay/icon.svg",
     "phuc_botool/tools/DanChay/main.rb",
+    "phuc_botool/tools/DayTreo/icon.svg",
+    "phuc_botool/tools/DayTreo/main.rb",
     "phuc_botool/tools/DoVatLieu/dialog.html",
     "phuc_botool/tools/DoVatLieu/icon.svg",
     "phuc_botool/tools/DoVatLieu/main.rb",
@@ -377,6 +386,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.24.0: thêm tool Móc dây treo."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "DayTreo v1.0.0: chọn nét, ra đoạn cáp căng có móc treo ở hai đầu."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.23.0: thêm tool Pavilion Yongding."
     },
     {
@@ -406,14 +423,6 @@
     {
       "date": "2026-12-14",
       "text": "LenhMoi/boi_canh_xa.rb: sửa lỗi 'reference to deleted Group' (SketchUp xoá nhóm rỗng khi chốt thao tác; tạo nhóm lúc đổ hình)."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "Bộ Tool SketchUp v1.20.0: tool Chạy lệnh mới có danh sách và lịch sử."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "LenhMoi v1.1.0: hiện lệnh mới nhất và lịch sử (tối đa 6), bấm Chạy."
     }
   ]
 }
