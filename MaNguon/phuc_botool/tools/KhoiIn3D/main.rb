@@ -1,9 +1,10 @@
 # encoding: UTF-8
 # @name: Khối đặc để in 3D
 # @group: Mô hình
-# @desc: Chọn một dãy nhà: xem trước khối đặc ngay trong SketchUp, cắt thử, ưng rồi xuất STL cho Bambu Studio.
-# @version: 1.1.0
-# @date: 2026-12-08
+# @keywords: giản lược nét, ẩn nét, tắt nét, nét thừa, cạnh, edges, profile, hidden
+# @desc: Chọn một dãy nhà: xem trước khối đặc ngay trong SketchUp, cắt thử, xuất STL cho Bambu Studio. Có nút giản lược nét.
+# @version: 1.2.0
+# @date: 2026-12-17
 # @icon: box
 # @module: PhucBoTool::KhoiIn3D
 require 'json'
@@ -31,6 +32,7 @@ module PhucBoTool
       @dlg.add_action_callback('run') { |_, json| start(json.to_s) }
       @dlg.add_action_callback('save') { save_stl }
       @dlg.add_action_callback('cut') { |_, axis, pos, flip| cut(axis.to_s, pos.to_f, flip == true) }
+      @dlg.add_action_callback('nets') { |_, mode| nets(mode.to_s) }
       @last = nil
       @dlg.show
     end
@@ -194,6 +196,123 @@ module PhucBoTool
       js('progDone', "Đã xuất #{File.basename(path)} (#{@last[:size].join(' × ')} mm).")
     rescue StandardError => e
       js('progFail', "Không ghi được file: #{e.message}")
+    end
+
+    # ---- Giản lược nét (v1.2.0) ----
+    NET_KEYS = %w[EdgeDisplayMode DrawSilhouettes ExtendLines DrawLineEnds JitterEdges DrawDepthQue].freeze unless defined?(NET_KEYS)
+    NET_DICT = 'PhucGianLuocNet'.freeze unless defined?(NET_DICT)
+
+    # mode: 'tat' tắt nét khi hiển thị, 'bat' trả lại; 'an' ẩn nét thừa (cạnh giữa hai mặt cùng phẳng), 'hien' hiện lại đúng các nét đã ẩn
+    def self.nets(mode)
+      return js('netMsg', 'Đang bận, đợi chạy xong.') if @busy
+      model = Sketchup.active_model
+      case mode
+      when 'tat' then net_view(model, false)
+      when 'bat' then net_view(model, true)
+      when 'an' then net_hide(model)
+      when 'hien' then net_show(model)
+      end
+    rescue StandardError => e
+      model.abort_operation if @op_open
+      @op_open = false
+      @busy = false
+      js('netMsg', "Lỗi: #{e.message}")
+    end
+
+    def self.net_view(model, on)
+      ro = model.rendering_options
+      if on
+        raw = model.get_attribute(NET_DICT, 'old')
+        return js('netMsg', 'Chưa tắt nét lần nào nên không có gì để trả lại.') unless raw
+        JSON.parse(raw).each { |k, v| (ro[k] = v) rescue nil }
+        model.delete_attribute(NET_DICT, 'old')
+        js('netMsg', 'Đã trả nét hiển thị như cũ.')
+      else
+        unless model.get_attribute(NET_DICT, 'old')
+          model.set_attribute(NET_DICT, 'old', JSON.generate(NET_KEYS.map { |k| [k, ro[k]] }.to_h))
+        end
+        { 'EdgeDisplayMode' => false, 'DrawSilhouettes' => false, 'ExtendLines' => false,
+          'DrawLineEnds' => false, 'JitterEdges' => false, 'DrawDepthQue' => false }.each { |k, v| (ro[k] = v) rescue nil }
+        js('netMsg', 'Đã tắt nét khi hiển thị (hình không đổi). Bấm "Hiện nét lại" để trả.')
+      end
+      model.active_view.invalidate
+    end
+
+    def self.net_edges(ents, seen, out)
+      ents.each do |e|
+        if e.is_a?(Sketchup::Edge)
+          out << e
+        elsif e.is_a?(Sketchup::Group)
+          net_edges(e.entities, seen, out) if seen[e.entities.parent.object_id].nil? && (seen[e.entities.parent.object_id] = true)
+        elsif e.is_a?(Sketchup::ComponentInstance)
+          d = e.definition
+          net_edges(d.entities, seen, out) if seen[d.object_id].nil? && (seen[d.object_id] = true)
+        end
+      end
+    end
+
+    def self.coplanar_edge?(e)
+      f = e.faces
+      return false unless f.size == 2
+      return false unless f[0].normal.dot(f[1].normal) > 0.9999
+      p0 = f[0].vertices.first.position
+      (f[1].plane[0] * p0.x + f[1].plane[1] * p0.y + f[1].plane[2] * p0.z + f[1].plane[3]).abs < 0.01.mm
+    end
+
+    def self.net_hide(model)
+      sel = model.selection.to_a
+      src = sel.empty? ? model.entities : sel
+      edges = []
+      if sel.empty?
+        net_edges(src, {}, edges)
+      else
+        sel.each do |s|
+          if s.is_a?(Sketchup::Edge) then edges << s
+          elsif s.respond_to?(:entities) then net_edges([s], {}, edges)
+          elsif s.is_a?(Sketchup::ComponentInstance) then net_edges([s], {}, edges)
+          end
+        end
+      end
+      edges.uniq!
+      hidden_ids = []
+      steps = []
+      steps << ['Mở thao tác', -> { model.start_operation('Giản lược nét', true); @op_open = true }]
+      per = 20000
+      ((edges.size + per - 1) / per).times do |i|
+        steps << ["Ẩn nét thừa, đợt #{i + 1} (#{edges.size} nét)", lambda {
+          edges[i * per, per].each do |e|
+            next if !e.valid? || e.hidden? || !coplanar_edge?(e)
+            e.hidden = true
+            hidden_ids << e.persistent_id
+          end
+        }]
+      end
+      steps << ['Lưu danh sách nét đã ẩn', lambda {
+        old = model.get_attribute(NET_DICT, 'ids').to_s
+        model.set_attribute(NET_DICT, 'ids', [old, hidden_ids.join(',')].reject(&:empty?).join(','))
+        model.commit_operation
+        @op_open = false
+      }]
+      run_steps(steps) { "Đã ẩn #{hidden_ids.size} nét thừa (không xoá, bấm \"Hiện lại nét đã ẩn\" để trả; hoặc Ctrl+Z)." }
+    end
+
+    def self.net_show(model)
+      raw = model.get_attribute(NET_DICT, 'ids').to_s
+      return js('netMsg', 'Chưa ẩn nét nào bằng nút này.') if raw.empty?
+      want = {}
+      raw.split(',').each { |s| want[s.to_i] = true }
+      edges = []
+      net_edges(model.entities, {}, edges)
+      n = 0
+      model.start_operation('Hiện lại nét', true)
+      edges.uniq.each do |e|
+        next unless e.valid? && e.hidden? && want[e.persistent_id]
+        e.hidden = false
+        n += 1
+      end
+      model.commit_operation
+      model.delete_attribute(NET_DICT, 'ids')
+      js('netMsg', "Đã hiện lại #{n} nét.")
     end
 
     def self.span(mesh, ax)

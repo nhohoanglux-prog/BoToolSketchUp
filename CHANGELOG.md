@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-18
+- KhoiIn3D v1.2.0: [Phúc] muốn nút "giản lược nét" trong tool in 3D để mô hình nhìn như một khối bình thường (ảnh khối chung cư nét chằng chịt). Thêm khung: Tắt nét / Hiện nét lại (chỉ đổi hiển thị: Edges, Profiles, Extension...; lưu giá trị cũ vào model) và Ẩn nét thừa / Hiện lại nét đã ẩn (ẩn cạnh giữa hai mặt cùng phẳng, trong vùng chọn hoặc cả mô hình; chỉ ẩn không xoá, lưu danh sách id để trả đúng, Ctrl+Z được). Nét còn lại sau khi ẩn là suy luận chưa kiểm với mô hình thật. Đã kiểm cú pháp Ruby 2.7, CHƯA chạy trên SketchUp thật.
 - ChayFileRb v1.3.0: nút "Dọn file .rb / .dae" (chỉ thư mục tải về; tick chọn; CHUYỂN vào _to_delete, không xoá, không đụng Plugins); thanh % cho file .rb chia bước qua PhucBoTool::ChayFileRb.buoc (file thường không đo được %). Mới thử bằng Ruby mock, CHƯA chạy trên SketchUp thật.
 
 ## 2026-12-17

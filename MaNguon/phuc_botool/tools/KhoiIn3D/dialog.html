@@ -24,6 +24,13 @@ button{width:100%;margin-top:12px;padding:8px;font-weight:600;cursor:pointer}
 <input id="pos" type="range" min="2" max="98" value="50" onchange="if(AX)cut(AX)">
 <div class="row"><button onclick="FLIP=!FLIP;if(AX)cut(AX)">Đảo phía</button><button onclick="cut('off')">Bỏ cắt</button></div>
 </fieldset>
+<fieldset><legend>Giản lược nét (cho hình nhìn gọn)</legend>
+<div class="row"><button onclick="sketchup.nets('tat')">Tắt nét</button><button onclick="sketchup.nets('bat')">Hiện nét lại</button></div>
+<small>Chỉ đổi cách hiển thị, không đụng hình.</small>
+<div class="row"><button onclick="sketchup.nets('an')">Ẩn nét thừa</button><button onclick="sketchup.nets('hien')">Hiện lại nét đã ẩn</button></div>
+<small>Ẩn cạnh giữa hai mặt cùng phẳng (đường chéo tam giác). Chọn dãy nhà để làm riêng; không chọn thì cả mô hình. Không xoá; Ctrl+Z được.</small>
+<div id="nm"></div>
+</fieldset>
 <button id="save" onclick="sketchup.save()" disabled>2. Xuất STL (khi đã ưng)</button>
 <div id="bar"><div id="fill"></div></div>
 <div id="st">Dãy gốc không bị sửa. Bản xem trước dựng phía trên dãy gốc.</div>
@@ -40,6 +47,7 @@ function stop(msg){clearInterval(timer);$('go').disabled=false;$('st').textConte
 function progStep(i,n,name){cur='Bước '+i+'/'+n+': '+name;$('fill').style.width=((i-1)/n*100)+'%';tick()}
 function progDone(msg){$('fill').style.width='100%';stop(msg)}
 function progFail(msg){$('fill').style.width='0';stop(msg)}
+function netMsg(m){$('nm').textContent=m}
 function load(s){if(!s)return;try{var p=JSON.parse(s.replace(/'/g,'"'));KEYS.forEach(function(k){if(p[k]!=null)$(k).value=p[k]})}catch(e){}}
 window.onload=function(){KEYS.forEach(function(k){$(k).oninput=function(){ready_save(false)}});sketchup.ready()};
 </script></body></html>
