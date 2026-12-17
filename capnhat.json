@@ -20,9 +20,9 @@
     {
       "id": "ChayFileRb",
       "name": "Chạy file .rb (kéo thả)",
-      "version": "1.2.1",
-      "date": "2026-12-10",
-      "notes": "Sửa chữ nút tràn ra ngoài ô (ảnh Phúc 10/12): khung là cột flex cao bằng cửa sổ nên nút bị ép mỏng; thêm flex:none cho nút, cuộn dọc khi cửa sổ thấp. SUY LUẬN từ CSS, chưa xem trên SketchUp thật."
+      "version": "1.3.0",
+      "date": "2026-12-18",
+      "notes": "Nút \"Dọn file .rb / .dae\" (chỉ thư mục tải về; tick chọn; CHUYỂN vào _to_delete, không xoá, không đụng Plugins); thanh % cho file .rb chia bước qua PhucBoTool::ChayFileRb.buoc (file thường không đo được %). Mới thử bằng Ruby mock, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DanChay",
@@ -414,44 +414,44 @@
   ],
   "news": [
     {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.36.2: ô tìm nhận thêm từ khoá riêng của tool (@keywords)."
+      "date": "2026-12-18",
+      "text": "ChayFileRb v1.3.0: nút \"Dọn file .rb / .dae\" (chỉ thư mục tải về; tick chọn; CHUYỂN vào _to_delete, không xoá, không đụng Plugins); thanh % cho file .rb chia bước qua PhucBoTool::ChayFileRb.buoc (file thường không đo được %). Mới thử bằng Ruby mock, CHƯA chạy trên SketchUp thật."
     },
     {
       "date": "2026-12-17",
-      "text": "NetNhat v1.0.1: gõ đẹp, tinh tế, x-ray, mờ... là ra."
+      "text": "chu_a_day_du.rb, bo_chong_thay_bao.rb: tìm bao trong file .skp không phụ thuộc tên hay cách gán vật liệu (lỗi thật: \"không có bao Component_35\")."
     },
     {
       "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.36.1: sửa treo dây khi trần có bề dày."
+      "text": "chu_a_day_du.rb, bo_chong_thay_bao.rb: thay bao dùng được bao đã dán trong mô hình, đặt bao nằm, luôn báo kết quả."
     },
     {
       "date": "2026-12-17",
-      "text": "DayTreo v1.2.1: ẩn cả tấm trần thay vì một mặt; chọn trần bằng tia nhìn; kêu báo khi điểm quá sát trần."
+      "text": "LenhMoi chu_a_day_du.rb: một file làm cả dựng khung chữ A (nếu chưa có), thay bao, bấm bỏ chống."
     },
     {
       "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.36.0: treo dây thì trần tự ẩn."
+      "text": "bo_chong_thay_bao.rb: tự tìm file Sand bags .skp mới nhất trong Downloads, không thấy mới hỏi."
     },
     {
       "date": "2026-12-17",
-      "text": "DayTreo v1.2.0: chọn trần xong trần tạm ẩn để bấm điểm, Esc hoặc Enter thì hiện lại."
+      "text": "bo_chong_thay_bao.rb: nạp được file .skp của bản SketchUp mới hơn (allow_newer), lỗi nạp thì vẫn bỏ chống được sau khi chạy lại và bấm Cancel."
     },
     {
       "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.35.0: móc dây treo lên trần."
+      "text": "LenhMoi bo_chong_thay_bao.rb: bấm khung nào thì ẩn chống chỗ đó; thay bao tự vẽ bằng bao trong file Sand bags .skp."
     },
     {
       "date": "2026-12-17",
-      "text": "DayTreo v1.1.0: chọn trần rồi bấm từng điểm trên vật, dây nối thẳng đứng lên trần; cách chọn nét giữ nguyên."
+      "text": "LenhMoi chong_chu_a.rb bản 2: bỏ ghế; bao cát chất lộn xộn, lấy mẫu Sand bags set nếu có trong mô hình."
     },
     {
       "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.34.1: sửa khung gân."
+      "text": "LenhMoi chong_chu_a.rb: mọi thanh đứng một kiểu khung chữ A theo 2 ảnh mẫu (chân kép, giằng kẹp, ghế, thanh nối, bao cát), phương án kế bên."
     },
     {
       "date": "2026-12-17",
-      "text": "KhungGan v1.3.1: không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới."
+      "text": "LenhMoi chong_moi.rb: tự thoát nhóm đang mở, tìm cây chống ở mọi tầng, dựng phương án mới kế bên (thay chong_va.rb)."
     }
   ]
 }

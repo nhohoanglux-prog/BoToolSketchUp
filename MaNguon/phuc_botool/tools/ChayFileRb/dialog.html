@@ -11,6 +11,8 @@ body>*,#rec>*{flex:none}
  #out{flex:1 0 auto;min-height:110px;margin-top:10px;width:100%;font:11px Consolas,monospace;border:1px solid #ccc;border-radius:4px;padding:6px;resize:none;white-space:pre;overflow:auto}
  #out.err{border-color:#c0392b;background:#fff4f3}#out.ok{border-color:#1e8e3e}
  small{color:#888;margin-top:6px}
+ #prog{display:none;margin-top:10px}#track{height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden}#fill{height:8px;width:0;background:#222}
+ #don label{display:block;font-size:12px;padding:2px 0;word-break:break-all}#don .list{max-height:150px;overflow:auto;border:1px solid #ccc;border-radius:4px;padding:4px 6px;margin-top:6px}
 </style></head><body>
 <div id="zone" onclick="sketchup.pick()"><b>Thả file .rb vào đây</b>là chạy luôn (hoặc bấm để chọn file)</div>
 <button id="bl" onclick="sketchup.latest()">Chạy file .rb mới nhất</button>
@@ -18,12 +20,19 @@ body>*,#rec>*{flex:none}
 <small id="dd">Đang tìm ở: …</small>
 <div id="rec"></div>
 <button id="bc" onclick="sketchup.clear()" style="display:none">Xóa lịch sử đã chạy (không xóa file)</button>
+<button onclick="sketchup.scan()">Dọn file .rb / .dae trong thư mục tải về</button>
+<div id="don"></div>
+<div id="prog"><div id="track"><div id="fill"></div></div><small id="pt"></small></div>
 <textarea id="out" readonly placeholder="Kết quả và lỗi hiện ở đây"></textarea>
 <small>File .rb có toàn quyền trên máy: chỉ chạy file bạn biết rõ nguồn.</small>
 <script>
 function $(i){return document.getElementById(i)}
 function dirs(l){$('dd').textContent='Đang tìm ở: '+l.join(' ; ')}
-function say(ok,t){var o=$('out');o.value=t;o.className=ok?'ok':'err'}
+function prog(p,t,s){$('prog').style.display='block';$('fill').style.width=p+'%';$('pt').textContent=p+'% · '+t+' · '+s+' giây';if(p<100){var o=$('out');o.value+=(o.value?'\n':'')+t;o.className='';o.scrollTop=o.scrollHeight}}
+function found(l,d){var b=$('don');b.innerHTML='';var h=document.createElement('small');h.textContent=(l.length?l.length+' file, bỏ dấu tick để giữ lại. ':'Không có file .rb/.dae nào. ')+'Đã quét: '+d.join(' ; ');b.appendChild(h);if(!l.length)return;
+ var c=document.createElement('div');c.className='list';l.forEach(function(f,i){var w=document.createElement('label'),x=document.createElement('input');x.type='checkbox';x.checked=true;x.value=i;w.appendChild(x);w.appendChild(document.createTextNode(' '+f[0]+' ('+f[2]+' MB)'));w.title=f[1];c.appendChild(w)});b.appendChild(c);
+ var go=document.createElement('button');go.textContent='Chuyển file đã tick vào _to_delete';go.onclick=function(){var s=[].filter.call(c.querySelectorAll('input'),function(x){return x.checked}).map(function(x){return +x.value});if(s.length)sketchup.move(JSON.stringify(s))};b.appendChild(go)}
+function say(ok,t){if(ok&&t.indexOf('Đang chạy')===0){$('prog').style.display='none'}var o=$('out');o.value=t;o.className=ok?'ok':'err'}
 function recent(l){var r=$('rec');r.innerHTML=l.length?'<h4>Chạy lại</h4>':'';$('bc').style.display=l.length?'block':'none';l.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.title=n;b.onclick=function(){sketchup.again(i)};r.appendChild(b)})}
 function take(file){if(!file)return;if(!/\.rb$/i.test(file.name)){say(false,'Chỉ nhận file đuôi .rb, bạn thả: '+file.name);return}
  var f=new FileReader();f.onload=function(){say(true,'Đã nhận '+file.name+'…');sketchup.drop(JSON.stringify({name:file.name,code:f.result}))};
