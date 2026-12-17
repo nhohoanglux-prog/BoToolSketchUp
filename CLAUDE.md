@@ -335,3 +335,5 @@ chong_moi.rb (2026-12-17): LỖI [Phúc] báo: chong_va "không thấy nhóm". S
 chong_chu_a.rb (2026-12-17): [Phúc] "anh" yêu cầu các phương án chống cùng một ngôn ngữ; ref khung A chân kép + ghế (triển lãm) và khung tam giác bao cát. HIỂU (suy luận): gộp cả hai, mọi thanh đứng một kiểu, không thấp dần; đế tính sau (không sửa). Tỷ lệ đo từ ảnh là ước lượng, sửa được trong hộp số. CHƯA chạy trên SketchUp thật.
 
 chong_chu_a.rb bản 2: [Phúc] "bịch cát xếp lộn xộn, bỏ bàn ăn đi" (bàn ăn = mặt ghế trắng, HIỂU). Mẫu bao: definition Component_35 + vật liệu zparty40. CHƯA chạy trên SketchUp thật.
+
+bo_chong_thay_bao.rb (2026-12-17): [Phúc] có chỗ không cần chống; bao tự vẽ trông như bình vì file "-cho-claude.txt" chỉ có chữ, không có hình khối. Script nạp .skp bằng definitions.load, không đẩy mô hình bên thứ ba lên kho. CHƯA chạy trên SketchUp thật.
