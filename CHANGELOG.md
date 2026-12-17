@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- LenhMoi chong_chu_a.rb bản 2: bỏ ghế; bao cát chất lộn xộn, lấy mẫu Sand bags set nếu có trong mô hình.
 - LenhMoi chong_chu_a.rb: mọi thanh đứng một kiểu khung chữ A theo 2 ảnh mẫu (chân kép, giằng kẹp, ghế, thanh nối, bao cát), phương án kế bên.
 - LenhMoi chong_moi.rb: tự thoát nhóm đang mở, tìm cây chống ở mọi tầng, dựng phương án mới kế bên (thay chong_va.rb).
 - LenhMoi chong_va.rb: vá phương án chống đã có: chân cách mép đế 200 mm (ra ngoài), cao 85% -> 15% theo đường cong, chỉ sửa cây còn lại.
