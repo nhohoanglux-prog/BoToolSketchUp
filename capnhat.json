@@ -1,7 +1,7 @@
 {
-  "version": "1.35.0",
-  "date": "2026-12-17 17:24",
-  "notes": "Móc dây treo lên trần.",
+  "version": "1.36.0",
+  "date": "2026-12-17 17:25",
+  "notes": "Treo dây thì trần tự ẩn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -34,9 +34,9 @@
     {
       "id": "DayTreo",
       "name": "Móc dây treo (cáp căng)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-17",
-      "notes": "Chọn trần rồi bấm từng điểm trên vật, dây nối thẳng đứng lên trần; cách chọn nét giữ nguyên."
+      "notes": "Chọn trần xong trần tạm ẩn để bấm điểm, Esc hoặc Enter thì hiện lại."
     },
     {
       "id": "DoVatLieu",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.36.0: treo dây thì trần tự ẩn."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "DayTreo v1.2.0: chọn trần xong trần tạm ẩn để bấm điểm, Esc hoặc Enter thì hiện lại."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.35.0: móc dây treo lên trần."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "KhungGan v1.2.0: mặc định tự tính theo tỷ lệ ảnh ref, bấm là dựng; sửa mất thanh ngang; thêm miếng tam giác ở góc lõm."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.32.0: khung gân làm lại theo đúng ảnh ref."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "KhungGan v1.1.0: 4 thanh ngang (0, 11, 60, 100% từ đỉnh), thanh đứng dừng ở thanh ngang thứ hai và tránh góc gấp."
     }
   ]
 }

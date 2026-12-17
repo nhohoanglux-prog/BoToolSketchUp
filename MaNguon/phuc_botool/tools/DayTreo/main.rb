@@ -2,7 +2,7 @@
 # @name: Móc dây treo (cáp căng)
 # @group: Mô hình
 # @desc: Treo lên trần: chọn trần rồi bấm từng điểm. Hoặc chọn nét trước để ra cáp căng.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::DayTreo
@@ -67,6 +67,7 @@ module PhucBoTool
       def initialize(d)
         @d = d
         @p0 = @n = @p = nil
+        @hidden = []
       end
 
       def activate
@@ -79,16 +80,45 @@ module PhucBoTool
       end
 
       def deactivate(view)
+        show_ceiling(view.model)
         view.invalidate
       end
 
       def say(extra = nil)
-        t = @p0 ? 'Bấm điểm trên vật cần treo. Esc để thoát.' : 'Bấm vào TRẦN (mặt ngang hoặc hơi nghiêng) trước. Esc để thoát.'
+        t = @p0 ? 'Bấm điểm trên vật cần treo. Xong bấm Esc hoặc Enter, trần hiện lại.' : 'Bấm vào TRẦN (mặt ngang hoặc hơi nghiêng) trước. Esc để thoát.'
         Sketchup.status_text = [extra, t].compact.join(' ')
       end
 
       def onCancel(reason, view)
         view.model.select_tool(nil) if reason == 0
+      end
+
+      def onReturn(view)
+        view.model.select_tool(nil)
+      end
+
+      # ẩn trần để bấm điểm; các dây và lần hiện lại gộp chung 1 bước Ctrl+Z với lần ẩn
+      def hide_ceiling(model, face, path)
+        inst = path[-2]
+        if inst
+          b = inst.bounds
+          # chỉ ẩn cả group khi nó mỏng dẹt (là tấm trần), không thì chỉ ẩn đúng mặt trần
+          inst = nil unless b.depth < 0.1 * [b.width, b.height].max
+        end
+        list = inst ? [inst] : [face] + face.edges
+        model.start_operation('Treo dây lên trần', true)
+        @hidden = list.reject(&:hidden?)
+        @hidden.each { |e| e.hidden = true }
+        model.commit_operation
+      end
+
+      def show_ceiling(model)
+        list = @hidden.select { |e| e.valid? && e.hidden? }
+        @hidden = []
+        return if list.empty?
+        model.start_operation('Hiện lại trần', true, false, true)
+        list.each { |e| e.hidden = false }
+        model.commit_operation
       end
 
       def onMouseMove(_f, x, y, view)
@@ -105,7 +135,7 @@ module PhucBoTool
         need = 2 * DayTreo.fit(@d)
         return say("Điểm quá sát trần (cần cách hơn #{(need / 1.mm).round} mm).") if b.z - a.z <= need
         model = view.model
-        model.start_operation('Treo dây lên trần', true)
+        model.start_operation('Treo dây lên trần', true, false, true)
         DayTreo.build(model.active_entities, a, b, @d, 'Day treo tran')
         model.commit_operation
         say("Đã treo 1 dây dài #{((b.z - a.z) / 1.mm).round} mm.")
@@ -132,7 +162,9 @@ module PhucBoTool
         return say('Mặt này đứng quá, không làm trần được.') if n.z.abs < 0.2
         @p0 = pts[0]
         @n = n
-        say('Đã chọn trần.')
+        path = i ? ph.path_at(i).to_a : [face]
+        hide_ceiling(view.model, face, path)
+        say('Đã chọn trần, đang tạm ẩn.')
       end
 
       # điểm trên vật nằm DƯỚI trần theo tia nhìn (xuyên qua trần), tự hít vào đỉnh gần con trỏ
