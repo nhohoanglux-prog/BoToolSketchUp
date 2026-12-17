@@ -427,11 +427,11 @@ module PhucBoChong
   # bao = bao mẫu, hoặc khối tự vẽ nhiều hơn 6 mặt (thanh gỗ chỉ có 6 mặt)
   def self.bag?(e)
     return false unless group?(e) && !e.hidden? && !frame?(e)
-    e.definition.name.start_with?('Component_35') || e.definition.entities.grep(Sketchup::Face).size > 10
+    e.name == 'Bao cat that' || e.definition.name.start_with?('Component_35') || e.definition.entities.grep(Sketchup::Face).size > 10
   end
 
   def self.fake_bag?(e)
-    bag?(e) && !e.definition.name.start_with?('Component_35')
+    bag?(e) && e.name != 'Bao cat that' && !e.definition.name.start_with?('Component_35')
   end
 
   # tự tìm file bao cát mới nhất trong Downloads
@@ -442,10 +442,42 @@ module PhucBoChong
     found.max_by { |f| File.mtime(f) }
   end
 
-  # bao nằm thấp nhất trong số bao thật (Component_35, vật liệu zparty40) đang có trong mô hình
-  def self.flat_sack(model)
-    model.definitions.to_a.select { |d| d.name.start_with?('Component_35') }.flat_map(&:instances)
-         .select { |i| i.material && i.material.name.start_with?('zparty40') }.min_by { |i| i.bounds.depth }
+  # mọi khối đáy (không lồng gì thêm) kèm vị trí thật và vật liệu thừa hưởng
+  def self.leaves(ents, tr = Geom::Transformation.new, mat = nil, out = [])
+    ents.each do |e|
+      next unless group?(e) && !e.hidden?
+      t = tr * e.transformation
+      m = e.material || mat
+      inner = e.definition.entities
+      if inner.any? { |c| group?(c) }
+        leaves(inner, t, m, out)
+      elsif inner.grep(Sketchup::Face).size > 6
+        out << [e.definition, t, m]
+      end
+    end
+    out
+  end
+
+  # vật liệu zparty40 có thể gán ở khối hoặc ở từng mặt
+  def self.sand?(c)
+    mats = [c[2]] + c[0].entities.grep(Sketchup::Face).map(&:material)
+    mats.compact.any? { |m| m.name.start_with?('zparty40') }
+  end
+
+  # 8 góc hộp bao của một bao, theo toạ độ thật
+  def self.corners(c)
+    (0..7).map { |i| c[0].bounds.corner(i).transform(c[1]) }
+  end
+
+  def self.extent(pts)
+    %i[x y z].map { |a| v = pts.map(&a); [v.min, v.max] }
+  end
+
+  def self.flattest(list)
+    list.min_by do |c|
+      x, y, z = extent(corners(c))
+      (z[1] - z[0]) / [x[1] - x[0], y[1] - y[0]].max.to_f
+    end
   end
 
   def self.swap_bags(model)
@@ -453,7 +485,8 @@ module PhucBoChong
     old_bags = hosts.flat_map { |d| d.entities.to_a.select { |e| fake_bag?(e) } }
     return if old_bags.empty?
     model.start_operation('Thay bao cát', true)
-    src = flat_sack(model)
+    # bao đã dán sẵn trong mô hình
+    src = flattest(leaves(model.entities).select { |c| c[0].name.start_with?('Component_35') && sand?(c) })
     unless src
       path = sack_file || UI.openpanel('Chọn file bao cát Sand bags set (.skp)', '', 'SketchUp|*.skp||')
       unless path
@@ -461,34 +494,38 @@ module PhucBoChong
         return UI.messagebox('Chưa chọn file bao cát nên còn bao tự vẽ. Chạy lại file này rồi chọn file .skp.')
       end
       begin
-        model.definitions.load(path.tr('\\', '/'), allow_newer: true)
+        loaded = model.definitions.load(path.tr('\\', '/'), allow_newer: true)
       rescue StandardError => err
         model.abort_operation
         return UI.messagebox("Không nạp được file bao cát:\n#{err.message}")
       end
-      src = flat_sack(model)
+      all = loaded ? leaves(loaded.entities) : []
+      named = all.select { |c| c[0].name.start_with?('Component_35') }
+      src = flattest(named.empty? ? all : named)
       unless src
+        seen = loaded ? loaded.entities.to_a.map { |e| e.class.name.split('::').last }.tally : {}
         model.abort_operation
-        return UI.messagebox("File #{File.basename(path)} không có bao Component_35 (vật liệu zparty40).\nChụp thông báo này gửi Claude.")
+        return UI.messagebox("Không lấy được bao nào trong #{File.basename(path)}.\nBên trong: #{seen}\nChụp thông báo này gửi Claude.")
       end
     end
     up = Geom::Vector3d.new(0, 0, 1)
     rnd = Random.new(7)
-    bb0 = src.bounds
-    c = bb0.center
+    x, y, z = extent(corners(src))
+    long = [x[1] - x[0], y[1] - y[0]].max.to_f
     count = 0
     hosts.each do |d|
       d.entities.to_a.each do |old|
         next unless fake_bag?(old)
         bb = old.bounds
-        k = [bb.width, bb.height].max / 0.6 / [bb0.width, bb0.height].max.to_f
+        k = [bb.width, bb.height].max / 0.6 / long
         t = Geom::Transformation.translation([bb.center.x, bb.center.y, bb.min.z]) *
             Geom::Transformation.rotation([0, 0, 0], up, rnd.rand(0.0..Math::PI * 2)) *
             Geom::Transformation.scaling(k) *
-            Geom::Transformation.translation([-c.x, -c.y, -bb0.min.z]) *
-            src.transformation
-        one = d.entities.add_instance(src.definition, t)
-        one.material = src.material
+            Geom::Transformation.translation([-(x[0] + x[1]) / 2, -(y[0] + y[1]) / 2, -z[0]]) *
+            src[1]
+        one = d.entities.add_instance(src[0], t)
+        one.name = 'Bao cat that'
+        one.material = src[2] if src[2]
         old.hidden = true
         count += 1
       end
