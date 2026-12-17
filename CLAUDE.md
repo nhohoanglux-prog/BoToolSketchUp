@@ -292,3 +292,5 @@ VeTrenMat v1.2.0 (2026-12-17): [Phúc] đã chạy 1.1.0 thật, chọn Có mà 
 VeTrenMat v1.3.0 (2026-12-17): [Phúc] gửi .dae tấm thật (42 x 27 m): mặt chồng nhau, đỉnh cách cạnh 8-32 mm. Nâng ngưỡng dính 5 -> 50 mm, thêm weld. Muốn thử lại: lấy cạnh tam giác từ DAE chạy snap/cut/weld. CHƯA chạy trên SketchUp thật.
 
 VeTrenMat v1.4.0 (2026-12-17): [Phúc] chạy thật, sau khi chia bị mất mặt (ảnh). SUY LUẬN find_faces bỏ sót; đổi sang loops() tự dò ô kín rồi add_face. CHƯA chạy trên SketchUp thật.
+
+NetNhat v1.0.0 (2026-12-17): [Phúc] muốn kiểu x-ray về nét (mảnh, mờ, màu nhạt) nhưng mặt đặc, có nút bóng đổ. Dùng Monochrome (RenderMode 5) + FaceFrontColor nên không sửa vật liệu; đổi lại mất vân gỗ. EdgeColorMode 1 = nét một màu (theo trí nhớ, chưa kiểm). CHƯA chạy trên SketchUp thật.
