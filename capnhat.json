@@ -1,7 +1,7 @@
 {
-  "version": "1.28.0",
-  "date": "2026-12-17 12:01",
-  "notes": "Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau.",
+  "version": "1.29.0",
+  "date": "2026-12-17 12:02",
+  "notes": "Sửa lỗi mất mặt sau khi chia.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -230,9 +230,9 @@
     {
       "id": "VeTrenMat",
       "name": "Vẽ trên mặt đã chọn",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "date": "2026-12-17",
-      "notes": "Tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn."
+      "notes": "Tự tính từng ô kín và tạo mặt, không dùng find_faces."
     },
     {
       "id": "XuatDAE",
@@ -395,6 +395,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.29.0: sửa lỗi mất mặt sau khi chia."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "VeTrenMat v1.4.0: tự tính từng ô kín và tạo mặt, không dùng find_faces."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.28.0: Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau."
     },
     {
@@ -424,14 +432,6 @@
     {
       "date": "2026-12-17",
       "text": "VeTrenMat v1.0.0: vẽ nét, chữ nhật, tròn chỉ trên mặt phẳng đã chọn."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.24.0: thêm tool Móc dây treo."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "DayTreo v1.0.0: chọn nét, ra đoạn cáp căng có móc treo ở hai đầu."
     }
   ]
 }

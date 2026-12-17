@@ -2,7 +2,7 @@
 # @name: Vẽ trên mặt đã chọn
 # @group: Mô hình
 # @desc: Vẽ chỉ trên mặt đã chọn. Quét cả mặt và nét rồi bấm: nét tự dời lên mặt và chia mặt.
-# @version: 1.3.0
+# @version: 1.4.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::VeTrenMat
@@ -264,6 +264,55 @@ module PhucBoTool
       out.reject { |a, b| a.equal?(b) }.uniq { |a, b| [a.object_id, b.object_id].sort }
     end
 
+    # mọi ô kín tạo bởi các đoạn: đi vòng theo cạnh, xy đổi điểm 3D ra [x, y] trên mặt
+    def self.loops(pieces, xy)
+      nb = {}.compare_by_identity
+      pieces.each do |a, b|
+        (nb[a] ||= []) << b
+        (nb[b] ||= []) << a
+      end
+      while (tip = nb.keys.find { |p| nb[p].size < 2 }) # bỏ đuôi nét thừa
+        nb.delete(tip).each { |q| nb[q].delete_if { |r| r.equal?(tip) } if nb[q] }
+      end
+      ang = ->(a, b) { pa = xy.call(a); pb = xy.call(b); Math.atan2(pb[1] - pa[1], pb[0] - pa[0]) }
+      used = {}
+      found = []
+      nb.each do |start, list|
+        list.each do |second|
+          a, b = start, second
+          ring = []
+          until used[[a.object_id, b.object_id]]
+            used[[a.object_id, b.object_id]] = true
+            ring << a
+            back = ang.call(b, a)
+            c = nb[b].min_by { |w| w.equal?(a) ? 7.0 : (back - ang.call(b, w)) % (2 * Math::PI) }
+            a, b = b, c
+          end
+          found.concat(simple(ring))
+        end
+      end
+      area = lambda do |r|
+        r.each_with_index.sum { |p, i| m = xy.call(p); n = xy.call(r[(i + 1) % r.size]); m[0] * n[1] - n[0] * m[1] } / 2.0
+      end
+      found.select { |r| r.size > 2 && area.call(r) > 0.01 }.sort_by { |r| -area.call(r) } # ô lớn trước
+    end
+
+    # tách vòng đi qua một đỉnh hai lần thành các vòng đơn
+    def self.simple(ring)
+      stack = []
+      out = []
+      ring.each do |p|
+        i = stack.index { |q| q.equal?(p) }
+        if i
+          out << stack[i..-1]
+          stack = stack[0..i]
+        else
+          stack << p
+        end
+      end
+      out << stack
+    end
+
     # dựng lại mọi nét đang quét trên mặt phẳng của mặt lớn nhất, trong group mới; hình cũ được ẩn
     def self.drape(model, faces, edges, by_view)
       big = faces.max_by(&:area)
@@ -277,11 +326,21 @@ module PhucBoTool
       segs = edges.map { |e| [move.call(e.start.position), move.call(e.end.position)] }
       segs = segs.select { |a, b| a && b && a.distance(b) > 0.04 }
       pieces = weld(cut(snap(segs, GAP.mm)), GAP.mm)
+      pieces = weld(cut(pieces), GAP.mm) # gộp điểm có thể làm nét cắt nhau lại: cắt thêm lượt nữa
       model.start_operation('Dán nét lên mặt', true)
       group = model.active_entities.add_group
       back = group.transformation.inverse
       new_edges = pieces.map { |a, b| group.entities.add_line(a.transform(back), b.transform(back)) }.compact
-      new_edges.each { |e| e.find_faces if e.valid? }
+      ux, uy = big.normal.axes
+      xy = ->(p) { [p.to_a.zip(ux.to_a).sum { |m, n| m * n }, p.to_a.zip(uy.to_a).sum { |m, n| m * n }] }
+      bad = 0
+      loops(pieces, xy).each do |ring|
+        begin
+          group.entities.add_face(ring.map { |p| p.transform(back) })
+        rescue ArgumentError
+          bad += 1
+        end
+      end
       made = group.entities.grep(Sketchup::Face)
       up = big.normal.transform(back)
       made.each do |f|
@@ -291,7 +350,7 @@ module PhucBoTool
       end
       (faces + edges).each { |e| e.hidden = true if e.valid? } # ẩn hình cũ, không xoá
       model.commit_operation
-      made.size
+      [made.size, bad]
     end
 
     def self.show
@@ -305,9 +364,9 @@ module PhucBoTool
                           "Có: dời thẳng góc với mặt\nKhông: dời theo hướng đang nhìn (giữ đúng hình trên màn hình)\n" \
                           'Hủy: không làm gì', MB_YESNOCANCEL)
         return if a == IDCANCEL
-        n = drape(model, faces, edges, a == IDNO)
+        n, bad = drape(model, faces, edges, a == IDNO)
         model.selection.clear
-        return UI.messagebox("Đã tạo group mới có #{n} mặt đã chia. Nét và mặt cũ được ẩn (Ctrl+Z để hoàn tác).")
+        return UI.messagebox("Đã tạo group mới có #{n} mặt đã chia. Nét và mặt cũ được ẩn (Ctrl+Z để hoàn tác)." + (bad > 0 ? "\n#{bad} ô không tạo được, hãy chụp màn hình gửi lại." : ''))
       end
       face = faces.size == 1 && in_context?(faces[0]) ? faces[0] : nil
       model.selection.clear
