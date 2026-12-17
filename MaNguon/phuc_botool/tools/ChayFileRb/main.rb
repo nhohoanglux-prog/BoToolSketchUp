@@ -1,9 +1,10 @@
 # encoding: UTF-8
 # @name: Chạy file .rb (kéo thả)
 # @group: Tiện ích
-# @desc: Kéo file .rb thả vào bảng là chạy, kết quả và lỗi hiện ngay, không cần Ruby Console.
-# @version: 1.2.1
-# @date: 2026-12-10
+# @desc: Thả file .rb là chạy, có phần trăm tiến độ; dọn file .rb/.dae trong thư mục tải về.
+# @keywords: dọn, xoá file, dae, tải về, tiến độ, phần trăm
+# @version: 1.3.0
+# @date: 2026-12-18
 # @icon: upload
 # @module: PhucBoTool::ChayFileRb
 require 'json'
@@ -109,6 +110,88 @@ module PhucBoTool
       [ok, "#{head}\n#{text}"]
     end
 
+    # File .rb chia việc thành bước để hiện %: PhucBoTool::ChayFileRb.buoc('Tên', [['bước 1', -> { }], ...]) { 'chữ báo xong' }
+    # Mỗi bước chạy trong một nhịp hẹn giờ riêng nên bảng kịp vẽ lại giữa hai bước.
+    def self.buoc(title, steps, &done)
+      @steps = true
+      @running = true
+      n = steps.size
+      began = Time.now
+      run = lambda do |i|
+        name = i < n ? steps[i][0] : 'Xong'
+        progress(i * 100 / n, "#{title}: #{name}", began)
+        PhucBoTool.once(0.2) do
+          begin
+            if i < n
+              steps[i][1].call
+              run.call(i + 1)
+            else
+              @running = false
+              say(true, "✔ #{title}: chạy xong (#{(Time.now - began).round(1)} giây).\n#{done ? done.call : ''}")
+            end
+          rescue StandardError, ScriptError => e
+            @running = false
+            say(false, "✖ Lỗi ở bước #{i + 1}/#{n} (#{name}): #{e.class}: #{e.message}\n#{Array(e.backtrace).first(6).join("\n")}")
+          end
+        end
+      end
+      run.call(0)
+    end
+
+    def self.progress(pct, text, began)
+      Sketchup.status_text = "#{pct}% - #{text}"
+      @dlg.execute_script("prog(#{pct}, #{text.to_json}, #{(Time.now - began).round})") if @dlg && @dlg.visible?
+    end
+
+    # ---- dọn file .rb / .dae: chỉ thư mục tải về, chỉ file nằm ngay trong đó, CHUYỂN vào _to_delete ----
+    def self.download_dirs
+      home = (ENV['USERPROFILE'] || Dir.home).tr('\\', '/')
+      one = ENV['OneDrive'] ? ENV['OneDrive'].tr('\\', '/') : File.join(home, 'OneDrive')
+      ['D:/Tải Về', File.join(home, 'Downloads'), File.join(one, 'Downloads')]
+        .uniq.select { |d| File.directory?(d) && !d.downcase.include?('/plugins') }
+    end
+
+    def self.temp_files(dirs = download_dirs)
+      dirs.flat_map do |dir|
+        Dir.entries(dir).select { |f| f =~ /\.(rb|dae)\z/i }.map { |f| File.join(dir, f) }
+      end.select { |f| File.file?(f) }.sort_by { |f| -File.mtime(f).to_f }
+    end
+
+    def self.scan
+      @temp = temp_files
+      rows = @temp.map { |f| [File.basename(f), File.dirname(f), (File.size(f) / 1048576.0).round(1)] }
+      @dlg.execute_script("found(#{rows.to_json}, #{download_dirs.to_json})") if @dlg && @dlg.visible?
+    end
+
+    def self.move_one(path)
+      bin = File.join(File.dirname(path), '_to_delete')
+      FileUtils.mkdir_p(bin)
+      to = File.join(bin, File.basename(path))
+      k = 1
+      while File.exist?(to)
+        k += 1
+        to = File.join(bin, "#{File.basename(path, '.*')}_#{k}#{File.extname(path)}")
+      end
+      FileUtils.mv(path, to)
+    end
+
+    def self.move_temp(json)
+      picked = JSON.parse(json).map { |i| (@temp || [])[i.to_i] }.compact.uniq
+      bad = []
+      moved = 0
+      picked.each do |f|
+        begin
+          move_one(f)
+          moved += 1
+        rescue StandardError => e
+          bad << "#{File.basename(f)}: #{e.message}"
+        end
+      end
+      say(bad.empty?, "Đã chuyển #{moved} file vào thư mục _to_delete (nằm ngay trong thư mục tải về). Không xoá gì.\n#{bad.join("\n")}")
+      scan
+      push_recent
+    end
+
     def self.run_path(path)
       return say(false, 'Không thấy file.') unless path && File.file?(path)
       return if @running
@@ -116,12 +199,13 @@ module PhucBoTool
       say(true, "Đang chạy #{File.basename(path)}… SketchUp có thể đứng một lúc, đừng tắt.")
       PhucBoTool.once(0.2) do
         begin
+          @steps = false
           ok, text = execute(path)
           remember(path)
-          say(ok, text)
+          say(ok, text) unless @steps && ok
           push_recent
         ensure
-          @running = false
+          @running = false unless @steps && ok
         end
       end
     end
@@ -168,6 +252,8 @@ module PhucBoTool
       @dlg.add_action_callback('pick') { |_c, _a| pick }
       @dlg.add_action_callback('latest') { |_c, _a| run_latest }
       @dlg.add_action_callback('adddir') { |_c, _a| add_dir }
+      @dlg.add_action_callback('scan') { |_c, _a| scan }
+      @dlg.add_action_callback('move') { |_c, json| move_temp(json) }
       @dlg.add_action_callback('clear') { |_c, _a| clear_history }
       @dlg.add_action_callback('again') { |_c, i| run_path((@shown || [])[i.to_i]) }
       @dlg.show

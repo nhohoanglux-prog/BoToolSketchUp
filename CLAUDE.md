@@ -339,3 +339,5 @@ chong_chu_a.rb bản 2: [Phúc] "bịch cát xếp lộn xộn, bỏ bàn ăn đ
 bo_chong_thay_bao.rb (2026-12-17): [Phúc] có chỗ không cần chống; bao tự vẽ trông như bình vì file "-cho-claude.txt" chỉ có chữ, không có hình khối. Script nạp .skp bằng definitions.load, không đẩy mô hình bên thứ ba lên kho. CHƯA chạy trên SketchUp thật.
 
 Thay bao (2026-12-17): LỖI thật: file 3D Warehouse nạp được nhưng lọc theo vật liệu gán ở instance không ra bao nào. Bản "-cho-claude.txt" không cho biết vật liệu gán ở khối hay ở mặt: đừng suy từ đó. Duyệt đệ quy khối đáy trong file vừa nạp.
+
+ChayFileRb v1.3.0 (2026-12-18): [Phúc] muốn thấy chạy tới đâu (%) và nút dọn file .rb/.dae ở Tải Về/Download (không đụng Plugins). File .rb chạy lâu của Claude phải chia bước bằng `PhucBoTool::ChayFileRb.buoc(tên, [[bước, lambda]]) { chữ }` (dự phòng nếu không có: chạy thẳng). CHƯA chạy trên SketchUp thật.
