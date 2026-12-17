@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.28.0: Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau.
+- VeTrenMat v1.3.0: tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn.
 - Bộ Tool SketchUp v1.27.0: sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn.
 - VeTrenMat v1.2.0: tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn.
 - Bộ Tool SketchUp v1.26.0: Vẽ trên mặt đã chọn thêm phần dời nét lên mặt.

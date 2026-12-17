@@ -2,7 +2,7 @@
 # @name: Vẽ trên mặt đã chọn
 # @group: Mô hình
 # @desc: Vẽ chỉ trên mặt đã chọn. Quét cả mặt và nét rồi bấm: nét tự dời lên mặt và chia mặt.
-# @version: 1.2.0
+# @version: 1.3.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::VeTrenMat
@@ -219,14 +219,14 @@ module PhucBoTool
       face.parent == (path ? path.last.definition : Sketchup.active_model)
     end
 
-    SNAP = 5 unless defined?(SNAP) # mm: đầu nét gần mép mặt thì dính vào mép
+    GAP = 50 unless defined?(GAP) # mm: hai điểm hoặc đầu nét cách nhau dưới mức này thì dính lại
 
     # điểm nằm trên đoạn a-b
     def self.on_seg?(p, a, b)
       a.distance(p) + p.distance(b) - a.distance(b) < 0.001
     end
 
-    # đầu nét hụt hoặc lố nét khác dưới SNAP thì dính vào nét đó
+    # đầu nét hụt hoặc lố nét khác dưới GAP thì dính vào nét đó
     def self.snap(segs, tol)
       segs = segs.map(&:dup)
       segs.each do |s|
@@ -256,6 +256,14 @@ module PhucBoTool
       end
     end
 
+    # gộp các điểm sát nhau (3-4 nét gần đồng quy) để không sinh mặt vụn
+    def self.weld(pieces, tol)
+      pts = []
+      near = ->(p) { pts.find { |q| q.distance(p) < tol } || (pts << p).last }
+      out = pieces.map { |a, b| [near.call(a), near.call(b)] }
+      out.reject { |a, b| a.equal?(b) }.uniq { |a, b| [a.object_id, b.object_id].sort }
+    end
+
     # dựng lại mọi nét đang quét trên mặt phẳng của mặt lớn nhất, trong group mới; hình cũ được ẩn
     def self.drape(model, faces, edges, by_view)
       big = faces.max_by(&:area)
@@ -268,7 +276,7 @@ module PhucBoTool
       end
       segs = edges.map { |e| [move.call(e.start.position), move.call(e.end.position)] }
       segs = segs.select { |a, b| a && b && a.distance(b) > 0.04 }
-      pieces = cut(snap(segs, SNAP.mm))
+      pieces = weld(cut(snap(segs, GAP.mm)), GAP.mm)
       model.start_operation('Dán nét lên mặt', true)
       group = model.active_entities.add_group
       back = group.transformation.inverse

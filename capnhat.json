@@ -1,7 +1,7 @@
 {
-  "version": "1.27.0",
-  "date": "2026-12-17 11:58",
-  "notes": "Sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn.",
+  "version": "1.28.0",
+  "date": "2026-12-17 12:01",
+  "notes": "Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -230,9 +230,9 @@
     {
       "id": "VeTrenMat",
       "name": "Vẽ trên mặt đã chọn",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "date": "2026-12-17",
-      "notes": "Tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn."
+      "notes": "Tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn."
     },
     {
       "id": "XuatDAE",
@@ -395,6 +395,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.28.0: Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "VeTrenMat v1.3.0: tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.27.0: sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn."
     },
     {
@@ -424,14 +432,6 @@
     {
       "date": "2026-12-17",
       "text": "DayTreo v1.0.0: chọn nét, ra đoạn cáp căng có móc treo ở hai đầu."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.23.0: thêm tool Pavilion Yongding."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "PavilionYongding v1.0.0: một nút mở ra 16 công cụ đã làm cho pavilion Yongding (mái gập, cắt thanh, cột, cáp, rọ đá, mặt dựng, chiếu nét)."
     }
   ]
 }
