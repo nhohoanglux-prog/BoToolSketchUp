@@ -2,7 +2,7 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::KhungGan
@@ -11,19 +11,31 @@ require 'json'
 
 module PhucBoTool
   module KhungGan
-    DEF = { 'w' => 50, 'd' => 100, 'sp' => 600, 'pos' => '0, 11, 60, 100', 'rh' => 50, 'rd' => 70, 'fold' => 300, 'end' => 100, 'pw' => 50, 'ph' => 50, 'flip' => false }.freeze unless defined?(DEF)
     Z = Geom::Vector3d.new(0, 0, 1) unless defined?(Z)
 
+    # là hàm, không phải hằng số: cập nhật tool xong là có ngay mặc định mới, khỏi tắt SketchUp
+    def self.defaults
+      { 'auto' => true, 'w' => 50, 'd' => 70, 'sp' => 600, 'pos' => '0, 11, 60, 100', 'rh' => 50, 'rd' => 70,
+        'fold' => 300, 'end' => 100, 'pw' => 50, 'ph' => 50, 'flip' => false }
+    end
+
+    # tỷ lệ đo trên ảnh ref so với chiều cao tường h (mm); số đo từ ảnh phối cảnh nên là ước lượng
+    def self.scaled(h)
+      { 'w' => 0.035 * h, 'd' => 0.045 * h, 'sp' => 0.45 * h, 'rh' => 0.035 * h, 'rd' => 0.05 * h,
+        'fold' => 0.22 * h, 'end' => 0.04 * h }
+    end
+
     def self.opts
-      saved = JSON.parse(Sketchup.read_default('PhucKhungGan', 'o', '{}').to_s.tr("'", '"')) rescue {}
-      DEF.merge(saved)
+      saved = JSON.parse(Sketchup.read_default('PhucKhungGan', 'o2', '{}').to_s.tr("'", '"')) rescue {}
+      defaults.merge(saved)
     end
 
     def self.save(json)
-      o = DEF.merge(JSON.parse(json))
+      o = defaults.merge(JSON.parse(json))
+      defaults.each { |k, v| o[k] = v if o[k].to_s.strip.empty? || o[k] == 'undefined' || (%w[w d sp rh rd pw ph].include?(k) && o[k].to_f <= 0) }
       %w[w d sp rh rd pw ph].each { |k| o[k] = [o[k].to_f, 1.0].max }
       %w[fold end].each { |k| o[k] = [o[k].to_f, 0.0].max }
-      Sketchup.write_default('PhucKhungGan', 'o', JSON.generate(o).tr('"', "'"))
+      Sketchup.write_default('PhucKhungGan', 'o2', JSON.generate(o).tr('"', "'"))
       o
     end
 
@@ -199,6 +211,7 @@ module PhucBoTool
       skipped = infos.count(nil)
       infos.compact!
       return UI.messagebox('Chỉ dựng được trên mặt đứng (tường). Chọn lại mặt tường.') if infos.empty?
+      o = o.merge(scaled(infos.map { |i| i[:z1] - i[:z0] }.max / 1.mm)) if o['auto']
       w = o['w'].mm
       d = o['d'].mm
       rh = o['rh'].mm
@@ -225,6 +238,7 @@ module PhucBoTool
             end
           end
         end
+        gussets(g.entities, chain, closed, o, mat)
         # thanh đứng: nằm ngoài thanh ngang, đỉnh dừng ở thanh ngang thứ hai
         studs(chain, o).each do |i, s|
           off = pos.empty? ? 0 : rd
@@ -240,6 +254,26 @@ module PhucBoTool
       end
       model.commit_operation
       Sketchup.status_text = "Đã dựng khung trên #{infos.size} mặt" + (skipped > 0 ? ", bỏ qua #{skipped} mặt không đứng" : '') + '. Ctrl+Z để hoàn tác.'
+    end
+
+    # miếng tam giác ở góc lõm, hai cao độ như ảnh ref (giữa mỗi khoang)
+    def self.gussets(ents, chain, closed, o, mat)
+      pairs = chain.each_cons(2).to_a
+      pairs << [chain[-1], chain[0]] if closed && chain.size > 2
+      pairs.each do |a, b|
+        next unless (b[:u] % a[:n]) > 0.42 # gấp lõm từ khoảng 25 độ
+        h = a[:z1] - a[:z0]
+        leg = [h * 0.16, (a[:s1] - a[:s0]) / 2, (b[:s1] - b[:s0]) / 2].min
+        [0.32, 0.8].each do |k|
+          z = a[:z1] - h * k
+          tri = [point(a, a[:s1], 0, z), point(a, a[:s1] - leg, 0, z), point(b, b[:s0] + leg, 0, z)]
+          g = ents.add_group
+          f = g.entities.add_face(tri)
+          f.reverse! if f.normal.z < 0
+          f.pushpull(o['rh'].mm * 0.6)
+          g.material = mat
+        end
+      end
     end
 
     # tiết diện w × h chạy từ a đến b; đầu thấp cắt phẳng theo nền
