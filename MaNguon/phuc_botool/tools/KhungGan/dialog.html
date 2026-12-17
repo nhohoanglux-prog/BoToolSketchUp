@@ -4,34 +4,54 @@ body{font:13px -apple-system,"Segoe UI",sans-serif;margin:14px;color:#1d1d1f;bac
 h3{font-size:13px;margin:14px 0 6px}
 label{display:block;margin:5px 0;overflow:hidden}
 input[type=number],input[type=text]{float:right;width:80px;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px}
+button.alt{background:#f2f2f7;color:#1d1d1f}
 button{display:block;width:100%;padding:8px;margin:10px 0 0;border:0;border-radius:8px;background:#1d1d1f;color:#fff;cursor:pointer}
 p{color:#86868b;font-size:12px;margin:6px 0}
 </style></head><body>
 <h3>Khung gân</h3>
 <button onclick="go('frame')">Dựng khung gân</button>
-<label><input type="checkbox" id="auto"> Tự tính theo tỷ lệ ảnh ref (bỏ qua các ô số)</label>
-<label>Bề rộng thanh đứng (mm)<input type="number" id="w"></label>
-<label>Chiều sâu thanh đứng (mm)<input type="number" id="d"></label>
-<label>Khoảng cách thanh đứng (mm)<input type="number" id="sp"></label>
-<label>Thanh đứng cách góc gấp (mm)<input type="number" id="fold"></label>
-<label>Thanh đứng cách đầu tường (mm)<input type="number" id="end"></label>
-<label>Thanh ngang: cao (mm)<input type="number" id="rh"></label>
-<label>Thanh ngang: nhô ra (mm)<input type="number" id="rd"></label>
+<button class="alt" onclick="useRef()">Dùng thông số của ref</button>
+<label><input type="checkbox" id="auto" onchange="swap()"> Số là % chiều cao tường (kiểu ref)</label>
+<label>Bề rộng thanh đứng<input type="number" id="w"></label>
+<label>Chiều sâu thanh đứng<input type="number" id="d"></label>
+<label>Khoảng cách thanh đứng<input type="number" id="sp"></label>
+<label>Thanh đứng cách góc gấp<input type="number" id="fold"></label>
+<label>Thanh đứng cách đầu tường<input type="number" id="end"></label>
+<label>Thanh ngang: cao<input type="number" id="rh"></label>
+<label>Thanh ngang: nhô ra<input type="number" id="rd"></label>
+<label>Khe tường cách sàn<input type="number" id="gap"></label>
 <label>Vị trí thanh ngang, % từ đỉnh<input type="text" id="pos"></label>
 <label><input type="checkbox" id="flip"> Dựng sang phía bên kia mặt</label>
-<p>Chọn sẵn nhiều mặt rồi bấm, hoặc bấm nút rồi bấm từng mặt.</p>
+<p id="unit"></p>
 <h3>Cây chống</h3>
 <label>Bề rộng (mm)<input type="number" id="pw"></label>
 <label>Chiều dày (mm)<input type="number" id="ph"></label>
 <button onclick="go('prop')">Đặt cây chống (Esc để thoát)</button>
 <script>
-var K = ['w','d','sp','fold','end','rh','rd','pw','ph'];
+var K = ['w','d','sp','fold','end','rh','rd','gap'];
+var O = {}, REF = {};
 function $(i){ return document.getElementById(i); }
-function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; $('auto').checked = !!o.auto; $('pos').value = o.pos; }
+function show(){
+  var p = $('auto').checked ? 'r_' : '';
+  K.forEach(function(k){ $(k).value = O[p + k]; });
+  $('unit').textContent = p ? 'Đơn vị: % chiều cao tường.' : 'Đơn vị: mm.';
+}
+function keep(p){ K.forEach(function(k){ O[p + k] = parseFloat($(k).value); if (isNaN(O[p + k])) O[p + k] = ''; }); }
+function swap(){ keep($('auto').checked ? '' : 'r_'); show(); }
+function fill(o, def){
+  O = o; REF = def;
+  $('auto').checked = !!o.auto; $('flip').checked = !!o.flip; $('pos').value = o.pos;
+  $('pw').value = o.pw; $('ph').value = o.ph; show();
+}
+function useRef(){
+  K.forEach(function(k){ O['r_' + k] = REF['r_' + k]; });
+  $('auto').checked = true; $('pos').value = REF.pos; show();
+}
 function go(name){
-  var o = { flip: $('flip').checked, auto: $('auto').checked, pos: $('pos').value };
-  K.forEach(function(k){ o[k] = parseFloat($(k).value) || 0; });
-  sketchup[name](JSON.stringify(o));
+  keep($('auto').checked ? 'r_' : '');
+  O.auto = $('auto').checked; O.flip = $('flip').checked; O.pos = $('pos').value;
+  O.pw = parseFloat($('pw').value) || 0; O.ph = parseFloat($('ph').value) || 0;
+  sketchup[name](JSON.stringify(O));
 }
 window.onload = function(){ sketchup.ready(); };
 </script>

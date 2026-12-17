@@ -2,7 +2,7 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.2.0
+# @version: 1.3.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::KhungGan
@@ -14,28 +14,30 @@ module PhucBoTool
     Z = Geom::Vector3d.new(0, 0, 1) unless defined?(Z)
 
     # là hàm, không phải hằng số: cập nhật tool xong là có ngay mặc định mới, khỏi tắt SketchUp
+    # r_*: thông số đo trên ảnh ref, tính bằng % chiều cao tường (ước lượng từ ảnh phối cảnh)
     def self.defaults
-      { 'auto' => true, 'w' => 50, 'd' => 70, 'sp' => 600, 'pos' => '0, 11, 60, 100', 'rh' => 50, 'rd' => 70,
-        'fold' => 300, 'end' => 100, 'pw' => 50, 'ph' => 50, 'flip' => false }
+      { 'auto' => true, 'pos' => '0, 11, 60, 100', 'flip' => false, 'pw' => 50, 'ph' => 50,
+        'w' => 50, 'd' => 70, 'sp' => 600, 'rh' => 50, 'rd' => 70, 'fold' => 300, 'end' => 100, 'gap' => 100,
+        'r_w' => 3.5, 'r_d' => 4.5, 'r_sp' => 45, 'r_rh' => 3.5, 'r_rd' => 5, 'r_fold' => 22, 'r_end' => 4, 'r_gap' => 4 }
     end
 
-    # tỷ lệ đo trên ảnh ref so với chiều cao tường h (mm); số đo từ ảnh phối cảnh nên là ước lượng
-    def self.scaled(h)
-      { 'w' => 0.035 * h, 'd' => 0.045 * h, 'sp' => 0.45 * h, 'rh' => 0.035 * h, 'rd' => 0.05 * h,
-        'fold' => 0.22 * h, 'end' => 0.04 * h }
+    def self.sizes(o, h)
+      o.merge(%w[w d sp rh rd fold end gap].map { |k| [k, o['r_' + k].to_f * h / 100.0] }.to_h)
     end
 
     def self.opts
-      saved = JSON.parse(Sketchup.read_default('PhucKhungGan', 'o2', '{}').to_s.tr("'", '"')) rescue {}
+      saved = JSON.parse(Sketchup.read_default('PhucKhungGan', 'o3', '{}').to_s.tr("'", '"')) rescue {}
       defaults.merge(saved)
     end
 
     def self.save(json)
       o = defaults.merge(JSON.parse(json))
-      defaults.each { |k, v| o[k] = v if o[k].to_s.strip.empty? || o[k] == 'undefined' || (%w[w d sp rh rd pw ph].include?(k) && o[k].to_f <= 0) }
-      %w[w d sp rh rd pw ph].each { |k| o[k] = [o[k].to_f, 1.0].max }
-      %w[fold end].each { |k| o[k] = [o[k].to_f, 0.0].max }
-      Sketchup.write_default('PhucKhungGan', 'o2', JSON.generate(o).tr('"', "'"))
+      defaults.each do |k, v|
+        zero_ok = %w[fold end gap r_fold r_end r_gap].include?(k)
+        o[k] = v if v.is_a?(Numeric) && (o[k].to_s.strip.empty? || o[k].to_f < 0 || (o[k].to_f == 0 && !zero_ok))
+      end
+      o['pos'] = defaults['pos'] if %w[undefined].include?(o['pos']) || o['pos'].to_s.strip.empty?
+      Sketchup.write_default('PhucKhungGan', 'o3', JSON.generate(o).tr('"', "'"))
       o
     end
 
@@ -43,7 +45,7 @@ module PhucBoTool
       @dlg.close if @dlg && @dlg.visible?
       @dlg = UI::HtmlDialog.new(dialog_title: 'Khung gân và chân chống', width: 300, height: 560, resizable: true)
       @dlg.set_file(File.join(File.dirname(__FILE__.dup.force_encoding('UTF-8')), 'dialog.html'))
-      @dlg.add_action_callback('ready') { @dlg.execute_script("fill(#{JSON.generate(opts)})") }
+      @dlg.add_action_callback('ready') { @dlg.execute_script("fill(#{JSON.generate(opts)}, #{JSON.generate(defaults)})") }
       @dlg.add_action_callback('frame') { |_, j| start_frame(save(j)) }
       @dlg.add_action_callback('prop') { |_, j| Sketchup.active_model.select_tool(PropTool.new(save(j))) }
       @dlg.show
@@ -204,22 +206,27 @@ module PhucBoTool
       m
     end
 
-    def self.build(list, o)
+    def self.build(list, o, chain_path = nil)
       model = Sketchup.active_model
       flips = orient(list, model.active_view.camera.eye, o['flip'])
       infos = list.map { |f, tr| info(f, tr, flips[f]) }
       skipped = infos.count(nil)
       infos.compact!
       return UI.messagebox('Chỉ dựng được trên mặt đứng (tường). Chọn lại mặt tường.') if infos.empty?
-      o = o.merge(scaled(infos.map { |i| i[:z1] - i[:z0] }.max / 1.mm)) if o['auto']
+      o = sizes(o, infos.map { |i| i[:z1] - i[:z0] }.max / 1.mm) if o['auto']
       w = o['w'].mm
       d = o['d'].mm
       rh = o['rh'].mm
       rd = o['rd'].mm
       pos = positions(o['pos'])
+      gap = o['gap'].mm
+      # tường nằm trong group: nâng group đó lên đúng khe hở để chân thanh đứng chạm sàn cũ
+      path = (chain_path || model.active_path || []).grep_v(Sketchup::Face)
+      wall = gap > 0 ? path.last : nil
+      model.close_active while wall && model.active_path
       model.start_operation('Khung gân', true)
       mat = wood(model)
-      g = model.active_entities.add_group
+      g = (wall ? model.entities : model.active_entities).add_group
       g.name = 'Khung gan'
       chains(infos).each do |chain, closed|
         # thanh ngang: áp sát mặt, ghép góc xiên
@@ -245,6 +252,7 @@ module PhucBoTool
           top = pos.size > 1 ? i[:z1] - (i[:z1] - i[:z0] - rh) * pos[1] / 100.0 : i[:z1]
           spans(i[:loops], 0, s).each do |lo, hi|
             hi = [hi, top].min
+            lo -= gap if (lo - i[:z0]).abs < 1.mm
             next if hi - lo < 1.mm
             base = [point(i, s - w / 2, off, lo), point(i, s + w / 2, off, lo),
                     point(i, s + w / 2, off + d, lo), point(i, s - w / 2, off + d, lo)]
@@ -252,8 +260,23 @@ module PhucBoTool
           end
         end
       end
+      lifted = wall && lift(model, path, g, gap)
       model.commit_operation
-      Sketchup.status_text = "Đã dựng khung trên #{infos.size} mặt" + (skipped > 0 ? ", bỏ qua #{skipped} mặt không đứng" : '') + '. Ctrl+Z để hoàn tác.'
+      note = gap > 0 && !lifted && !wall ? " Tường chưa nằm trong group nên chân thanh đứng thò xuống #{(gap / 1.mm).round} mm." : ''
+      Sketchup.status_text = "Đã dựng khung trên #{infos.size} mặt" + (skipped > 0 ? ", bỏ qua #{skipped} mặt không đứng" : '') + '. Ctrl+Z để hoàn tác.' + note
+    end
+
+    # nâng tường (một lần) và khung mới lên khe hở; nhớ trên group để bấm thêm mặt không nâng nữa
+    def self.lift(model, path, frame, gap)
+      wall = path.last
+      return true if wall.get_attribute('PhucKhungGan', 'lifted')
+      parent = path[0...-1].reduce(Geom::Transformation.new) { |t, i| t * i.transformation }
+      ents = path.size > 1 ? path[-2].definition.entities : model.entities
+      up = Geom::Vector3d.new(0, 0, gap).transform(parent.inverse)
+      ents.transform_entities(Geom::Transformation.translation(up), wall)
+      wall.set_attribute('PhucKhungGan', 'lifted', true)
+      model.entities.transform_entities(Geom::Transformation.translation([0, 0, gap]), frame)
+      true
     end
 
     # miếng tam giác ở góc lõm, hai cao độ như ảnh ref (giữa mỗi khoang)
@@ -326,7 +349,10 @@ module PhucBoTool
         return UI.beep unless face
         i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
         tr = i ? ph.transformation_at(i) : Geom::Transformation.new
-        KhungGan.build([[face, tr]], @o)
+        path = i ? ph.path_at(i).grep_v(Sketchup::Edge).grep_v(Sketchup::Face) : []
+        open = view.model.active_path || []
+        path = open + (path - open)
+        KhungGan.build([[face, tr]], @o, path)
       end
 
       def onCancel(_reason, view)
