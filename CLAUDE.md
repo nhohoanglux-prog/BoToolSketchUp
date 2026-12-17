@@ -321,3 +321,5 @@ LenhMoi chong_chuyen_dan.rb (2026-12-17): [Phúc] bị chê cây chống không 
 chong_chuyen_dan.rb bản 2: [Phúc] chân chống phải ăn theo đế hoặc đế chỉnh theo. Hai chế độ; không sửa đế cũ. CHƯA chạy trên SketchUp thật.
 
 chong_chuyen_dan.rb bản 3: LỖI [Phúc] báo: hứa đặt kế bên mà dựng tại chỗ. Phương án mới LUÔN đặt kế bên bản gốc. CHƯA chạy trên SketchUp thật.
+
+chong_chuyen_dan.rb bản 4: [Phúc] gửi ảnh khung chống tam giác + bao cát, muốn chống theo kiểu đó và thấp dần. Mặc định tì 85% -> 40%. CHƯA chạy trên SketchUp thật.

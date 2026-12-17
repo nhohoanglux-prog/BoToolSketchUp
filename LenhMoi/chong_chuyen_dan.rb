@@ -96,8 +96,43 @@ module PhucChongChuyenDan
     end
   end
 
+  # bao cát: khối 8 cạnh, đáy to, miệng túm lại
+  def self.bag(ents, c, r, mat)
+    ring = lambda do |rad, z|
+      (0...8).map { |i| Geom::Point3d.new(c.x + rad * Math.cos(i * Math::PI / 4), c.y + rad * Math.sin(i * Math::PI / 4), c.z + z) }
+    end
+    rings = [ring.call(r * 0.8, 0), ring.call(r, r * 0.6), ring.call(r * 0.35, r * 1.8), ring.call(r * 0.5, r * 2.1)]
+    g = ents.add_group
+    g.entities.add_face(rings[0])
+    g.entities.add_face(rings[-1])
+    rings.each_cons(2) do |a, b|
+      8.times { |i| g.entities.add_face(a[i], a[(i + 1) % 8], b[(i + 1) % 8], b[i]) }
+    end
+    g.material = mat
+  end
+
+  # khung tam giác như ảnh mẫu: thanh sàn, 2 tầng giằng ngang, 1 xiên ngược (thanh xiên chính dựng riêng)
+  def self.truss(ents, p, h, reach, s, mat)
+    n = p[:n]
+    t = s * 0.7
+    at = lambda do |out, z|
+      Geom::Point3d.new(p[:x] + n.x * out, p[:y] + n.y * out, p[:floor] + z)
+    end
+    a = at.call(0, t / 2)
+    b = at.call(reach, t / 2)
+    bar(ents, a, b, t, [a, n], [b, n], mat)
+    [1 / 3.0, 2 / 3.0].each do |f|
+      c = at.call(0, h * f)
+      d = at.call(reach * (1 - f), h * f)
+      bar(ents, c, d, t, [c, n], [d, n], mat)
+    end
+    e = at.call(0, t)
+    j = at.call(reach * 2 / 3.0, h / 3.0)
+    bar(ents, e, j, t, [e, n], [j, up], mat)
+  end
+
   def self.build(model, picks, src, o, segs = [])
-    deg, h0, h1, tie, mode, pct = o
+    deg, h0, h1, tie, mode, pct, style, bags = o
     model.start_operation('Cây chống chuyển dần', true)
     mat = model.materials['Go khung']
     unless mat
@@ -113,7 +148,16 @@ module PhucChongChuyenDan
     g = all.entities.add_group
     g.name = 'Chong chuyen dan'
     edge = []
+    feet = []
     skipped = 0
+    sack = nil
+    if bags
+      sack = model.materials['Bao cat']
+      unless sack
+        sack = model.materials.add('Bao cat')
+        sack.color = Sketchup::Color.new(158, 140, 112)
+      end
+    end
     tan = Math.tan(deg * Math::PI / 180)
     picks.each_with_index do |p, k|
       h = p[:tall] * lerp(h0, h1, k, picks.size) / 100.0
@@ -135,10 +179,25 @@ module PhucChongChuyenDan
       one = g.entities.add_group
       one.name = "Chong #{k + 1}"
       bar(one.entities, wall, foot, s, [wall, n], [foot, up], mat)
+      if style == 2
+        truss(one.entities, p, h, reach, s, mat)
+        pin = Geom::Point3d.new(foot.x - n.x * s * 1.5, foot.y - n.y * s * 1.5, p[:floor] + s * 1.05)
+        feet << [pin, s]
+        bag(one.entities, Geom::Point3d.new(pin.x, pin.y, pin.z + s * 0.35), s * 2, sack) if sack
+        next
+      end
       next unless tie
       a = Geom::Point3d.new(p[:x], p[:y], p[:floor] + h / 3.0)
       b = Geom::Point3d.new(a.x + n.x * reach * 2 / 3.0, a.y + n.y * reach * 2 / 3.0, a.z)
       bar(one.entities, a, b, s * 0.7, [a, n], [b, n], mat)
+    end
+    if feet.size > 1
+      rail = g.entities.add_group
+      rail.name = 'Thanh noi chan'
+      feet.each_cons(2) do |(a, s), (b, _)|
+        v = (b - a).normalize
+        bar(rail.entities, a, b, s * 0.7, [a, v], [b, v], mat)
+      end
     end
     if mode == 1 && edge.size > 1
       d = g.entities.add_group
@@ -178,7 +237,7 @@ module PhucChongChuyenDan
 
     def hint
       base = @o[4] == 2 ? "Bấm NÉT MÉP ĐẾ (đã có #{@segs.size} đoạn) và " : ''
-      Sketchup.status_text = "#{base}mặt NGOÀI thanh đứng (đã bấm #{@picks.size}). Enter để dựng, Esc để thoát."
+      Sketchup.status_text = "#{base}mặt NGOÀI thanh đứng từ đầu CAO đến đầu THẤP (đã bấm #{@picks.size}). Enter để dựng, Esc để thoát."
     end
 
     def onLButtonDown(_flags, x, y, view)
@@ -239,8 +298,9 @@ module PhucChongChuyenDan
     model = Sketchup.active_model
     return UI.messagebox("Chọn trước những gì muốn chép sang kế bên:\nquét cả phương án, rồi giữ Shift bấm bỏ các cây chống cũ.\nChọn xong chạy lại lệnh.") if model.selection.empty?
     r = UI.inputbox(['Góc so với sàn (độ)', 'Điểm tì cây đầu (% thanh đứng)', 'Điểm tì cây cuối (% thanh đứng)', 'Thanh giằng (1 = có, 0 = không)',
-                     'Đế (1 = đế theo chống, 2 = chống theo đế)', 'Chân cách mép đế (% thanh đứng)'],
-                    [60.0, 45.0, 100.0, 1, 1, 10.0], 'Cây chống chuyển dần')
+                     'Đế (1 = đế theo chống, 2 = chống theo đế)', 'Chân cách mép đế (% thanh đứng)',
+                     'Kiểu (1 = một cây, 2 = khung tam giác)', 'Bao cát (1 = có, 0 = không)'],
+                    [60.0, 85.0, 40.0, 1, 1, 10.0, 2, 1], 'Cây chống chuyển dần')
     return unless r
     deg = [[r[0].to_f, 30.0].max, 80.0].min
     h0, h1 = r[1, 2].map { |v| [[v.to_f, 10.0].max, 100.0].min }
@@ -249,7 +309,7 @@ module PhucChongChuyenDan
     model.selection.clear
     mode = r[4].to_i == 2 ? 2 : 1
     pct = [[r[5].to_f, 0.0].max, 100.0].min
-    model.select_tool(Tool.new(src, [deg, h0, h1, r[3].to_i == 1, mode, pct], mode == 2 ? preset : []))
+    model.select_tool(Tool.new(src, [deg, h0, h1, r[3].to_i == 1, mode, pct, r[6].to_i == 1 ? 1 : 2, r[7].to_i == 1 && r[6].to_i != 1], mode == 2 ? preset : []))
   end
 end
 
