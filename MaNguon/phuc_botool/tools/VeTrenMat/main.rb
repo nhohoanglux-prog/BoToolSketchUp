@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Vẽ trên mặt đã chọn
 # @group: Mô hình
-# @desc: Chọn một mặt, vẽ nét, chữ nhật, tròn chỉ trên mặt phẳng đó, không bắt nhầm hình phía dưới.
-# @version: 1.0.0
+# @desc: Vẽ chỉ trên mặt đã chọn. Quét cả mặt và nét rồi bấm: nét tự dời lên mặt và chia mặt.
+# @version: 1.1.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::VeTrenMat
@@ -219,9 +219,68 @@ module PhucBoTool
       face.parent == (path ? path.last.definition : Sketchup.active_model)
     end
 
+    SNAP = 5 unless defined?(SNAP) # mm: đầu nét gần mép mặt thì dính vào mép
+
+    # điểm nằm trên đoạn a-b
+    def self.on_seg?(p, a, b)
+      a.distance(p) + p.distance(b) - a.distance(b) < 0.001
+    end
+
+    # cắt mỗi đoạn tại chỗ nó giao đoạn khác và mép mặt (add_line không tự cắt chỗ giao)
+    def self.cut(segs, borders)
+      segs.flat_map do |a, b|
+        pts = [a, b]
+        (segs + borders).each do |c, d|
+          p = Geom.intersect_line_line([a, b], [c, d])
+          pts << p if p && on_seg?(p, a, b) && on_seg?(p, c, d)
+        end
+        pts.sort_by { |p| a.distance(p) }.each_cons(2).select { |p, q| p.distance(q) > 0.04 }
+      end
+    end
+
+    # dời các nét rời lên mặt phẳng của mặt lớn nhất đang chọn rồi chia mặt
+    def self.drape(model, faces, loose, by_view)
+      plane = faces.max_by(&:area).plane
+      on_plane = faces.select { |f| f.vertices.all? { |v| v.position.distance_to_plane(plane) < 0.001 } }
+      borders = on_plane.flat_map(&:edges).uniq.map { |e| [e.start.position, e.end.position] }
+      cam = model.active_view.camera
+      move = lambda do |p|
+        q = if by_view
+              ray = cam.perspective? ? [cam.eye, p - cam.eye] : [p, cam.direction]
+              Geom.intersect_line_plane(ray, plane)
+            else
+              p.project_to_plane(plane)
+            end
+        next nil unless q
+        near = borders.map { |a, b| c = q.project_to_line([a, b]); on_seg?(c, a, b) ? c : [a, b].min_by { |e| q.distance(e) } }
+        best = near.min_by { |c| q.distance(c) }
+        best && q.distance(best) < SNAP.mm ? best : q
+      end
+      segs = loose.map { |e| [move.call(e.start.position), move.call(e.end.position)] }
+      segs = segs.select { |a, b| a && b && a.distance(b) > 0.04 }
+      ents = model.active_entities
+      before = ents.grep(Sketchup::Face).size
+      model.start_operation('Dán nét lên mặt', true)
+      new_edges = cut(segs, borders).map { |a, b| ents.add_line(a, b) }.compact
+      new_edges.each { |e| e.find_faces if e.valid? }
+      (loose - new_edges).each { |e| e.hidden = true if e.valid? } # ẩn nét cũ, không xoá
+      model.commit_operation
+      [segs.size, ents.grep(Sketchup::Face).size - before]
+    end
+
     def self.show
       model = Sketchup.active_model
       faces = model.selection.grep(Sketchup::Face)
+      loose = model.selection.grep(Sketchup::Edge).select { |e| e.faces.empty? }
+      if !faces.empty? && !loose.empty?
+        a = UI.messagebox("Dời #{loose.size} nét đang quét lên mặt lớn nhất đang chọn?\n\n" \
+                          "Có: dời thẳng góc với mặt\nKhông: dời theo hướng đang nhìn (giữ đúng hình trên màn hình)\n" \
+                          'Hủy: không làm gì', MB_YESNOCANCEL)
+        return if a == IDCANCEL
+        n, added = drape(model, faces, loose, a == IDNO)
+        model.selection.clear
+        return UI.messagebox("Đã dời #{n} nét lên mặt, chia thêm #{added} mặt. Nét cũ được ẩn (Ctrl+Z để hoàn tác).")
+      end
       face = faces.size == 1 && in_context?(faces[0]) ? faces[0] : nil
       model.selection.clear
       model.select_tool(Tool.new(face))
