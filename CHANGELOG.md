@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- LenhMoi chong_moi.rb: tự thoát nhóm đang mở, tìm cây chống ở mọi tầng, dựng phương án mới kế bên (thay chong_va.rb).
 - LenhMoi chong_va.rb: vá phương án chống đã có: chân cách mép đế 200 mm (ra ngoài), cao 85% -> 15% theo đường cong, chỉ sửa cây còn lại.
 - LenhMoi/chong_tu_dong.rb bản 2: chép mọi thứ đang hiện; chỉ ẩn thanh mảnh xiên, không ẩn tấm.
 - LenhMoi/chong_tu_dong.rb: tự tìm thanh đứng, chép phương án kế bên, dựng khung chống tam giác thấp dần.
