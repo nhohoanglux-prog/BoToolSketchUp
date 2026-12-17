@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{font:13px "Segoe UI",sans-serif;margin:0;padding:12px 14px;color:#111;background:#fff}
+h3{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
+button{display:table;width:100%;text-align:left;font:inherit;color:#111;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer}
+button:hover{border-color:#111}
+.i,.t{display:table-cell;vertical-align:middle}
+.i{width:34px}.i img{width:24px;height:24px}
+small{display:block;color:#888;margin-top:2px}
+</style></head><body><div id="l"></div><script>
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function render(a){var h='',g='';for(var n=0;n<a.length;n++){var t=a[n];if(t.g!==g){g=t.g;h+='<h3>'+esc(g)+'</h3>';}
+h+='<button onclick="sketchup.run(\''+t.k+'\')"><span class="i">'+(t.i?'<img src="'+t.i+'" alt="">':'')+'</span><span class="t">'+esc(t.n)+'<small>'+esc(t.d)+'</small></span></button>';}
+document.getElementById('l').innerHTML=h;}
+window.onload=function(){sketchup.ready();};
+</script></body></html>
