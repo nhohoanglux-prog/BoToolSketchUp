@@ -29,19 +29,6 @@ module PhucBoChong
     bag?(e) && !e.definition.name.start_with?('Component_35')
   end
 
-  # một bao đơn nằm sâu trong file vừa nạp
-  def self.find_sack(d, seen = {})
-    return if seen[d]
-    seen[d] = true
-    return d if d.name.start_with?('Component_35')
-    d.entities.each do |e|
-      next unless group?(e)
-      found = find_sack(e.definition, seen)
-      return found if found
-    end
-    nil
-  end
-
   # tự tìm file bao cát mới nhất trong Downloads
   def self.sack_file(home = ENV['USERPROFILE'] || Dir.home)
     dir = File.join(home.tr('\\', '/'), 'Downloads')
@@ -50,46 +37,59 @@ module PhucBoChong
     found.max_by { |f| File.mtime(f) }
   end
 
+  # bao nằm thấp nhất trong số bao thật (Component_35, vật liệu zparty40) đang có trong mô hình
+  def self.flat_sack(model)
+    model.definitions.to_a.select { |d| d.name.start_with?('Component_35') }.flat_map(&:instances)
+         .select { |i| i.material && i.material.name.start_with?('zparty40') }.min_by { |i| i.bounds.depth }
+  end
+
   def self.swap_bags(model)
-    hosts = he_chong(model.entities)
-    return if hosts.none? { |h| h.definition.entities.any? { |e| fake_bag?(e) } }
-    path = sack_file || UI.openpanel('Chọn file Sand bags set (.skp). Bấm Cancel để giữ bao cũ', '', 'SketchUp|*.skp||')
-    return unless path
+    hosts = he_chong(model.entities).map(&:definition).uniq
+    old_bags = hosts.flat_map { |d| d.entities.to_a.select { |e| fake_bag?(e) } }
+    return if old_bags.empty?
     model.start_operation('Thay bao cát', true)
-    begin
-      loaded = model.definitions.load(path.tr('\\', '/'), allow_newer: true)
-    rescue StandardError => err
-      model.abort_operation
-      return UI.messagebox("Không nạp được file bao cát, bao cũ giữ nguyên.\n#{err.message}")
-    end
-    sample = loaded && find_sack(loaded)
-    unless sample
-      model.abort_operation
-      return UI.messagebox('File này không có bao "Component_35". Bao cũ giữ nguyên.')
+    src = flat_sack(model)
+    unless src
+      path = sack_file || UI.openpanel('Chọn file bao cát Sand bags set (.skp)', '', 'SketchUp|*.skp||')
+      unless path
+        model.abort_operation
+        return UI.messagebox('Chưa chọn file bao cát nên còn bao tự vẽ. Chạy lại file này rồi chọn file .skp.')
+      end
+      begin
+        model.definitions.load(path.tr('\\', '/'), allow_newer: true)
+      rescue StandardError => err
+        model.abort_operation
+        return UI.messagebox("Không nạp được file bao cát:\n#{err.message}")
+      end
+      src = flat_sack(model)
+      unless src
+        model.abort_operation
+        return UI.messagebox("File #{File.basename(path)} không có bao Component_35 (vật liệu zparty40).\nChụp thông báo này gửi Claude.")
+      end
     end
     up = Geom::Vector3d.new(0, 0, 1)
     rnd = Random.new(7)
-    box = sample.bounds
-    mat = model.materials['zparty40']
+    bb0 = src.bounds
+    c = bb0.center
     count = 0
-    hosts.map { |h| h.definition }.uniq.each do |d|
+    hosts.each do |d|
       d.entities.to_a.each do |old|
         next unless fake_bag?(old)
         bb = old.bounds
-        k = [bb.width, bb.height].max / 0.6 / [box.width, box.height, box.depth].max.to_f
-        c = box.center
+        k = [bb.width, bb.height].max / 0.6 / [bb0.width, bb0.height].max.to_f
         t = Geom::Transformation.translation([bb.center.x, bb.center.y, bb.min.z]) *
             Geom::Transformation.rotation([0, 0, 0], up, rnd.rand(0.0..Math::PI * 2)) *
             Geom::Transformation.scaling(k) *
-            Geom::Transformation.translation([-c.x, -c.y, -box.min.z])
-        one = d.entities.add_instance(sample, t)
-        one.material = mat if mat
+            Geom::Transformation.translation([-c.x, -c.y, -bb0.min.z]) *
+            src.transformation
+        one = d.entities.add_instance(src.definition, t)
+        one.material = src.material
         old.hidden = true
         count += 1
       end
     end
     model.commit_operation
-    UI.messagebox("Đã thay #{count} bao bằng bao trong file.")
+    UI.messagebox("Đã thay #{count} bao bằng bao cát của bạn.")
   end
 
   def self.plan_dist(a, b)
