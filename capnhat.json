@@ -1,7 +1,7 @@
 {
-  "version": "1.31.0",
-  "date": "2026-12-17 16:51",
-  "notes": "Thêm tool Khung gân và chân chống.",
+  "version": "1.32.0",
+  "date": "2026-12-17 16:56",
+  "notes": "Khung gân làm lại theo đúng ảnh ref.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -118,9 +118,9 @@
     {
       "id": "KhungGan",
       "name": "Khung gân và chân chống",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-17",
-      "notes": "Bấm mặt tường dựng khung gân gỗ; kéo đường thành cây chống đến khi Esc."
+      "notes": "4 thanh ngang (0, 11, 60, 100% từ đỉnh), thanh đứng dừng ở thanh ngang thứ hai và tránh góc gấp."
     },
     {
       "id": "LenhMoi",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.32.0: khung gân làm lại theo đúng ảnh ref."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "KhungGan v1.1.0: 4 thanh ngang (0, 11, 60, 100% từ đỉnh), thanh đứng dừng ở thanh ngang thứ hai và tránh góc gấp."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.31.0: thêm tool Khung gân và chân chống."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "VeTrenMat v1.3.0: tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.27.0: sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "VeTrenMat v1.2.0: tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn."
     }
   ]
 }

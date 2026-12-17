@@ -3,7 +3,7 @@
 body{font:13px -apple-system,"Segoe UI",sans-serif;margin:14px;color:#1d1d1f;background:#fff}
 h3{font-size:13px;margin:14px 0 6px}
 label{display:block;margin:5px 0;overflow:hidden}
-input[type=number]{float:right;width:80px;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px}
+input[type=number],input[type=text]{float:right;width:80px;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px}
 button{display:block;width:100%;padding:8px;margin:10px 0 0;border:0;border-radius:8px;background:#1d1d1f;color:#fff;cursor:pointer}
 p{color:#86868b;font-size:12px;margin:6px 0}
 </style></head><body>
@@ -11,7 +11,11 @@ p{color:#86868b;font-size:12px;margin:6px 0}
 <label>Bề rộng thanh đứng (mm)<input type="number" id="w"></label>
 <label>Chiều sâu thanh đứng (mm)<input type="number" id="d"></label>
 <label>Khoảng cách thanh đứng (mm)<input type="number" id="sp"></label>
-<label>Số thanh ngang<input type="number" id="rails"></label>
+<label>Thanh đứng cách góc gấp (mm)<input type="number" id="fold"></label>
+<label>Thanh đứng cách đầu tường (mm)<input type="number" id="end"></label>
+<label>Thanh ngang: cao (mm)<input type="number" id="rh"></label>
+<label>Thanh ngang: nhô ra (mm)<input type="number" id="rd"></label>
+<label>Vị trí thanh ngang, % từ đỉnh<input type="text" id="pos"></label>
 <label><input type="checkbox" id="flip"> Dựng sang phía bên kia mặt</label>
 <button onclick="go('frame')">Dựng khung gân</button>
 <p>Chọn sẵn nhiều mặt rồi bấm, hoặc bấm nút rồi bấm từng mặt.</p>
@@ -20,11 +24,11 @@ p{color:#86868b;font-size:12px;margin:6px 0}
 <label>Chiều dày (mm)<input type="number" id="ph"></label>
 <button onclick="go('prop')">Đặt cây chống (Esc để thoát)</button>
 <script>
-var K = ['w','d','sp','rails','pw','ph'];
+var K = ['w','d','sp','fold','end','rh','rd','pw','ph'];
 function $(i){ return document.getElementById(i); }
-function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; }
+function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; $('pos').value = o.pos; }
 function go(name){
-  var o = { flip: $('flip').checked };
+  var o = { flip: $('flip').checked, pos: $('pos').value };
   K.forEach(function(k){ o[k] = parseFloat($(k).value) || 0; });
   sketchup[name](JSON.stringify(o));
 }
