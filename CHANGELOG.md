@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- LenhMoi/chong_chuyen_dan.rb bản 3: chép vật đang chọn sang kế bên rồi dựng chống ở bản chép, bản gốc giữ nguyên; mỗi cây chống và thanh giằng là một group riêng.
 - LenhMoi/chong_chuyen_dan.rb bản 2: chân chống ăn theo đế (vẽ mép đế mới theo chống, hoặc chống theo nét mép đế đã bấm).
 - LenhMoi/chong_chuyen_dan.rb: cây chống cùng góc, điểm tì nâng dần theo thứ tự bấm thanh đứng.
 - Bộ Tool SketchUp v1.36.2: ô tìm nhận thêm từ khoá riêng của tool (@keywords).
