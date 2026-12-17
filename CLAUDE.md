@@ -305,3 +305,5 @@ KhungGan v1.1.0 (2026-12-17): [Phúc] bản 1.0.0 làm không đúng ảnh (đ�
 KhungGan v1.2.0 (2026-12-17): LỖI [Phúc] báo: ô trống + "undefined", khung mất thanh ngang, do DEF khai báo `unless defined?` nên cập nhật nóng giữ bản cũ. Mặc định phải là HÀM, không phải hằng số. Khi làm theo ref: TỰ dựng thử ra ảnh và so với ref trước khi giao.
 
 KhungGan v1.3.0 (2026-12-17): [Phúc] khoanh đáy ảnh: còn sót khe cách sàn (ước 4% chiều cao tường). Thông số đo từ ref phải hiện trong tool và sửa được. Nâng group chứa tường (nhớ attribute lifted). CHƯA chạy trên SketchUp thật.
+
+KhungGan v1.3.1 (2026-12-17): LỖI [Phúc] báo: bản 1.3.0 tự nâng cả tường công trình. TUYỆT ĐỐI không di chuyển/sửa hình của Phúc khi chỉ được nhờ chỉnh khung; khe cách sàn chỉ áp cho thanh ngang dưới. Thanh giữa (chữ "giữa") cách đều thanh trên và dưới.
