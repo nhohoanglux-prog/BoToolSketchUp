@@ -9,6 +9,9 @@
 trừ khi người dùng tự yêu cầu. Trước khi giao phải kiểm file chạy được với cỡ mô hình thật (phương án của họ có hàng trăm nghìn
 tam giác; đừng đặt mức chặn khiến file vô dụng). HIỂU (suy luận): áp cho mô hình/thao tác làm riêng; tool dùng lâu dài vẫn đưa vào Bộ Tool.
 
+## ⛔ LÀM THEO ẢNH REF (Phúc, 17.12.2026, BẮT BUỘC)
+Trước khi viết code theo ảnh ref: phóng to ảnh, lập bảng cho từng loại cấu kiện (số lượng, đặt ngang hay dọc, tiết diện, cách mỗi mép bao nhiêu, khoảng cách giữa các thanh, lớp trong/ngoài, chỗ bắt đầu/kết thúc, xử lý góc). Số ước lượng từ ảnh ghi là SUY LUẬN. Đủ quy trình: kho KienThucKienTruc `He-thong/quy-tac/lam-theo-ref.md`.
+
 ## Người dùng (phúc)
 - Luôn trả lời bằng tiếng Việt có dấu đầy đủ. Hỏi vài câu ngắn để hiểu đúng trước khi làm.
 - Không rành code: mỗi lần giao chỉ gửi MỘT file zip + hướng dẫn ngắn, từng bước.
@@ -296,3 +299,5 @@ VeTrenMat v1.4.0 (2026-12-17): [Phúc] chạy thật, sau khi chia bị mất m�
 NetNhat v1.0.0 (2026-12-17): [Phúc] muốn kiểu x-ray về nét (mảnh, mờ, màu nhạt) nhưng mặt đặc, có nút bóng đổ. Dùng Monochrome (RenderMode 5) + FaceFrontColor nên không sửa vật liệu; đổi lại mất vân gỗ. EdgeColorMode 1 = nét một màu (theo trí nhớ, chưa kiểm). CHƯA chạy trên SketchUp thật.
 
 KhungGan v1.0.0 (2026-12-17): [Phúc] khung gân gỗ như ván khuôn (ảnh), bấm/chọn mặt tường; cây chống kéo từng đường đến khi Esc. Đã hỏi: như ảnh, 50x100 cách 600, chọn nhiều mặt hoặc từng mặt, dải xanh trong ảnh chỉ minh hoạ. Cấu tạo thanh ngang áp mặt + thanh đứng ngoài là SUY LUẬN từ ảnh. Chỉ mặt đứng. CHƯA chạy trên SketchUp thật.
+
+KhungGan v1.1.0 (2026-12-17): [Phúc] bản 1.0.0 làm không đúng ảnh (đếm và đo ẩu). Đo lại: thanh ngang đặt nằm ở 0/11/60/100% chiều cao từ đỉnh; thanh đứng ngoài thanh ngang, dừng ở thanh thứ hai, không đứng sát góc gấp. Bản lề tam giác ở góc lõm trong ảnh CHƯA làm. CHƯA chạy trên SketchUp thật.

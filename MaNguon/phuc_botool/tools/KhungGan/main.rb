@@ -2,7 +2,7 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::KhungGan
@@ -11,10 +11,8 @@ require 'json'
 
 module PhucBoTool
   module KhungGan
-    DEF = { 'w' => 50, 'd' => 100, 'sp' => 600, 'rails' => 3, 'pw' => 50, 'ph' => 50, 'flip' => false }.freeze unless defined?(DEF)
+    DEF = { 'w' => 50, 'd' => 100, 'sp' => 600, 'pos' => '0, 11, 60, 100', 'rh' => 50, 'rd' => 70, 'fold' => 300, 'end' => 100, 'pw' => 50, 'ph' => 50, 'flip' => false }.freeze unless defined?(DEF)
     Z = Geom::Vector3d.new(0, 0, 1) unless defined?(Z)
-    RH = 100 unless defined?(RH) # cao thanh ngang (mm)
-    RD = 50 unless defined?(RD)  # dày thanh ngang (mm)
 
     def self.opts
       saved = JSON.parse(Sketchup.read_default('PhucKhungGan', 'o', '{}').to_s.tr("'", '"')) rescue {}
@@ -23,15 +21,15 @@ module PhucBoTool
 
     def self.save(json)
       o = DEF.merge(JSON.parse(json))
-      %w[w d sp pw ph].each { |k| o[k] = [o[k].to_f, 1.0].max }
-      o['rails'] = [o['rails'].to_i, 0].max
+      %w[w d sp rh rd pw ph].each { |k| o[k] = [o[k].to_f, 1.0].max }
+      %w[fold end].each { |k| o[k] = [o[k].to_f, 0.0].max }
       Sketchup.write_default('PhucKhungGan', 'o', JSON.generate(o).tr('"', "'"))
       o
     end
 
     def self.show
       @dlg.close if @dlg && @dlg.visible?
-      @dlg = UI::HtmlDialog.new(dialog_title: 'Khung gân và chân chống', width: 300, height: 430, resizable: true)
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Khung gân và chân chống', width: 300, height: 560, resizable: true)
       @dlg.set_file(File.join(File.dirname(__FILE__.dup.force_encoding('UTF-8')), 'dialog.html'))
       @dlg.add_action_callback('ready') { @dlg.execute_script("fill(#{JSON.generate(opts)})") }
       @dlg.add_action_callback('frame') { |_, j| start_frame(save(j)) }
@@ -144,6 +142,36 @@ module PhucBoTool
       Math.tan(ang / 2) * ((b[:u] % a[:n]) < 0 ? 1 : -1)
     end
 
+    # vị trí thanh ngang: % tính từ đỉnh tường (0 = sát đỉnh, 100 = sát đáy)
+    def self.positions(text)
+      text.to_s.split(/[,; ]+/).reject(&:empty?).map { |v| [[v.to_f, 0.0].max, 100.0].min }.uniq.sort
+    end
+
+    # vị trí thanh đứng dọc theo chuỗi mặt [mặt, s]: chia đều, tránh đứng sát góc gấp
+    def self.studs(chain, o)
+      w = o['w'].mm
+      lens = chain.map { |i| i[:s1] - i[:s0] }
+      total = lens.sum
+      edge = [o['end'].mm + w / 2, total / 2].min
+      count = total - 2 * edge <= w ? 1 : ((total - 2 * edge) / o['sp'].mm).ceil + 1
+      found = []
+      count.times do |k|
+        at = count == 1 ? total / 2 : edge + (total - 2 * edge) * k / (count - 1)
+        j = 0
+        while j < chain.size - 1 && at > lens[j]
+          at -= lens[j]
+          j += 1
+        end
+        i = chain[j]
+        room = [o['fold'].mm + w / 2, lens[j] / 2].min
+        at = room if j > 0 && (i[:u] % chain[j - 1][:u]) < 0.99 && at < room
+        at = lens[j] - room if j < chain.size - 1 && (i[:u] % chain[j + 1][:u]) < 0.99 && at > lens[j] - room
+        s = i[:s0] + [[at, w / 2].max, lens[j] - w / 2].min
+        found << [i, s] unless found.any? { |f, t| f.equal?(i) && (t - s).abs < 2 * w }
+      end
+      found
+    end
+
     # ---------- dựng khối ----------
     def self.solid(ents, q, mat)
       g = ents.add_group
@@ -173,8 +201,9 @@ module PhucBoTool
       return UI.messagebox('Chỉ dựng được trên mặt đứng (tường). Chọn lại mặt tường.') if infos.empty?
       w = o['w'].mm
       d = o['d'].mm
-      rh = RH.mm
-      rd = RD.mm
+      rh = o['rh'].mm
+      rd = o['rd'].mm
+      pos = positions(o['pos'])
       model.start_operation('Khung gân', true)
       mat = wood(model)
       g = model.active_entities.add_group
@@ -186,9 +215,8 @@ module PhucBoTool
           nxt = chain[k + 1] || (closed ? chain[0] : nil)
           t0 = miter(prev, i)
           t1 = miter(i, nxt)
-          n = o['rails']
-          (0...n).each do |r|
-            low = i[:z0] + (n == 1 ? 0 : (i[:z1] - i[:z0] - rh) * r / (n - 1))
+          pos.each do |pct|
+            low = i[:z1] - rh - (i[:z1] - i[:z0] - rh) * pct / 100.0
             spans(i[:loops], 1, low + rh / 2).each do |a, b|
               ea = (a - i[:s0]).abs < 1.mm ? t0 * rd : 0
               eb = (b - i[:s1]).abs < 1.mm ? t1 * rd : 0
@@ -197,27 +225,16 @@ module PhucBoTool
             end
           end
         end
-        # thanh đứng: chia đều theo chiều dài từng đoạn liền (gấp hơn 25 độ thì tách đoạn)
-        runs = chain.slice_when { |a, b| (a[:u] % b[:u]) < 0.9 }.to_a
-        runs.each do |run|
-          total = run.sum { |i| i[:s1] - i[:s0] }
-          count = total <= 3 * w ? 1 : [((total - w) / o['sp'].mm).ceil, 1].max + 1
-          count.times do |k|
-            at = count == 1 ? total / 2 : w / 2 + (total - w) * k / (count - 1)
-            run.each do |i|
-              len = i[:s1] - i[:s0]
-              if at <= len + 0.001
-                s = i[:s0] + [[at, w / 2].max, [len - w / 2, w / 2].max].min
-                off = o['rails'] > 0 ? rd : 0
-                spans(i[:loops], 0, s).each do |lo, hi|
-                  base = [point(i, s - w / 2, off, lo), point(i, s + w / 2, off, lo),
-                          point(i, s + w / 2, off + d, lo), point(i, s - w / 2, off + d, lo)]
-                  solid(g.entities, base + base.map { |p| Geom::Point3d.new(p.x, p.y, hi) }, mat)
-                end
-                break
-              end
-              at -= len
-            end
+        # thanh đứng: nằm ngoài thanh ngang, đỉnh dừng ở thanh ngang thứ hai
+        studs(chain, o).each do |i, s|
+          off = pos.empty? ? 0 : rd
+          top = pos.size > 1 ? i[:z1] - (i[:z1] - i[:z0] - rh) * pos[1] / 100.0 : i[:z1]
+          spans(i[:loops], 0, s).each do |lo, hi|
+            hi = [hi, top].min
+            next if hi - lo < 1.mm
+            base = [point(i, s - w / 2, off, lo), point(i, s + w / 2, off, lo),
+                    point(i, s + w / 2, off + d, lo), point(i, s - w / 2, off + d, lo)]
+            solid(g.entities, base + base.map { |p| Geom::Point3d.new(p.x, p.y, hi) }, mat)
           end
         end
       end
