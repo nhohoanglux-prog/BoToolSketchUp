@@ -1,6 +1,8 @@
 # encoding: UTF-8
 # Cây chống chuyển dần: bấm lần lượt mặt ngoài các thanh đứng rồi Enter.
-# Một quy luật: cùng góc, điểm tì nâng đều theo thứ tự bấm, thanh giằng ở 1/3 chiều cao tì.
+# Một quy luật: cùng góc, thanh giằng ở 1/3 chiều cao tì, chân ăn theo đế.
+# Đế 1: điểm tì nâng đều, vẽ nét mép đế MỚI bao theo chân (không sửa đế cũ).
+# Đế 2: bấm nét mép đế, chân đặt cách mép một khoảng đều, điểm tì tự theo.
 # shortcut: sàn lấy theo đáy thanh đứng được bấm; thanh đứng phải chạm sàn.
 module PhucChongChuyenDan
   def self.up
@@ -42,8 +44,39 @@ module PhucChongChuyenDan
     g
   end
 
-  def self.build(model, picks, old, o)
-    deg, h0, h1, tie = o
+  # khoảng cách từ (px,py) theo hướng (nx,ny) tới đoạn mép đế gần nhất; nil nếu không cắt
+  def self.hit(px, py, nx, ny, segs)
+    segs.map do |a, b|
+      ex = b.x - a.x
+      ey = b.y - a.y
+      d = nx * ey - ny * ex
+      next if d.abs < 1e-9
+      t = ((a.x - px) * ey - (a.y - py) * ex) / d
+      u = ((a.x - px) * ny - (a.y - py) * nx) / d
+      t if t > 0 && u >= -0.001 && u <= 1.001
+    end.compact.min
+  end
+
+  # đường cong mượt (Catmull-Rom) đi qua các điểm
+  def self.smooth(q)
+    return q if q.size < 3
+    out = []
+    (0...q.size - 1).each do |i|
+      a, b, c, d = q[[i - 1, 0].max], q[i], q[i + 1], q[[i + 2, q.size - 1].min]
+      8.times do |j|
+        t = j / 8.0
+        v = %i[x y z].map do |m|
+          p0, p1, p2, p3 = a.send(m), b.send(m), c.send(m), d.send(m)
+          0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t)
+        end
+        out << Geom::Point3d.new(*v)
+      end
+    end
+    out << q.last
+  end
+
+  def self.build(model, picks, old, o, segs = [])
+    deg, h0, h1, tie, mode, pct = o
     model.start_operation('Cây chống chuyển dần', true)
     old.each { |e| e.hidden = true if e.valid? }
     mat = model.materials['Go khung']
@@ -53,12 +86,25 @@ module PhucChongChuyenDan
     end
     g = model.active_entities.add_group
     g.name = 'Chong chuyen dan'
+    edge = []
+    skipped = 0
+    tan = Math.tan(deg * Math::PI / 180)
     picks.each_with_index do |p, k|
       h = p[:tall] * lerp(h0, h1, k, picks.size) / 100.0
+      margin = p[:tall] * pct / 100.0
+      if mode == 2
+        t = hit(p[:x], p[:y], p[:n].x, p[:n].y, segs)
+        h = t ? [(t - margin) * tan, p[:tall]].min : 0
+        if h < p[:tall] * 0.1
+          skipped += 1
+          next
+        end
+      end
       s = p[:width] * 0.8
       n = p[:n]
       wall = Geom::Point3d.new(p[:x], p[:y], p[:floor] + h)
-      reach = h / Math.tan(deg * Math::PI / 180)
+      reach = h / tan
+      edge << Geom::Point3d.new(wall.x + n.x * (reach + margin), wall.y + n.y * (reach + margin), p[:floor])
       foot = Geom::Point3d.new(wall.x + n.x * reach, wall.y + n.y * reach, p[:floor])
       bar(g.entities, wall, foot, s, [wall, n], [foot, up], mat)
       next unless tie
@@ -66,17 +112,33 @@ module PhucChongChuyenDan
       b = Geom::Point3d.new(a.x + n.x * reach * 2 / 3.0, a.y + n.y * reach * 2 / 3.0, a.z)
       bar(g.entities, a, b, s * 0.7, [a, n], [b, n], mat)
     end
+    if mode == 1 && edge.size > 1
+      d = g.entities.add_group
+      d.name = 'Mep de theo chong'
+      d.entities.add_curve(smooth(edge))
+    end
     model.commit_operation
+    skipped
   end
 
   class Tool
-    def initialize(old, o)
+    def initialize(old, o, preset = [])
+      @preset = preset
       @old = old
       @o = o
       @picks = []
+      @segs = []
+    end
+
+    def add_edge(edge, tr)
+      (edge.curve ? edge.curve.edges : [edge]).each do |e|
+        s = [e.start.position.transform(tr), e.end.position.transform(tr)]
+        @segs << s unless @segs.include?(s)
+      end
     end
 
     def activate
+      @preset.each { |e| add_edge(e, Geom::Transformation.new) if e.valid? } if @preset
       hint
     end
 
@@ -86,13 +148,21 @@ module PhucChongChuyenDan
     end
 
     def hint
-      Sketchup.status_text = "Đã bấm #{@picks.size} thanh. Bấm mặt NGOÀI thanh đứng theo thứ tự thấp → cao, Enter để dựng, Esc để thoát."
+      base = @o[4] == 2 ? "Bấm NÉT MÉP ĐẾ (đã có #{@segs.size} đoạn) và " : ''
+      Sketchup.status_text = "#{base}mặt NGOÀI thanh đứng (đã bấm #{@picks.size}). Enter để dựng, Esc để thoát."
     end
 
     def onLButtonDown(_flags, x, y, view)
       ph = view.pick_helper
       ph.do_pick(x, y)
       face = ph.picked_face
+      edge = ph.picked_edge
+      if @o[4] == 2 && edge && (!face || face.normal.z.abs > 0.7)
+        j = (0...ph.count).find { |k| ph.leaf_at(k) == edge }
+        add_edge(edge, j ? ph.transformation_at(j) : Geom::Transformation.new)
+        hint
+        return view.invalidate
+      end
       return UI.beep unless face
       i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
       tr = i ? ph.transformation_at(i) : Geom::Transformation.new
@@ -113,9 +183,11 @@ module PhucChongChuyenDan
 
     def onReturn(view)
       return UI.beep if @picks.empty?
-      PhucChongChuyenDan.build(view.model, @picks, @old, @o)
+      return UI.messagebox('Chưa bấm nét mép đế.') if @o[4] == 2 && @segs.empty?
+      skipped = PhucChongChuyenDan.build(view.model, @picks, @old, @o, @segs)
       view.model.select_tool(nil)
-      Sketchup.status_text = "Đã dựng #{@picks.size} cây chống. Ctrl+Z để hoàn tác."
+      Sketchup.status_text = "Đã dựng #{@picks.size - skipped} cây chống. Ctrl+Z để hoàn tác."
+      UI.messagebox("Bỏ qua #{skipped} thanh: phía trước không thấy mép đế, hoặc đế quá sát tường.") if skipped > 0
     end
 
     def onCancel(_reason, view)
@@ -123,6 +195,9 @@ module PhucChongChuyenDan
     end
 
     def draw(view)
+      view.drawing_color = 'orange'
+      view.line_width = 3
+      view.draw(GL_LINES, @segs.flatten(1)) unless @segs.empty?
       @picks.each_with_index do |p, k|
         pt = Geom::Point3d.new(p[:x], p[:y], p[:floor] + p[:tall] * PhucChongChuyenDan.lerp(@o[1], @o[2], k, @picks.size) / 100.0)
         view.draw_points(pt, 12, 2, 'red')
@@ -133,14 +208,18 @@ module PhucChongChuyenDan
 
   def self.start
     model = Sketchup.active_model
-    r = UI.inputbox(['Góc so với sàn (độ)', 'Điểm tì cây đầu (% thanh đứng)', 'Điểm tì cây cuối (% thanh đứng)', 'Thanh giằng (1 = có, 0 = không)'],
-                    [60.0, 45.0, 100.0, 1], 'Cây chống chuyển dần')
+    r = UI.inputbox(['Góc so với sàn (độ)', 'Điểm tì cây đầu (% thanh đứng)', 'Điểm tì cây cuối (% thanh đứng)', 'Thanh giằng (1 = có, 0 = không)',
+                     'Đế (1 = đế theo chống, 2 = chống theo đế)', 'Chân cách mép đế (% thanh đứng)'],
+                    [60.0, 45.0, 100.0, 1, 1, 10.0], 'Cây chống chuyển dần')
     return unless r
     deg = [[r[0].to_f, 30.0].max, 80.0].min
     h0, h1 = r[1, 2].map { |v| [[v.to_f, 10.0].max, 100.0].min }
     old = model.selection.to_a.grep(Sketchup::Group) + model.selection.to_a.grep(Sketchup::ComponentInstance)
+    preset = model.selection.to_a.grep(Sketchup::Edge)
     model.selection.clear
-    model.select_tool(Tool.new(old, [deg, h0, h1, r[3].to_i == 1]))
+    mode = r[4].to_i == 2 ? 2 : 1
+    pct = [[r[5].to_f, 0.0].max, 100.0].min
+    model.select_tool(Tool.new(old, [deg, h0, h1, r[3].to_i == 1, mode, pct], mode == 2 ? preset : []))
   end
 end
 
