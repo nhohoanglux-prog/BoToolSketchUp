@@ -2,7 +2,7 @@
 # @name: Móc dây treo (cáp căng)
 # @group: Mô hình
 # @desc: Treo lên trần: chọn trần rồi bấm từng điểm. Hoặc chọn nét trước để ra cáp căng.
-# @version: 1.2.0
+# @version: 1.2.1
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::DayTreo
@@ -99,17 +99,34 @@ module PhucBoTool
 
       # ẩn trần để bấm điểm; các dây và lần hiện lại gộp chung 1 bước Ctrl+Z với lần ẩn
       def hide_ceiling(model, face, path)
-        inst = path[-2]
-        if inst
-          b = inst.bounds
-          # chỉ ẩn cả group khi nó mỏng dẹt (là tấm trần), không thì chỉ ẩn đúng mặt trần
-          inst = nil unless b.depth < 0.1 * [b.width, b.height].max
-        end
-        list = inst ? [inst] : [face] + face.edges
+        list = ceiling_parts(model, face, path)
         model.start_operation('Treo dây lên trần', true)
         @hidden = list.reject(&:hidden?)
         @hidden.each { |e| e.hidden = true }
         model.commit_operation
+      end
+
+      # cả tấm trần (đủ bề dày): group/component mỏng dẹt, không thì khối liền mỏng dẹt, cuối cùng mới 1 mặt
+      def ceiling_parts(model, face, path)
+        open = model.active_path || []
+        tr = Geom::Transformation.new
+        path[0...-1].each do |inst|
+          tr *= inst.transformation
+          next if open.include?(inst)
+          bb = inst.definition.bounds
+          return [inst] if flat?((0..7).map { |k| bb.corner(k).transform(tr) })
+        end
+        solid = face.all_connected.select { |e| e.respond_to?(:vertices) }
+        pts = solid.flat_map(&:vertices).map { |v| v.position.transform(tr) }
+        flat?(pts) ? solid : [face] + face.edges
+      end
+
+      # dày theo pháp tuyến trần nhỏ hơn 6% bề ngang
+      def flat?(pts)
+        d = pts.map { |p| @n.x * (p.x - @p0.x) + @n.y * (p.y - @p0.y) + @n.z * (p.z - @p0.z) }
+        xs = pts.map(&:x)
+        ys = pts.map(&:y)
+        d.max - d.min < 0.06 * Math.hypot(xs.max - xs.min, ys.max - ys.min)
       end
 
       def show_ceiling(model)
@@ -133,7 +150,11 @@ module PhucBoTool
         return say('Chưa trúng vật nào dưới trần.') unless a
         b = Geom::Point3d.new(a.x, a.y, DayTreo.ceil_z(a, @p0, @n))
         need = 2 * DayTreo.fit(@d)
-        return say("Điểm quá sát trần (cần cách hơn #{(need / 1.mm).round} mm).") if b.z - a.z <= need
+        if b.z - a.z <= need
+          UI.beep
+          view.tooltip = 'Điểm quá sát trần'
+          return say("Điểm quá sát trần (cần cách hơn #{(need / 1.mm).round} mm).")
+        end
         model = view.model
         model.start_operation('Treo dây lên trần', true, false, true)
         DayTreo.build(model.active_entities, a, b, @d, 'Day treo tran')
@@ -145,12 +166,12 @@ module PhucBoTool
       end
 
       def pick_ceiling(view, x, y)
-        ph = view.pick_helper
-        ph.do_pick(x, y)
-        face = ph.picked_face
-        return say('Chưa trúng mặt.') unless face
-        i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
-        tr = i ? ph.transformation_at(i) : Geom::Transformation.new
+        from, dir = view.pickray(x, y)
+        hit = view.model.raytest([from, dir], true)
+        face = hit && hit[1].last
+        return say('Chưa trúng mặt, bấm vào giữa tấm trần.') unless face.respond_to?(:outer_loop)
+        path = hit[1]
+        tr = path[0...-1].reduce(Geom::Transformation.new) { |t, e| t * e.transformation }
         pts = face.outer_loop.vertices.map { |v| v.position.transform(tr) }
         # pháp tuyến tính từ đỉnh đã đổi toạ độ (đúng cả khi group bị co kéo lệch)
         n = Geom::Vector3d.new(0, 0, 0)
@@ -162,7 +183,6 @@ module PhucBoTool
         return say('Mặt này đứng quá, không làm trần được.') if n.z.abs < 0.2
         @p0 = pts[0]
         @n = n
-        path = i ? ph.path_at(i).to_a : [face]
         hide_ceiling(view.model, face, path)
         say('Đã chọn trần, đang tạm ẩn.')
       end
