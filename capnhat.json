@@ -1,7 +1,7 @@
 {
-  "version": "1.26.0",
-  "date": "2026-12-17 11:50",
-  "notes": "Vẽ trên mặt đã chọn thêm phần dời nét lên mặt.",
+  "version": "1.27.0",
+  "date": "2026-12-17 11:58",
+  "notes": "Sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -230,9 +230,9 @@
     {
       "id": "VeTrenMat",
       "name": "Vẽ trên mặt đã chọn",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-17",
-      "notes": "Quét mặt và nét rồi bấm tool, nét dời lên mặt và chia mặt; nét cũ được ẩn."
+      "notes": "Tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn."
     },
     {
       "id": "XuatDAE",
@@ -395,6 +395,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.27.0: sửa lỗi mặt không chia ở Vẽ trên mặt đã chọn."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "VeTrenMat v1.2.0: tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.26.0: Vẽ trên mặt đã chọn thêm phần dời nét lên mặt."
     },
     {
@@ -424,14 +432,6 @@
     {
       "date": "2026-12-17",
       "text": "PavilionYongding v1.0.0: một nút mở ra 16 công cụ đã làm cho pavilion Yongding (mái gập, cắt thanh, cột, cáp, rọ đá, mặt dựng, chiếu nét)."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "Bộ Tool SketchUp v1.22.0: thêm tool Dựng bối cảnh địa hình."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "DungBoiCanh v1.0.0: dán link Google Maps để dựng địa hình, đường, nước, khối nhà; hoặc địa hình từ điểm cao độ CAD."
     }
   ]
 }
