@@ -1,7 +1,7 @@
 {
-  "version": "1.30.0",
-  "date": "2026-12-17 16:05",
-  "notes": "Thêm tool Diễn họa nét nhạt.",
+  "version": "1.31.0",
+  "date": "2026-12-17 16:51",
+  "notes": "Thêm tool Khung gân và chân chống.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -114,6 +114,13 @@
       "version": "1.1.1",
       "date": "2026-12-08",
       "notes": "Không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "id": "KhungGan",
+      "name": "Khung gân và chân chống",
+      "version": "1.0.0",
+      "date": "2026-12-17",
+      "notes": "Bấm mặt tường dựng khung gân gỗ; kéo đường thành cây chống đến khi Esc."
     },
     {
       "id": "LenhMoi",
@@ -307,6 +314,9 @@
     "phuc_botool/tools/KhoiIn3D/main.rb",
     "phuc_botool/tools/KhoiPhucVatLieu/icon.svg",
     "phuc_botool/tools/KhoiPhucVatLieu/main.rb",
+    "phuc_botool/tools/KhungGan/dialog.html",
+    "phuc_botool/tools/KhungGan/icon.svg",
+    "phuc_botool/tools/KhungGan/main.rb",
     "phuc_botool/tools/LenhMoi/dialog.html",
     "phuc_botool/tools/LenhMoi/icon.svg",
     "phuc_botool/tools/LenhMoi/main.rb",
@@ -405,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.31.0: thêm tool Khung gân và chân chống."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "KhungGan v1.0.0: bấm mặt tường dựng khung gân gỗ; kéo đường thành cây chống đến khi Esc."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.30.0: thêm tool Diễn họa nét nhạt."
     },
     {
@@ -434,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "VeTrenMat v1.2.0: tính mọi nét đang quét (cả mép mặt), dựng lại thành group mới đã chia; hình cũ được ẩn."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.26.0: Vẽ trên mặt đã chọn thêm phần dời nét lên mặt."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "VeTrenMat v1.1.0: quét mặt và nét rồi bấm tool, nét dời lên mặt và chia mặt; nét cũ được ẩn."
     }
   ]
 }

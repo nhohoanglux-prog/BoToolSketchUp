@@ -294,3 +294,5 @@ VeTrenMat v1.3.0 (2026-12-17): [Phúc] gửi .dae tấm thật (42 x 27 m): mặ
 VeTrenMat v1.4.0 (2026-12-17): [Phúc] chạy thật, sau khi chia bị mất mặt (ảnh). SUY LUẬN find_faces bỏ sót; đổi sang loops() tự dò ô kín rồi add_face. CHƯA chạy trên SketchUp thật.
 
 NetNhat v1.0.0 (2026-12-17): [Phúc] muốn kiểu x-ray về nét (mảnh, mờ, màu nhạt) nhưng mặt đặc, có nút bóng đổ. Dùng Monochrome (RenderMode 5) + FaceFrontColor nên không sửa vật liệu; đổi lại mất vân gỗ. EdgeColorMode 1 = nét một màu (theo trí nhớ, chưa kiểm). CHƯA chạy trên SketchUp thật.
+
+KhungGan v1.0.0 (2026-12-17): [Phúc] khung gân gỗ như ván khuôn (ảnh), bấm/chọn mặt tường; cây chống kéo từng đường đến khi Esc. Đã hỏi: như ảnh, 50x100 cách 600, chọn nhiều mặt hoặc từng mặt, dải xanh trong ảnh chỉ minh hoạ. Cấu tạo thanh ngang áp mặt + thanh đứng ngoài là SUY LUẬN từ ảnh. Chỉ mặt đứng. CHƯA chạy trên SketchUp thật.

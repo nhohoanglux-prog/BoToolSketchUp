@@ -78,6 +78,7 @@ I['PavilionYongding'] = box(-17, -17, -18, 34, 34, 4, C['green']) + line('M13 34
 I['DayTreo'] = line('M8 40 L34 14', C['gray'], 2.6) + line('M34 14 C32 4 44 2 43 11 C43 17 38 17 36 16', C['orange'], 2.8) + dot(8, 40, 4, C['blue'])
 I['VeTrenMat'] = poly([(3, 30), (24, 20), (45, 30), (24, 41)], lite(C['blue']), deep(C['blue']), 1.4) + line('M16 30 L30 27', C['dark'], 1.8) + line('M30 27 L42 6', C['orange'], 4) + dot(30, 27, 2.5, C['red'])
 I['NetNhat'] = poly([(6, 16), (24, 7), (42, 16), (24, 25)], '#f4ead9', '#8a8a8a', 1) + poly([(6, 16), (24, 25), (24, 43), (6, 34)], '#e6d3b6', '#8a8a8a', 1) + poly([(24, 25), (42, 16), (42, 34), (24, 43)], '#d8c09c', '#8a8a8a', 1)
+I['KhungGan'] = box(-17, -2, -16, 34, 4, 30, C['wood']) + ''.join(box(x, 2, -16, 4, 4, 30, C['orange']) for x in (-15, -2, 11)) + line('M11 26 L4 43 M37 20 L44 37', C['dark'], 2.6)
 
 if __name__ == '__main__':
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'MaNguon/phuc_botool/tools')
