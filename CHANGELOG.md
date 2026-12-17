@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- chu_a_day_du.rb, bo_chong_thay_bao.rb: tìm bao trong file .skp không phụ thuộc tên hay cách gán vật liệu (lỗi thật: "không có bao Component_35").
 - chu_a_day_du.rb, bo_chong_thay_bao.rb: thay bao dùng được bao đã dán trong mô hình, đặt bao nằm, luôn báo kết quả.
 - LenhMoi chu_a_day_du.rb: một file làm cả dựng khung chữ A (nếu chưa có), thay bao, bấm bỏ chống.
 - bo_chong_thay_bao.rb: tự tìm file Sand bags .skp mới nhất trong Downloads, không thấy mới hỏi.
