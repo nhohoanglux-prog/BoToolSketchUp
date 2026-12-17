@@ -1,7 +1,7 @@
 {
-  "version": "1.22.0",
-  "date": "2026-12-14 21:47",
-  "notes": "Thêm tool Dựng bối cảnh địa hình.",
+  "version": "1.23.0",
+  "date": "2026-12-17 11:04",
+  "notes": "Thêm tool Pavilion Yongding.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -142,6 +142,13 @@
       "version": "1.0.0",
       "date": "2026-12-14",
       "notes": "Bảng tiêu cự / góc nhìn như D5, dựng thẳng đường đứng, trả lại góc cũ."
+    },
+    {
+      "id": "PavilionYongding",
+      "name": "Pavilion Yongding",
+      "version": "1.0.0",
+      "date": "2026-12-17",
+      "notes": "Một nút mở ra 16 công cụ đã làm cho pavilion Yongding (mái gập, cắt thanh, cột, cáp, rọ đá, mặt dựng, chiếu nét)."
     },
     {
       "id": "Scale2Diem",
@@ -293,6 +300,51 @@
     "phuc_botool/tools/OngKinh/dialog.html",
     "phuc_botool/tools/OngKinh/icon.svg",
     "phuc_botool/tools/OngKinh/main.rb",
+    "phuc_botool/tools/PavilionYongding/chieu_net.rb",
+    "phuc_botool/tools/PavilionYongding/dialog.html",
+    "phuc_botool/tools/PavilionYongding/facade/CT1_kinh_van_phong.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/CT2_can_ho_be_tong.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/CT3_luoi_trang_kinh_toi.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/CT4_lam_dung_dat_nung.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/MAI_be_tong.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/TT1_tuong_vang_nhat.jpg",
+    "phuc_botool/tools/PavilionYongding/facade/TT2_gach_nau.jpg",
+    "phuc_botool/tools/PavilionYongding/icon.svg",
+    "phuc_botool/tools/PavilionYongding/icons/boc_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/boc_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/cap_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/cap_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/capnhat_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/capnhat_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/cat_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/cat_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/cau_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/cau_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/cot_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/cot_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/khe_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/khe_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/mai_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/mai_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/matdung_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/matdung_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/reload_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/reload_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/roda_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/roda_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/song_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/song_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/songgoc_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/songgoc_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/vatlieu_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/vatlieu_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/vong_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/vong_24.png",
+    "phuc_botool/tools/PavilionYongding/icons/xao_16.png",
+    "phuc_botool/tools/PavilionYongding/icons/xao_24.png",
+    "phuc_botool/tools/PavilionYongding/mai.rb",
+    "phuc_botool/tools/PavilionYongding/main.rb",
+    "phuc_botool/tools/PavilionYongding/roda_lib.json",
     "phuc_botool/tools/Scale2Diem/icon.svg",
     "phuc_botool/tools/Scale2Diem/main.rb",
     "phuc_botool/tools/SoVoiNguoi/dialog.html",
@@ -324,6 +376,14 @@
   ],
   "news": [
     {
+      "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.23.0: thêm tool Pavilion Yongding."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "PavilionYongding v1.0.0: một nút mở ra 16 công cụ đã làm cho pavilion Yongding (mái gập, cắt thanh, cột, cáp, rọ đá, mặt dựng, chiếu nét)."
+    },
+    {
       "date": "2026-12-14",
       "text": "Bộ Tool SketchUp v1.22.0: thêm tool Dựng bối cảnh địa hình."
     },
@@ -354,14 +414,6 @@
     {
       "date": "2026-12-14",
       "text": "LenhMoi v1.1.0: hiện lệnh mới nhất và lịch sử (tối đa 6), bấm Chạy."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "Bộ Tool SketchUp v1.19.0: thêm tool Chạy lệnh mới của Claude."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "LenhMoi v1.0.0: một nút lấy script mới nhất trên GitHub về chạy, khỏi tải file."
     }
   ]
 }
