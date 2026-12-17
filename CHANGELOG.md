@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.25.0: thêm tool Vẽ trên mặt đã chọn.
+- VeTrenMat v1.0.0: vẽ nét, chữ nhật, tròn chỉ trên mặt phẳng đã chọn.
 - Bộ Tool SketchUp v1.24.0: thêm tool Móc dây treo.
 - DayTreo v1.0.0: chọn nét, ra đoạn cáp căng có móc treo ở hai đầu.
 - Bộ Tool SketchUp v1.23.0: thêm tool Pavilion Yongding.
