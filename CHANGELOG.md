@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- bo_chong_thay_bao.rb: nạp được file .skp của bản SketchUp mới hơn (allow_newer), lỗi nạp thì vẫn bỏ chống được sau khi chạy lại và bấm Cancel.
 - LenhMoi bo_chong_thay_bao.rb: bấm khung nào thì ẩn chống chỗ đó; thay bao tự vẽ bằng bao trong file Sand bags .skp.
 - LenhMoi chong_chu_a.rb bản 2: bỏ ghế; bao cát chất lộn xộn, lấy mẫu Sand bags set nếu có trong mô hình.
 - LenhMoi chong_chu_a.rb: mọi thanh đứng một kiểu khung chữ A theo 2 ảnh mẫu (chân kép, giằng kẹp, ghế, thanh nối, bao cát), phương án kế bên.

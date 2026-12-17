@@ -48,7 +48,12 @@ module PhucBoChong
     path = UI.openpanel('Chọn file Sand bags set (.skp). Bấm Cancel để giữ bao cũ', '', 'SketchUp|*.skp||')
     return unless path
     model.start_operation('Thay bao cát', true)
-    loaded = model.definitions.load(path.tr('\\', '/'))
+    begin
+      loaded = model.definitions.load(path.tr('\\', '/'), allow_newer: true)
+    rescue StandardError => err
+      model.abort_operation
+      return UI.messagebox("Không nạp được file bao cát, bao cũ giữ nguyên.\n#{err.message}")
+    end
     sample = loaded && find_sack(loaded)
     unless sample
       model.abort_operation
