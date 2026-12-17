@@ -284,3 +284,5 @@ PavilionYongding v1.0.0 (2026-12-17): [Phúc] gom nguyên bộ tool làm Yongdin
 DayTreo v1.0.0 (2026-12-17): [Phúc] cần móc dây treo, chọn line ra cáp căng. Hiểu (suy luận): móc ở cả hai đầu. Dùng hàm của PavilionYongding/mai.rb; dựng ở cỡ 100x rồi thu lại. CHƯA chạy trên SketchUp thật.
 
 VeTrenMat v1.0.0 (2026-12-17): [Phúc] muốn tool chỉ vẽ trên mặt phẳng đã chọn, tránh vẽ sang mặt khác. Điểm = InputPoint nếu nằm trên mặt, không thì tia nhìn cắt mặt phẳng; mặt phải ở ngữ cảnh đang mở. CHƯA chạy trên SketchUp thật.
+
+VeTrenMat v1.1.0 (2026-12-17): [Phúc] vẽ nét trên mặt mà mặt không chia, muốn quét hết là nét dời lên mặt; gộp vào tool này (không tạo tool mới). SUY LUẬN nguyên nhân: nét lệch khỏi mặt phẳng. Hỏi thẳng góc / theo hướng nhìn; nét cũ ẩn; đầu nét cách mép < 5 mm thì dính mép. CHƯA chạy trên SketchUp thật.

@@ -1,7 +1,7 @@
 {
-  "version": "1.25.0",
-  "date": "2026-12-17 11:34",
-  "notes": "Thêm tool Vẽ trên mặt đã chọn.",
+  "version": "1.26.0",
+  "date": "2026-12-17 11:50",
+  "notes": "Vẽ trên mặt đã chọn thêm phần dời nét lên mặt.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -230,9 +230,9 @@
     {
       "id": "VeTrenMat",
       "name": "Vẽ trên mặt đã chọn",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-17",
-      "notes": "Vẽ nét, chữ nhật, tròn chỉ trên mặt phẳng đã chọn."
+      "notes": "Quét mặt và nét rồi bấm tool, nét dời lên mặt và chia mặt; nét cũ được ẩn."
     },
     {
       "id": "XuatDAE",
@@ -395,6 +395,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.26.0: Vẽ trên mặt đã chọn thêm phần dời nét lên mặt."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "VeTrenMat v1.1.0: quét mặt và nét rồi bấm tool, nét dời lên mặt và chia mặt; nét cũ được ẩn."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.25.0: thêm tool Vẽ trên mặt đã chọn."
     },
     {
@@ -424,14 +432,6 @@
     {
       "date": "2026-12-14",
       "text": "DungBoiCanh v1.0.0: dán link Google Maps để dựng địa hình, đường, nước, khối nhà; hoặc địa hình từ điểm cao độ CAD."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "LenhMoi/doi_cay_3d.rb: đổi cây 2D CT_cay_ thành cây 3D mẫu đang chọn."
-    },
-    {
-      "date": "2026-12-14",
-      "text": "Bộ Tool SketchUp v1.21.0: thêm tool Chỉnh ống kính (tiêu cự, góc nhìn, dựng thẳng đường đứng)."
     }
   ]
 }
