@@ -307,3 +307,5 @@ KhungGan v1.2.0 (2026-12-17): LỖI [Phúc] báo: ô trống + "undefined", khun
 KhungGan v1.3.0 (2026-12-17): [Phúc] khoanh đáy ảnh: còn sót khe cách sàn (ước 4% chiều cao tường). Thông số đo từ ref phải hiện trong tool và sửa được. Nâng group chứa tường (nhớ attribute lifted). CHƯA chạy trên SketchUp thật.
 
 KhungGan v1.3.1 (2026-12-17): LỖI [Phúc] báo: bản 1.3.0 tự nâng cả tường công trình. TUYỆT ĐỐI không di chuyển/sửa hình của Phúc khi chỉ được nhờ chỉnh khung; khe cách sàn chỉ áp cho thanh ngang dưới. Thanh giữa (chữ "giữa") cách đều thanh trên và dưới.
+
+DayTreo v1.1.0 (2026-12-17): [Phúc] chọn trần trước rồi bấm điểm trên vật, dây thẳng đứng lên trần. Không chọn nét = chế độ trần. Trần che vật nên dò điểm bằng raytest xuyên trần. Chỉ thêm dây, không sửa hình. CHƯA chạy trên SketchUp thật.
