@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.35.0: móc dây treo lên trần.
+- DayTreo v1.1.0: chọn trần rồi bấm từng điểm trên vật, dây nối thẳng đứng lên trần; cách chọn nét giữ nguyên.
 - Bộ Tool SketchUp v1.34.1: sửa khung gân.
 - KhungGan v1.3.1: không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới.
 - Bộ Tool SketchUp v1.34.0: khung gân có khe cách sàn và sửa được thông số ref.

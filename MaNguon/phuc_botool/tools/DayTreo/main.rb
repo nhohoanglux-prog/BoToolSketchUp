@@ -1,8 +1,8 @@
 # encoding: UTF-8
 # @name: Móc dây treo (cáp căng)
 # @group: Mô hình
-# @desc: Chọn nét, ra đoạn cáp căng có móc treo, khuyên và ống kẹp ở hai đầu.
-# @version: 1.0.0
+# @desc: Treo lên trần: chọn trần rồi bấm từng điểm. Hoặc chọn nét trước để ra cáp căng.
+# @version: 1.1.0
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::DayTreo
@@ -48,13 +48,137 @@ module PhucBoTool
       g
     end
 
+    def self.start_ceiling(model)
+      r = UI.inputbox(['Đường kính cáp (mm, theo mô hình)'], [Sketchup.read_default('PhucDayTreo', 'd', 8.0).to_s], 'Treo lên trần')
+      return unless r
+      d = r[0].to_s.tr(',', '.').to_f
+      return UI.messagebox('Đường kính phải lớn hơn 0.') unless d > 0
+      Sketchup.write_default('PhucDayTreo', 'd', d)
+      model.select_tool(CeilingTool.new(d.mm))
+    end
+
+    # cao độ trần ngay trên điểm p; trần cho bằng 1 điểm p0 và pháp tuyến n (nghiêng vẫn đúng)
+    def self.ceil_z(p, p0, n)
+      p0.z - (n.x * (p.x - p0.x) + n.y * (p.y - p0.y)) / n.z
+    end
+
+    # bấm trần trước, sau đó mỗi điểm bấm ra 1 dây thẳng đứng; chỉ thêm dây, không sửa hình có sẵn
+    class CeilingTool
+      def initialize(d)
+        @d = d
+        @p0 = @n = @p = nil
+      end
+
+      def activate
+        say
+      end
+
+      def resume(view)
+        say
+        view.invalidate
+      end
+
+      def deactivate(view)
+        view.invalidate
+      end
+
+      def say(extra = nil)
+        t = @p0 ? 'Bấm điểm trên vật cần treo. Esc để thoát.' : 'Bấm vào TRẦN (mặt ngang hoặc hơi nghiêng) trước. Esc để thoát.'
+        Sketchup.status_text = [extra, t].compact.join(' ')
+      end
+
+      def onCancel(reason, view)
+        view.model.select_tool(nil) if reason == 0
+      end
+
+      def onMouseMove(_f, x, y, view)
+        return unless @p0
+        @p = target(view, x, y)
+        view.invalidate
+      end
+
+      def onLButtonDown(_f, x, y, view)
+        return pick_ceiling(view, x, y) unless @p0
+        a = target(view, x, y)
+        return say('Chưa trúng vật nào dưới trần.') unless a
+        b = Geom::Point3d.new(a.x, a.y, DayTreo.ceil_z(a, @p0, @n))
+        need = 2 * DayTreo.fit(@d)
+        return say("Điểm quá sát trần (cần cách hơn #{(need / 1.mm).round} mm).") if b.z - a.z <= need
+        model = view.model
+        model.start_operation('Treo dây lên trần', true)
+        DayTreo.build(model.active_entities, a, b, @d, 'Day treo tran')
+        model.commit_operation
+        say("Đã treo 1 dây dài #{((b.z - a.z) / 1.mm).round} mm.")
+      rescue StandardError => e
+        view.model.abort_operation
+        UI.messagebox("Treo dây bị lỗi: #{e.message}")
+      end
+
+      def pick_ceiling(view, x, y)
+        ph = view.pick_helper
+        ph.do_pick(x, y)
+        face = ph.picked_face
+        return say('Chưa trúng mặt.') unless face
+        i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
+        tr = i ? ph.transformation_at(i) : Geom::Transformation.new
+        pts = face.outer_loop.vertices.map { |v| v.position.transform(tr) }
+        # pháp tuyến tính từ đỉnh đã đổi toạ độ (đúng cả khi group bị co kéo lệch)
+        n = Geom::Vector3d.new(0, 0, 0)
+        pts.each_with_index do |p, k|
+          q = pts[(k + 1) % pts.size]
+          n = Geom::Vector3d.new(n.x + (p.y - q.y) * (p.z + q.z), n.y + (p.z - q.z) * (p.x + q.x), n.z + (p.x - q.x) * (p.y + q.y))
+        end
+        n.normalize!
+        return say('Mặt này đứng quá, không làm trần được.') if n.z.abs < 0.2
+        @p0 = pts[0]
+        @n = n
+        say('Đã chọn trần.')
+      end
+
+      # điểm trên vật nằm DƯỚI trần theo tia nhìn (xuyên qua trần), tự hít vào đỉnh gần con trỏ
+      def target(view, x, y)
+        from, dir = view.pickray(x, y)
+        hit = nil
+        50.times do
+          hit = view.model.raytest([from, dir], true)
+          break unless hit && hit[0].z > DayTreo.ceil_z(hit[0], @p0, @n) - 1.mm
+          from = hit[0].offset(dir, 0.5.mm)
+          hit = nil
+        end
+        return unless hit
+        point, path = hit
+        leaf = path.last
+        return point unless leaf.respond_to?(:vertices)
+        tr = path[0...-1].reduce(Geom::Transformation.new) { |t, e| t * e.transformation }
+        near = leaf.vertices.map { |v| v.position.transform(tr) }.min_by { |p| dist(view, p, x, y) }
+        dist(view, near, x, y) <= 12 ? near : point
+      end
+
+      def dist(view, p, x, y)
+        s = view.screen_coords(p)
+        Math.hypot(s.x - x, s.y - y)
+      end
+
+      def getExtents
+        bb = Sketchup.active_model.bounds
+        bb.add(@p, Geom::Point3d.new(@p.x, @p.y, DayTreo.ceil_z(@p, @p0, @n))) if @p
+        bb
+      end
+
+      def draw(view)
+        return unless @p
+        top = Geom::Point3d.new(@p.x, @p.y, DayTreo.ceil_z(@p, @p0, @n))
+        view.line_width = 2
+        view.drawing_color = Sketchup::Color.new(230, 160, 0)
+        view.draw(GL_LINES, @p, top)
+        view.draw_points([@p, top], 8, 2, Sketchup::Color.new(230, 160, 0))
+      end
+    end
+
     def self.show
       model = Sketchup.active_model
       edges = model.selection.grep(Sketchup::Edge).select { |e| e.faces.empty? }
-      if edges.empty?
-        UI.messagebox("Chọn các NÉT rời (không dính mặt) rồi bấm lại tool.\nNét nằm trong group thì mở group ra rồi chọn.")
-        return
-      end
+      return start_ceiling(model) if edges.empty?
       r = UI.inputbox(['Đường kính cáp (mm, theo mô hình)', 'Giữ nét cũ (ẩn đi)'],
                       [Sketchup.read_default('PhucDayTreo', 'd', 8.0).to_s, 'Có'], ['', 'Có|Không'], 'Móc dây treo')
       return unless r
