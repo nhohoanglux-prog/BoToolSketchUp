@@ -329,3 +329,5 @@ chong_tu_dong.rb (2026-12-17): [Phúc] không muốn bấm từng thanh, muốn 
 chong_tu_dong.rb bản 2: LỖI [Phúc] báo bản chép thiếu nhiều. SUY LUẬN: lọc theo vùng quá hẹp và nhận tấm là chống cũ. Chép phương án = chép mọi thứ đang hiện, không đoán.
 
 chong_va.rb (2026-12-17): [Phúc] chiều cao thấp dần theo đường cong vẽ tay, chân đặt ngoài rìa đế cách 200, không thêm lại cây đã xoá. Vá trên nhóm Phuong an chong có sẵn; mép đế dò bằng raytest. Chiều "ngoài" là hiểu theo lời Phúc, số âm = vào trong. CHƯA chạy trên SketchUp thật.
+
+chong_moi.rb (2026-12-17): LỖI [Phúc] báo: chong_va "không thấy nhóm". SUY LUẬN: đang mở trong nhóm cây chống. Script LenhMoi phải close_active hết rồi tìm đệ quy, không giả định đang ở ngoài cùng. CHƯA chạy trên SketchUp thật.
