@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- LenhMoi/chong_tu_dong.rb bản 2: chép mọi thứ đang hiện; chỉ ẩn thanh mảnh xiên, không ẩn tấm.
 - LenhMoi/chong_tu_dong.rb: tự tìm thanh đứng, chép phương án kế bên, dựng khung chống tam giác thấp dần.
 - LenhMoi/chong_chuyen_dan.rb bản 4: thêm kiểu khung tam giác theo ảnh mẫu (thanh sàn, 2 tầng giằng, xiên ngược, thanh nối chân, bao cát), chống thấp dần.
 - LenhMoi/chong_chuyen_dan.rb bản 3: chép vật đang chọn sang kế bên rồi dựng chống ở bản chép, bản gốc giữ nguyên; mỗi cây chống và thanh giằng là một group riêng.

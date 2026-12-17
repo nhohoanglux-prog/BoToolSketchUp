@@ -325,3 +325,5 @@ chong_chuyen_dan.rb bản 3: LỖI [Phúc] báo: hứa đặt kế bên mà dự
 chong_chuyen_dan.rb bản 4: [Phúc] gửi ảnh khung chống tam giác + bao cát, muốn chống theo kiểu đó và thấp dần. Mặc định tì 85% -> 40%. CHƯA chạy trên SketchUp thật.
 
 chong_tu_dong.rb (2026-12-17): [Phúc] không muốn bấm từng thanh, muốn chạy là có phương án kế bên. Tự nhận khối hộp "Go khung". CHƯA chạy trên SketchUp thật.
+
+chong_tu_dong.rb bản 2: LỖI [Phúc] báo bản chép thiếu nhiều. SUY LUẬN: lọc theo vùng quá hẹp và nhận tấm là chống cũ. Chép phương án = chép mọi thứ đang hiện, không đoán.
