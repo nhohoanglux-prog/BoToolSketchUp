@@ -76,6 +76,7 @@ I['OngKinh'] = box(-16, -12, -8, 30, 24, 16, C['gray']) + dot(27, 24, 10, C['blu
 I['XuatDAE'] = cube(C['violet'], 19, 30, 19) + arrow(27, 23, 43, 6, C['orange'])
 I['PavilionYongding'] = box(-17, -17, -18, 34, 34, 4, C['green']) + line('M13 34 V20 M35 34 V20 M24 38 V24', C['wood'], 2.2) + shape('M4 20 L17 9 L26 17 L36 6 L45 17 L36 23 L26 30 L17 21 L8 27 Z', C['orange'])
 I['DayTreo'] = line('M8 40 L34 14', C['gray'], 2.6) + line('M34 14 C32 4 44 2 43 11 C43 17 38 17 36 16', C['orange'], 2.8) + dot(8, 40, 4, C['blue'])
+I['VeTrenMat'] = poly([(3, 30), (24, 20), (45, 30), (24, 41)], lite(C['blue']), deep(C['blue']), 1.4) + line('M16 30 L30 27', C['dark'], 1.8) + line('M30 27 L42 6', C['orange'], 4) + dot(30, 27, 2.5, C['red'])
 
 if __name__ == '__main__':
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'MaNguon/phuc_botool/tools')
