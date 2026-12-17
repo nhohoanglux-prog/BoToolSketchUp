@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- LenhMoi/chong_chuyen_dan.rb: cây chống cùng góc, điểm tì nâng dần theo thứ tự bấm thanh đứng.
 - Bộ Tool SketchUp v1.36.2: ô tìm nhận thêm từ khoá riêng của tool (@keywords).
 - NetNhat v1.0.1: gõ đẹp, tinh tế, x-ray, mờ... là ra.
 - Bộ Tool SketchUp v1.36.1: sửa treo dây khi trần có bề dày.
