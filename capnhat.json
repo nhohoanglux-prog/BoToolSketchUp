@@ -1,7 +1,7 @@
 {
-  "version": "1.36.0",
-  "date": "2026-12-17 17:25",
-  "notes": "Treo dây thì trần tự ẩn.",
+  "version": "1.36.1",
+  "date": "2026-12-17 17:28",
+  "notes": "Sửa treo dây khi trần có bề dày.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -34,9 +34,9 @@
     {
       "id": "DayTreo",
       "name": "Móc dây treo (cáp căng)",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "date": "2026-12-17",
-      "notes": "Chọn trần xong trần tạm ẩn để bấm điểm, Esc hoặc Enter thì hiện lại."
+      "notes": "Ẩn cả tấm trần thay vì một mặt; chọn trần bằng tia nhìn; kêu báo khi điểm quá sát trần."
     },
     {
       "id": "DoVatLieu",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.36.1: sửa treo dây khi trần có bề dày."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "DayTreo v1.2.1: ẩn cả tấm trần thay vì một mặt; chọn trần bằng tia nhìn; kêu báo khi điểm quá sát trần."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.36.0: treo dây thì trần tự ẩn."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "KhungGan v1.3.0: tường nâng khỏi sàn, thanh đứng chạm sàn; nút Dùng thông số của ref, sửa theo % hoặc mm."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.33.0: sửa lỗi Khung gân bị trống số mặc định."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "KhungGan v1.2.0: mặc định tự tính theo tỷ lệ ảnh ref, bấm là dựng; sửa mất thanh ngang; thêm miếng tam giác ở góc lõm."
     }
   ]
 }
