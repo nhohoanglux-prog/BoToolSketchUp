@@ -1,7 +1,7 @@
 {
-  "version": "1.34.0",
-  "date": "2026-12-17 17:05",
-  "notes": "Khung gân có khe cách sàn và sửa được thông số ref.",
+  "version": "1.34.1",
+  "date": "2026-12-17 17:08",
+  "notes": "Sửa khung gân.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -118,9 +118,9 @@
     {
       "id": "KhungGan",
       "name": "Khung gân và chân chống",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "date": "2026-12-17",
-      "notes": "Tường nâng khỏi sàn, thanh đứng chạm sàn; nút Dùng thông số của ref, sửa theo % hoặc mm."
+      "notes": "Không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới."
     },
     {
       "id": "LenhMoi",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.34.1: sửa khung gân."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "KhungGan v1.3.1: không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.34.0: khung gân có khe cách sàn và sửa được thông số ref."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "KhungGan v1.0.0: bấm mặt tường dựng khung gân gỗ; kéo đường thành cây chống đến khi Esc."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.30.0: thêm tool Diễn họa nét nhạt."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "NetNhat v1.0.0: nét mảnh xám nhạt, mặt đặc một màu nhạt, bật tắt bóng đổ, trả lại như cũ."
     }
   ]
 }

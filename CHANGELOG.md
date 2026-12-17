@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.34.1: sửa khung gân.
+- KhungGan v1.3.1: không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới.
 - Bộ Tool SketchUp v1.34.0: khung gân có khe cách sàn và sửa được thông số ref.
 - KhungGan v1.3.0: tường nâng khỏi sàn, thanh đứng chạm sàn; nút Dùng thông số của ref, sửa theo % hoặc mm.
 - Bộ Tool SketchUp v1.33.0: sửa lỗi Khung gân bị trống số mặc định.
