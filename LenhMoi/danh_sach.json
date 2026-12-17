@@ -1,8 +1,8 @@
 [
+  {"file": "chong_chu_a.rb", "ten": "Khung chống chữ A theo 2 ảnh mẫu (phương án kế bên, có ghế và bao cát)", "ngay": "17.12.2026"},
   {"file": "chong_moi.rb", "ten": "Phương án chống MỚI kế bên: chân ngoài mép đế 200, thấp dần", "ngay": "17.12.2026"},
   {"file": "chong_tu_dong.rb", "ten": "Dựng phương án chống kế bên (tự động, bản 2: chép đủ)", "ngay": "17.12.2026"},
   {"file": "chong_chuyen_dan.rb", "ten": "Cây chống chuyển dần, khung tam giác thấp dần (bản 4)", "ngay": "17.12.2026"},
   {"file": "doi_cay_3d.rb", "ten": "Đổi cây 2D thành cây 3D (chọn cây mẫu trước)", "ngay": "14.12.2026"},
-  {"file": "boi_canh_xa.rb", "ten": "Dựng khối bối cảnh xa (nhà, rừng, núi)", "ngay": "14.12.2026"},
-  {"file": "tra_khuc_kenh.rb", "ten": "Trả lại đất khúc kênh bị cắt", "ngay": "14.12.2026"}
+  {"file": "boi_canh_xa.rb", "ten": "Dựng khối bối cảnh xa (nhà, rừng, núi)", "ngay": "14.12.2026"}
 ]
