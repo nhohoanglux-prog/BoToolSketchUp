@@ -1,7 +1,7 @@
 {
-  "version": "1.36.1",
-  "date": "2026-12-17 17:28",
-  "notes": "Sửa treo dây khi trần có bề dày.",
+  "version": "1.36.2",
+  "date": "2026-12-17 17:33",
+  "notes": "Ô tìm nhận thêm từ khoá riêng của tool (@keywords).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -153,9 +153,9 @@
     {
       "id": "NetNhat",
       "name": "Diễn họa nét nhạt",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "date": "2026-12-17",
-      "notes": "Nét mảnh xám nhạt, mặt đặc một màu nhạt, bật tắt bóng đổ, trả lại như cũ."
+      "notes": "Gõ đẹp, tinh tế, x-ray, mờ... là ra."
     },
     {
       "id": "OngKinh",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.36.2: ô tìm nhận thêm từ khoá riêng của tool (@keywords)."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "NetNhat v1.0.1: gõ đẹp, tinh tế, x-ray, mờ... là ra."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.36.1: sửa treo dây khi trần có bề dày."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "KhungGan v1.3.1: không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.34.0: khung gân có khe cách sàn và sửa được thông số ref."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "KhungGan v1.3.0: tường nâng khỏi sàn, thanh đứng chạm sàn; nút Dùng thông số của ref, sửa theo % hoặc mm."
     }
   ]
 }

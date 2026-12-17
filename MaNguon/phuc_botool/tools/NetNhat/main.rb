@@ -1,8 +1,9 @@
 # encoding: UTF-8
 # @name: Diễn họa nét nhạt
 # @group: Diễn họa
+# @keywords: đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
 # @desc: Nét mảnh xám nhạt, màu nhạt, mặt đặc không nhìn xuyên. Bật tắt bóng đổ.
-# @version: 1.0.0
+# @version: 1.0.1
 # @date: 2026-12-17
 # @icon: layers
 # @module: PhucBoTool::NetNhat

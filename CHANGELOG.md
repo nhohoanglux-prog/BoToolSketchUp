@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.36.2: ô tìm nhận thêm từ khoá riêng của tool (@keywords).
+- NetNhat v1.0.1: gõ đẹp, tinh tế, x-ray, mờ... là ra.
 - Bộ Tool SketchUp v1.36.1: sửa treo dây khi trần có bề dày.
 - DayTreo v1.2.1: ẩn cả tấm trần thay vì một mặt; chọn trần bằng tia nhìn; kêu báo khi điểm quá sát trần.
 - Bộ Tool SketchUp v1.36.0: treo dây thì trần tự ẩn.
