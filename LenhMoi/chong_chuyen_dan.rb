@@ -3,6 +3,8 @@
 # Một quy luật: cùng góc, thanh giằng ở 1/3 chiều cao tì, chân ăn theo đế.
 # Đế 1: điểm tì nâng đều, vẽ nét mép đế MỚI bao theo chân (không sửa đế cũ).
 # Đế 2: bấm nét mép đế, chân đặt cách mép một khoảng đều, điểm tì tự theo.
+# Kết quả đặt KẾ BÊN: chép những gì đang chọn sang một bên rồi dựng chống mới; bản gốc giữ nguyên.
+# shortcut: nét và mặt rời được chép theo viền ngoài (không giữ lỗ).
 # shortcut: sàn lấy theo đáy thanh đứng được bấm; thanh đứng phải chạm sàn.
 module PhucChongChuyenDan
   def self.up
@@ -75,16 +77,40 @@ module PhucChongChuyenDan
     out << q.last
   end
 
-  def self.build(model, picks, old, o, segs = [])
+  # chép vật đang chọn vào một group mới, không đụng bản gốc
+  def self.copy_into(ents, list)
+    list.each do |e|
+      next unless e.valid?
+      case e
+      when Sketchup::Group, Sketchup::ComponentInstance
+        c = ents.add_instance(e.definition, e.transformation)
+        c.name = e.name
+        c.material = e.material
+        c.layer = e.layer
+      when Sketchup::Edge
+        ents.add_line(e.start.position, e.end.position)
+      when Sketchup::Face
+        f = ents.add_face(e.outer_loop.vertices.map(&:position))
+        f.material = e.material if f
+      end
+    end
+  end
+
+  def self.build(model, picks, src, o, segs = [])
     deg, h0, h1, tie, mode, pct = o
     model.start_operation('Cây chống chuyển dần', true)
-    old.each { |e| e.hidden = true if e.valid? }
     mat = model.materials['Go khung']
     unless mat
       mat = model.materials.add('Go khung')
       mat.color = Sketchup::Color.new(222, 184, 135)
     end
-    g = model.active_entities.add_group
+    n_old = model.active_entities.grep(Sketchup::Group).count { |x| x.name.start_with?('Phuong an chong') }
+    box = Geom::BoundingBox.new
+    src.each { |e| box.add(e.bounds) if e.valid? }
+    all = model.active_entities.add_group
+    all.name = "Phuong an chong #{n_old + 1}"
+    copy_into(all.entities, src)
+    g = all.entities.add_group
     g.name = 'Chong chuyen dan'
     edge = []
     skipped = 0
@@ -106,25 +132,28 @@ module PhucChongChuyenDan
       reach = h / tan
       edge << Geom::Point3d.new(wall.x + n.x * (reach + margin), wall.y + n.y * (reach + margin), p[:floor])
       foot = Geom::Point3d.new(wall.x + n.x * reach, wall.y + n.y * reach, p[:floor])
-      bar(g.entities, wall, foot, s, [wall, n], [foot, up], mat)
+      one = g.entities.add_group
+      one.name = "Chong #{k + 1}"
+      bar(one.entities, wall, foot, s, [wall, n], [foot, up], mat)
       next unless tie
       a = Geom::Point3d.new(p[:x], p[:y], p[:floor] + h / 3.0)
       b = Geom::Point3d.new(a.x + n.x * reach * 2 / 3.0, a.y + n.y * reach * 2 / 3.0, a.z)
-      bar(g.entities, a, b, s * 0.7, [a, n], [b, n], mat)
+      bar(one.entities, a, b, s * 0.7, [a, n], [b, n], mat)
     end
     if mode == 1 && edge.size > 1
       d = g.entities.add_group
       d.name = 'Mep de theo chong'
       d.entities.add_curve(smooth(edge))
     end
+    all.transform!(Geom::Transformation.translation([box.width * 1.15 * (n_old + 1), 0, 0]))
     model.commit_operation
     skipped
   end
 
   class Tool
-    def initialize(old, o, preset = [])
+    def initialize(src, o, preset = [])
       @preset = preset
-      @old = old
+      @src = src
       @o = o
       @picks = []
       @segs = []
@@ -184,7 +213,7 @@ module PhucChongChuyenDan
     def onReturn(view)
       return UI.beep if @picks.empty?
       return UI.messagebox('Chưa bấm nét mép đế.') if @o[4] == 2 && @segs.empty?
-      skipped = PhucChongChuyenDan.build(view.model, @picks, @old, @o, @segs)
+      skipped = PhucChongChuyenDan.build(view.model, @picks, @src, @o, @segs)
       view.model.select_tool(nil)
       Sketchup.status_text = "Đã dựng #{@picks.size - skipped} cây chống. Ctrl+Z để hoàn tác."
       UI.messagebox("Bỏ qua #{skipped} thanh: phía trước không thấy mép đế, hoặc đế quá sát tường.") if skipped > 0
@@ -208,18 +237,19 @@ module PhucChongChuyenDan
 
   def self.start
     model = Sketchup.active_model
+    return UI.messagebox("Chọn trước những gì muốn chép sang kế bên:\nquét cả phương án, rồi giữ Shift bấm bỏ các cây chống cũ.\nChọn xong chạy lại lệnh.") if model.selection.empty?
     r = UI.inputbox(['Góc so với sàn (độ)', 'Điểm tì cây đầu (% thanh đứng)', 'Điểm tì cây cuối (% thanh đứng)', 'Thanh giằng (1 = có, 0 = không)',
                      'Đế (1 = đế theo chống, 2 = chống theo đế)', 'Chân cách mép đế (% thanh đứng)'],
                     [60.0, 45.0, 100.0, 1, 1, 10.0], 'Cây chống chuyển dần')
     return unless r
     deg = [[r[0].to_f, 30.0].max, 80.0].min
     h0, h1 = r[1, 2].map { |v| [[v.to_f, 10.0].max, 100.0].min }
-    old = model.selection.to_a.grep(Sketchup::Group) + model.selection.to_a.grep(Sketchup::ComponentInstance)
+    src = model.selection.to_a
     preset = model.selection.to_a.grep(Sketchup::Edge)
     model.selection.clear
     mode = r[4].to_i == 2 ? 2 : 1
     pct = [[r[5].to_f, 0.0].max, 100.0].min
-    model.select_tool(Tool.new(old, [deg, h0, h1, r[3].to_i == 1, mode, pct], mode == 2 ? preset : []))
+    model.select_tool(Tool.new(src, [deg, h0, h1, r[3].to_i == 1, mode, pct], mode == 2 ? preset : []))
   end
 end
 

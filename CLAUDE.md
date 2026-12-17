@@ -319,3 +319,5 @@ Từ khoá tìm tool (2026-12-17): [Phúc] hay quên tên tool. Đầu main.rb c
 LenhMoi chong_chuyen_dan.rb (2026-12-17): [Phúc] bị chê cây chống không có nguyên tắc, chọn hướng "chuyển dần". Bấm mặt ngoài thanh đứng, cùng góc, điểm tì nâng đều; vật đang chọn (chống cũ) bị ẩn, không xoá. CHƯA chạy trên SketchUp thật.
 
 chong_chuyen_dan.rb bản 2: [Phúc] chân chống phải ăn theo đế hoặc đế chỉnh theo. Hai chế độ; không sửa đế cũ. CHƯA chạy trên SketchUp thật.
+
+chong_chuyen_dan.rb bản 3: LỖI [Phúc] báo: hứa đặt kế bên mà dựng tại chỗ. Phương án mới LUÔN đặt kế bên bản gốc. CHƯA chạy trên SketchUp thật.
