@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # Phương án chống MỚI kế bên theo ảnh mẫu: mọi thanh đứng dùng chung một kiểu khung chữ A.
 # Mỗi nhịp: chân xiên kép + miếng đệm, thanh chống ngược, giằng ngang kẹp hai bên, thanh sàn + thanh chéo dưới.
-# Giữa các nhịp: ghế dài, thanh nối dọc, thanh chân; bao cát đè chân.
+# Giữa các nhịp: thanh nối dọc, thanh chân; bao cát chất lộn xộn đè chân (dùng mẫu Sand bags set nếu có trong mô hình).
 # Bản cũ giữ nguyên, miếng đế chưa sửa. shortcut: chưa vẽ bu lông.
 module PhucChongChuA
   # tên nhóm chống cũ (không gồm "Phuong an chong" là cả phương án)
@@ -266,28 +266,6 @@ module PhucChongChuA
     out
   end
 
-  # 2 thanh dọc đỡ + mặt ghế trắng giữa hai nhịp
-  def self.bench(ents, a, b, o, mat, white)
-    w = a[:width]
-    s = w * 0.33
-    reach = a[:tall] * o[1] / 100.0
-    z = a[:tall] * o[2] / 100.0 + s
-    [0.25, 0.6].each do |f|
-      p = pt(a, reach * f, z)
-      q = pt(b, reach * f, z)
-      v = (q - p).normalize
-      bar(ents, p, q, s, [p, v], [q, v], mat)
-    end
-    zz = z + s / 2
-    ring = [[a, 0.15, w], [a, 0.68, w], [b, 0.68, -w], [b, 0.15, -w]].map { |pk, f, side| pt(pk, reach * f, zz, side) }
-    g = ents.add_group
-    low = g.entities.add_face(ring)
-    top = ring.map { |p| Geom::Point3d.new(p.x, p.y, p.z + w * 0.5) }
-    g.entities.add_face(top)
-    4.times { |i| g.entities.add_face(ring[i], ring[(i + 1) % 4], top[(i + 1) % 4], top[i]) }
-    g.material = white if low
-  end
-
   # thanh nối dọc ở giằng cao + thanh chạy trước chân, nối liền các nhịp
   def self.rails(ents, a, b, o, mat)
     w = a[:width]
@@ -303,6 +281,43 @@ module PhucChongChuA
     end
   end
 
+  # một bao đơn trong bộ "Sand bags set" (tên Component_35, vật liệu zparty40)
+  def self.bag_sample(model)
+    return unless model.materials['zparty40']
+    model.definitions.to_a.find { |d| d.name.start_with?('Component_35') }
+  end
+
+  # chất 2-4 bao ở mỗi chân, xoay nghiêng ngẫu nhiên, có bao đè lên nhau
+  def self.pile(model, ents, p, o, sack, sample, rnd)
+    w = p[:width]
+    len = p[:tall] * 0.22
+    base = p[:tall] * o[1] / 100.0 - w * 1.5
+    spots = [[0.0, 0.0, 0], [0.1, 0.65, 0], [-0.55, -0.4, 0], [-0.05, 0.25, 1]]
+    keep = [spots[0], spots[3]] + spots[1, 2].sample(rnd.rand(3), random: rnd)
+    keep.each do |dx, dy, level|
+      at = pt(p, base + (dx + rnd.rand(-0.15..0.15)) * len, w * 0.4 + level * len * 0.3, (dy + rnd.rand(-0.15..0.15)) * len)
+      yaw = rnd.rand(0.0..Math::PI * 2)
+      tilt = rnd.rand(-0.3..0.3)
+      axis = Geom::Vector3d.new(Math.cos(yaw), Math.sin(yaw), 0)
+      if sample
+        box = sample.bounds
+        k = len / [box.width, box.height, box.depth].max.to_f
+        c = box.center
+        t = Geom::Transformation.translation([at.x, at.y, at.z]) *
+            Geom::Transformation.rotation([0, 0, 0], up, yaw) *
+            Geom::Transformation.scaling(k) *
+            Geom::Transformation.translation([-c.x, -c.y, -box.min.z])
+        one = ents.add_instance(sample, t)
+        one.material = model.materials['zparty40']
+        one.transform!(Geom::Transformation.rotation(at, axis, tilt))
+        one.transform!(Geom::Transformation.translation([0, 0, at.z - one.bounds.min.z]))
+      else
+        bag(ents, at, len * 0.3 * rnd.rand(0.8..1.15), sack)
+        ents.to_a.last.transform!(Geom::Transformation.rotation(at, axis, tilt))
+      end
+    end
+  end
+
   def self.material(model, name, rgb)
     model.materials[name] || model.materials.add(name).tap { |m| m.color = Sketchup::Color.new(*rgb) }
   end
@@ -315,8 +330,8 @@ module PhucChongChuA
   def self.start
     model = Sketchup.active_model
     model.close_active while model.active_path
-    got = UI.inputbox(['Đỉnh chân xiên (% chiều cao)', 'Chân vươn ra (% chiều cao)', 'Giằng thấp / mặt ghế (%)', 'Giằng cao (%)', 'Có ghế dài (1 = có, 0 = không)', 'Thanh nối + bao cát (1 = có, 0 = không)'],
-                      [92.0, 50.0, 22.0, 58.0, 1, 1], 'Khung chống chữ A theo ảnh mẫu')
+    got = UI.inputbox(['Đỉnh chân xiên (% chiều cao)', 'Chân vươn ra (% chiều cao)', 'Giằng thấp (%)', 'Giằng cao (%)', 'Thanh nối + bao cát (1 = có, 0 = không)'],
+                      [92.0, 50.0, 22.0, 58.0, 1], 'Khung chống chữ A theo ảnh mẫu')
     return unless got
     o = got[0, 4]
     sel = model.selection.to_a
@@ -366,15 +381,14 @@ module PhucChongChuA
       one.name = "Chong #{k + 1}"
       frame(one.entities, p, o, mat)
     end
-    links = got[4].to_i == 1 ? pairs(picks) : []
-    links.each { |a, b| bench(g.entities, a, b, o, mat, white) }
-    if got[5].to_i == 1
+    links = pairs(picks)
+    sample = nil
+    if got[4].to_i == 1
       sack = material(model, 'Bao cat', [158, 140, 112])
-      pairs(picks).each { |a, b| rails(g.entities, a, b, o, mat) }
-      picks.each do |p|
-        w = p[:width]
-        bag(g.entities, pt(p, p[:tall] * o[1] / 100.0 - w * 1.5, w * 0.4), w * 1.3, sack)
-      end
+      sample = bag_sample(model)
+      rnd = Random.new(7)
+      links.each { |a, b| rails(g.entities, a, b, o, mat) }
+      picks.each { |p| pile(model, g.entities, p, o, sack, sample, rnd) }
     end
     inner = copy.definition.entities.add_instance(g.definition, copy.transformation.inverse * g.transformation)
     inner.name = 'He chong chu A'
@@ -382,7 +396,11 @@ module PhucChongChuA
     model.commit_operation
     model.selection.clear
     model.active_view.zoom([copy])
-    UI.messagebox("Đã dựng #{picks.size} khung chữ A, #{links.size} đoạn ghế ở phương án kế bên.\nMiếng đế giữ nguyên. Chưa vừa ý thì Ctrl+Z.")
+    note = if got[4].to_i != 1 then ''
+           elsif sample then "\nBao cát: lấy mẫu có trong mô hình."
+           else "\nBao cát: chưa thấy mẫu Sand bags set nên dùng bao tự vẽ."
+           end
+    UI.messagebox("Đã dựng #{picks.size} khung chữ A ở phương án kế bên.#{note}\nMiếng đế giữ nguyên. Chưa vừa ý thì Ctrl+Z.")
   end
 end
 

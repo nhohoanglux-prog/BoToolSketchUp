@@ -333,3 +333,5 @@ chong_va.rb (2026-12-17): [Phúc] chiều cao thấp dần theo đường cong v
 chong_moi.rb (2026-12-17): LỖI [Phúc] báo: chong_va "không thấy nhóm". SUY LUẬN: đang mở trong nhóm cây chống. Script LenhMoi phải close_active hết rồi tìm đệ quy, không giả định đang ở ngoài cùng. CHƯA chạy trên SketchUp thật.
 
 chong_chu_a.rb (2026-12-17): [Phúc] "anh" yêu cầu các phương án chống cùng một ngôn ngữ; ref khung A chân kép + ghế (triển lãm) và khung tam giác bao cát. HIỂU (suy luận): gộp cả hai, mọi thanh đứng một kiểu, không thấp dần; đế tính sau (không sửa). Tỷ lệ đo từ ảnh là ước lượng, sửa được trong hộp số. CHƯA chạy trên SketchUp thật.
+
+chong_chu_a.rb bản 2: [Phúc] "bịch cát xếp lộn xộn, bỏ bàn ăn đi" (bàn ăn = mặt ghế trắng, HIỂU). Mẫu bao: definition Component_35 + vật liệu zparty40. CHƯA chạy trên SketchUp thật.
