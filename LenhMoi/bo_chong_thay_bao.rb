@@ -42,10 +42,18 @@ module PhucBoChong
     nil
   end
 
+  # tự tìm file bao cát mới nhất trong Downloads
+  def self.sack_file(home = ENV['USERPROFILE'] || Dir.home)
+    dir = File.join(home.tr('\\', '/'), 'Downloads')
+    return unless File.directory?(dir)
+    found = Dir.children(dir).select { |n| n =~ /sand.?bags?.*\.skp\z/i }.map { |n| File.join(dir, n) }
+    found.max_by { |f| File.mtime(f) }
+  end
+
   def self.swap_bags(model)
     hosts = he_chong(model.entities)
     return if hosts.none? { |h| h.definition.entities.any? { |e| fake_bag?(e) } }
-    path = UI.openpanel('Chọn file Sand bags set (.skp). Bấm Cancel để giữ bao cũ', '', 'SketchUp|*.skp||')
+    path = sack_file || UI.openpanel('Chọn file Sand bags set (.skp). Bấm Cancel để giữ bao cũ', '', 'SketchUp|*.skp||')
     return unless path
     model.start_operation('Thay bao cát', true)
     begin
