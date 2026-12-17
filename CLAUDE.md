@@ -301,3 +301,5 @@ NetNhat v1.0.0 (2026-12-17): [Phúc] muốn kiểu x-ray về nét (mảnh, mờ
 KhungGan v1.0.0 (2026-12-17): [Phúc] khung gân gỗ như ván khuôn (ảnh), bấm/chọn mặt tường; cây chống kéo từng đường đến khi Esc. Đã hỏi: như ảnh, 50x100 cách 600, chọn nhiều mặt hoặc từng mặt, dải xanh trong ảnh chỉ minh hoạ. Cấu tạo thanh ngang áp mặt + thanh đứng ngoài là SUY LUẬN từ ảnh. Chỉ mặt đứng. CHƯA chạy trên SketchUp thật.
 
 KhungGan v1.1.0 (2026-12-17): [Phúc] bản 1.0.0 làm không đúng ảnh (đếm và đo ẩu). Đo lại: thanh ngang đặt nằm ở 0/11/60/100% chiều cao từ đỉnh; thanh đứng ngoài thanh ngang, dừng ở thanh thứ hai, không đứng sát góc gấp. Bản lề tam giác ở góc lõm trong ảnh CHƯA làm. CHƯA chạy trên SketchUp thật.
+
+KhungGan v1.2.0 (2026-12-17): LỖI [Phúc] báo: ô trống + "undefined", khung mất thanh ngang, do DEF khai báo `unless defined?` nên cập nhật nóng giữ bản cũ. Mặc định phải là HÀM, không phải hằng số. Khi làm theo ref: TỰ dựng thử ra ảnh và so với ref trước khi giao.

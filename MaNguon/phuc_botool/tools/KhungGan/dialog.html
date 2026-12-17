@@ -8,6 +8,8 @@ button{display:block;width:100%;padding:8px;margin:10px 0 0;border:0;border-radi
 p{color:#86868b;font-size:12px;margin:6px 0}
 </style></head><body>
 <h3>Khung gân</h3>
+<button onclick="go('frame')">Dựng khung gân</button>
+<label><input type="checkbox" id="auto"> Tự tính theo tỷ lệ ảnh ref (bỏ qua các ô số)</label>
 <label>Bề rộng thanh đứng (mm)<input type="number" id="w"></label>
 <label>Chiều sâu thanh đứng (mm)<input type="number" id="d"></label>
 <label>Khoảng cách thanh đứng (mm)<input type="number" id="sp"></label>
@@ -17,7 +19,6 @@ p{color:#86868b;font-size:12px;margin:6px 0}
 <label>Thanh ngang: nhô ra (mm)<input type="number" id="rd"></label>
 <label>Vị trí thanh ngang, % từ đỉnh<input type="text" id="pos"></label>
 <label><input type="checkbox" id="flip"> Dựng sang phía bên kia mặt</label>
-<button onclick="go('frame')">Dựng khung gân</button>
 <p>Chọn sẵn nhiều mặt rồi bấm, hoặc bấm nút rồi bấm từng mặt.</p>
 <h3>Cây chống</h3>
 <label>Bề rộng (mm)<input type="number" id="pw"></label>
@@ -26,9 +27,9 @@ p{color:#86868b;font-size:12px;margin:6px 0}
 <script>
 var K = ['w','d','sp','fold','end','rh','rd','pw','ph'];
 function $(i){ return document.getElementById(i); }
-function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; $('pos').value = o.pos; }
+function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; $('auto').checked = !!o.auto; $('pos').value = o.pos; }
 function go(name){
-  var o = { flip: $('flip').checked, pos: $('pos').value };
+  var o = { flip: $('flip').checked, auto: $('auto').checked, pos: $('pos').value };
   K.forEach(function(k){ o[k] = parseFloat($(k).value) || 0; });
   sketchup[name](JSON.stringify(o));
 }

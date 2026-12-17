@@ -1,7 +1,7 @@
 {
-  "version": "1.32.0",
-  "date": "2026-12-17 16:56",
-  "notes": "Khung gân làm lại theo đúng ảnh ref.",
+  "version": "1.33.0",
+  "date": "2026-12-17 17:00",
+  "notes": "Sửa lỗi Khung gân bị trống số mặc định.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -118,9 +118,9 @@
     {
       "id": "KhungGan",
       "name": "Khung gân và chân chống",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-17",
-      "notes": "4 thanh ngang (0, 11, 60, 100% từ đỉnh), thanh đứng dừng ở thanh ngang thứ hai và tránh góc gấp."
+      "notes": "Mặc định tự tính theo tỷ lệ ảnh ref, bấm là dựng; sửa mất thanh ngang; thêm miếng tam giác ở góc lõm."
     },
     {
       "id": "LenhMoi",
@@ -415,6 +415,14 @@
   "news": [
     {
       "date": "2026-12-17",
+      "text": "Bộ Tool SketchUp v1.33.0: sửa lỗi Khung gân bị trống số mặc định."
+    },
+    {
+      "date": "2026-12-17",
+      "text": "KhungGan v1.2.0: mặc định tự tính theo tỷ lệ ảnh ref, bấm là dựng; sửa mất thanh ngang; thêm miếng tam giác ở góc lõm."
+    },
+    {
+      "date": "2026-12-17",
       "text": "Bộ Tool SketchUp v1.32.0: khung gân làm lại theo đúng ảnh ref."
     },
     {
@@ -444,14 +452,6 @@
     {
       "date": "2026-12-17",
       "text": "VeTrenMat v1.4.0: tự tính từng ô kín và tạo mặt, không dùng find_faces."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "Bộ Tool SketchUp v1.28.0: Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "VeTrenMat v1.3.0: tự dính nét hụt dưới 50 mm, gộp điểm sát nhau để không sinh mặt vụn."
     }
   ]
 }
