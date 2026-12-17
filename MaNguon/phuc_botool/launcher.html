@@ -246,7 +246,7 @@ function render() {
   var groups = {}, order = [];
   DATA.tools.forEach(function (t) {
     if (t.hidden) return;
-    var hay = plain(t.name + ' ' + t.group + ' ' + t.desc + ' ' + t.id);
+    var hay = plain(t.name + ' ' + t.group + ' ' + t.desc + ' ' + t.id + ' ' + (t.keywords || ''));
     for (var i = 0; i < words.length; i++) if (hay.indexOf(words[i]) < 0) return;
     var g = t.pinned ? PINGRP : t.group;
     if (!groups[g]) { groups[g] = []; order.push(g); }
