@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.31.0: thêm tool Khung gân và chân chống.
+- KhungGan v1.0.0: bấm mặt tường dựng khung gân gỗ; kéo đường thành cây chống đến khi Esc.
 - Bộ Tool SketchUp v1.30.0: thêm tool Diễn họa nét nhạt.
 - NetNhat v1.0.0: nét mảnh xám nhạt, mặt đặc một màu nhạt, bật tắt bóng đổ, trả lại như cũ.
 - Bộ Tool SketchUp v1.29.0: sửa lỗi mất mặt sau khi chia.

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><style>
+body{font:13px -apple-system,"Segoe UI",sans-serif;margin:14px;color:#1d1d1f;background:#fff}
+h3{font-size:13px;margin:14px 0 6px}
+label{display:block;margin:5px 0;overflow:hidden}
+input[type=number]{float:right;width:80px;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px}
+button{display:block;width:100%;padding:8px;margin:10px 0 0;border:0;border-radius:8px;background:#1d1d1f;color:#fff;cursor:pointer}
+p{color:#86868b;font-size:12px;margin:6px 0}
+</style></head><body>
+<h3>Khung gân</h3>
+<label>Bề rộng thanh đứng (mm)<input type="number" id="w"></label>
+<label>Chiều sâu thanh đứng (mm)<input type="number" id="d"></label>
+<label>Khoảng cách thanh đứng (mm)<input type="number" id="sp"></label>
+<label>Số thanh ngang<input type="number" id="rails"></label>
+<label><input type="checkbox" id="flip"> Dựng sang phía bên kia mặt</label>
+<button onclick="go('frame')">Dựng khung gân</button>
+<p>Chọn sẵn nhiều mặt rồi bấm, hoặc bấm nút rồi bấm từng mặt.</p>
+<h3>Cây chống</h3>
+<label>Bề rộng (mm)<input type="number" id="pw"></label>
+<label>Chiều dày (mm)<input type="number" id="ph"></label>
+<button onclick="go('prop')">Đặt cây chống (Esc để thoát)</button>
+<script>
+var K = ['w','d','sp','rails','pw','ph'];
+function $(i){ return document.getElementById(i); }
+function fill(o){ K.forEach(function(k){ $(k).value = o[k]; }); $('flip').checked = !!o.flip; }
+function go(name){
+  var o = { flip: $('flip').checked };
+  K.forEach(function(k){ o[k] = parseFloat($(k).value) || 0; });
+  sketchup[name](JSON.stringify(o));
+}
+window.onload = function(){ sketchup.ready(); };
+</script>
+</body></html>
