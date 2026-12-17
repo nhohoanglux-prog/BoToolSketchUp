@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Diễn họa nét nhạt</title>
+<style>
+body{font:13px "Segoe UI",sans-serif;margin:0;padding:14px;background:#fff;color:#222}
+h4{margin:0 0 6px;font-size:12px;color:#777;font-weight:600}
+.row{margin-bottom:14px}
+label{display:inline-block;margin:0 10px 6px 0;cursor:pointer}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid #bbb;vertical-align:-1px;margin-right:3px}
+input[type=range]{width:100%}
+button{width:100%;padding:8px;margin-bottom:8px;border:1px solid #222;background:#fff;color:#222;border-radius:6px;cursor:pointer}
+button.main{background:#222;color:#fff}
+</style></head><body>
+<div class="row"><h4>Màu mặt</h4>
+<label><input type="radio" name="tone" value="be" checked> <span class="sw" style="background:#eee2d0"></span>Be nhạt</label>
+<label><input type="radio" name="tone" value="go"> <span class="sw" style="background:#e6cfb0"></span>Gỗ nhạt</label>
+<label><input type="radio" name="tone" value="trang"> <span class="sw" style="background:#f8f7f4"></span>Trắng</label>
+<label><input type="radio" name="tone" value="xam"> <span class="sw" style="background:#e0e0de"></span>Xám nhạt</label></div>
+<div class="row"><h4>Nét: đậm ↔ mờ</h4><input type="range" id="line" min="60" max="210" value="140"></div>
+<button class="main" onclick="apply()">Bật nét nhạt</button>
+<button id="sh" onclick="toggle()">Bóng đổ: Tắt</button>
+<button onclick="sketchup.restore()">Trả lại như cũ</button>
+<script>
+var shadow = false, on = false;
+function apply() {
+  on = true;
+  sketchup.apply(document.querySelector('input[name=tone]:checked').value, document.getElementById('line').value, shadow);
+}
+function setShadow(v) {
+  shadow = v;
+  document.getElementById('sh').textContent = 'Bóng đổ: ' + (v ? 'Bật' : 'Tắt');
+}
+function toggle() { setShadow(!shadow); sketchup.shadow(shadow); }
+var i, r = document.querySelectorAll('input[name=tone]');
+for (i = 0; i < r.length; i++) r[i].onchange = function () { if (on) apply(); };
+document.getElementById('line').onchange = function () { if (on) apply(); };
+window.onload = function () { sketchup.ready(); };
+</script></body></html>

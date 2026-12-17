@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-17
+- Bộ Tool SketchUp v1.30.0: thêm tool Diễn họa nét nhạt.
+- NetNhat v1.0.0: nét mảnh xám nhạt, mặt đặc một màu nhạt, bật tắt bóng đổ, trả lại như cũ.
 - Bộ Tool SketchUp v1.29.0: sửa lỗi mất mặt sau khi chia.
 - VeTrenMat v1.4.0: tự tính từng ô kín và tạo mặt, không dùng find_faces.
 - Bộ Tool SketchUp v1.28.0: Vẽ trên mặt đã chọn chia mặt tốt hơn khi nét hụt nhau.
