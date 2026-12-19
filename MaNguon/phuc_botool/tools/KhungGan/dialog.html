@@ -23,6 +23,14 @@ p{color:#86868b;font-size:12px;margin:6px 0}
 <label>Vị trí thanh ngang, % từ đỉnh, "giữa" = cách đều<input type="text" id="pos"></label>
 <label><input type="checkbox" id="flip"> Dựng sang phía bên kia mặt</label>
 <p id="unit"></p>
+<h3>Khung chống chữ A</h3>
+<label>Kiểu<select id="c_kieu" style="float:right;width:92px"><option value="day">Dày (ref)</option><option value="cu">Cũ</option></select></label>
+<label>Đỉnh chân xiên, % cao<input type="number" id="c_top"></label>
+<label>Chân vươn ra, % cao<input type="number" id="c_reach"></label>
+<label>Giằng thấp, % cao<input type="number" id="c_low"></label>
+<label>Giằng cao, % cao<input type="number" id="c_high"></label>
+<label>Độ dày kiểu dày (1 = bằng thanh đứng)<input type="number" step="0.1" id="c_k"></label>
+<button onclick="go('chong')">Đặt khung chống (bấm tường, Esc để thoát)</button>
 <h3>Cây chống</h3>
 <label>Bề rộng (mm)<input type="number" id="pw"></label>
 <label>Chiều dày (mm)<input type="number" id="ph"></label>
@@ -41,6 +49,7 @@ function swap(){ keep($('auto').checked ? '' : 'r_'); show(); }
 function fill(o, def){
   O = o; REF = def;
   $('auto').checked = !!o.auto; $('flip').checked = !!o.flip; $('pos').value = o.pos;
+  var CK = ['c_top','c_reach','c_low','c_high','c_k']; $('c_kieu').value = o.c_kieu; CK.forEach(function(k){ $(k).value = o[k]; });
   $('pw').value = o.pw; $('ph').value = o.ph; show();
 }
 function useRef(){
@@ -50,6 +59,8 @@ function useRef(){
 function go(name){
   keep($('auto').checked ? 'r_' : '');
   O.auto = $('auto').checked; O.flip = $('flip').checked; O.pos = $('pos').value;
+  O.c_kieu = $('c_kieu').value;
+  ['c_top','c_reach','c_low','c_high','c_k'].forEach(function(k){ O[k] = parseFloat($(k).value) || 0; });
   O.pw = parseFloat($('pw').value) || 0; O.ph = parseFloat($('ph').value) || 0;
   sketchup[name](JSON.stringify(O));
 }

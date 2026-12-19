@@ -354,3 +354,5 @@ GoChu v1.1.0 (2026-12-19): [Phúc] báo thiếu font LHanoienne trong ô Font. N
 GoChu v1.2.0 (2026-12-19): [Phúc] 'chỉ thể hiện 3 font timenew, arial, monsreat, lhnoi' (kể 4 tên, HIỂU hiện cả 4): Times New Roman, Arial, Montserrat, LHanoienne; bỏ danh sách mọi font. Font chưa cài ghi (CHƯA cài). Bộ v1.37.2. CHƯA chạy trên SketchUp thật.
 
 Font LHanoienne (2026-12-19): [Phúc] đã cài trên laptop; file .otf lưu ở kho RIÊNG TƯ KienThucKienTruc `324-Praxis/Font/` (bản quyền Manh Nguyen, KHÔNG đưa vào kho công khai này). Máy khác phải cài tay thì GoChu mới thấy font (ô font ghi "CHƯA cài" nếu thiếu).
+
+KhungGan v1.4.0 (2026-12-19): [Phúc] muốn khung cũ + khung mới (dày, ref) đều có trong tool khung. Mục "Khung chống chữ A" (ChongTool, chong_frame, kiểu 'cu'/'day', khoá c_*). LenhMoi/khung_day.rb đổi cả block sang kiểu dày, đồng đều (bản chép kế bên, tự xoá bản cũ, thuộc tính PhucKhungDay). Số đo kiểu dày là suy luận từ ảnh ref. CHƯA chạy trên SketchUp thật.

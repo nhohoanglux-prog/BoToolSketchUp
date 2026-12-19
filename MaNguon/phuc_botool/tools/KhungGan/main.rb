@@ -2,8 +2,8 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.3.1
-# @date: 2026-12-17
+# @version: 1.4.0
+# @date: 2026-12-19
 # @icon: layers
 # @module: PhucBoTool::KhungGan
 require 'sketchup.rb'
@@ -18,6 +18,7 @@ module PhucBoTool
     def self.defaults
       { 'auto' => true, 'pos' => '0, 11, giữa, 100', 'flip' => false, 'pw' => 50, 'ph' => 50,
         'w' => 50, 'd' => 70, 'sp' => 600, 'rh' => 50, 'rd' => 70, 'fold' => 300, 'end' => 100, 'gap' => 100,
+        'c_kieu' => 'day', 'c_top' => 92, 'c_reach' => 50, 'c_low' => 22, 'c_high' => 58, 'c_k' => 1.0,
         'r_w' => 3.5, 'r_d' => 4.5, 'r_sp' => 45, 'r_rh' => 3.5, 'r_rd' => 5, 'r_fold' => 22, 'r_end' => 4, 'r_gap' => 4 }
     end
 
@@ -43,10 +44,11 @@ module PhucBoTool
 
     def self.show
       @dlg.close if @dlg && @dlg.visible?
-      @dlg = UI::HtmlDialog.new(dialog_title: 'Khung gân và chân chống', width: 300, height: 560, resizable: true)
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Khung gân và chân chống', width: 300, height: 760, resizable: true)
       @dlg.set_file(File.join(File.dirname(__FILE__.dup.force_encoding('UTF-8')), 'dialog.html'))
       @dlg.add_action_callback('ready') { @dlg.execute_script("fill(#{JSON.generate(opts)}, #{JSON.generate(defaults)})") }
       @dlg.add_action_callback('frame') { |_, j| start_frame(save(j)) }
+      @dlg.add_action_callback('chong') { |_, j| Sketchup.active_model.select_tool(ChongTool.new(save(j))) }
       @dlg.add_action_callback('prop') { |_, j| Sketchup.active_model.select_tool(PropTool.new(save(j))) }
       @dlg.show
     end
@@ -317,6 +319,143 @@ module PhucBoTool
       model.start_operation('Cây chống', true)
       solid(model.active_entities, qa + qb, wood(model)).name = 'Cay chong'
       model.commit_operation
+    end
+
+
+    # ---------- khung chống chữ A: hai kiểu, 'cu' (thanh nhỏ, hai chân kẹp) và 'day' (thanh to theo ref) ----------
+    def self.cbar(ents, a, b, lat, inp, cut_a, cut_b, mat)
+      v = b - a
+      return if v.length < lat
+      v.normalize!
+      side = v.cross(Z)
+      side = Geom::Vector3d.new(1, 0, 0) if side.length < 0.001
+      side.normalize!
+      top = side.cross(v).normalize
+      ring = lambda do |p, cut|
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].map do |x, y|
+          q = Geom::Point3d.new(p.x + (side.x * x * lat + top.x * y * inp) / 2,
+                                p.y + (side.y * x * lat + top.y * y * inp) / 2,
+                                p.z + (side.z * x * lat + top.z * y * inp) / 2)
+          c, m = cut
+          t = ((c - q) % m) / (v % m)
+          Geom::Point3d.new(q.x + v.x * t, q.y + v.y * t, q.z + v.z * t)
+        end
+      end
+      solid(ents, ring.call(a, cut_a) + ring.call(b, cut_b), mat)
+    end
+
+    # p = {x, y, n (hướng ra), floor, tall, width}; o = cấu hình (c_*)
+    def self.chong_frame(ents, p, o, mat)
+      h = p[:tall]
+      w = p[:width]
+      top = h * o['c_top'] / 100.0
+      reach = h * o['c_reach'] / 100.0
+      low = h * o['c_low'] / 100.0
+      high = h * o['c_high'] / 100.0
+      n = p[:n]
+      pt = lambda do |out, z, side = 0|
+        Geom::Point3d.new(p[:x] + n.x * out - n.y * side, p[:y] + n.y * out + n.x * side, p[:floor] + z)
+      end
+      leg = ->(z) { reach * (1 - z / top) }
+      if o['c_kieu'] == 'cu'
+        s = w * 0.4
+        c = w * 0.5
+        [-1, 1].each do |k|
+          a = pt.call(0, top, k * (w / 2 - s / 2))
+          b = pt.call(reach, 0, k * (w / 2 - s / 2))
+          cbar(ents, a, b, s, s, [pt.call(0, top), n], [b, Z], mat)
+        end
+        a = pt.call(0, low + s)
+        z = top * 0.82
+        b = pt.call(leg.call(z), z)
+        cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+        a = pt.call(-w, s / 2)
+        b = pt.call(reach + w * 1.6, s / 2)
+        cbar(ents, a, b, s, s, [a, n], [b, n], mat)
+        a = pt.call(0, s)
+        b = pt.call(leg.call(low), low)
+        cbar(ents, a, b, s, s, [a, n], [b, n], mat)
+        [[low, w * 1.6], [high, w]].each do |zz, stub|
+          [-1, 1].each do |k|
+            sd = k * (w / 2 + c / 2)
+            cbar(ents, pt.call(-w, zz, sd), pt.call(leg.call(zz) + stub, zz, sd), c, c, [pt.call(-w, zz, sd), n], [pt.call(leg.call(zz) + stub, zz, sd), n], mat)
+          end
+        end
+      else
+        k = o['c_k']
+        s = w * k
+        c = w * 0.8 * k
+        mid = (low + high) / 2
+        a = pt.call(0, top)
+        b = pt.call(reach, 0)
+        cbar(ents, a, b, s, s * 1.4, [a, n], [b, Z], mat)
+        a = pt.call(0, low + s)
+        z = top * 0.82
+        b = pt.call(leg.call(z), z)
+        cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+        a = pt.call(-w, s / 2)
+        b = pt.call(reach + w * 1.6, s / 2)
+        cbar(ents, a, b, s, s, [a, n], [b, n], mat)
+        a = pt.call(0, s)
+        b = pt.call(leg.call(low), low)
+        cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+        [[low, w * 1.6], [mid, w * 1.2], [high, w]].each do |zz, stub|
+          [-1, 1].each do |sg|
+            sd = sg * (s / 2 + c / 2)
+            a = pt.call(-w, zz, sd)
+            b = pt.call(leg.call(zz) + stub, zz, sd)
+            cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+          end
+        end
+      end
+    end
+
+    class ChongTool
+      def initialize(o)
+        @o = o
+        @n = 0
+      end
+
+      def activate
+        Sketchup.status_text = 'Khung chống chữ A: bấm vào mặt tường, mỗi lần bấm một khung. Esc để thoát.'
+      end
+
+      def resume(_view)
+        activate
+      end
+
+      def onCancel(_reason, view)
+        view.model.select_tool(nil)
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        ph = view.pick_helper
+        ph.do_pick(x, y)
+        face = ph.picked_face
+        return UI.beep unless face
+        i = (0...ph.count).find { |k| ph.leaf_at(k) == face }
+        tr = i ? ph.transformation_at(i) : Geom::Transformation.new
+        n = face.normal.transform(tr)
+        return UI.beep if n.z.abs > 0.3 * n.length
+        n.z = 0
+        n.normalize!
+        pts = face.vertices.map { |v| v.position.transform(tr) }
+        floor = pts.map(&:z).min
+        tall = pts.map(&:z).max - floor
+        ip = Sketchup::InputPoint.new
+        ip.pick(view, x, y)
+        at = ip.position
+        out = (view.camera.eye - at) % n >= 0
+        n.reverse! unless out ^ @o['flip']
+        h = tall / 1.mm
+        w = @o['auto'] ? @o['r_w'].to_f * h / 100.0 : @o['w'].to_f
+        model = view.model
+        model.start_operation('Khung chống chữ A', true)
+        g = model.active_entities.add_group
+        g.name = "Chong #{@n += 1}"
+        KhungGan.chong_frame(g.entities, { x: at.x, y: at.y, n: n, floor: floor, tall: tall, width: w.mm }, @o, KhungGan.wood(model))
+        model.commit_operation
+      end
     end
 
     class FaceTool
