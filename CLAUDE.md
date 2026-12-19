@@ -12,6 +12,9 @@ tam giác; đừng đặt mức chặn khiến file vô dụng). HIỂU (suy lu�
 ## ⛔ LÀM THEO ẢNH REF (Phúc, 17.12.2026, BẮT BUỘC)
 Trước khi viết code theo ảnh ref: phóng to ảnh, lập bảng cho từng loại cấu kiện (số lượng, đặt ngang hay dọc, tiết diện, cách mỗi mép bao nhiêu, khoảng cách giữa các thanh, lớp trong/ngoài, chỗ bắt đầu/kết thúc, xử lý góc). Số ước lượng từ ảnh ghi là SUY LUẬN. Đủ quy trình: kho KienThucKienTruc `He-thong/quy-tac/lam-theo-ref.md`.
 
+## ⛔ DỰNG HÌNH TỪ REF (Nho, 19.12.2026)
+Thẳng ra thẳng, cong ra cong, vuông ra 90°: dựng viền thành chuỗi thẳng – cung (add_arc) – thẳng có điểm tiếp, không xấp xỉ bằng điểm nhiễu. Script tạo phương án mới thì tự xóa phương án cũ do chính nó tạo (gắn attribute nhãn, gỡ đúng nhóm có nhãn trong một bước undo, không đụng nhóm gốc). Đủ: kho KienThucKienTruc `He-thong/quy-tac/quy-tac-dung-hinh-sketchup.md`.
+
 ## Người dùng (phúc)
 - Luôn trả lời bằng tiếng Việt có dấu đầy đủ. Hỏi vài câu ngắn để hiểu đúng trước khi làm.
 - Không rành code: mỗi lần giao chỉ gửi MỘT file zip + hướng dẫn ngắn, từng bước.
