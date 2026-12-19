@@ -3,7 +3,7 @@
 # @group: Mô hình
 # @keywords: giao, cắt, intersect, subtract, solid tools, khoét lỗ, split, chia, phần giao, không cần solid, boolean
 # @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Đường giao, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-19
 # @icon: scissors
 # @module: PhucBoTool::GiaoCatNangCao
@@ -26,7 +26,7 @@ module PhucBoTool
     @items = { 'a' => [], 'b' => [] } unless defined?(@items)
     @slot = 'a' unless defined?(@slot)
     @mode = 'pierce' unless defined?(@mode)
-    @opt = { 'walls' => true, 'where' => 'side', 'keep_old' => false, 'gap' => 0 } unless defined?(@opt)
+    @opt = { 'walls' => true, 'where' => 'side', 'keep_old' => false, 'khe' => 5 } unless defined?(@opt)
     @msg = '' unless defined?(@msg)
     @busy = false unless defined?(@busy)
     @prev = nil unless defined?(@prev)
@@ -532,13 +532,37 @@ module PhucBoTool
       end
     end
 
-    # chừa khe hở quanh B: nở B theo 3 trục (SUY LUẬN: đúng với khối hộp thẳng trục, xấp xỉ với thanh xiên)
-    def self.scale_clear(grp, mm)
-      bb = grp.bounds
+    # Chừa khe hở quanh B: dời mỗi đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc kiểu miter:
+    # mọi mặt dời đúng d, hộp thẳng hay thanh xiên đều đúng). Chiều "ngoài" xác định bằng tia chẵn lẻ;
+    # B hở không xác định được thì giữ chiều pháp tuyến sẵn có (SUY LUẬN). Tấm mỏng một mặt: đỉnh đó không dời.
+    def self.offset_clear(grp, mm)
       d = mm / 25.4
-      sx, sy, sz = [bb.width, bb.height, bb.depth].map { |v| v > 1e-6 ? (v + 2 * d) / v : 1.0 }
-      tr = Geom::Transformation.scaling(bb.center, sx, sy, sz)
-      grp.entities.transform_entities(tr, grp.entities.to_a)
+      ents = grp.entities
+      faces = ents.grep(Sketchup::Face)
+      shells = shells_of(faces)
+      by_v = {}
+      faces.each do |f|
+        n = f.normal
+        f.vertices.each { |v| (by_v[v.entityID] ||= [v, []])[1] << [n.x.to_f, n.y.to_f, n.z.to_f] }
+      end
+      vs = []
+      vecs = []
+      by_v.each_value do |v, ns|
+        u = ns.uniq { |n| n.map { |x| x.round(3) } }
+        sum = [0, 1, 2].map { |i| u.sum { |n| n[i] } }
+        l = Core.len(sum)
+        next if l < 1e-6
+        m = sum.map { |x| x / l }
+        p = pt(v.position)
+        e = 0.01
+        plus = Core.inside_any?([p[0] + m[0] * e, p[1] + m[1] * e, p[2] + m[2] * e], shells)
+        minus = Core.inside_any?([p[0] - m[0] * e, p[1] - m[1] * e, p[2] - m[2] * e], shells)
+        m = m.map { |x| -x } if plus && !minus
+        k = [u.map { |n| Core.dot(m, n) }.min, 0.35].max
+        vs << v
+        vecs << Geom::Vector3d.new(m[0] * d / k, m[1] * d / k, m[2] * d / k)
+      end
+      ents.transform_by_vectors(vs, vecs) unless vs.empty?
     end
 
     def self.erase_old
@@ -569,7 +593,7 @@ module PhucBoTool
         st[:gb] = st[:w].entities.add_group
         flat_into(st[:ga].entities, a_items)
         flat_into(st[:gb].entities, b_items)
-        scale_clear(st[:gb], @opt['gap'].to_f) if @opt['gap'].to_f > 0 && mode != 'edges'
+        offset_clear(st[:gb], @opt['khe'].to_f) if @opt['khe'].to_f > 0 && %w[pierce cut].include?(mode)
         raise 'A không có mặt nào để cắt.' if st[:ga].entities.grep(Sketchup::Face).empty?
         raise 'B không có mặt nào để cắt.' if st[:gb].entities.grep(Sketchup::Face).empty?
       end]

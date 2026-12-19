@@ -80,7 +80,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <h2>Tuỳ chọn</h2>
 <label class="opt" id="o_walls"><input type="checkbox" id="walls" onchange="opt()">Giữ thành lỗ (lấy mặt B nằm trong A, chỉ cho “Đâm thủng” và “A cắt bởi B”)</label>
-<label class="opt">Chừa khe hở quanh B <input id="gap" type="number" min="0" step="1" value="0" style="width:64px;font:inherit;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px" onchange="opt()"> mm <span style="color:#86868b;font-size:11px">(xấp xỉ: nở B theo 3 trục)</span></label>
+<label class="opt">Chừa khe hở quanh B <input id="khe" type="number" min="0" step="1" value="5" style="width:64px;font:inherit;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px" onchange="opt()"> mm <span style="color:#86868b;font-size:11px">(lỗ rộng hơn B mỗi bên, mặc định 5)</span></label>
 <label class="opt">Kết quả
   <select id="where" onchange="opt()"><option value="side">đặt kế bên (không đè)</option><option value="here">tại chỗ, ẩn A và B gốc</option></select></label>
 <label class="opt"><input type="checkbox" id="keep" onchange="opt()">Giữ kết quả lần trước (mặc định tự thay)</label>
@@ -106,7 +106,7 @@ function $(i){return document.getElementById(i)}
 function ev(e){e.stopPropagation()}
 function sk(){var a=Array.prototype.slice.call(arguments);var n=a.shift();window.sketchup[n].apply(window.sketchup,a)}
 function setMode(m){sk('mode',m)}
-function opt(){sk('opt',JSON.stringify({walls:$('walls').checked,where:$('where').value,keep_old:$('keep').checked,gap:parseFloat($('gap').value)||0}))}
+function opt(){sk('opt',JSON.stringify({walls:$('walls').checked,where:$('where').value,keep_old:$('keep').checked,khe:Math.max(0,parseFloat($('khe').value)||0)}))}
 function chip(k){return '<b style="color:'+(k=='A'?'#1e6eff':'#ff8200')+'">'+k+'</b>'}
 function st(s){
   S=s;
@@ -120,7 +120,7 @@ function st(s){
   if(s.mode=='pierce')$('sum').innerHTML=chip('B')+' đâm thủng các '+chip('A')+': khoét lỗ đúng hình '+chip('B')+' trên từng '+chip('A')+', cả mặt trước lẫn mặt sau. Tường = A (xanh), vật xuyên qua = B (cam).';
   if(s.mode=='edges')$('sum').innerHTML='Vẽ đường giao (nét đỏ) giữa '+chip('A')+' và '+chip('B')+'. Không cắt, không sửa hình nào.';
   $('walls').checked=!!s.opt.walls;$('where').value=s.opt.where;$('keep').checked=!!s.opt.keep_old;
-  var cutm=(s.mode=='cut'||s.mode=='pierce');$('o_walls').style.opacity=cutm?1:.4;$('walls').disabled=!cutm;$('gap').disabled=!cutm;$('gap').value=s.opt.gap||0;
+  var cutm=(s.mode=='cut'||s.mode=='pierce');$('o_walls').style.opacity=cutm?1:.4;$('walls').disabled=!cutm;$('khe').disabled=!cutm;$('khe').value=(s.opt.khe==null?5:s.opt.khe);
   $('ba').disabled=$('bp').disabled=!!s.busy;
   $('ba').textContent='Áp dụng: '+NAMES[s.mode];
   if(!s.busy)$('msg').textContent=s.msg||'';
