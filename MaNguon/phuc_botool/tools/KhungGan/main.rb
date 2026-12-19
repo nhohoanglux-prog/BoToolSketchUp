@@ -2,7 +2,7 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.4.0
+# @version: 1.4.1
 # @date: 2026-12-19
 # @icon: layers
 # @module: PhucBoTool::KhungGan
@@ -18,7 +18,7 @@ module PhucBoTool
     def self.defaults
       { 'auto' => true, 'pos' => '0, 11, giữa, 100', 'flip' => false, 'pw' => 50, 'ph' => 50,
         'w' => 50, 'd' => 70, 'sp' => 600, 'rh' => 50, 'rd' => 70, 'fold' => 300, 'end' => 100, 'gap' => 100,
-        'c_kieu' => 'day', 'c_top' => 92, 'c_reach' => 50, 'c_low' => 22, 'c_high' => 58, 'c_k' => 1.0,
+        'c_kieu' => 'day', 'c_top' => 96, 'c_reach' => 35, 'c_low' => 17, 'c_high' => 65, 'c_k' => 1.0,
         'r_w' => 3.5, 'r_d' => 4.5, 'r_sp' => 45, 'r_rh' => 3.5, 'r_rd' => 5, 'r_fold' => 22, 'r_end' => 4, 'r_gap' => 4 }
     end
 
@@ -384,28 +384,26 @@ module PhucBoTool
       else
         k = o['c_k']
         s = w * k
-        c = w * 0.8 * k
+        c = w * 0.7 * k
         mid = (low + high) / 2
         a = pt.call(0, top)
         b = pt.call(reach, 0)
-        cbar(ents, a, b, s, s * 1.4, [a, n], [b, Z], mat)
-        a = pt.call(0, low + s)
-        z = top * 0.82
-        b = pt.call(leg.call(z), z)
-        cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+        cbar(ents, a, b, s * 0.9, s * 1.2, [a, n], [b, Z], mat)
+        [[low * 0.6, mid], [high, mid]].each do |zs, zl|
+          a = pt.call(0, zs)
+          b = pt.call(leg.call(zl), zl)
+          cbar(ents, a, b, c, c, [a, n], [b, n], mat)
+        end
         a = pt.call(-w, s / 2)
         b = pt.call(reach + w * 1.6, s / 2)
         cbar(ents, a, b, s, s, [a, n], [b, n], mat)
         a = pt.call(0, s)
         b = pt.call(leg.call(low), low)
         cbar(ents, a, b, c, c, [a, n], [b, n], mat)
-        [[low, w * 1.6], [mid, w * 1.2], [high, w]].each do |zz, stub|
-          [-1, 1].each do |sg|
-            sd = sg * (s / 2 + c / 2)
-            a = pt.call(-w, zz, sd)
-            b = pt.call(leg.call(zz) + stub, zz, sd)
-            cbar(ents, a, b, c, c, [a, n], [b, n], mat)
-          end
+        [low, mid, high].each do |zz|
+          a = pt.call(0, zz)
+          b = pt.call(leg.call(zz) + s * 0.4, zz)
+          cbar(ents, a, b, c, c, [a, n], [b, n], mat)
         end
       end
     end

@@ -153,7 +153,9 @@ module PhucKhungDay
     Geom::Point3d.new(p[:x] + n.x * out - n.y * side, p[:y] + n.y * out + n.x * side, p[:floor] + z)
   end
 
-  # KHUNG DÀY: o = [đỉnh chân xiên %, chân vươn ra %, giằng thấp %, giằng cao %, hệ số dày]
+  # KHUNG DÀY theo ref (đo lại 19.12): o = [đỉnh chân xiên %, chân vươn ra %, tầng giằng thấp %, tầng giằng cao %, hệ số dày]
+  # Mặc định 96 / 35 / 17 / 65: chân xiên dốc (vươn ~35% chiều cao), 3 thanh chống ngắn đặt GIỮA bề rộng chân ở 17, 41, 65% chiều cao,
+  # hai thanh chéo phụ (hình chữ K) hạ về chân thanh đứng, thanh sàn. Số đo lấy từ ảnh (SUY LUẬN, tỷ lệ theo chiều cao tấm).
   def self.frame(ents, p, o, mat)
     h = p[:tall]
     w = p[:width]
@@ -163,31 +165,29 @@ module PhucKhungDay
     n = p[:n]
     leg = ->(z) { reach * (1 - z / top) }
     s = w * k
-    c = w * 0.8 * k
-    # chân xiên đơn, to bằng thanh đứng, dày 1,4 lần
+    c = w * 0.7 * k
+    # chân xiên đơn, rộng bằng thanh đứng, đỉnh sát đỉnh thanh đứng
     a = pt(p, 0, top)
     b = pt(p, reach, 0)
-    bar(ents, a, b, s, s * 1.4, [a, n], [b, up], mat)
-    # thanh chống ngược từ chân xiên về thanh đứng
-    a = pt(p, 0, low + s)
-    z = top * 0.82
-    b = pt(p, leg.call(z), z)
-    bar(ents, a, b, c, c, [a, n], [b, n], mat)
-    # thanh sàn và thanh chéo dưới
+    bar(ents, a, b, s * 0.9, s * 1.2, [a, n], [b, up], mat)
+    # hai thanh chéo phụ hình chữ K: thanh đứng thấp -> chân xiên tầng giữa; thanh đứng tầng cao -> chân xiên tầng giữa
+    [[low * 0.6, mid], [high, mid]].each do |zs, zl|
+      a = pt(p, 0, zs)
+      b = pt(p, leg.call(zl), zl)
+      bar(ents, a, b, c, c, [a, n], [b, n], mat)
+    end
+    # thanh sàn dưới chân xiên và thanh chéo đáy
     a = pt(p, -w, s / 2)
     b = pt(p, reach + w * 1.6, s / 2)
     bar(ents, a, b, s, s, [a, n], [b, n], mat)
     a = pt(p, 0, s)
     b = pt(p, leg.call(low), low)
     bar(ents, a, b, c, c, [a, n], [b, n], mat)
-    # giằng ngang 3 tầng, kẹp hai bên chân xiên, ló ra một đoạn
-    [[low, w * 1.6], [mid, w * 1.2], [high, w]].each do |zz, stub|
-      [-1, 1].each do |sg|
-        side = sg * (s / 2 + c / 2)
-        a = pt(p, -w, zz, side)
-        b = pt(p, leg.call(zz) + stub, zz, side)
-        bar(ents, a, b, c, c, [a, n], [b, n], mat)
-      end
+    # 3 thanh chống NGẮN, một thanh ở giữa bề rộng chân (không kẹp hai bên), nối thanh đứng với chân xiên
+    [low, mid, high].each do |zz|
+      a = pt(p, 0, zz)
+      b = pt(p, leg.call(zz) + s * 0.4, zz)
+      bar(ents, a, b, c, c, [a, n], [b, n], mat)
     end
   end
 
@@ -210,12 +210,13 @@ module PhucKhungDay
     out
   end
 
-  # thanh nối dọc nối các khung kề nhau: 2 tầng (giằng cao + thanh chạy trước chân), dày theo hệ số
+  # thanh nối dọc song song tường nối các khung kề nhau: 2 thanh mảnh sát mặt thanh đứng (tầng cao và tầng giữa) + 1 thanh sàn trước chân
   def self.rails(ents, a, b, o, mat)
     w = a[:width]
-    s = w * 0.8 * o[4]
-    top, reach, _low, high = o[0, 4].map { |v| a[:tall] * v / 100.0 }
-    [[reach * (1 - high / top) + w * 0.6, high + s], [reach + w, s * 1.5]].each do |out, z|
+    s = w * 0.6 * o[4]
+    top, reach, low, high = o[0, 4].map { |v| a[:tall] * v / 100.0 }
+    mid = (low + high) / 2
+    [[w * 0.9, high], [w * 0.9, mid], [reach + w, s * 1.5]].each do |out, z|
       p = pt(a, out, z)
       q = pt(b, out, z)
       v = (q - p).normalize
@@ -267,7 +268,7 @@ module PhucKhungDay
     return UI.messagebox('Block này không có hệ chống chữ A để đổi.') unless has_target?(src) || src.definition.entities.any? { |c| group?(c) }
     got = UI.inputbox(['Đỉnh chân xiên (% chiều cao)', 'Chân vươn ra (% chiều cao)', 'Giằng thấp (%)', 'Giằng cao (%)',
                        'Độ dày (1 = bằng thanh đứng)', 'Khung đều khoảng cách (1 = có, 0 = không)'],
-                      [92.0, 50.0, 22.0, 58.0, 1.0, 1], 'Khung dày theo ref, đồng đều')
+                      [96.0, 35.0, 17.0, 65.0, 1.0, 1], 'Khung dày theo ref, đồng đều')
     return unless got
     o = got[0, 5].map(&:to_f)
     model.start_operation('Khung dày theo ref', true)
