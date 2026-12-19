@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.37.2: Gõ chữ chỉ còn 4 font.
+- GoChu v1.2.0: [Phúc] chỉ hiện các font Times New Roman, Arial, Montserrat, LHanoienne (Phúc nói '3 font' nhưng kể 4 tên: HIỂU hiện cả 4). Bỏ danh sách toàn bộ font Windows; font nào chưa cài thì ghi '(CHƯA cài)'. CHƯA chạy trên SketchUp/Windows thật.
 - LenhMoi dung_8_de_vang.rb bản 2: [Phúc] 'nét cong phải rõ cong, nét thẳng phải rõ thẳng, vuông phải rõ vuông' (cho cả 8 phương án). Số hoá lại viền vàng: đoạn thẳng = đường thẳng thật (cạnh gần ngang/dọc ép đúng ngang/dọc, hai cạnh gần vuông góc ép đúng 90°), góc nối bằng giao hai đường, đoạn cong = điểm dày ~0,26 m và cạnh cong được làm mượt (soft/smooth). Tự kiểm bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.37.1: Gõ chữ hiện danh sách font cài trong Windows.
 - GoChu v1.1.0: [Phúc] báo thiếu font LHanoienne trong ô Font (ô gợi ý chỉ lọc theo chữ đang gõ nên chỉ thấy Montserrat). Nay đọc danh sách font đã cài trong Windows (PowerShell, InstalledFontCollection) vào hộp chọn, và báo ngay font gõ vào ĐÃ CÀI hay CHƯA CÀI, kèm tên gần giống. Không có file font LHanoienne trong các kho nên tool không tự nạp font được: phải cài file font vào Windows. CHƯA chạy trên SketchUp/Windows thật.
