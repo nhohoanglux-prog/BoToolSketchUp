@@ -2,7 +2,7 @@
 # @name: Khung gân và chân chống
 # @group: Mô hình
 # @desc: Bấm mặt tường dựng khung gân gỗ; kéo từng đường thành cây chống cho đến khi Esc.
-# @version: 1.4.1
+# @version: 1.5.0
 # @date: 2026-12-19
 # @icon: layers
 # @module: PhucBoTool::KhungGan
@@ -408,6 +408,21 @@ module PhucBoTool
       end
     end
 
+    # Mỗi khung là một Component: cùng kiểu, cùng cao, cùng rộng thì dùng chung MỘT định nghĩa
+    # (sửa một cái là sửa cả loạt). Dựng ở gốc, hướng +X, rồi xoay + dời tới chỗ bấm.
+    def self.chong_comp(model, p, o)
+      key = (%w[c_kieu c_k c_top c_reach c_low c_high].map { |k| o[k] } + [(p[:tall] / 1.mm).round, (p[:width] / 1.mm).round]).join('_')
+      name = "Khung chong #{key}"
+      d = model.definitions[name]
+      unless d
+        d = model.definitions.add(name)
+        chong_frame(d.entities, { x: 0, y: 0, n: Geom::Vector3d.new(1, 0, 0), floor: 0, tall: p[:tall], width: p[:width] }, o, wood(model))
+      end
+      t = Geom::Transformation.new(Geom::Point3d.new(p[:x], p[:y], p[:floor])) *
+          Geom::Transformation.rotation(Geom::Point3d.new(0, 0, 0), Z, Math.atan2(p[:n].y, p[:n].x))
+      model.active_entities.add_instance(d, t)
+    end
+
     class ChongTool
       def initialize(o)
         @o = o
@@ -449,9 +464,8 @@ module PhucBoTool
         w = @o['auto'] ? @o['r_w'].to_f * h / 100.0 : @o['w'].to_f
         model = view.model
         model.start_operation('Khung chống chữ A', true)
-        g = model.active_entities.add_group
+        g = KhungGan.chong_comp(model, { x: at.x, y: at.y, n: n, floor: floor, tall: tall, width: w.mm }, @o)
         g.name = "Chong #{@n += 1}"
-        KhungGan.chong_frame(g.entities, { x: at.x, y: at.y, n: n, floor: floor, tall: tall, width: w.mm }, @o, KhungGan.wood(model))
         model.commit_operation
       end
     end
