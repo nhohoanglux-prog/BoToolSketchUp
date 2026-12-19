@@ -3,7 +3,7 @@
 # @group: Mô hình
 # @keywords: giao, cắt, intersect, subtract, solid tools, khoét lỗ, split, chia, phần giao, không cần solid, boolean
 # @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Đường giao, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-19
 # @icon: scissors
 # @module: PhucBoTool::GiaoCatNangCao
@@ -20,13 +20,13 @@ module PhucBoTool
     GAP = 500 / 25.4 unless defined?(GAP)       # khe giữa kết quả và vật gốc (500 mm)
     COL_A = [30, 110, 255] unless defined?(COL_A)
     COL_B = [255, 130, 0] unless defined?(COL_B)
-    MODES = %w[edges cut inter split].freeze unless defined?(MODES)
+    MODES = %w[pierce edges cut inter split].freeze unless defined?(MODES)
     @dlg = nil unless defined?(@dlg)
     @tool = nil unless defined?(@tool)
     @items = { 'a' => [], 'b' => [] } unless defined?(@items)
     @slot = 'a' unless defined?(@slot)
-    @mode = 'cut' unless defined?(@mode)
-    @opt = { 'walls' => true, 'where' => 'side', 'keep_old' => false } unless defined?(@opt)
+    @mode = 'pierce' unless defined?(@mode)
+    @opt = { 'walls' => true, 'where' => 'side', 'keep_old' => false, 'gap' => 0 } unless defined?(@opt)
     @msg = '' unless defined?(@msg)
     @busy = false unless defined?(@busy)
     @prev = nil unless defined?(@prev)
@@ -152,7 +152,7 @@ module PhucBoTool
     def self.load_opts
       s = Sketchup.read_default(PREF, 'o', '').to_s
       @opt.merge!(JSON.parse(s.tr("'", '"'))) unless s.empty?
-      m = Sketchup.read_default(PREF, 'mode', 'cut').to_s
+      m = Sketchup.read_default(PREF, 'mode', 'pierce').to_s
       @mode = m if MODES.include?(m)
     rescue StandardError
       nil
@@ -330,7 +330,7 @@ module PhucBoTool
         return
       end
       @dlg = UI::HtmlDialog.new(dialog_title: 'Giao cắt nâng cao', preferences_key: 'PhucGiaoCatNangCao',
-                                width: 400, height: 680, style: UI::HtmlDialog::STYLE_DIALOG)
+                                width: 400, height: 780, style: UI::HtmlDialog::STYLE_DIALOG)
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
       @dlg.add_action_callback('ready') { push }
       @dlg.add_action_callback('slot') { |_, k| @slot = (k == 'b' ? 'b' : 'a'); ensure_tool; invalidate; note(''); }
@@ -482,13 +482,35 @@ module PhucBoTool
       [ps.map { |p| p[0] }.sum / 3.0, ps.map { |p| p[1] }.sum / 3.0, ps.map { |p| p[2] }.sum / 3.0]
     end
 
-    # mặt của group chia thành (trong, ngoài) theo các vỏ
-    def self.classify(grp, shells)
+    VS = 0.004 unless defined?(VS) # ô băm đỉnh (inch), dò thêm 26 ô kề
+
+    def self.vkey(p)
+      [(p.x / VS).round, (p.y / VS).round, (p.z / VS).round]
+    end
+
+    def self.vertex_set(grp)
+      h = {}
+      grp.entities.grep(Sketchup::Edge).each { |e| [e.start, e.end].each { |v| h[vkey(v.position)] = true } }
+      h
+    end
+
+    def self.near?(set, p)
+      x, y, z = vkey(p)
+      (-1..1).any? { |i| (-1..1).any? { |j| (-1..1).any? { |k| set[[x + i, y + j, z + k]] } } }
+    end
+
+    # Mặt của group chia thành (trong, ngoài). Một mảnh là "trong" nếu tia chẵn lẻ nói trong các vỏ,
+    # HOẶC mọi cạnh của nó đều là cạnh giao (nằm trên vật kia): mảnh bị vòng giao khép kín bao quanh
+    # (lỗ đâm thủng) vẫn nhận ra dù vật kia không kín.
+    def self.classify(grp, shells, other_grp)
+      vs = vertex_set(other_grp)
       inn = []
       out = []
       grp.entities.grep(Sketchup::Face).each do |f|
         p = face_probe(f)
-        (p && Core.inside_any?(p, shells) ? inn : out) << f
+        ins = (p && Core.inside_any?(p, shells)) ||
+              f.edges.all? { |e| near?(vs, e.start.position) && near?(vs, e.end.position) }
+        (ins ? inn : out) << f
       end
       [inn, out]
     end
@@ -510,13 +532,22 @@ module PhucBoTool
       end
     end
 
+    # chừa khe hở quanh B: nở B theo 3 trục (SUY LUẬN: đúng với khối hộp thẳng trục, xấp xỉ với thanh xiên)
+    def self.scale_clear(grp, mm)
+      bb = grp.bounds
+      d = mm / 25.4
+      sx, sy, sz = [bb.width, bb.height, bb.depth].map { |v| v > 1e-6 ? (v + 2 * d) / v : 1.0 }
+      tr = Geom::Transformation.scaling(bb.center, sx, sy, sz)
+      grp.entities.transform_entities(tr, grp.entities.to_a)
+    end
+
     def self.erase_old
       model.active_entities.grep(Sketchup::Group).each do |g|
         g.erase! if g.valid? && g.get_attribute(TAG, 'ketqua')
       end
     end
 
-    TITLES = { 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
+    TITLES = { 'pierce' => 'B đâm thủng A', 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
                'split' => 'A chia theo B' }.freeze unless defined?(TITLES)
 
     # ---------- áp dụng ----------
@@ -538,6 +569,7 @@ module PhucBoTool
         st[:gb] = st[:w].entities.add_group
         flat_into(st[:ga].entities, a_items)
         flat_into(st[:gb].entities, b_items)
+        scale_clear(st[:gb], @opt['gap'].to_f) if @opt['gap'].to_f > 0 && mode != 'edges'
         raise 'A không có mặt nào để cắt.' if st[:ga].entities.grep(Sketchup::Face).empty?
         raise 'B không có mặt nào để cắt.' if st[:gb].entities.grep(Sketchup::Face).empty?
       end]
@@ -557,16 +589,17 @@ module PhucBoTool
         end]
         steps << ['Giao cắt các mặt (SketchUp, có thể mất vài chục giây)', lambda do
           native_cut(st[:ga], st[:gb])
-          native_cut(st[:gb], st[:ga]) if mode == 'inter' || (mode == 'cut' && @opt['walls'])
+          native_cut(st[:gb], st[:ga])
         end]
         steps << ['Phân loại phần trong/ngoài và dựng kết quả', lambda do
-          a_in, a_out = classify(st[:ga], st[:sb])
+          a_in, a_out = classify(st[:ga], st[:sb], st[:gb])
           case mode
-          when 'cut'
+          when 'cut', 'pierce'
+            raise 'B không đâm vào A (không có mặt nào của A nằm trong B).' if a_in.empty?
             drop(st[:ga], a_in)
             st[:ga].name = 'A sau khi cắt bỏ phần trong B'
             if @opt['walls']
-              b_in, b_out = classify(st[:gb], st[:sa])
+              b_in, b_out = classify(st[:gb], st[:sa], st[:ga])
               drop(st[:gb], b_out)
               st[:gb].name = 'Thành lỗ (mặt B nằm trong A)'
               st[:gb].erase! if b_in.empty?
@@ -576,13 +609,14 @@ module PhucBoTool
           when 'inter'
             drop(st[:ga], a_out)
             st[:ga].name = 'Phần của A nằm trong B'
-            b_in, b_out = classify(st[:gb], st[:sa])
+            b_in, b_out = classify(st[:gb], st[:sa], st[:ga])
             drop(st[:gb], b_out)
             st[:gb].name = 'Phần của B nằm trong A'
             raise 'A và B không có phần giao.' if a_in.empty? && b_in.empty?
           when 'split'
+            a_in.each { |f| f.set_attribute(TAG, 'in', true) }
             inside = st[:ga].copy
-            drop(inside, inside.entities.grep(Sketchup::Face).reject { |f| (p = face_probe(f)) && Core.inside_any?(p, st[:sb]) })
+            drop(inside, inside.entities.grep(Sketchup::Face).reject { |f| f.get_attribute(TAG, 'in') })
             drop(st[:ga], a_in)
             st[:ga].name = 'A ngoài B'
             inside.name = 'A trong B'
