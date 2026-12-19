@@ -1,7 +1,7 @@
 {
-  "version": "1.38.1",
-  "date": "2026-12-19 15:55",
-  "notes": "Giao cắt nâng cao thêm kiểu Đâm thủng.",
+  "version": "1.38.2",
+  "date": "2026-12-19 16:12",
+  "notes": "Giao cắt nâng cao chừa khe hở 5 mm.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -90,9 +90,9 @@
     {
       "id": "GiaoCatNangCao",
       "name": "Giao cắt nâng cao",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-19",
-      "notes": "[Phúc] gửi ảnh: muốn nguyên group (nhiều thanh) đâm thủng 2 tấm tường. Thêm kiểu \"Đâm thủng: B đâm thủng các A\" (mặc định), nhiều tường A cùng lúc, ô \"Chừa khe hở quanh B\" (mm, xấp xỉ: nở B theo 3 trục), \"Giữ thành lỗ\" cho cả Đâm thủng và A cắt bởi B. Sửa nhận lỗ: mảnh của A có mọi cạnh là cạnh giao (vòng giao khép kín) cũng tính là lỗ dù B không kín (trước chỉ dựa vào tia chẵn lẻ nên B là group hở thì không khoét). Luôn giao cắt cả hai chiều để nhận cạnh giao. Chưa chạy trên SketchUp thật; nghi (suy luận) ảnh Phúc gửi đang chọn group làm A (bị cắt) nên không ra lỗ."
+      "notes": "[Phúc] 'cắt đi thì muốn phần cắt rộng hơn khoảng 5 ly'. Ô \"Chừa khe hở quanh B\" mặc định 5 mm cho Đâm thủng và A cắt bởi B (khoá lưu mới 'khe' nên không dính giá trị 0 cũ). Đổi cách nở: dời từng đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc miter, mọi mặt dời đúng d, đúng cả với thanh xiên), thay cho nở theo 3 trục. Chiều ngoài xác định bằng tia chẵn lẻ; B hở không xác định được thì giữ chiều pháp tuyến sẵn có (suy luận). CHƯA chạy trên SketchUp thật (transform_by_vectors cho đỉnh)."
     },
     {
       "id": "GoChu",
@@ -446,6 +446,14 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.38.2: Giao cắt nâng cao chừa khe hở 5 mm."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "GiaoCatNangCao v1.2.0: [Phúc] 'cắt đi thì muốn phần cắt rộng hơn khoảng 5 ly'. Ô \"Chừa khe hở quanh B\" mặc định 5 mm cho Đâm thủng và A cắt bởi B (khoá lưu mới 'khe' nên không dính giá trị 0 cũ). Đổi cách nở: dời từng đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc miter, mọi mặt dời đúng d, đúng cả với thanh xiên), thay cho nở theo 3 trục. Chiều ngoài xác định bằng tia chẵn lẻ; B hở không xác định được thì giữ chiều pháp tuyến sẵn có (suy luận). CHƯA chạy trên SketchUp thật (transform_by_vectors cho đỉnh)."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.1: Giao cắt nâng cao thêm kiểu Đâm thủng."
     },
     {
@@ -475,14 +483,6 @@
     {
       "date": "2026-12-19",
       "text": "LenhMoi khung_chuan.rb bản 3 (+ khung_day.rb, chu_a_day_du.rb, dung_8_de_vang.rb): [Phúc] 'cứ tạo mới kế bên, đừng bao giờ chọn đối tượng trong SU nữa' (script báo 'Trong vùng chọn không có hệ chống chữ A'). Script KHÔNG dùng vùng chọn: tự tìm nhóm cấp ngoài có hệ chống chữ A + nhóm kề (đế, block) trùng mặt bằng (bỏ nhóm quá lớn là bối cảnh), mỗi phương án tìm được tạo một bản mới kế bên (không đè), khung chuẩn dựng sẵn; chạy lại thay bản cũ. SUY LUẬN: nhận diện bằng hệ chống/vị trí chứ không bằng tên (tên group trong .dae bị mất); nhiều phương án thì làm hết. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi khung_chuan.rb bản 2: [Phúc] 'tạo nguyên cái phương án mới kế bên'. HIỂU (suy luận): chép NGUYÊN phương án (đế + block + mọi thứ đang chọn) thành một phương án mới đặt kế bên theo hàng, dịch ngang đến khi không đè vật khác; khung chuẩn dựng trong bản chép đó, phương án gốc không đổi, tự xoá bản chép cũ, một bước Ctrl+Z. Cách dùng: chọn nguyên phương án (đế + block) rồi chạy. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.37.5: Khung gân thêm kiểu khung Chuẩn."
     }
   ]
 }
