@@ -21,7 +21,7 @@ h1{font-size:15px;margin:0 0 2px;font-weight:600}
 h2{font-size:12px;font-weight:600;color:#6e6e73;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .modes{overflow:hidden}
 .m{float:left;width:48.5%;margin:0 3% 8px 0;border:1.5px solid #e5e5ea;border-radius:10px;padding:8px 6px 7px;text-align:center;cursor:pointer;min-height:104px}
-.m:nth-child(2n){margin-right:0}
+.m:nth-child(2n+1){margin-right:0}.m.wide{width:100%;margin-right:0;min-height:0}.m.wide svg{width:100px}.m.wide small{font-size:11.5px}
 .m.on{border-color:#1d1d1f;background:#f5f5f7}
 .m svg{width:76px;height:50px;display:block;margin:0 auto 4px}
 .m b{display:block;font-size:12.5px}
@@ -60,6 +60,9 @@ button:disabled{opacity:.4;cursor:default}
 
 <h2>Kiểu cắt</h2>
 <div class="modes">
+  <div class="m wide" id="m_pierce" onclick="setMode('pierce')">
+    <svg viewBox="0 0 76 50"><rect x="10" y="8" width="8" height="34" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><rect x="40" y="8" width="8" height="34" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><rect x="4" y="21" width="62" height="8" fill="#ffe1c2" stroke="#ff8200" stroke-width="2"/><rect x="10" y="21" width="8" height="8" fill="#fff" stroke="#e61e3c" stroke-width="2"/><rect x="40" y="21" width="8" height="8" fill="#fff" stroke="#e61e3c" stroke-width="2"/></svg>
+    <b>Đâm thủng: B đâm thủng các A</b><small>B (cam) xuyên qua nhiều tường A (xanh): khoét lỗ đúng hình B trên mọi tường, trước và sau</small></div>
   <div class="m" id="m_edges" onclick="setMode('edges')">
     <svg viewBox="0 0 76 50"><rect x="6" y="10" width="34" height="28" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><rect x="30" y="18" width="34" height="28" fill="#ffe1c2" stroke="#ff8200" stroke-width="2"/><path d="M30 18 V38 H40 V18Z" fill="none" stroke="#e61e3c" stroke-width="3.2"/></svg>
     <b>Đường giao</b><small>Chỉ vẽ đường giao của A và B</small></div>
@@ -76,7 +79,8 @@ button:disabled{opacity:.4;cursor:default}
 <div id="sum"></div>
 
 <h2>Tuỳ chọn</h2>
-<label class="opt" id="o_walls"><input type="checkbox" id="walls" onchange="opt()">Giữ thành lỗ (lấy mặt B nằm trong A, chỉ cho “A cắt bởi B”)</label>
+<label class="opt" id="o_walls"><input type="checkbox" id="walls" onchange="opt()">Giữ thành lỗ (lấy mặt B nằm trong A, chỉ cho “Đâm thủng” và “A cắt bởi B”)</label>
+<label class="opt">Chừa khe hở quanh B <input id="gap" type="number" min="0" step="1" value="0" style="width:64px;font:inherit;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px" onchange="opt()"> mm <span style="color:#86868b;font-size:11px">(xấp xỉ: nở B theo 3 trục)</span></label>
 <label class="opt">Kết quả
   <select id="where" onchange="opt()"><option value="side">đặt kế bên (không đè)</option><option value="here">tại chỗ, ẩn A và B gốc</option></select></label>
 <label class="opt"><input type="checkbox" id="keep" onchange="opt()">Giữ kết quả lần trước (mặc định tự thay)</label>
@@ -91,17 +95,18 @@ button:disabled{opacity:.4;cursor:default}
 
 <script>
 var MODES={
+ pierce:['','A','B',''],
  edges:['Vẽ đường giao (nét đỏ) giữa','A','B','. Không cắt, không sửa hình nào.'],
  cut:['','A','B',' : bỏ phần của A nằm trong B. B giữ nguyên.'],
  inter:['Chỉ giữ phần chồng nhau của ','A','B','.'],
  split:['Chia ','A','B',': tách A thành phần trong B và phần ngoài B.']};
-var NAMES={edges:'Đường giao',cut:'A cắt bởi B',inter:'Giữ phần giao',split:'Chia A theo B'};
+var NAMES={pierce:'Đâm thủng',edges:'Đường giao',cut:'A cắt bởi B',inter:'Giữ phần giao',split:'Chia A theo B'};
 var S=null,t0=0,timer=null,cur='';
 function $(i){return document.getElementById(i)}
 function ev(e){e.stopPropagation()}
 function sk(){var a=Array.prototype.slice.call(arguments);var n=a.shift();window.sketchup[n].apply(window.sketchup,a)}
 function setMode(m){sk('mode',m)}
-function opt(){sk('opt',JSON.stringify({walls:$('walls').checked,where:$('where').value,keep_old:$('keep').checked}))}
+function opt(){sk('opt',JSON.stringify({walls:$('walls').checked,where:$('where').value,keep_old:$('keep').checked,gap:parseFloat($('gap').value)||0}))}
 function chip(k){return '<b style="color:'+(k=='A'?'#1e6eff':'#ff8200')+'">'+k+'</b>'}
 function st(s){
   S=s;
@@ -109,12 +114,13 @@ function st(s){
   $('wb').textContent=s.b.n?(s.b.n+' vật: '+s.b.names.join(', ')):'Chưa chọn. Bấm vào vật trong khung nhìn.';
   $('sa').className='slot a'+(s.slot=='a'?' on':'');$('sb').className='slot b'+(s.slot=='b'?' on':'');
   $('cur').innerHTML=chip(s.slot=='a'?'A':'B');
-  for(var k in NAMES){$('m_'+k).className='m'+(s.mode==k?' on':'')}
+  for(var k in NAMES){$('m_'+k).className=(k=='pierce'?'m wide':'m')+(s.mode==k?' on':'')}
   var m=MODES[s.mode];
   $('sum').innerHTML=(s.mode=='cut'?chip('A')+' bị cắt bởi '+chip('B')+m[3]:m[0]+chip('A')+(s.mode=='split'?' theo ':' và ')+chip('B')+m[3]);
+  if(s.mode=='pierce')$('sum').innerHTML=chip('B')+' đâm thủng các '+chip('A')+': khoét lỗ đúng hình '+chip('B')+' trên từng '+chip('A')+', cả mặt trước lẫn mặt sau. Tường = A (xanh), vật xuyên qua = B (cam).';
   if(s.mode=='edges')$('sum').innerHTML='Vẽ đường giao (nét đỏ) giữa '+chip('A')+' và '+chip('B')+'. Không cắt, không sửa hình nào.';
   $('walls').checked=!!s.opt.walls;$('where').value=s.opt.where;$('keep').checked=!!s.opt.keep_old;
-  $('o_walls').style.opacity=s.mode=='cut'?1:.4;$('walls').disabled=s.mode!='cut';
+  var cutm=(s.mode=='cut'||s.mode=='pierce');$('o_walls').style.opacity=cutm?1:.4;$('walls').disabled=!cutm;$('gap').disabled=!cutm;$('gap').value=s.opt.gap||0;
   $('ba').disabled=$('bp').disabled=!!s.busy;
   $('ba').textContent='Áp dụng: '+NAMES[s.mode];
   if(!s.busy)$('msg').textContent=s.msg||'';

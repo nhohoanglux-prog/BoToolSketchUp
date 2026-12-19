@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.38.1: Giao cắt nâng cao thêm kiểu Đâm thủng.
+- GiaoCatNangCao v1.1.0: [Phúc] gửi ảnh: muốn nguyên group (nhiều thanh) đâm thủng 2 tấm tường. Thêm kiểu "Đâm thủng: B đâm thủng các A" (mặc định), nhiều tường A cùng lúc, ô "Chừa khe hở quanh B" (mm, xấp xỉ: nở B theo 3 trục), "Giữ thành lỗ" cho cả Đâm thủng và A cắt bởi B. Sửa nhận lỗ: mảnh của A có mọi cạnh là cạnh giao (vòng giao khép kín) cũng tính là lỗ dù B không kín (trước chỉ dựa vào tia chẵn lẻ nên B là group hở thì không khoét). Luôn giao cắt cả hai chiều để nhận cạnh giao. Chưa chạy trên SketchUp thật; nghi (suy luận) ảnh Phúc gửi đang chọn group làm A (bị cắt) nên không ra lỗ.
 - Bộ Tool SketchUp v1.38.0: thêm tool Giao cắt nâng cao.
 - GiaoCatNangCao v1.0.0: [Phúc] muốn cắt/giao phần giao giữa các vật, group, hoặc 2 đối tượng bất kỳ mà không cần là solid (Solid Tools đòi kín) và phải nhìn rõ cái nào cắt cái nào. Chọn ngay trong tool (không dùng vùng chọn sẵn): A = vật bị cắt (xanh dương), B = vật dùng để cắt (cam), nhiều vật bằng Shift, nút đổi A↔B, 4 kiểu: Đường giao, A cắt bởi B (tuỳ chọn giữ thành lỗ), Giữ phần giao, Chia A theo B; xem trước đường giao nét đỏ; làm trên bản chép phẳng, kết quả kế bên hoặc tại chỗ (ẩn gốc), một bước Ctrl+Z. Giao bằng Entities#intersect_with; trong/ngoài xét bằng tia chẵn lẻ từng vỏ (không cần solid, vỏ hở chỉ là ước đoán). CHƯA chạy trên SketchUp thật (đã thử phần tính + mock xem trước).
 

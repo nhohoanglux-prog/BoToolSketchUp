@@ -1,7 +1,7 @@
 {
-  "version": "1.38.0",
-  "date": "2026-12-19 15:43",
-  "notes": "Thêm tool Giao cắt nâng cao.",
+  "version": "1.38.1",
+  "date": "2026-12-19 15:55",
+  "notes": "Giao cắt nâng cao thêm kiểu Đâm thủng.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -90,9 +90,9 @@
     {
       "id": "GiaoCatNangCao",
       "name": "Giao cắt nâng cao",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-19",
-      "notes": "[Phúc] muốn cắt/giao phần giao giữa các vật, group, hoặc 2 đối tượng bất kỳ mà không cần là solid (Solid Tools đòi kín) và phải nhìn rõ cái nào cắt cái nào. Chọn ngay trong tool (không dùng vùng chọn sẵn): A = vật bị cắt (xanh dương), B = vật dùng để cắt (cam), nhiều vật bằng Shift, nút đổi A↔B, 4 kiểu: Đường giao, A cắt bởi B (tuỳ chọn giữ thành lỗ), Giữ phần giao, Chia A theo B; xem trước đường giao nét đỏ; làm trên bản chép phẳng, kết quả kế bên hoặc tại chỗ (ẩn gốc), một bước Ctrl+Z. Giao bằng Entities#intersect_with; trong/ngoài xét bằng tia chẵn lẻ từng vỏ (không cần solid, vỏ hở chỉ là ước đoán). CHƯA chạy trên SketchUp thật (đã thử phần tính + mock xem trước)."
+      "notes": "[Phúc] gửi ảnh: muốn nguyên group (nhiều thanh) đâm thủng 2 tấm tường. Thêm kiểu \"Đâm thủng: B đâm thủng các A\" (mặc định), nhiều tường A cùng lúc, ô \"Chừa khe hở quanh B\" (mm, xấp xỉ: nở B theo 3 trục), \"Giữ thành lỗ\" cho cả Đâm thủng và A cắt bởi B. Sửa nhận lỗ: mảnh của A có mọi cạnh là cạnh giao (vòng giao khép kín) cũng tính là lỗ dù B không kín (trước chỉ dựa vào tia chẵn lẻ nên B là group hở thì không khoét). Luôn giao cắt cả hai chiều để nhận cạnh giao. Chưa chạy trên SketchUp thật; nghi (suy luận) ảnh Phúc gửi đang chọn group làm A (bị cắt) nên không ra lỗ."
     },
     {
       "id": "GoChu",
@@ -446,6 +446,14 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.38.1: Giao cắt nâng cao thêm kiểu Đâm thủng."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "GiaoCatNangCao v1.1.0: [Phúc] gửi ảnh: muốn nguyên group (nhiều thanh) đâm thủng 2 tấm tường. Thêm kiểu \"Đâm thủng: B đâm thủng các A\" (mặc định), nhiều tường A cùng lúc, ô \"Chừa khe hở quanh B\" (mm, xấp xỉ: nở B theo 3 trục), \"Giữ thành lỗ\" cho cả Đâm thủng và A cắt bởi B. Sửa nhận lỗ: mảnh của A có mọi cạnh là cạnh giao (vòng giao khép kín) cũng tính là lỗ dù B không kín (trước chỉ dựa vào tia chẵn lẻ nên B là group hở thì không khoét). Luôn giao cắt cả hai chiều để nhận cạnh giao. Chưa chạy trên SketchUp thật; nghi (suy luận) ảnh Phúc gửi đang chọn group làm A (bị cắt) nên không ra lỗ."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.0: thêm tool Giao cắt nâng cao."
     },
     {
@@ -475,14 +483,6 @@
     {
       "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.37.5: Khung gân thêm kiểu khung Chuẩn."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "KhungGan v1.5.0 + LenhMoi/khung_chuan.rb: [Phúc] muốn dùng chính 'hệ khung chuẩn' mình đã tạo (hệ khung chuẩn.skp + báo cáo -cho-claude.txt) thay cho các khung trong block đỏ. Số đo lấy từ báo cáo (cao 4,19 m): chân xiên 0,05x0,10 đỉnh 3,66 chạm đất x 2,14; 3 thanh ngang kẹp đôi 0,02x0,10 ở z 0,14/1,57/3,00 dài 2,38/1,40/0,57; chống chéo 0,88x1,77 từ sàn; thanh dọc 0,05x0,15 và xà sàn 0,15x0,05; mọi kích thước tỉ lệ theo cao cột công trình. Script: bản chép kế bên, đều khoảng cách, tự xoá bản chép cũ (PhucKhungChuan), một bước Ctrl+Z, giữ bao cát; dùng cột có sẵn của công trình. Tool Khung gân có thêm kiểu thứ 3 'Chuẩn'. SUY LUẬN: cao độ 2 thanh dọc (báo cáo chỉ ghi z 1,62 cho nhóm 3 thanh). CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.37.5: Khung chống chữ A: mỗi khung là một Component."
     }
   ]
 }
