@@ -1,7 +1,7 @@
 [
  {
   "file": "phuong_an_moi_khung_chuan_bao_cat.rb",
-  "ten": "MỘT FILE: phương án mới kế bên có khung chuẩn + bao cát (tự tìm, không chọn, không chạy gì trước)",
+  "ten": "Bao cát lên chân khung của Component#49 (tự tìm/nạp file Component_49.skp, không chọn, kế bên); không có thì khung chuẩn + bao cát",
   "ngay": "2026-12-19"
  },
  {
