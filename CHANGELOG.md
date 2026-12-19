@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.38.3: Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên).
+- GiaoCatNangCao v1.3.0: [Phúc] (ảnh nút Intersect của Solid Tools) 'chỉ cần tạo cái lỗ, cái vần giao, còn lại hai vật giữ nguyên'. Thêm kiểu "Khoét lỗ + đường giao" làm mặc định (khoá lưu mới mode13): sửa thẳng A tại chỗ (bỏ mặt A nằm trong B nở khe hở, giữ viền giao), B không đụng, không chép kế bên, đệ quy vào group/component lồng, một bước Ctrl+Z. A phải là group/component (suy luận, chưa hỗ trợ mặt rời). CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.38.2: Giao cắt nâng cao chừa khe hở 5 mm.
 - GiaoCatNangCao v1.2.0: [Phúc] 'cắt đi thì muốn phần cắt rộng hơn khoảng 5 ly'. Ô "Chừa khe hở quanh B" mặc định 5 mm cho Đâm thủng và A cắt bởi B (khoá lưu mới 'khe' nên không dính giá trị 0 cũ). Đổi cách nở: dời từng đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc miter, mọi mặt dời đúng d, đúng cả với thanh xiên), thay cho nở theo 3 trục. Chiều ngoài xác định bằng tia chẵn lẻ; B hở không xác định được thì giữ chiều pháp tuyến sẵn có (suy luận). CHƯA chạy trên SketchUp thật (transform_by_vectors cho đỉnh).
 - Bộ Tool SketchUp v1.38.1: Giao cắt nâng cao thêm kiểu Đâm thủng.
