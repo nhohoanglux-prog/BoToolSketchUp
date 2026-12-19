@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.38.5: Giao cắt nâng cao sửa thẻ Khoét lỗ không bấm được.
+- GiaoCatNangCao v1.3.3: [Phúc] 'tôi chọn cái đó ko đc'. NGUYÊN NHÂN (suy luận chắc từ mã): MODES/TITLES khai báo `unless defined?` nên cập nhật nóng giữ danh sách cũ không có 'hole', callback từ chối kiểu mới (cùng lỗi KhungGan v1.2.0). Đổi thành hàm modes/titles. Luôn mở với kiểu Khoét lỗ được chọn sẵn, thẻ to có viền xanh + nhãn KHUYÊN DÙNG, nút Xem trước/Áp dụng cố định ở đáy hộp thoại, 3 bước ghi ở đầu. Đã thử Playwright (bấm thẻ ra lệnh mode hole, mô tả đổi). CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.38.4: Giao cắt nâng cao báo kết quả rõ hơn.
 - GiaoCatNangCao v1.3.1: [Phúc] bấm Áp dụng 'không thấy thêm gì hết'. Nguyên nhân (suy luận từ ảnh): đang ở kiểu Đường giao + 'tại chỗ, ẩn A và B gốc' nên vật gốc bị ẩn, chỉ còn nhóm đường. Sửa: Đường giao luôn nằm đúng chỗ, KHÔNG ẩn A/B, vẽ nét đỏ đậm trong khung nhìn và báo số đoạn/độ dài. Khoét lỗ báo rõ khi không có phần chồng (chỉ chạm) hoặc chỉ lướt mép. Ô Kết quả bị khoá với hai kiểu này. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.38.3: Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên).
