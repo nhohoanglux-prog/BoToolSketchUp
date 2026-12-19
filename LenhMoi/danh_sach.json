@@ -1,5 +1,10 @@
 [
  {
+  "file": "khung_chuan.rb",
+  "ten": "Thay khung chống trong block bằng hệ khung chuẩn của Nho (chọn block đỏ)",
+  "ngay": "2026-12-19"
+ },
+ {
   "file": "khung_day.rb",
   "ten": "Đổi khung chống sang kiểu khung dày theo ref, đồng đều (chọn block đỏ)",
   "ngay": "2026-12-19"
@@ -22,11 +27,6 @@
  {
   "file": "chong_chu_a.rb",
   "ten": "Khung chống chữ A, bao cát lộn xộn, bỏ ghế (bản 2)",
-  "ngay": "17.12.2026"
- },
- {
-  "file": "chong_moi.rb",
-  "ten": "Phương án chống MỚI kế bên: chân ngoài mép đế 200, thấp dần",
   "ngay": "17.12.2026"
  }
 ]

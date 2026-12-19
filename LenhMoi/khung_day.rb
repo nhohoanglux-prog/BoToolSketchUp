@@ -44,7 +44,7 @@ module PhucKhungDay
   end
 
   def self.target?(e)
-    ['He chong chu A', 'He chong day'].include?(e.name.to_s)
+    ['He chong chu A', 'He chong day', 'He chong chuan'].include?(e.name.to_s)
   end
 
   def self.has_target?(e)
@@ -244,7 +244,7 @@ module PhucKhungDay
   def self.hide_old(e, tr, frames)
     e.make_unique
     world = tr * e.transformation
-    if e.name.to_s == 'He chong day'
+    if ['He chong day', 'He chong chuan'].include?(e.name.to_s)
       e.hidden = true
     elsif target?(e)
       e.definition.entities.to_a.each do |c|
