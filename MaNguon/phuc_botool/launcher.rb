@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.37.4
-# @date: 2026-12-19 14:24
+# @version: 1.37.5
+# @date: 2026-12-19 14:56
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy

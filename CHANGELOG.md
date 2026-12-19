@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.37.5: Khung chống chữ A: mỗi khung là một Component.
+- KhungGan v1.5.0: [Phúc] muốn mỗi khung tool tạo ra là nguyên một Component để chỉnh hàng loạt (trước đây là group "Chong n", sửa phải làm từng cái). Nay dựng khung MỘT LẦN trong định nghĩa Component "Khung chong <kiểu>_<thông số>_<cao mm>_<rộng mm>" ở gốc, hướng +X, rồi đặt từng bản bằng xoay + dời tới chỗ bấm; các khung cùng kiểu, cùng cao, cùng rộng dùng CHUNG một định nghĩa (mở sửa một cái là cả loạt đổi theo), khác cao hoặc rộng thì sinh định nghĩa mới. Tên bản đặt vẫn "Chong n". Tự kiểm Ruby thường (giả lập Geom): khung trong Component trùng khít khung dựng trực tiếp ở 2 kiểu x 4 hướng, và 2 khung cùng cỡ dùng chung 1 định nghĩa; cú pháp Ruby 2.7 (gem parser) OK. LenhMoi/khung_day.rb chưa đổi. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.37.4: Khung gân: kiểu Dày sửa theo ref.
 - KhungGan v1.4.1 + LenhMoi/khung_day.rb: [Phúc] 'bạn làm khác cái ref dữ vậy'. So lại ref với kết quả: chân xiên dốc hơn (vươn ~35% chiều cao, trước 50%); đỉnh chân xiên 96% (trước 92); 3 thanh chống NGẮN đặt GIỮA bề rộng chân ở 17/41/65% chiều cao (trước: 2 tầng thanh dài kẹp hai bên ló ra); thêm 2 thanh chéo phụ hình chữ K; thanh nối dọc mảnh hơn, sát thanh đứng, 2 tầng + thanh sàn; tiết diện chân 0,9w x 1,2w, thanh phụ 0,7w (trước: chân 1w x 1,4w, giằng 0,8w). Số đo lấy từ ảnh, tỷ lệ theo chiều cao tấm = SUY LUẬN. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.37.3: Khung gân thêm khung chống chữ A hai kiểu.
