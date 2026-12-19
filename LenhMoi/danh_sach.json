@@ -1,5 +1,10 @@
 [
  {
+  "file": "dung_8_de_vang.rb",
+  "ten": "Dựng 8 đế theo viền vàng + đặt nguyên khối lên từng đế",
+  "ngay": "2026-12-19"
+ },
+ {
   "file": "chu_a_day_du.rb",
   "ten": "Khung chữ A trọn bộ: dựng, bao cát, bấm bỏ chống",
   "ngay": "2026-12-17"
@@ -22,11 +27,6 @@
  {
   "file": "chong_tu_dong.rb",
   "ten": "Dựng phương án chống kế bên (tự động, bản 2: chép đủ)",
-  "ngay": "17.12.2026"
- },
- {
-  "file": "chong_chuyen_dan.rb",
-  "ten": "Cây chống chuyển dần, khung tam giác thấp dần (bản 4)",
   "ngay": "17.12.2026"
  }
 ]
