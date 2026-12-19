@@ -1,5 +1,10 @@
 [
  {
+  "file": "bao_cat_len_khung.rb",
+  "ten": "Đặt bao cát lên chân các khung chuẩn như ref (tự tìm, không cần chọn)",
+  "ngay": "2026-12-19"
+ },
+ {
   "file": "khung_chuan.rb",
   "ten": "Phương án mới kế bên: thay khung chống bằng hệ khung chuẩn của Nho (tự tìm, không cần chọn)",
   "ngay": "2026-12-19"
@@ -23,10 +28,5 @@
   "file": "bo_chong_thay_bao.rb",
   "ten": "Bỏ chống chỗ không cần + thay bao cát",
   "ngay": "2026-12-17"
- },
- {
-  "file": "chong_chu_a.rb",
-  "ten": "Khung chống chữ A, bao cát lộn xộn, bỏ ghế (bản 2)",
-  "ngay": "17.12.2026"
  }
 ]
