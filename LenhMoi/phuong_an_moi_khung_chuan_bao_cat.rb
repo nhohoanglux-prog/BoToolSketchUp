@@ -380,17 +380,26 @@ end
 
 module PhucBaoCat
   TAG = 'PhucBaoCat'.freeze
-  PATTERN = [3, 2, 1].freeze
-  # (out, side, level, tilt) theo đơn vị: out = nửa bề rộng bao, side = bề dài bao L, level = số bao dưới
-  SPOTS = [[1.0, 0.0, 0, 0.0], [1.0, 0.62, 0, 0.0], [1.05, 0.30, 1, -0.18]].freeze
+  # thứ tự bao quanh một chân: giữa, bên phải, chồng lên (tựa chân), bên trái
+  # (out = theo nửa bề rộng bao, side = theo chiều dài bao L, level = số bao dưới, tilt = nghiêng)
+  SPOTS = [[1.0, 0.0, 0, 0.0], [1.0, 0.62, 0, 0.0], [1.05, 0.30, 1, -0.18], [1.0, -0.62, 0, 0.0]].freeze
 
   def self.spots(n)
-    SPOTS.first([[n, 1].max, 3].min)
+    SPOTS.first([[n, 1].max, 4].min)
+  end
+
+  # chia N bao cho L chân, mỗi chân 1..4 bao
+  def self.chia(n, l)
+    return [] if l < 1
+    base = n / l
+    out = Array.new(l, base)
+    (n % l).times { |i| out[i] += 1 }
+    out.map { |c| [[c, 1].max, 4].min }
   end
 
   def self.tu_kiem
-    raise 'spots 3' unless spots(3).size == 3 && spots(1).size == 1 && spots(2).size == 2
-    raise 'cycle' unless (0..5).map { |i| PATTERN[i % 3] } == [3, 2, 1, 3, 2, 1]
+    raise 'spots' unless spots(3).size == 3 && spots(1).size == 1 && spots(9).size == 4
+    raise 'chia' unless chia(7, 3) == [3, 2, 2] && chia(2, 3) == [1, 1, 1] && chia(20, 3) == [4, 4, 4]
     true
   end
 
@@ -398,47 +407,44 @@ module PhucBaoCat
     e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
   end
 
+  def self.faces_of(e)
+    e.definition.entities.grep(Sketchup::Face)
+  end
+
+  # vật liệu bao cát: ảnh vân "sandbag", hoặc tên _21 / zparty40 / Bao cat
+  def self.sand_mat?(m)
+    return false unless m
+    n = m.name.to_s
+    return true if n =~ /sandbag|zparty|\A_21\z|\ABao cat/i
+    f = m.texture && m.texture.filename.to_s
+    !!(f && f =~ /sandbag/i)
+  end
+
+  # "bao" = nhóm lá (có mặt trực tiếp) mang vật liệu bao cát, hoặc tên mẫu cũ
   def self.bag?(e)
     return false unless group?(e) && !e.hidden?
     n = e.name.to_s
     return false if n == 'He chong chuan' || n == 'Bao cat len khung'
-    n == 'Bao cat that' || n.start_with?('Bao cat') || e.definition.name.to_s.start_with?('Component_35') ||
-      (e.material && e.material.name.to_s.start_with?('Bao cat'))
+    return true if n == 'Bao cat that' || n.start_with?('Bao cat tren')
+    fs = faces_of(e)
+    return false if fs.size < 8
+    return true if sand_mat?(e.material) || e.definition.name.to_s =~ /\AComponent[#_]35/
+    fs.first(30).any? { |f| sand_mat?(f.material) || sand_mat?(f.back_material) }
   end
 
-  # có hệ khung chuẩn bên trong (đệ quy vài tầng)
-  def self.has_chuan?(e, depth = 5)
+  def self.has_bag?(e, depth = 6)
     return false if depth < 0 || !group?(e) || e.hidden?
-    return true if e.name.to_s == 'He chong chuan'
-    e.definition.entities.any? { |c| has_chuan?(c, depth - 1) }
-  end
-
-  def self.has_bag?(e, depth = 5)
-    return false if depth < 0 || !group?(e) || e.hidden?
+    return false if e.name.to_s == 'Bao cat len khung'
     return true if bag?(e)
-    return false if e.name.to_s == 'He chong chuan'
     e.definition.entities.any? { |c| has_bag?(c, depth - 1) }
   end
 
-  # tìm mọi "He chong chuan" đang hiện, trả về [[nhóm, phép biến đổi cha]] theo toạ độ cục bộ của bản chép
-  def self.find_chuan(ents, tr, out, depth = 5)
+  # mọi bao lá còn hiện: [[nhóm, phép biến đổi so với bản chép]]
+  def self.find_bags(ents, tr, out, depth = 6)
     return if depth < 0
     ents.each do |c|
       next unless group?(c) && !c.hidden?
-      if c.name.to_s == 'He chong chuan'
-        out << [c, tr]
-      else
-        find_chuan(c.definition.entities, tr * c.transformation, out, depth - 1)
-      end
-    end
-  end
-
-  # tìm bao cát cũ: [nhóm, phép biến đổi] để lấy mẫu + cỡ
-  def self.find_bags(ents, tr, out, depth = 5)
-    return if depth < 0
-    ents.each do |c|
-      next unless group?(c) && !c.hidden?
-      next if c.name.to_s == 'He chong chuan'
+      next if c.name.to_s == 'Bao cat len khung'
       if bag?(c)
         out << [c, tr]
       else
@@ -447,12 +453,12 @@ module PhucBaoCat
     end
   end
 
-  # ẩn bao cũ (không xoá), tách riêng từng nấc để không ảnh hưởng phương án gốc
+  # ẩn bao cũ (không xoá), tách riêng từng nấc để không ảnh hưởng bản gốc
   def self.hide_bags(e)
     e.make_unique
     e.definition.entities.to_a.each do |c|
       next unless group?(c) && !c.hidden?
-      next if c.name.to_s == 'He chong chuan'
+      next if c.name.to_s == 'Bao cat len khung'
       if bag?(c)
         c.hidden = true
       elsif has_bag?(c)
@@ -461,39 +467,60 @@ module PhucBaoCat
     end
   end
 
-  def self.verts(g, tr)
-    pts = []
-    g.definition.entities.grep(Sketchup::Face).each { |f| f.vertices.each { |v| pts << (tr * g.transformation) * v.position } }
-    pts.uniq
+  # thanh gỗ lá: nhóm có 5-40 mặt trực tiếp, không phải bao; trả [{vs: các đỉnh theo toạ độ bản chép, zs, ...}]
+  def self.find_bars(ents, tr, out, depth = 8)
+    return if depth < 0
+    ents.each do |c|
+      next unless group?(c) && !c.hidden?
+      next if c.name.to_s == 'Bao cat len khung'
+      w = tr * c.transformation
+      fs = faces_of(c)
+      if fs.size.between?(5, 40) && !bag?(c)
+        vs = fs.flat_map { |f| f.vertices.map { |v| w * v.position } }.uniq
+        zs = vs.map(&:z)
+        out << { vs: vs, zmin: zs.min, zmax: zs.max, wood: fs.any? { |f| f.material && f.material.name.to_s =~ /go|wood/i } || (c.material && c.material.name.to_s =~ /go|wood/i) }
+      end
+      find_bars(c.definition.entities, w, out, depth - 1)
+    end
   end
 
-  # chân xiên của một khung: thanh có chênh cao lớn nhất; trả về {foot, top, n, s, f, floor}
-  def self.leg_of(frame, tr)
-    w = tr * frame.transformation
-    best = nil
-    allz = []
-    frame.definition.entities.each do |b|
-      next unless group?(b) && !b.hidden?
-      vs = verts(b, w)
-      next if vs.size < 4
-      zs = vs.map(&:z)
-      allz.concat(zs)
-      span = zs.max - zs.min
-      best = [span, vs] if best.nil? || span > best[0]
+  # chân xiên = thanh nghiêng (cao chênh lớn, vươn ngang 0,2-1,2 lần chênh cao) dài nhất; không dựa vào tên nhóm
+  def self.legs_of(bars)
+    cands = bars.select do |b|
+      span = b[:zmax] - b[:zmin]
+      lo = b[:vs].select { |p| p.z < b[:zmin] + 0.01.m }
+      hi = b[:vs].select { |p| p.z > b[:zmax] - 0.01.m }
+      next false if span < 0.5.m || lo.empty? || hi.empty?
+      foot = Geom::Point3d.new(lo.sum(&:x) / lo.size, lo.sum(&:y) / lo.size, b[:zmin])
+      top = Geom::Point3d.new(hi.sum(&:x) / hi.size, hi.sum(&:y) / hi.size, b[:zmax])
+      h = Math.hypot(foot.x - top.x, foot.y - top.y)
+      next false unless h >= 0.2 * span && h <= 1.2 * span
+      b[:foot] = foot
+      b[:top] = top
+      b[:h] = h
+      true
     end
-    return nil unless best && best[0] > 0.1.m
-    vs = best[1]
-    zmin = vs.map(&:z).min
-    zmax = vs.map(&:z).max
-    lo = vs.select { |p| p.z < zmin + 0.01.m }
-    hi = vs.select { |p| p.z > zmax - 0.01.m }
-    foot = Geom::Point3d.new(lo.sum(&:x) / lo.size, lo.sum(&:y) / lo.size, zmin)
-    top = Geom::Point3d.new(hi.sum(&:x) / hi.size, hi.sum(&:y) / hi.size, zmax)
-    d = Geom::Vector3d.new(foot.x - top.x, foot.y - top.y, 0)
-    return nil if d.length < 0.05.m
-    n = d.normalize
-    f = best[0] / 3.52 # chân xiên cao 3,52 khi hệ số = 1 (cao khung 4,19)
-    { foot: foot, top: top, n: n, s: Geom::Vector3d.new(-n.y, n.x, 0), f: f, floor: allz.min - 0.05 * f }
+    return [] if cands.empty?
+    wood = cands.select { |b| b[:wood] }
+    cands = wood unless wood.empty?
+    zmax = cands.map { |b| b[:zmax] - b[:zmin] }.max
+    legs = cands.select { |b| b[:zmax] - b[:zmin] >= 0.8 * zmax }
+    legs.map do |b|
+      d = Geom::Vector3d.new(b[:foot].x - b[:top].x, b[:foot].y - b[:top].y, 0)
+      n = d.normalize
+      { foot: b[:foot], top: b[:top], n: n, s: Geom::Vector3d.new(-n.y, n.x, 0), span: zmax }
+    end
+  end
+
+  # mặt đáy gần chân (sàn) và đỉnh thanh sàn gần chân nếu có
+  def self.base_z(leg, bars)
+    near = bars.select { |b| b[:vs].any? { |p| Math.hypot(p.x - leg[:foot].x, p.y - leg[:foot].y) < leg[:span] * 0.6 } }
+    floor = near.map { |b| b[:zmin] }.min || leg[:foot].z
+    rails = near.select do |b|
+      (b[:zmax] - b[:zmin]) < 0.1 * leg[:span] && (b[:zmax] - floor) < 0.2 * leg[:span] &&
+        b[:vs].any? { |p| Math.hypot(p.x - leg[:foot].x, p.y - leg[:foot].y) < leg[:span] * 0.2 }
+    end
+    rails.empty? ? floor : rails.map { |b| b[:zmax] }.max
   end
 
   # bao tự vẽ (khi chưa có mẫu): khối 8 cạnh, đáy to, miệng túm
@@ -531,8 +558,8 @@ module PhucBaoCat
     one
   end
 
+  # chép src thành bản mới kế bên (không đè) rồi đặt bao lên các chân
   def self.build(model, src, rnd)
-    # bản chép kế bên (cùng toạ độ, dịch ngang theo hàng, không đè nhóm nào đang hiện)
     b = src.bounds
     dx = b.width * 1.15
     60.times do
@@ -547,28 +574,21 @@ module PhucBaoCat
     copy = model.entities.add_instance(src.definition, Geom::Transformation.translation([dx, 0, 0]) * src.transformation)
     copy.make_unique
     copy.set_attribute(TAG, 'ban', true)
-    copy.name = "#{src.name.to_s.empty? ? 'Phuong an' : src.name} + bao cat"
+    copy.name = "#{src.name.to_s.empty? ? src.definition.name : src.name} + bao cat"
     decorate(model, copy, rnd)
   end
 
-  # đặt bao cát lên mọi khung chuẩn trong bản chép `copy` (copy phải là group riêng, đã make_unique)
+  # đặt bao cát lên mọi chân xiên trong bản chép `copy` (group riêng, đã make_unique)
   def self.decorate(model, copy, rnd)
-    chuan = []
-    find_chuan(copy.definition.entities, Geom::Transformation.new, chuan)
-    legs = []
-    chuan.each do |inst, tr|
-      w = tr * inst.transformation
-      frames = inst.definition.entities.select { |c| group?(c) && !c.hidden? && c.name.to_s =~ /\AChong \d+\z/ }
-      frames.sort_by { |c| c.name.to_s[/\d+/].to_i }.each do |fr|
-        l = leg_of(fr, w)
-        legs << l if l
-      end
-    end
-    return "#{copy.name}: không tìm được chân xiên" if legs.empty?
+    id = Geom::Transformation.new
+    bars = []
+    find_bars(copy.definition.entities, id, bars)
+    legs = legs_of(bars)
+    return "#{copy.name}: KHÔNG nhận ra chân xiên (#{bars.size} thanh gỗ lá). Chụp thông báo này gửi Claude." if legs.empty?
+    legs.sort_by! { |l| [(l[:foot].x * l[:s].x + l[:foot].y * l[:s].y).round(2), l[:foot].z] }
 
-    # cỡ + mẫu bao cũ
     olds = []
-    find_bags(copy.definition.entities, Geom::Transformation.new, olds)
+    find_bags(copy.definition.entities, id, olds)
     sample = nil
     len = nil
     unless olds.empty?
@@ -578,10 +598,10 @@ module PhucBaoCat
       d = sample.bounds
       len = [d.width * w.xscale, d.height * w.yscale, d.depth * w.zscale].max
     end
-    # ẩn bao cũ trong bản chép (không xoá)
+    n_old = olds.size
     copy.definition.entities.to_a.each do |c|
       next unless group?(c) && !c.hidden?
-      next if c.name.to_s == 'He chong chuan'
+      next if c.name.to_s == 'Bao cat len khung'
       if bag?(c)
         c.hidden = true
       elsif has_bag?(c)
@@ -590,41 +610,107 @@ module PhucBaoCat
     end
 
     mat = model.materials['Bao cat'] || model.materials.add('Bao cat').tap { |m| m.color = Sketchup::Color.new(158, 140, 112) }
+    counts = n_old > 0 ? chia(n_old, legs.size) : legs.each_index.map { |i| [3, 2, 1][i % 3] }
     bg = copy.definition.entities.add_group
     bg.name = 'Bao cat len khung'
     legs.each_with_index do |l, i|
-      f = l[:f]
-      lb = len || 0.22 * 4.19 * f
-      lb = [[lb, 0.15 * 4.19 * f].max, 0.3 * 4.19 * f].min # giữ cỡ hợp lý so với khung
-      hw = 0.22 * lb # nửa bề rộng bao theo hướng ra ngoài
-      rail_top = l[:floor] + 0.24 * f
-      spots(PATTERN[i % PATTERN.size]).each do |o, sd, level, tilt|
-        out = (0.02 * f) + hw * o
+      lb = len || 0.26 * l[:span]
+      lb = [[lb, 0.12 * l[:span]].max, 0.35 * l[:span]].min
+      hw = 0.22 * lb
+      zb0 = base_z(l, bars)
+      spots(counts[i]).each do |o, sd, level, tilt|
+        out = 0.02 * l[:span] + hw * o
         at = Geom::Point3d.new(l[:foot].x + l[:n].x * out + l[:s].x * sd * lb,
-                               l[:foot].y + l[:n].y * out + l[:s].y * sd * lb, rail_top)
+                               l[:foot].y + l[:n].y * out + l[:s].y * sd * lb, zb0)
         yaw = Math.atan2(l[:s].y, l[:s].x) + rnd.rand(-0.15..0.15)
         yaw -= Math::PI / 2 if sample && sample.bounds.width < sample.bounds.height
-        zb = rail_top + (level > 0 ? 0.30 * lb * level : 0.0)
-        one = put_bag(bg.entities, sample, lb, at, yaw, l[:s], tilt, zb, mat)
+        zb = zb0 + (level > 0 ? 0.30 * lb * level : 0.0)
+        put_bag(bg.entities, sample, lb, at, yaw, l[:s], tilt, zb, mat)
       end
     end
-    "#{copy.name}: #{legs.size} chân, #{bg.entities.size} bao"
+    "#{copy.name}: #{legs.size} chân, #{bg.entities.size} bao (bao cũ trong bản: #{n_old}, #{sample ? 'dùng mẫu có sẵn' : 'bao tự vẽ'})"
   end
 
+  # --- tìm phương án cần xếp: không chọn gì ---
+  def self.c49?(e)
+    group?(e) && !e.hidden? && !e.get_attribute(TAG, 'ban') && e.definition.name.to_s =~ /\AComponent[#_ ]?49\b/
+  end
+
+  def self.find49(model)
+    model.entities.to_a.select { |e| c49?(e) }
+  end
+
+  # nếu mô hình chưa có Component#49 thì nạp từ file Component_49.skp trong Tải về / Desktop / Documents
+  def self.load49_file
+    home = ENV['USERPROFILE'] || Dir.home
+    %w[Downloads Desktop Documents].any? { |d| !Dir.glob(File.join(home, d, 'Component[#_]49*.skp')).empty? }
+  end
+
+  def self.load49(model)
+    home = ENV['USERPROFILE'] || Dir.home
+    dirs = %w[Downloads Desktop Documents].map { |d| File.join(home, d) }
+    files = dirs.flat_map { |d| Dir.glob(File.join(d, 'Component[#_]49*.skp')) }.sort_by { |f| File.mtime(f) }
+    return nil if files.empty?
+    df = model.definitions.load(files.last)
+    return nil unless df
+    b = Geom::BoundingBox.new
+    model.entities.each { |e| b.add(e.bounds) if group?(e) && !e.hidden? }
+    right = b.empty? ? 0 : b.max.x
+    inst = model.entities.add_instance(df, Geom::Transformation.translation([right + df.bounds.width * 0.15 - df.bounds.min.x, 0, 0]))
+    inst.make_unique
+    inst.set_attribute(TAG, 'ban', true)
+    inst.name = 'Component#49 + bao cat'
+    inst
+  end
+
+  def self.start
+    model = Sketchup.active_model
+    model.close_active while model.active_path
+    srcs = find49(model)
+    loaded = nil
+    if srcs.empty?
+      loaded = nil
+      model.start_operation('Bao cat len khung', true)
+      model.entities.to_a.each { |e| e.erase! if e.valid? && group?(e) && e.get_attribute(TAG, 'ban') }
+      loaded = load49(model)
+      model.abort_operation
+    end
+    if srcs.empty? && loaded.nil?
+      return UI.messagebox('Không thấy Component#49 trong mô hình và không có file Component_49.skp trong Tải về / Desktop / Documents.\nKhông cần chọn gì: để file Component_49.skp vào thư mục Tải về rồi chạy lại.')
+    end
+    model.start_operation('Bao cat len khung', true)
+    kq = []
+    begin
+      model.entities.to_a.each { |e| e.erase! if e.valid? && group?(e) && e.get_attribute(TAG, 'ban') }
+      rnd = Random.new(7)
+      if srcs.empty?
+        inst = load49(model)
+        kq << decorate(model, inst, rnd)
+      else
+        srcs.each { |s| kq << build(model, s, rnd) }
+      end
+      model.commit_operation
+    rescue StandardError => err
+      model.abort_operation
+      return UI.messagebox("Lỗi: #{err.message}\n#{err.backtrace.first(3).join("\n")}\nChụp gửi Claude.")
+    end
+    model.selection.clear
+    UI.messagebox("Đã đặt bao cát lên chân khung (tự tìm Component#49, không cần chọn gì):\n#{kq.join("\n")}\nBản gốc không đổi; bao cũ trong bản mới chỉ bị ẩn. Chạy lại sẽ thay bản này. Chưa vừa ý thì Ctrl+Z.")
+  end
 end
 
 module PhucPhuongAnMoi
   def self.start
     model = Sketchup.active_model
     model.close_active while model.active_path
+    # ƯU TIÊN: Component#49 (phương án Nho chỉ ra, có khung riêng của Nho): chỉ đặt bao cát lên chân khung có sẵn
+    if !PhucBaoCat.find49(model).empty? || PhucBaoCat.load49_file
+      return PhucBaoCat.start
+    end
     cl = PhucKhungChuan.tim_pa(model)
     fallback = []
     if cl.empty?
-      # không còn phương án gốc: dùng phương án đã có khung chuẩn (nếu có) để đặt bao
-      fallback = model.entities.to_a.select { |e| PhucBaoCat.group?(e) && !e.hidden? && !e.get_attribute(PhucBaoCat::TAG, 'ban') && PhucBaoCat.has_chuan?(e) }
-    end
-    if cl.empty? && fallback.empty?
-      return UI.messagebox('Không thấy hệ chống chữ A nào trong model (nhóm cấp ngoài, đang hiện). Không cần chọn gì; chụp màn hình Outliner gửi Claude.')
+      return UI.messagebox('Không thấy Component#49 (và không có file Component_49.skp trong Tải về / Desktop / Documents) và không thấy hệ chống chữ A nào. Không cần chọn gì; chụp màn hình Outliner gửi Claude.')
     end
     got = UI.inputbox(['Hệ số tỉ lệ khung (1 = đúng tỉ lệ chuẩn)', 'Khung đều khoảng cách (1 = có, 0 = không)'],
                       [1.0, 1], 'Khung chuẩn + bao cát (tự làm hết)')
