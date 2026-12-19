@@ -360,3 +360,5 @@ KhungGan v1.4.0 (2026-12-19): [Phúc] muốn khung cũ + khung mới (dày, ref)
 KhungGan v1.4.1 (2026-12-19): [Phúc] chê kiểu Dày khác ref. Đo lại: chân vươn ~35%, đỉnh 96%, 3 thanh chống ngắn giữa bề rộng chân (17/41/65%), 2 thanh chéo chữ K, thanh nối mảnh. Suy luận từ ảnh. CHƯA chạy trên SketchUp thật.
 
 KhungGan v1.5.0 (2026-12-19): [Phúc] chốt 'hệ khung chuẩn' (file riêng, thư mục chat 'Vẽ khung gỗ bằng RB') thay các khung trong block đỏ. Kiểu 'chuan' trong chong_frame + LenhMoi/khung_chuan.rb; kích thước từ báo cáo -cho-claude.txt, tỉ lệ theo cao cột. CHƯA chạy trên SketchUp thật.
+
+khung_chuan.rb bản 2 (2026-12-19): [Phúc] 'tạo nguyên phương án mới kế bên': script chép CẢ đế + block (mọi vật đang chọn), không chỉ khung. Phương án mới LUÔN nguyên bộ, đặt kế bên không đè. CHƯA chạy trên SketchUp thật.

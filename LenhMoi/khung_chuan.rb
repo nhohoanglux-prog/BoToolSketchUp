@@ -7,7 +7,7 @@
 # Mọi kích thước TỈ LỆ theo chiều cao cột của công trình (hệ số = cao / 4,19).
 # SUY LUẬN: cao độ của 2 thanh dọc (đặt ngay trên thanh ngang giữa và trên) vì báo cáo chỉ ghi z 1,62 cho nhóm 3 thanh.
 # Dựng BẢN CHÉP kế bên, block gốc không đổi; bao cát giữ chỗ cũ; mỗi lần chạy tự xoá bản chép do chính script này tạo.
-# Cách dùng: chọn CẢ block đỏ (một group/component) rồi chạy.
+# Cách dùng: chọn NGUYÊN phương án (đế + block đỏ + mọi thứ của phương án) rồi chạy; ra một phương án mới kế bên, cách đủ xa để không đè.
 module PhucKhungChuan
   TAG = 'PhucKhungChuan'.freeze
 
@@ -244,13 +244,29 @@ module PhucKhungChuan
     end
   end
 
+  # chép một vật vào nhóm: group/component giữ nguyên transformation, nét và mặt chép theo toạ độ
+  def self.copy_one(ents, e)
+    case e
+    when Sketchup::Group, Sketchup::ComponentInstance
+      c = ents.add_instance(e.definition, e.transformation)
+      c.name = e.name
+      c.material = e.material
+      c.layer = e.layer
+      c.hidden = e.hidden?
+    when Sketchup::Edge
+      ents.add_line(e.start.position, e.end.position)
+    when Sketchup::Face
+      f = ents.add_face(e.outer_loop.vertices.map(&:position))
+      f.material = e.material if f
+    end
+  end
+
   def self.start
     model = Sketchup.active_model
     model.close_active while model.active_path
-    sel = model.selection.to_a.select { |e| group?(e) }
-    return UI.messagebox('Chọn CẢ block đỏ (một group/component) rồi chạy lại.') unless sel.size == 1
-    src = sel[0]
-    return UI.messagebox('Block này không có hệ chống chữ A để đổi.') unless has_target?(src) || src.definition.entities.any? { |c| group?(c) }
+    sel = model.selection.to_a.reject { |e| group?(e) && e.get_attribute(TAG, 'ban') }
+    return UI.messagebox('Chọn NGUYÊN phương án (đế + block đỏ + mọi thứ thuộc phương án đó) rồi chạy lại.') if sel.empty?
+    return UI.messagebox('Trong vùng chọn không có hệ chống chữ A để đổi.') unless sel.any? { |e| has_target?(e) }
     got = UI.inputbox(['Hệ số tỉ lệ khung (1 = đúng tỉ lệ chuẩn)', 'Khung đều khoảng cách (1 = có, 0 = không)'],
                       [1.0, 1], 'Hệ khung chuẩn của Nho')
     return unless got
@@ -258,12 +274,29 @@ module PhucKhungChuan
     o = 1.0 if o <= 0
     model.start_operation('Khung chuẩn', true)
     model.entities.to_a.each { |e| e.erase! if e.valid? && group?(e) && e.get_attribute(TAG, 'ban') }
-    b = src.bounds
-    dx = b.width * 1.15
-    copy = model.entities.add_instance(src.definition, Geom::Transformation.translation([dx, 0, 0]) * src.transformation)
-    copy.make_unique
+    box = Geom::BoundingBox.new
+    sel.each { |e| box.add(e.bounds) }
+    # chép NGUYÊN phương án (đế + block + mọi thứ chọn) vào một nhóm mới, đặt kế bên theo hàng, không đè vật khác
+    copy = model.entities.add_group
+    sel.each { |e| copy_one(copy.entities, e) }
+    others = model.entities.to_a.select { |e| group?(e) && !e.hidden? && !e.equal?(copy) && !sel.include?(e) }
+    step = box.width * 1.15
+    dx = step
+    60.times do
+      lo = box.min.x + dx
+      hi = box.max.x + dx
+      hit = others.any? do |e|
+        eb = e.bounds
+        eb.max.x > lo && eb.min.x < hi && eb.max.y > box.min.y && eb.min.y < box.max.y
+      end
+      break unless hit
+      dx += step
+    end
+    copy.transform!(Geom::Transformation.translation([dx, 0, 0]))
     copy.set_attribute(TAG, 'ban', true)
-    copy.name = "#{src.name.to_s.empty? ? 'Block' : src.name} - khung chuan"
+    first = sel.find { |e| group?(e) && !e.name.to_s.empty? }
+    copy.name = "#{first ? first.name : 'Phuong an'} - khung chuan"
+    copy.make_unique
     frames = []
     copy.definition.entities.to_a.each do |c|
       next unless group?(c)
@@ -298,7 +331,7 @@ module PhucKhungChuan
     model.commit_operation
     model.selection.clear
     model.active_view.zoom([copy])
-    UI.messagebox("Đã dựng #{picks.size} khung chuẩn (tìm thấy #{n_all} thanh đứng có chống) ở bản chép kế bên.\nBlock gốc không đổi; bao cát giữ chỗ cũ. Chạy lại sẽ thay bản chép này. Chưa vừa ý thì Ctrl+Z.")
+    UI.messagebox("Đã dựng #{picks.size} khung chuẩn (tìm thấy #{n_all} thanh đứng có chống) trong phương án mới kế bên (chép cả đế và block).\nPhương án gốc không đổi; bao cát giữ chỗ cũ. Chạy lại sẽ thay bản chép này. Chưa vừa ý thì Ctrl+Z.")
   end
 end
 
