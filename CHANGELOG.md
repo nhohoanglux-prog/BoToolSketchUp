@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- LenhMoi khung_chuan.rb bản 2: [Phúc] 'tạo nguyên cái phương án mới kế bên'. HIỂU (suy luận): chép NGUYÊN phương án (đế + block + mọi thứ đang chọn) thành một phương án mới đặt kế bên theo hàng, dịch ngang đến khi không đè vật khác; khung chuẩn dựng trong bản chép đó, phương án gốc không đổi, tự xoá bản chép cũ, một bước Ctrl+Z. Cách dùng: chọn nguyên phương án (đế + block) rồi chạy. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.37.5: Khung gân thêm kiểu khung Chuẩn.
 - KhungGan v1.5.0 + LenhMoi/khung_chuan.rb: [Phúc] muốn dùng chính 'hệ khung chuẩn' mình đã tạo (hệ khung chuẩn.skp + báo cáo -cho-claude.txt) thay cho các khung trong block đỏ. Số đo lấy từ báo cáo (cao 4,19 m): chân xiên 0,05x0,10 đỉnh 3,66 chạm đất x 2,14; 3 thanh ngang kẹp đôi 0,02x0,10 ở z 0,14/1,57/3,00 dài 2,38/1,40/0,57; chống chéo 0,88x1,77 từ sàn; thanh dọc 0,05x0,15 và xà sàn 0,15x0,05; mọi kích thước tỉ lệ theo cao cột công trình. Script: bản chép kế bên, đều khoảng cách, tự xoá bản chép cũ (PhucKhungChuan), một bước Ctrl+Z, giữ bao cát; dùng cột có sẵn của công trình. Tool Khung gân có thêm kiểu thứ 3 'Chuẩn'. SUY LUẬN: cao độ 2 thanh dọc (báo cáo chỉ ghi z 1,62 cho nhóm 3 thanh). CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.37.5: Khung chống chữ A: mỗi khung là một Component.
