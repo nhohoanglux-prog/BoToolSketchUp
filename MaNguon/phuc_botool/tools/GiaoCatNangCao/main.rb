@@ -3,7 +3,7 @@
 # @group: Mô hình
 # @keywords: giao, cắt, intersect, subtract, solid tools, khoét lỗ, split, chia, phần giao, không cần solid, boolean
 # @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Khoét lỗ + đường giao (A, B giữ nguyên), đâm thủng, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
-# @version: 1.3.1
+# @version: 1.3.3
 # @date: 2026-12-19
 # @icon: scissors
 # @module: PhucBoTool::GiaoCatNangCao
@@ -20,7 +20,10 @@ module PhucBoTool
     GAP = 500 / 25.4 unless defined?(GAP)       # khe giữa kết quả và vật gốc (500 mm)
     COL_A = [30, 110, 255] unless defined?(COL_A)
     COL_B = [255, 130, 0] unless defined?(COL_B)
-    MODES = %w[hole pierce edges cut inter split].freeze unless defined?(MODES)
+    # Danh sách kiểu là HÀM (không phải hằng số): `unless defined?` giữ bản cũ khi cập nhật nóng và làm thẻ mới không bấm được.
+    def self.modes
+      %w[hole pierce edges cut inter split]
+    end
     @dlg = nil unless defined?(@dlg)
     @tool = nil unless defined?(@tool)
     @items = { 'a' => [], 'b' => [] } unless defined?(@items)
@@ -152,8 +155,7 @@ module PhucBoTool
     def self.load_opts
       s = Sketchup.read_default(PREF, 'o', '').to_s
       @opt.merge!(JSON.parse(s.tr("'", '"'))) unless s.empty?
-      m = Sketchup.read_default(PREF, 'mode13', 'hole').to_s
-      @mode = m if MODES.include?(m)
+      @mode = 'hole' unless @dlg && @dlg.visible? # luôn mở với kiểu khuyên dùng, không nhớ thẻ lần trước
     rescue StandardError
       nil
     end
@@ -336,7 +338,7 @@ module PhucBoTool
       @dlg.add_action_callback('slot') { |_, k| @slot = (k == 'b' ? 'b' : 'a'); ensure_tool; invalidate; note(''); }
       @dlg.add_action_callback('clr') { |_, k| clear(k == 'b' ? 'b' : 'a') }
       @dlg.add_action_callback('swap') { swap }
-      @dlg.add_action_callback('mode') { |_, m| @mode = m if MODES.include?(m); save_opts; @prev = nil; push }
+      @dlg.add_action_callback('mode') { |_, m| @mode = m if modes.include?(m); save_opts; @prev = nil; push }
       @dlg.add_action_callback('opt') { |_, j| (@opt.merge!(JSON.parse(j.to_s)) rescue nil); save_opts; push }
       @dlg.add_action_callback('preview') { preview }
       @dlg.add_action_callback('apply') { apply }
@@ -571,8 +573,10 @@ module PhucBoTool
       end
     end
 
-    TITLES = { 'hole' => 'Khoét lỗ + đường giao (A, B giữ nguyên)', 'pierce' => 'B đâm thủng A', 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
-               'split' => 'A chia theo B' }.freeze unless defined?(TITLES)
+    def self.titles
+      { 'hole' => 'Khoét lỗ + đường giao (A, B giữ nguyên)', 'pierce' => 'B đâm thủng A', 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
+               'split' => 'A chia theo B' }
+    end
 
 
     # ---------- kiểu "Khoét lỗ + đường giao": A, B giữ nguyên chỗ, chỉ A có thêm lỗ và đường giao ----------
@@ -679,7 +683,7 @@ module PhucBoTool
         @prev = nil
         @draw_cache = {}
       end]
-      run_steps(TITLES['hole'], steps) do
+      run_steps(titles['hole'], steps) do
         "Xong: đã khoét lỗ trên A (bỏ #{st[:n]} mặt) và tạo đường giao. A, B vẫn ở đúng chỗ, B không bị sửa. Một bước Ctrl+Z là hoàn tác."
       end
     end
@@ -768,7 +772,7 @@ module PhucBoTool
       end
       steps << ['Đặt kết quả', lambda do
         w = st[:w]
-        w.name = TITLES[mode]
+        w.name = titles[mode]
         bb = Geom::BoundingBox.new
         (a_items + b_items).each { |i| bb.add(i.bounds) }
         if mode == 'edges'
@@ -783,12 +787,12 @@ module PhucBoTool
         @prev = mode == 'edges' ? st[:pts] : nil
         @draw_cache = {}
       end]
-      run_steps(TITLES[mode], steps) do
+      run_steps(titles[mode], steps) do
         if mode == 'edges'
-          next "Xong: #{st[:nseg]} đoạn giao, dài khoảng #{st[:len].round(2)} m, nằm đúng chỗ (nét đỏ đậm trong khung nhìn + nhóm “#{TITLES[mode]}”). A và B giữ nguyên, không ẩn. Ctrl+Z để bỏ."
+          next "Xong: #{st[:nseg]} đoạn giao, dài khoảng #{st[:len].round(2)} m, nằm đúng chỗ (nét đỏ đậm trong khung nhìn + nhóm “#{titles[mode]}”). A và B giữ nguyên, không ẩn. Ctrl+Z để bỏ."
         end
         where = @opt['where'] == 'side' ? 'đặt kế bên' : 'tại chỗ, A và B gốc đã ẩn'
-        "Xong: “#{TITLES[mode]}” (#{where}). Một bước Ctrl+Z là hoàn tác."
+        "Xong: “#{titles[mode]}” (#{where}). Một bước Ctrl+Z là hoàn tác."
       end
     end
 
