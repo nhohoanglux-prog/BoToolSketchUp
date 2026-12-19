@@ -1,7 +1,7 @@
 {
-  "version": "1.37.1",
-  "date": "2026-12-19 11:36",
-  "notes": "Gõ chữ hiện danh sách font cài trong Windows.",
+  "version": "1.37.2",
+  "date": "2026-12-19 11:41",
+  "notes": "Gõ chữ chỉ còn 4 font.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -90,9 +90,9 @@
     {
       "id": "GoChu",
       "name": "Gõ chữ theo font",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-19",
-      "notes": "[Phúc] báo thiếu font LHanoienne trong ô Font (ô gợi ý chỉ lọc theo chữ đang gõ nên chỉ thấy Montserrat). Nay đọc danh sách font đã cài trong Windows (PowerShell, InstalledFontCollection) vào hộp chọn, và báo ngay font gõ vào ĐÃ CÀI hay CHƯA CÀI, kèm tên gần giống. Không có file font LHanoienne trong các kho nên tool không tự nạp font được: phải cài file font vào Windows. CHƯA chạy trên SketchUp/Windows thật."
+      "notes": "[Phúc] chỉ hiện các font Times New Roman, Arial, Montserrat, LHanoienne (Phúc nói '3 font' nhưng kể 4 tên: HIỂU hiện cả 4). Bỏ danh sách toàn bộ font Windows; font nào chưa cài thì ghi '(CHƯA cài)'. CHƯA chạy trên SketchUp/Windows thật."
     },
     {
       "id": "HoanDoiTang",
@@ -435,6 +435,18 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.37.2: Gõ chữ chỉ còn 4 font."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "GoChu v1.2.0: [Phúc] chỉ hiện các font Times New Roman, Arial, Montserrat, LHanoienne (Phúc nói '3 font' nhưng kể 4 tên: HIỂU hiện cả 4). Bỏ danh sách toàn bộ font Windows; font nào chưa cài thì ghi '(CHƯA cài)'. CHƯA chạy trên SketchUp/Windows thật."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi dung_8_de_vang.rb bản 2: [Phúc] 'nét cong phải rõ cong, nét thẳng phải rõ thẳng, vuông phải rõ vuông' (cho cả 8 phương án). Số hoá lại viền vàng: đoạn thẳng = đường thẳng thật (cạnh gần ngang/dọc ép đúng ngang/dọc, hai cạnh gần vuông góc ép đúng 90°), góc nối bằng giao hai đường, đoạn cong = điểm dày ~0,26 m và cạnh cong được làm mượt (soft/smooth). Tự kiểm bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.37.1: Gõ chữ hiện danh sách font cài trong Windows."
     },
     {
@@ -460,18 +472,6 @@
     {
       "date": "2026-12-18",
       "text": "KhoiIn3D v1.2.0: [Phúc] muốn nút \"giản lược nét\" trong tool in 3D để mô hình nhìn như một khối bình thường (ảnh khối chung cư nét chằng chịt). Thêm khung: Tắt nét / Hiện nét lại (chỉ đổi hiển thị: Edges, Profiles, Extension...; lưu giá trị cũ vào model) và Ẩn nét thừa / Hiện lại nét đã ẩn (ẩn cạnh giữa hai mặt cùng phẳng, trong vùng chọn hoặc cả mô hình; chỉ ẩn không xoá, lưu danh sách id để trả đúng, Ctrl+Z được). Nét còn lại sau khi ẩn là suy luận chưa kiểm với mô hình thật. Đã kiểm cú pháp Ruby 2.7, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-18",
-      "text": "ChayFileRb v1.3.0: nút \"Dọn file .rb / .dae\" (chỉ thư mục tải về; tick chọn; CHUYỂN vào _to_delete, không xoá, không đụng Plugins); thanh % cho file .rb chia bước qua PhucBoTool::ChayFileRb.buoc (file thường không đo được %). Mới thử bằng Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "chu_a_day_du.rb, bo_chong_thay_bao.rb: tìm bao trong file .skp không phụ thuộc tên hay cách gán vật liệu (lỗi thật: \"không có bao Component_35\")."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "chu_a_day_du.rb, bo_chong_thay_bao.rb: thay bao dùng được bao đã dán trong mô hình, đặt bao nằm, luôn báo kết quả."
     }
   ]
 }

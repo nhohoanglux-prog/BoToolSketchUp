@@ -2,7 +2,7 @@
 # @name: Gõ chữ theo font
 # @group: Mô hình
 # @desc: Gõ chữ, chọn font (Montserrat, LHanoienne...), bấm Tạo rồi rê chuột đặt chỗ và kéo scale ngay trên màn hình.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-19
 # @icon: type
 # @module: PhucBoTool::GoChu
