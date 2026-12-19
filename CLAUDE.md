@@ -349,3 +349,5 @@ GoChu v1.0.0 (2026-12-19): [Phúc] muốn tool gõ text theo font tự chọn (v
 GoChu v1.1.0 (2026-12-19): [Phúc] báo thiếu font LHanoienne trong ô Font. Nguyên nhân (suy luận): datalist chỉ hiện mục khớp chữ đang gõ. Kho nào cũng không có file font LHanoienne. Nay đọc font cài trong Windows bằng PowerShell, hiện hộp chọn + báo đã cài/chưa cài. Muốn dùng LHanoienne: Phúc cài file font vào Windows (nếu muốn tool tự nạp thì phải gửi file font, chưa có). Bộ v1.37.1. CHƯA chạy trên SketchUp thật.
 
 GoChu v1.2.0 (2026-12-19): [Phúc] 'chỉ thể hiện 3 font timenew, arial, monsreat, lhnoi' (kể 4 tên, HIỂU hiện cả 4): Times New Roman, Arial, Montserrat, LHanoienne; bỏ danh sách mọi font. Font chưa cài ghi (CHƯA cài). Bộ v1.37.2. CHƯA chạy trên SketchUp thật.
+
+Font LHanoienne (2026-12-19): [Phúc] đã cài trên laptop; file .otf lưu ở kho RIÊNG TƯ KienThucKienTruc `324-Praxis/Font/` (bản quyền Manh Nguyen, KHÔNG đưa vào kho công khai này). Máy khác phải cài tay thì GoChu mới thấy font (ô font ghi "CHƯA cài" nếu thiếu).
