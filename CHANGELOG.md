@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-19
+- LenhMoi dung_8_de_vang.rb: [Phúc] vẽ viền vàng 8 phương án đế mới (ảnh 2 hàng x 4), muốn dựng đế và đặt nguyên khối (khoanh đỏ) lên trên. Hình đế SỐ HOÁ TỪ ẢNH (tỷ lệ 10,5 px/m khớp khối CT_PA1 với ảnh = suy luận), 8 đế + 8 bản sao khối nằm bên phải khối gốc, không sửa/xoá gì. Tự kiểm diện tích chạy được bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật.
+
 ## 2026-12-18
 - CatMoHinh v1.0.0: [Phúc] muốn tool cắt chia khối chung cư thành 3 phần theo đường vẽ (ảnh đường cam: một đường chính + một nhánh chữ T). Chọn group/component, bấm tool, vẽ đường cắt trên mặt bằng (Enter xong đường, Enter lần nữa để cắt); cắt thẳng đứng trên BẢN SAO làm phẳng, mỗi phần một group *_PhanN, bản gốc chỉ ẩn, Ctrl+Z được. Vẽ đường chính trước, nhánh sau (nhánh chỉ cắt phần chứa nó). Không tạo khớp ghép; bịt mặt cắt là tuỳ chọn thử. Phần tính toán (plan.rb) đã thử bằng Ruby thường (ra đúng 3 phần), phần SketchUp CHƯA chạy trên SketchUp thật.
 - KhoiIn3D v1.2.0: [Phúc] muốn nút "giản lược nét" trong tool in 3D để mô hình nhìn như một khối bình thường (ảnh khối chung cư nét chằng chịt). Thêm khung: Tắt nét / Hiện nét lại (chỉ đổi hiển thị: Edges, Profiles, Extension...; lưu giá trị cũ vào model) và Ẩn nét thừa / Hiện lại nét đã ẩn (ẩn cạnh giữa hai mặt cùng phẳng, trong vùng chọn hoặc cả mô hình; chỉ ẩn không xoá, lưu danh sách id để trả đúng, Ctrl+Z được). Nét còn lại sau khi ẩn là suy luận chưa kiểm với mô hình thật. Đã kiểm cú pháp Ruby 2.7, CHƯA chạy trên SketchUp thật.
