@@ -11,8 +11,7 @@ button{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid #1
 .n{color:#6e6e73;font-size:12px;margin-top:10px;line-height:1.5}
 </style>
 <div class="r"><label>Chữ</label><input id="text" type="text"></div>
-<div class="r"><label>Font (đúng tên trong Windows)</label><input id="font" type="text" oninput="chk()">
-<select id="fl" size="5" onchange="$('font').value=this.value;chk()" style="width:100%;margin-top:6px;box-sizing:border-box;border:1px solid #d2d2d7;border-radius:8px;font:inherit"></select>
+<div class="r"><label>Font (đúng tên trong Windows)</label><select id="font" onchange="chk()" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #d2d2d7;border-radius:8px;font:inherit;background:#fff"></select>
 <div id="st" class="n"></div></div>
 <div class="row"><div><label>Cao chữ (mm)</label><input id="height" type="number" min="1" step="1"></div>
 <div><label>Dày (mm, 0 = phẳng)</label><input id="depth" type="number" min="0" step="1"></div></div>
@@ -24,18 +23,21 @@ button{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid #1
 <div class="n">Bấm Tạo, rê chuột tới chỗ muốn đặt rồi bấm. Sau đó kéo chuột để scale, bấm lần nữa để xong. Gõ số + Enter = chiều cao chữ (mm). Esc = huỷ.</div>
 <script>
 function $(i){return document.getElementById(i)}
-var FONTS=[];
-function setFonts(a){FONTS=a;var s=$('fl'),o='';a.forEach(function(n){o+='<option>'+n.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</option>'});s.innerHTML=o;chk()}
+var FONTS=[],LIST=['Times New Roman','Arial','Montserrat','LHanoienne'];
+function has(n){var v=n.toLowerCase().replace(/ /g,'');return FONTS.some(function(f){return f.toLowerCase().replace(/ /g,'')===v})}
+function setFonts(a){FONTS=a;var cur=$('font').value;fill(cur)}
+function fill(cur){
+  var s=$('font'),o='';
+  LIST.forEach(function(n){o+='<option value="'+n+'">'+n+(FONTS.length&&!has(n)?' (CHƯA cài)':'')+'</option>'});
+  s.innerHTML=o;s.value=LIST.indexOf(cur)>=0?cur:LIST[2];chk();
+}
 function chk(){
-  var v=$('font').value.toLowerCase().trim(),s=$('st'),l=$('fl'),i;
-  if(!FONTS.length){s.textContent='Không đọc được danh sách font; gõ đúng tên font.';return}
-  var ex=FONTS.some(function(n){return n.toLowerCase()===v});
-  if(ex){s.textContent='Font đã cài trong Windows.';for(i=0;i<l.options.length;i++)if(l.options[i].value.toLowerCase()===v)l.selectedIndex=i;return}
-  var like=FONTS.filter(function(n){return v&&n.toLowerCase().indexOf(v.slice(0,5))>=0});
-  s.textContent=like.length?'Chưa có tên này. Gần giống: '+like.slice(0,4).join(', '):'CHƯA cài font này trong Windows (SketchUp sẽ dùng font khác). Cài file .ttf/.otf rồi mở lại tool.';
+  var n=$('font').value,s=$('st');
+  if(!FONTS.length){s.textContent='';return}
+  s.textContent=has(n)?'Font đã cài trong Windows.':'CHƯA cài font này trong Windows (SketchUp sẽ dùng font khác). Cài file .ttf/.otf rồi mở lại tool.';
 }
 function setState(s){
-  $('text').value=s.text;$('font').value=s.font;$('height').value=s.height;$('depth').value=s.depth;
+  $('text').value=s.text;fill(s.font);$('height').value=s.height;$('depth').value=s.depth;
   $('bold').checked=s.bold;chk();$('italic').checked=s.italic;$('upright').checked=s.upright;
 }
 function go(){
