@@ -69,8 +69,8 @@ module PhucDe8
 
   def self.chay
     model = Sketchup.active_model
-    ct = model.selection.find { |e| group?(e) && e.name.to_s !~ /PA_DeVang_/ } || tim(model.entities, 'CT_PA1')
-    return UI.messagebox('Chưa tìm thấy khối CT_PA1. Hãy chọn nguyên khối (1 group) rồi chạy lại.') unless ct
+    ct = tim(model.entities, 'CT_PA1') # tự tìm, không dùng vùng chọn
+    return UI.messagebox('Chưa tìm thấy khối CT_PA1. Không cần chọn gì: kiểm tên group khối chính là CT_PA1 rồi chạy lại.') unless ct
     b = ct.bounds
     kt = [b.width.to_m, b.height.to_m]
     ghi = (kt[0] - 19.8).abs > 0.5 || (kt[1] - 19.54).abs > 0.5 ? "\nLƯU Ý: khối đo #{kt.map { |v| v.round(2) }.join(' x ')} m, khác 19,8 x 19,54 m dùng để số hoá. Kiểm lại vị trí đế." : ''

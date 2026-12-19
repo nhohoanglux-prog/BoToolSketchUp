@@ -362,3 +362,6 @@ KhungGan v1.4.1 (2026-12-19): [Phúc] chê kiểu Dày khác ref. Đo lại: ch�
 KhungGan v1.5.0 (2026-12-19): [Phúc] chốt 'hệ khung chuẩn' (file riêng, thư mục chat 'Vẽ khung gỗ bằng RB') thay các khung trong block đỏ. Kiểu 'chuan' trong chong_frame + LenhMoi/khung_chuan.rb; kích thước từ báo cáo -cho-claude.txt, tỉ lệ theo cao cột. CHƯA chạy trên SketchUp thật.
 
 khung_chuan.rb bản 2 (2026-12-19): [Phúc] 'tạo nguyên phương án mới kế bên': script chép CẢ đế + block (mọi vật đang chọn), không chỉ khung. Phương án mới LUÔN nguyên bộ, đặt kế bên không đè. CHƯA chạy trên SketchUp thật.
+
+## [Phúc 2026-12-19] SCRIPT KHÔNG BẮT CHỌN ĐỐI TƯỢNG
+Script LenhMoi tuyệt đối không dùng vùng chọn (model.selection) làm điều kiện hay đầu vào: tự tìm trong toàn model (nhóm cấp ngoài đang hiện, theo hệ chống/tên/vị trí), tự tạo bản mới đặt kế bên không đè, tự xoá bản cũ do chính nó tạo (attribute nhãn). Chọn nhầm hay không chọn không được làm script hỏng. Đã sửa khung_chuan, khung_day, chu_a_day_du, dung_8_de_vang.

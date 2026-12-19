@@ -1,12 +1,12 @@
 [
  {
   "file": "khung_chuan.rb",
-  "ten": "Phương án mới kế bên: thay khung chống bằng hệ khung chuẩn của Nho (chọn nguyên phương án)",
+  "ten": "Phương án mới kế bên: thay khung chống bằng hệ khung chuẩn của Nho (tự tìm, không cần chọn)",
   "ngay": "2026-12-19"
  },
  {
   "file": "khung_day.rb",
-  "ten": "Đổi khung chống sang kiểu khung dày theo ref, đồng đều (chọn block đỏ)",
+  "ten": "Đổi khung chống sang kiểu khung dày theo ref, đồng đều (tự tìm, không cần chọn)",
   "ngay": "2026-12-19"
  },
  {

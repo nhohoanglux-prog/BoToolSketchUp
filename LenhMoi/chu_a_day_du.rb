@@ -334,7 +334,7 @@ module PhucChongChuA
                       [92.0, 50.0, 22.0, 58.0, 1], 'Khung chống chữ A theo ảnh mẫu')
     return unless got
     o = got[0, 4]
-    sel = model.selection.to_a
+    sel = [] # không dùng vùng chọn: tự tìm trong toàn model
     old = sel.empty? ? options.max_by { |e| e.name.to_s[/\d+/].to_i } : nil
     n_old = options.map { |e| e.name.to_s[/\d+/].to_i }.max.to_i
 

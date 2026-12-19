@@ -261,12 +261,38 @@ module PhucKhungChuan
     end
   end
 
+  # tự tìm phương án trong toàn model (KHÔNG dùng vùng chọn): nhóm cấp ngoài có hệ chống chữ A
+  # + mọi nhóm cấp ngoài kề đó (đế, block...) trùng vùng mặt bằng; nhóm quá lớn (bối cảnh) bị bỏ
+  def self.tim_pa(model)
+    tops = model.entities.to_a.select { |e| group?(e) && !e.hidden? && !e.get_attribute(TAG, 'ban') }
+    tg = tops.select { |e| has_target?(e) }
+    cl = []
+    tg.each do |e|
+      c = cl.find { |x| x[:b].min.x < e.bounds.max.x && x[:b].max.x > e.bounds.min.x && x[:b].min.y < e.bounds.max.y && x[:b].max.y > e.bounds.min.y }
+      if c
+        c[:t] << e
+        c[:b].add(e.bounds)
+      else
+        bb = Geom::BoundingBox.new
+        bb.add(e.bounds)
+        cl << { t: [e], b: bb }
+      end
+    end
+    cl.map do |c|
+      w = c[:b].width
+      c[:t] | tops.select do |e|
+        eb = e.bounds
+        eb.width < w * 3 && eb.height < c[:b].height * 3 &&
+          eb.max.x > c[:b].min.x && eb.min.x < c[:b].max.x && eb.max.y > c[:b].min.y && eb.min.y < c[:b].max.y
+      end
+    end
+  end
+
   def self.start
     model = Sketchup.active_model
     model.close_active while model.active_path
-    sel = model.selection.to_a.reject { |e| group?(e) && e.get_attribute(TAG, 'ban') }
-    return UI.messagebox('Chọn NGUYÊN phương án (đế + block đỏ + mọi thứ thuộc phương án đó) rồi chạy lại.') if sel.empty?
-    return UI.messagebox('Trong vùng chọn không có hệ chống chữ A để đổi.') unless sel.any? { |e| has_target?(e) }
+    cl = tim_pa(model)
+    return UI.messagebox('Không thấy hệ chống chữ A nào trong model (nhóm cấp ngoài, đang hiện). Không cần chọn gì; chụp màn hình Outliner gửi Claude.') if cl.empty?
     got = UI.inputbox(['Hệ số tỉ lệ khung (1 = đúng tỉ lệ chuẩn)', 'Khung đều khoảng cách (1 = có, 0 = không)'],
                       [1.0, 1], 'Hệ khung chuẩn của Nho')
     return unless got
@@ -274,6 +300,21 @@ module PhucKhungChuan
     o = 1.0 if o <= 0
     model.start_operation('Khung chuẩn', true)
     model.entities.to_a.each { |e| e.erase! if e.valid? && group?(e) && e.get_attribute(TAG, 'ban') }
+    kq = []
+    cl.each do |sel|
+      r = build(model, sel, o, got[1].to_i)
+      if r.nil?
+        model.abort_operation
+        return
+      end
+      kq << r
+    end
+    model.commit_operation
+    model.selection.clear
+    UI.messagebox("Đã tạo #{kq.size} phương án khung chuẩn mới kế bên (tự tìm, không cần chọn): #{kq.join('; ')}.\nPhương án gốc không đổi. Chạy lại sẽ thay các bản này. Chưa vừa ý thì Ctrl+Z.")
+  end
+
+  def self.build(model, sel, o, deu)
     box = Geom::BoundingBox.new
     sel.each { |e| box.add(e.bounds) }
     # chép NGUYÊN phương án (đế + block + mọi thứ chọn) vào một nhóm mới, đặt kế bên theo hàng, không đè vật khác
@@ -305,8 +346,8 @@ module PhucKhungChuan
     found = scan(copy.definition.entities, copy.transformation, { dung: [], ngang: [], xien: [] })
     picks = found[:dung].map { |q| pick_of(q, found[:ngang]) }.compact
     if picks.empty?
-      model.abort_operation
-      return UI.messagebox("Không tìm được thanh đứng (đứng #{found[:dung].size}, ngang #{found[:ngang].size}).\nChụp thông báo này gửi Claude.")
+      UI.messagebox("Không tìm được thanh đứng (đứng #{found[:dung].size}, ngang #{found[:ngang].size}).\nChụp thông báo này gửi Claude.")
+      return nil
     end
     n_all = picks.size
     # khung người dùng đã bấm bỏ chống thì không dựng lại
@@ -314,7 +355,7 @@ module PhucKhungChuan
       nr = frames.min_by { |c, _| Math.hypot(c.x - p[:x], c.y - p[:y]) }
       nr && nr[1] && Math.hypot(nr[0].x - p[:x], nr[0].y - p[:y]) < p[:tall] * 0.6
     end
-    if got[1].to_i == 1
+    if deu == 1
       picks = runs(picks).flat_map { |r| chon_deu(r.map { |p| p[:x] * -p[:n].y + p[:y] * p[:n].x }).map { |i| r[i] } }
     end
     mat = material(model, 'Go khung', [222, 184, 135])
@@ -328,10 +369,8 @@ module PhucKhungChuan
     inner = copy.definition.entities.add_instance(g.definition, copy.transformation.inverse * g.transformation)
     inner.name = 'He chong chuan'
     g.erase!
-    model.commit_operation
-    model.selection.clear
     model.active_view.zoom([copy])
-    UI.messagebox("Đã dựng #{picks.size} khung chuẩn (tìm thấy #{n_all} thanh đứng có chống) trong phương án mới kế bên (chép cả đế và block).\nPhương án gốc không đổi; bao cát giữ chỗ cũ. Chạy lại sẽ thay bản chép này. Chưa vừa ý thì Ctrl+Z.")
+    "#{copy.name}: #{picks.size}/#{n_all} khung"
   end
 end
 
