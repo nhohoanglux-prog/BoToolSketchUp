@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Giao cắt nâng cao</title>
+<style>
+*{box-sizing:border-box}
+body{font:13px "Segoe UI",Arial,sans-serif;margin:0;padding:14px 14px 70px;color:#1d1d1f;background:#fff}
+h1{font-size:15px;margin:0 0 2px;font-weight:600}
+.sub{color:#86868b;font-size:12px;margin-bottom:12px}
+.slot{border:1.5px solid #e5e5ea;border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:pointer;position:relative}
+.slot.on.a{border-color:#1e6eff;background:#f3f7ff}
+.slot.on.b{border-color:#ff8200;background:#fff7ee}
+.slot .top{display:block;overflow:hidden}
+.chip{float:left;width:24px;height:24px;border-radius:6px;color:#fff;font-weight:700;text-align:center;line-height:24px;margin-right:9px}
+.a .chip{background:#1e6eff}.b .chip{background:#ff8200}
+.ttl{font-weight:600}
+.who{color:#6e6e73;font-size:12px;margin:3px 0 0 33px;min-height:16px}
+.btns{position:absolute;right:8px;top:8px}
+.btns span{font-size:12px;color:#6e6e73;margin-left:10px;cursor:pointer}
+.btns span:hover{color:#1d1d1f}
+#swap{display:block;margin:0 auto 6px;border:1px solid #d2d2d7;background:#fff;border-radius:14px;padding:3px 14px;font-size:12px;cursor:pointer;color:#1d1d1f}
+#swap:hover{background:#f5f5f7}
+h2{font-size:12px;font-weight:600;color:#6e6e73;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.modes{overflow:hidden}
+.m{float:left;width:48.5%;margin:0 3% 8px 0;border:1.5px solid #e5e5ea;border-radius:10px;padding:8px 6px 7px;text-align:center;cursor:pointer;min-height:104px}
+.m:nth-child(2n){margin-right:0}
+.m.on{border-color:#1d1d1f;background:#f5f5f7}
+.m svg{width:76px;height:50px;display:block;margin:0 auto 4px}
+.m b{display:block;font-size:12.5px}
+.m small{display:block;color:#6e6e73;font-size:11px;margin-top:2px}
+#sum{background:#f5f5f7;border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:2px}
+.opt{display:block;margin:7px 0;font-size:12.5px;cursor:pointer}
+.opt input{margin-right:6px;vertical-align:-1px}
+select{font:inherit;padding:3px 6px;border:1px solid #d2d2d7;border-radius:6px;margin-left:4px;background:#fff}
+.row{overflow:hidden;margin-top:10px}
+button.b1,button.b2{height:34px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+button.b1{float:right;width:58%;background:#1d1d1f;color:#fff;border:0}
+button.b2{float:left;width:38%;background:#fff;color:#1d1d1f;border:1px solid #d2d2d7}
+button:disabled{opacity:.4;cursor:default}
+#prog{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e5e5ea;padding:8px 14px;display:none}
+#prog.on{display:block}
+#bar{height:5px;background:#e5e5ea;border-radius:3px;overflow:hidden}
+#fill{height:5px;width:0;background:#1d1d1f}
+#pt{font-size:12px;margin-top:5px;color:#1d1d1f}
+#msg{font-size:12.5px;margin-top:10px;white-space:pre-wrap;color:#1d1d1f}
+</style></head><body>
+<h1>Giao cắt nâng cao</h1>
+<div class="sub">Không cần vật là solid. Bấm chọn ngay trong khung nhìn SketchUp.</div>
+
+<div class="slot a" id="sa" onclick="sk('slot','a')">
+  <div class="btns"><span onclick="ev(event);sk('clr','a')">Bỏ chọn</span></div>
+  <div class="top"><div class="chip">A</div><div class="ttl">Vật bị cắt (A) · xanh dương</div></div>
+  <div class="who" id="wa"></div>
+</div>
+<button id="swap" onclick="sk('swap')">Đổi chiều A ↔ B</button>
+<div class="slot b" id="sb" onclick="sk('slot','b')">
+  <div class="btns"><span onclick="ev(event);sk('clr','b')">Bỏ chọn</span></div>
+  <div class="top"><div class="chip">B</div><div class="ttl">Vật dùng để cắt (B) · cam</div></div>
+  <div class="who" id="wb"></div>
+</div>
+<div class="sub" style="margin:2px 0 0">Đang chọn: <b id="cur"></b>. Giữ Shift để thêm nhiều vật; bấm lại vật đã chọn để bỏ.</div>
+
+<h2>Kiểu cắt</h2>
+<div class="modes">
+  <div class="m" id="m_edges" onclick="setMode('edges')">
+    <svg viewBox="0 0 76 50"><rect x="6" y="10" width="34" height="28" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><rect x="30" y="18" width="34" height="28" fill="#ffe1c2" stroke="#ff8200" stroke-width="2"/><path d="M30 18 V38 H40 V18Z" fill="none" stroke="#e61e3c" stroke-width="3.2"/></svg>
+    <b>Đường giao</b><small>Chỉ vẽ đường giao của A và B</small></div>
+  <div class="m" id="m_cut" onclick="setMode('cut')">
+    <svg viewBox="0 0 76 50"><path d="M6 10 H40 V18 H30 V38 H40 V38 H6Z" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><rect x="30" y="18" width="34" height="28" fill="none" stroke="#ff8200" stroke-width="2" stroke-dasharray="4 3"/></svg>
+    <b>A cắt bởi B</b><small>Bỏ phần A nằm trong B (khoét lỗ)</small></div>
+  <div class="m" id="m_inter" onclick="setMode('inter')">
+    <svg viewBox="0 0 76 50"><rect x="6" y="10" width="34" height="28" fill="none" stroke="#1e6eff" stroke-width="2" stroke-dasharray="4 3"/><rect x="30" y="18" width="34" height="28" fill="none" stroke="#ff8200" stroke-width="2" stroke-dasharray="4 3"/><rect x="30" y="18" width="10" height="20" fill="#9bd7a8" stroke="#1d1d1f" stroke-width="2"/></svg>
+    <b>Giữ phần giao</b><small>Chỉ giữ phần A và B chồng nhau</small></div>
+  <div class="m" id="m_split" onclick="setMode('split')">
+    <svg viewBox="0 0 76 50"><path d="M6 10 H30 V38 H6Z" fill="#cfe0ff" stroke="#1e6eff" stroke-width="2"/><path d="M34 10 H44 V38 H34Z" fill="#9bd7a8" stroke="#1d1d1f" stroke-width="2"/><rect x="34" y="18" width="30" height="28" fill="none" stroke="#ff8200" stroke-width="2" stroke-dasharray="4 3"/></svg>
+    <b>Chia A theo B</b><small>Tách A thành phần trong B và ngoài B</small></div>
+</div>
+<div id="sum"></div>
+
+<h2>Tuỳ chọn</h2>
+<label class="opt" id="o_walls"><input type="checkbox" id="walls" onchange="opt()">Giữ thành lỗ (lấy mặt B nằm trong A, chỉ cho “A cắt bởi B”)</label>
+<label class="opt">Kết quả
+  <select id="where" onchange="opt()"><option value="side">đặt kế bên (không đè)</option><option value="here">tại chỗ, ẩn A và B gốc</option></select></label>
+<label class="opt"><input type="checkbox" id="keep" onchange="opt()">Giữ kết quả lần trước (mặc định tự thay)</label>
+<div class="sub" style="margin:2px 0 0">Vật gốc không bị sửa. Làm trên bản chép; một bước Ctrl+Z hoàn tác.</div>
+
+<div class="row">
+  <button class="b2" id="bp" onclick="sk('preview')">Xem trước đường giao</button>
+  <button class="b1" id="ba" onclick="sk('apply')">Áp dụng</button>
+</div>
+<div id="msg"></div>
+<div id="prog"><div id="bar"><div id="fill"></div></div><div id="pt"></div></div>
+
+<script>
+var MODES={
+ edges:['Vẽ đường giao (nét đỏ) giữa','A','B','. Không cắt, không sửa hình nào.'],
+ cut:['','A','B',' : bỏ phần của A nằm trong B. B giữ nguyên.'],
+ inter:['Chỉ giữ phần chồng nhau của ','A','B','.'],
+ split:['Chia ','A','B',': tách A thành phần trong B và phần ngoài B.']};
+var NAMES={edges:'Đường giao',cut:'A cắt bởi B',inter:'Giữ phần giao',split:'Chia A theo B'};
+var S=null,t0=0,timer=null,cur='';
+function $(i){return document.getElementById(i)}
+function ev(e){e.stopPropagation()}
+function sk(){var a=Array.prototype.slice.call(arguments);var n=a.shift();window.sketchup[n].apply(window.sketchup,a)}
+function setMode(m){sk('mode',m)}
+function opt(){sk('opt',JSON.stringify({walls:$('walls').checked,where:$('where').value,keep_old:$('keep').checked}))}
+function chip(k){return '<b style="color:'+(k=='A'?'#1e6eff':'#ff8200')+'">'+k+'</b>'}
+function st(s){
+  S=s;
+  $('wa').textContent=s.a.n?(s.a.n+' vật: '+s.a.names.join(', ')):'Chưa chọn. Bấm vào vật trong khung nhìn.';
+  $('wb').textContent=s.b.n?(s.b.n+' vật: '+s.b.names.join(', ')):'Chưa chọn. Bấm vào vật trong khung nhìn.';
+  $('sa').className='slot a'+(s.slot=='a'?' on':'');$('sb').className='slot b'+(s.slot=='b'?' on':'');
+  $('cur').innerHTML=chip(s.slot=='a'?'A':'B');
+  for(var k in NAMES){$('m_'+k).className='m'+(s.mode==k?' on':'')}
+  var m=MODES[s.mode];
+  $('sum').innerHTML=(s.mode=='cut'?chip('A')+' bị cắt bởi '+chip('B')+m[3]:m[0]+chip('A')+(s.mode=='split'?' theo ':' và ')+chip('B')+m[3]);
+  if(s.mode=='edges')$('sum').innerHTML='Vẽ đường giao (nét đỏ) giữa '+chip('A')+' và '+chip('B')+'. Không cắt, không sửa hình nào.';
+  $('walls').checked=!!s.opt.walls;$('where').value=s.opt.where;$('keep').checked=!!s.opt.keep_old;
+  $('o_walls').style.opacity=s.mode=='cut'?1:.4;$('walls').disabled=s.mode!='cut';
+  $('ba').disabled=$('bp').disabled=!!s.busy;
+  $('ba').textContent='Áp dụng: '+NAMES[s.mode];
+  if(!s.busy)$('msg').textContent=s.msg||'';
+}
+function tick(){$('pt').textContent=cur+' ('+Math.round((Date.now()-t0)/1000)+' giây)'}
+function progStart(title,n){$('prog').className='on';$('fill').style.width='0';$('msg').textContent='';t0=Date.now();cur=title;clearInterval(timer);timer=setInterval(tick,500);tick()}
+function progStep(name,i,n){cur='Bước '+i+'/'+n+': '+name;$('fill').style.width=((i-1)/n*100)+'%';tick()}
+function progDone(msg){clearInterval(timer);$('fill').style.width='100%';$('msg').textContent=msg;setTimeout(function(){$('prog').className=''},1500)}
+function progFail(msg){clearInterval(timer);$('fill').style.width='0';$('msg').textContent=msg;$('prog').className=''}
+window.onload=function(){sk('ready')};
+</script></body></html>
