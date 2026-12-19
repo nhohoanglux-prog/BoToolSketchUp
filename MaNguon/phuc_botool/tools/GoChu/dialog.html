@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<style>
+body{font:14px "Segoe UI",sans-serif;margin:0;padding:16px;color:#1d1d1f;background:#fff}
+label{display:block;margin:0 0 4px;color:#6e6e73}
+.r{margin-bottom:12px}
+input[type=text],input[type=number]{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #d2d2d7;border-radius:8px;font:inherit}
+.row{display:flex}.row>div{flex:1;margin-right:10px}.row>div:last-child{margin-right:0}
+.ck{display:inline-block;margin-right:14px;color:#1d1d1f}
+button{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid #1d1d1f;background:#1d1d1f;color:#fff;cursor:pointer}
+.n{color:#6e6e73;font-size:12px;margin-top:10px;line-height:1.5}
+</style>
+<div class="r"><label>Chữ</label><input id="text" type="text"></div>
+<div class="r"><label>Font (đúng tên trong Windows)</label><input id="font" type="text" list="fl">
+<datalist id="fl"><option>Montserrat</option><option>LHanoienne</option><option>Arial</option><option>Times New Roman</option><option>Segoe UI</option><option>Calibri</option></datalist></div>
+<div class="row"><div><label>Cao chữ (mm)</label><input id="height" type="number" min="1" step="1"></div>
+<div><label>Dày (mm, 0 = phẳng)</label><input id="depth" type="number" min="0" step="1"></div></div>
+<div class="r" style="margin-top:12px">
+<label class="ck"><input id="bold" type="checkbox"> Đậm</label>
+<label class="ck"><input id="italic" type="checkbox"> Nghiêng</label>
+<label class="ck"><input id="upright" type="checkbox"> Dựng đứng</label></div>
+<button onclick="go()">Tạo chữ</button>
+<div class="n">Bấm Tạo, rê chuột tới chỗ muốn đặt rồi bấm. Sau đó kéo chuột để scale, bấm lần nữa để xong. Gõ số + Enter = chiều cao chữ (mm). Esc = huỷ.</div>
+<script>
+function $(i){return document.getElementById(i)}
+function setState(s){
+  $('text').value=s.text;$('font').value=s.font;$('height').value=s.height;$('depth').value=s.depth;
+  $('bold').checked=s.bold;$('italic').checked=s.italic;$('upright').checked=s.upright;
+}
+function go(){
+  sketchup.create(JSON.stringify({text:$('text').value,font:$('font').value,height:parseFloat($('height').value)||100,
+    depth:parseFloat($('depth').value)||0,bold:$('bold').checked,italic:$('italic').checked,upright:$('upright').checked}));
+}
+window.onload=function(){sketchup.ready()};
+</script>
+</html>

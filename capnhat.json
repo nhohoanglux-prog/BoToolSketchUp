@@ -1,7 +1,7 @@
 {
-  "version": "1.36.2",
-  "date": "2026-12-17 17:33",
-  "notes": "Ô tìm nhận thêm từ khoá riêng của tool (@keywords).",
+  "version": "1.37.0",
+  "date": "2026-12-19 11:27",
+  "notes": "Thêm tool Gõ chữ theo font.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -86,6 +86,13 @@
       "version": "1.0.1",
       "date": "2026-12-08",
       "notes": "Không còn chạy lặp khi có hộp thoại."
+    },
+    {
+      "id": "GoChu",
+      "name": "Gõ chữ theo font",
+      "version": "1.0.0",
+      "date": "2026-12-19",
+      "notes": "[Phúc] muốn gõ chữ theo font tự chọn (Montserrat, LHanoienne...), bấm tạo rồi kéo scale ngay trên màn hình. Hộp thoại nhập chữ, font, cao, dày, đậm/nghiêng, dựng đứng; bấm Tạo thì chữ 3D (add_3d_text, một group) đi theo chuột, bấm để đặt, kéo chuột để scale (đầu phải chữ bám theo chuột), bấm để xong; gõ số = chiều cao chữ mm; Esc huỷ, Ctrl+Z được. Font phải đã cài trong Windows (thiếu font SketchUp tự dùng font khác, không báo). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp Ruby."
     },
     {
       "id": "HoanDoiTang",
@@ -310,6 +317,9 @@
     "phuc_botool/tools/GiamLag/dialog.html",
     "phuc_botool/tools/GiamLag/icon.svg",
     "phuc_botool/tools/GiamLag/main.rb",
+    "phuc_botool/tools/GoChu/dialog.html",
+    "phuc_botool/tools/GoChu/icon.svg",
+    "phuc_botool/tools/GoChu/main.rb",
     "phuc_botool/tools/HoanDoiTang/icon.svg",
     "phuc_botool/tools/HoanDoiTang/khoi.rb",
     "phuc_botool/tools/HoanDoiTang/main.rb",
@@ -424,6 +434,14 @@
   ],
   "news": [
     {
+      "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.37.0: thêm tool Gõ chữ theo font."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "GoChu v1.0.0: [Phúc] muốn gõ chữ theo font tự chọn (Montserrat, LHanoienne...), bấm tạo rồi kéo scale ngay trên màn hình. Hộp thoại nhập chữ, font, cao, dày, đậm/nghiêng, dựng đứng; bấm Tạo thì chữ 3D (add_3d_text, một group) đi theo chuột, bấm để đặt, kéo chuột để scale (đầu phải chữ bám theo chuột), bấm để xong; gõ số = chiều cao chữ mm; Esc huỷ, Ctrl+Z được. Font phải đã cài trong Windows (thiếu font SketchUp tự dùng font khác, không báo). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp Ruby."
+    },
+    {
       "date": "2026-12-18",
       "text": "CatMoHinh v1.0.0: [Phúc] muốn tool cắt chia khối chung cư thành 3 phần theo đường vẽ (ảnh đường cam: một đường chính + một nhánh chữ T). Chọn group/component, bấm tool, vẽ đường cắt trên mặt bằng (Enter xong đường, Enter lần nữa để cắt); cắt thẳng đứng trên BẢN SAO làm phẳng, mỗi phần một group *_PhanN, bản gốc chỉ ẩn, Ctrl+Z được. Vẽ đường chính trước, nhánh sau (nhánh chỉ cắt phần chứa nó). Không tạo khớp ghép; bịt mặt cắt là tuỳ chọn thử. Phần tính toán (plan.rb) đã thử bằng Ruby thường (ra đúng 3 phần), phần SketchUp CHƯA chạy trên SketchUp thật."
     },
@@ -454,14 +472,6 @@
     {
       "date": "2026-12-17",
       "text": "bo_chong_thay_bao.rb: nạp được file .skp của bản SketchUp mới hơn (allow_newer), lỗi nạp thì vẫn bỏ chống được sau khi chạy lại và bấm Cancel."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "LenhMoi bo_chong_thay_bao.rb: bấm khung nào thì ẩn chống chỗ đó; thay bao tự vẽ bằng bao trong file Sand bags .skp."
-    },
-    {
-      "date": "2026-12-17",
-      "text": "LenhMoi chong_chu_a.rb bản 2: bỏ ghế; bao cát chất lộn xộn, lấy mẫu Sand bags set nếu có trong mô hình."
     }
   ]
 }
