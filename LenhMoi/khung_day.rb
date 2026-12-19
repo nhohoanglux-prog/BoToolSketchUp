@@ -262,10 +262,9 @@ module PhucKhungDay
   def self.start
     model = Sketchup.active_model
     model.close_active while model.active_path
-    sel = model.selection.to_a.select { |e| group?(e) }
-    return UI.messagebox('Chọn CẢ block đỏ (một group/component) rồi chạy lại.') unless sel.size == 1
-    src = sel[0]
-    return UI.messagebox('Block này không có hệ chống chữ A để đổi.') unless has_target?(src) || src.definition.entities.any? { |c| group?(c) }
+    # tự tìm trong toàn model (không dùng vùng chọn): mọi nhóm cấp ngoài có hệ chống chữ A
+    srcs = model.entities.to_a.select { |e| group?(e) && !e.hidden? && !e.get_attribute(TAG, 'ban') && has_target?(e) }
+    return UI.messagebox('Không thấy hệ chống chữ A nào trong model. Không cần chọn gì; chụp Outliner gửi Claude.') if srcs.empty?
     got = UI.inputbox(['Đỉnh chân xiên (% chiều cao)', 'Chân vươn ra (% chiều cao)', 'Giằng thấp (%)', 'Giằng cao (%)',
                        'Độ dày (1 = bằng thanh đứng)', 'Khung đều khoảng cách (1 = có, 0 = không)'],
                       [96.0, 35.0, 17.0, 65.0, 1.0, 1], 'Khung dày theo ref, đồng đều')
@@ -273,8 +272,18 @@ module PhucKhungDay
     o = got[0, 5].map(&:to_f)
     model.start_operation('Khung dày theo ref', true)
     model.entities.to_a.each { |e| e.erase! if e.valid? && group?(e) && e.get_attribute(TAG, 'ban') }
+    srcs.each do |src|
     b = src.bounds
     dx = b.width * 1.15
+    60.times do # đặt kế bên, không đè nhóm nào đang hiện
+      hit = model.entities.any? do |e|
+        next false unless group?(e) && !e.hidden? && !e.equal?(src)
+        eb = e.bounds
+        eb.max.x > b.min.x + dx && eb.min.x < b.max.x + dx && eb.max.y > b.min.y && eb.min.y < b.max.y
+      end
+      break unless hit
+      dx += b.width * 1.15
+    end
     copy = model.entities.add_instance(src.definition, Geom::Transformation.translation([dx, 0, 0]) * src.transformation)
     copy.make_unique
     copy.set_attribute(TAG, 'ban', true)
@@ -310,6 +319,7 @@ module PhucKhungDay
     inner = copy.definition.entities.add_instance(g.definition, copy.transformation.inverse * g.transformation)
     inner.name = 'He chong day'
     g.erase!
+    end
     model.commit_operation
     model.selection.clear
     model.active_view.zoom([copy])
