@@ -1,7 +1,7 @@
 {
   "version": "1.37.5",
   "date": "2026-12-19 14:56",
-  "notes": "Khung chống chữ A: mỗi khung là một Component.",
+  "notes": "Khung gân thêm kiểu khung Chuẩn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -435,6 +435,14 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.37.5: Khung gân thêm kiểu khung Chuẩn."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "KhungGan v1.5.0 + LenhMoi/khung_chuan.rb: [Phúc] muốn dùng chính 'hệ khung chuẩn' mình đã tạo (hệ khung chuẩn.skp + báo cáo -cho-claude.txt) thay cho các khung trong block đỏ. Số đo lấy từ báo cáo (cao 4,19 m): chân xiên 0,05x0,10 đỉnh 3,66 chạm đất x 2,14; 3 thanh ngang kẹp đôi 0,02x0,10 ở z 0,14/1,57/3,00 dài 2,38/1,40/0,57; chống chéo 0,88x1,77 từ sàn; thanh dọc 0,05x0,15 và xà sàn 0,15x0,05; mọi kích thước tỉ lệ theo cao cột công trình. Script: bản chép kế bên, đều khoảng cách, tự xoá bản chép cũ (PhucKhungChuan), một bước Ctrl+Z, giữ bao cát; dùng cột có sẵn của công trình. Tool Khung gân có thêm kiểu thứ 3 'Chuẩn'. SUY LUẬN: cao độ 2 thanh dọc (báo cáo chỉ ghi z 1,62 cho nhóm 3 thanh). CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.37.5: Khung chống chữ A: mỗi khung là một Component."
     },
     {
@@ -464,14 +472,6 @@
     {
       "date": "2026-12-19",
       "text": "LenhMoi/dung_8_de_vang.rb bản 6: bỏ nấc ở chỗ nối đoạn thẳng với cung. Nguyên nhân: ở PA1, PA2, PA8 số hoá để lại bước ngang 0,06-0,36 m (rẽ ~90° rồi ~-90°) giữa đoạn thẳng và cung nên viền bị cụt. bo_nac() bỏ điểm gây bước, đoạn thẳng nối thẳng sang cung (lệch < 1°); tu_kiem kiểm còn nấc = 0. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi/dung_8_de_vang.rb bản 5: sửa mất nét ở đoạn cong. Nguyên nhân (suy luận, khớp ảnh): bản 4 đặt soft+smooth cho cả cạnh viền cong nên SketchUp ẩn nét. Nay chỉ cạnh đứng được làm mượt, cạnh viền trên/dưới luôn hiện. Hình học và cơ chế xoá bản cũ giữ nguyên. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi dung_8_de_vang.rb bản 4: [Phúc] 'đường thẳng phải ra thẳng, cong phải ra cong, sau đoạn cong có đường thẳng vuông góc' + 'tạo cái mới thì xoá pan cũ'. Viền dựng lại bằng hình học thật: chuỗi đoạn thẳng + cung tròn (tìm bằng quy hoạch động từ nét vàng), cạnh gần ngang/dọc ép đúng ngang/dọc, hai cạnh gần vuông góc ép đúng 90°, cung nối tiếp tuyến với hai đường thẳng. Mỗi lần chạy tự xoá nhóm do chính script tạo lần trước (PA_DeVang_n, CT_PA_DeVang_n) rồi dựng mới trong một bước Ctrl+Z; không đụng khối gốc, đế trắng cũ, nhóm khác. Vẽ đè lên ảnh: lệch tối đa vài px (≈0,3 m) trừ một chỗ ~1,4 m. Tự kiểm Ruby thường; CHƯA chạy trên SketchUp thật."
     }
   ]
 }

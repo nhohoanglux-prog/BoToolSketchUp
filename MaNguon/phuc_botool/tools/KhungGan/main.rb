@@ -357,7 +357,24 @@ module PhucBoTool
         Geom::Point3d.new(p[:x] + n.x * out - n.y * side, p[:y] + n.y * out + n.x * side, p[:floor] + z)
       end
       leg = ->(z) { reach * (1 - z / top) }
-      if o['c_kieu'] == 'cu'
+      if o['c_kieu'] == 'chuan'
+        # HỆ KHUNG CHUẨN của Nho (hệ khung chuẩn.skp, cao 4,19 m): kích thước chuẩn (m) nhân f = cao / 4,19
+        f = h / 4.19
+        q = ->(out, z, side = 0) { pt.call(out * f, z * f, side * f) }
+        a = q.call(0.05, 3.62)
+        b = q.call(2.10, 0.10)
+        cbar(ents, a, b, 0.05 * f, 0.10 * f, [a, n], [b, Z], mat)
+        [[0.14, 2.38], [1.57, 1.40], [3.00, 0.57]].each do |z, len|
+          [-1, 1].each do |sg|
+            a = q.call(0, z, sg * 0.035)
+            b = q.call(len, z, sg * 0.035)
+            cbar(ents, a, b, 0.02 * f, 0.10 * f, [a, n], [b, n], mat)
+          end
+        end
+        a = q.call(0.33, 0.05)
+        b = q.call(1.11, 1.70)
+        cbar(ents, a, b, 0.05 * f, 0.08 * f, [a, Z], [b, n], mat)
+      elsif o['c_kieu'] == 'cu'
         s = w * 0.4
         c = w * 0.5
         [-1, 1].each do |k|
