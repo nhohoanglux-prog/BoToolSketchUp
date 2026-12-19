@@ -2,8 +2,8 @@
 # @name: Giao cắt nâng cao
 # @group: Mô hình
 # @keywords: giao, cắt, intersect, subtract, solid tools, khoét lỗ, split, chia, phần giao, không cần solid, boolean
-# @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Đường giao, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
-# @version: 1.2.0
+# @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Khoét lỗ + đường giao (A, B giữ nguyên), đâm thủng, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
+# @version: 1.3.0
 # @date: 2026-12-19
 # @icon: scissors
 # @module: PhucBoTool::GiaoCatNangCao
@@ -20,12 +20,12 @@ module PhucBoTool
     GAP = 500 / 25.4 unless defined?(GAP)       # khe giữa kết quả và vật gốc (500 mm)
     COL_A = [30, 110, 255] unless defined?(COL_A)
     COL_B = [255, 130, 0] unless defined?(COL_B)
-    MODES = %w[pierce edges cut inter split].freeze unless defined?(MODES)
+    MODES = %w[hole pierce edges cut inter split].freeze unless defined?(MODES)
     @dlg = nil unless defined?(@dlg)
     @tool = nil unless defined?(@tool)
     @items = { 'a' => [], 'b' => [] } unless defined?(@items)
     @slot = 'a' unless defined?(@slot)
-    @mode = 'pierce' unless defined?(@mode)
+    @mode = 'hole' unless defined?(@mode)
     @opt = { 'walls' => true, 'where' => 'side', 'keep_old' => false, 'khe' => 5 } unless defined?(@opt)
     @msg = '' unless defined?(@msg)
     @busy = false unless defined?(@busy)
@@ -146,13 +146,13 @@ module PhucBoTool
 
     def self.save_opts
       Sketchup.write_default(PREF, 'o', @opt.to_json.gsub('"', "'"))
-      Sketchup.write_default(PREF, 'mode', @mode)
+      Sketchup.write_default(PREF, 'mode13', @mode)
     end
 
     def self.load_opts
       s = Sketchup.read_default(PREF, 'o', '').to_s
       @opt.merge!(JSON.parse(s.tr("'", '"'))) unless s.empty?
-      m = Sketchup.read_default(PREF, 'mode', 'pierce').to_s
+      m = Sketchup.read_default(PREF, 'mode13', 'hole').to_s
       @mode = m if MODES.include?(m)
     rescue StandardError
       nil
@@ -490,7 +490,7 @@ module PhucBoTool
 
     def self.vertex_set(grp)
       h = {}
-      grp.entities.grep(Sketchup::Edge).each { |e| [e.start, e.end].each { |v| h[vkey(v.position)] = true } }
+      (grp.respond_to?(:entities) ? grp.entities : grp).grep(Sketchup::Edge).each { |e| [e.start, e.end].each { |v| h[vkey(v.position)] = true } }
       h
     end
 
@@ -506,7 +506,7 @@ module PhucBoTool
       vs = vertex_set(other_grp)
       inn = []
       out = []
-      grp.entities.grep(Sketchup::Face).each do |f|
+      (grp.respond_to?(:entities) ? grp.entities : grp).grep(Sketchup::Face).each do |f|
         p = face_probe(f)
         ins = (p && Core.inside_any?(p, shells)) ||
               f.edges.all? { |e| near?(vs, e.start.position) && near?(vs, e.end.position) }
@@ -516,7 +516,7 @@ module PhucBoTool
     end
 
     def self.drop(grp, faces)
-      ents = grp.entities
+      ents = grp.respond_to?(:entities) ? grp.entities : grp
       ents.erase_entities(faces.select(&:valid?)) unless faces.empty?
       loose = ents.grep(Sketchup::Edge).select { |e| e.valid? && e.faces.empty? }
       ents.erase_entities(loose) unless loose.empty?
@@ -571,13 +571,118 @@ module PhucBoTool
       end
     end
 
-    TITLES = { 'pierce' => 'B đâm thủng A', 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
+    TITLES = { 'hole' => 'Khoét lỗ + đường giao (A, B giữ nguyên)', 'pierce' => 'B đâm thủng A', 'edges' => 'Đường giao A×B', 'cut' => 'A cắt bởi B', 'inter' => 'Phần giao A∩B',
                'split' => 'A chia theo B' }.freeze unless defined?(TITLES)
+
+
+    # ---------- kiểu "Khoét lỗ + đường giao": A, B giữ nguyên chỗ, chỉ A có thêm lỗ và đường giao ----------
+    def self.corners_world(bb, tr)
+      (0..7).map { |i| bb.corner(i).transform(tr) }
+    end
+
+    def self.touch?(bb, tr, wb)
+      w = Geom::BoundingBox.new
+      corners_world(bb, tr).each { |c| w.add(c) }
+      !w.intersect(wb).empty?
+    end
+
+    # Khoét lỗ vào `ents` (toạ độ riêng của một A, acc = biến đổi từ toạ độ riêng ra ngữ cảnh), rồi đệ quy vào group/component lồng.
+    # Trả số mặt đã bỏ. B chỉ được CHÉP (gbm), không sửa.
+    def self.hole_in(ents, acc, gbm, wb)
+      removed = 0
+      tg = ents.add_group
+      inst = tg.entities.add_instance(gbm.definition, acc.inverse)
+      inst.explode
+      tfaces = tg.entities.grep(Sketchup::Face)
+      unless tfaces.empty?
+        sb = shells_of(tfaces)
+        native_cut_ents(ents, tg)
+        a_in, = classify(ents, sb, tg)
+        removed += a_in.size
+        drop_faces_only(ents, a_in)
+      end
+      tg.erase! if tg.valid?
+      ents.to_a.each do |e|
+        next unless e.valid? && (e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance))
+        next unless touch?(e.bounds, acc, wb)
+        if e.is_a?(Sketchup::Group)
+          sub = e.entities
+        else
+          e.make_unique if e.definition.count_instances > 1 && e.respond_to?(:make_unique)
+          sub = e.definition.entities
+        end
+        removed += hole_in(sub, acc * e.transformation, gbm, wb)
+      end
+      removed
+    end
+
+    # Chỉ bỏ các mặt trong B và những cạnh vừa mất mặt do đó; cạnh/đường có sẵn của A không đụng.
+    def self.drop_faces_only(ents, faces)
+      fs = faces.select(&:valid?)
+      return if fs.empty?
+      es = fs.flat_map(&:edges).uniq
+      ents.erase_entities(fs)
+      loose = es.select { |e| e.valid? && e.faces.empty? }
+      ents.erase_entities(loose) unless loose.empty?
+    end
+
+    def self.native_cut_ents(ents, tg)
+      id = Geom::Transformation.new
+      begin
+        ents.intersect_with(false, id, ents, id, true, tg.entities.to_a)
+      rescue StandardError
+        ents.intersect_with(false, id, ents, id, true, tg.entities)
+      end
+    end
+
+    def self.apply_hole
+      a_items = @items['a'].dup
+      b_items = @items['b'].dup
+      st = { n: 0 }
+      @op_open = false
+      steps = []
+      steps << ['Chép B ra bản tạm (A và B gốc không đụng)', lambda do
+        raise 'Kiểu này cần A là group hoặc component (không phải mặt rời).' unless a_items.all? { |i| i.is_a?(Sketchup::Group) || i.is_a?(Sketchup::ComponentInstance) }
+        model.start_operation('Khoét lỗ + đường giao', true)
+        @op_open = true
+        st[:g] = model.active_entities.add_group
+        flat_into(st[:g].entities, b_items)
+        raise 'B không có mặt nào để khoét.' if st[:g].entities.grep(Sketchup::Face).empty?
+        offset_clear(st[:g], @opt['khe'].to_f) if @opt['khe'].to_f > 0
+        st[:wb] = Geom::BoundingBox.new
+        b_items.each { |i| st[:wb].add(i.bounds) }
+        d = @opt['khe'].to_f / 25.4 + 0.01
+        st[:wb].add(st[:wb].min.offset(Geom::Vector3d.new(-d, -d, -d)))
+        st[:wb].add(st[:wb].max.offset(Geom::Vector3d.new(d, d, d)))
+      end]
+      a_items.each_with_index do |it, i|
+        steps << ["Khoét lỗ vào A #{i + 1}/#{a_items.size} (có thể mất vài chục giây)", lambda do
+          ents = it.is_a?(Sketchup::Group) ? it.entities : it.definition.entities
+          if it.is_a?(Sketchup::ComponentInstance) && it.definition.count_instances > 1 && it.respond_to?(:make_unique)
+            it.make_unique
+            ents = it.definition.entities
+          end
+          st[:n] += hole_in(ents, it.transformation, st[:g], st[:wb])
+        end]
+      end
+      steps << ['Dọn bản tạm', lambda do
+        st[:g].erase! if st[:g] && st[:g].valid?
+        raise 'B không đâm vào A (không có mặt nào của A nằm trong B). Đã hoàn tác, không đổi gì.' if st[:n] == 0
+        model.commit_operation
+        @op_open = false
+        @prev = nil
+        @draw_cache = {}
+      end]
+      run_steps(TITLES['hole'], steps) do
+        "Xong: đã khoét lỗ trên A (bỏ #{st[:n]} mặt) và tạo đường giao. A, B vẫn ở đúng chỗ, B không bị sửa. Một bước Ctrl+Z là hoàn tác."
+      end
+    end
 
     # ---------- áp dụng ----------
     def self.apply
       return unless need_ab
       mode = @mode
+      return apply_hole if mode == 'hole'
       a_items = @items['a'].dup
       b_items = @items['b'].dup
       st = {}
