@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-19
+- Bộ Tool SketchUp v1.38.4: Giao cắt nâng cao báo kết quả rõ hơn.
+- GiaoCatNangCao v1.3.1: [Phúc] bấm Áp dụng 'không thấy thêm gì hết'. Nguyên nhân (suy luận từ ảnh): đang ở kiểu Đường giao + 'tại chỗ, ẩn A và B gốc' nên vật gốc bị ẩn, chỉ còn nhóm đường. Sửa: Đường giao luôn nằm đúng chỗ, KHÔNG ẩn A/B, vẽ nét đỏ đậm trong khung nhìn và báo số đoạn/độ dài. Khoét lỗ báo rõ khi không có phần chồng (chỉ chạm) hoặc chỉ lướt mép. Ô Kết quả bị khoá với hai kiểu này. CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.38.3: Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên).
 - GiaoCatNangCao v1.3.0: [Phúc] (ảnh nút Intersect của Solid Tools) 'chỉ cần tạo cái lỗ, cái vần giao, còn lại hai vật giữ nguyên'. Thêm kiểu "Khoét lỗ + đường giao" làm mặc định (khoá lưu mới mode13): sửa thẳng A tại chỗ (bỏ mặt A nằm trong B nở khe hở, giữ viền giao), B không đụng, không chép kế bên, đệ quy vào group/component lồng, một bước Ctrl+Z. A phải là group/component (suy luận, chưa hỗ trợ mặt rời). CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.38.2: Giao cắt nâng cao chừa khe hở 5 mm.

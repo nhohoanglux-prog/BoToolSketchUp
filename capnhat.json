@@ -1,7 +1,7 @@
 {
-  "version": "1.38.3",
-  "date": "2026-12-19 16:24",
-  "notes": "Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên).",
+  "version": "1.38.4",
+  "date": "2026-12-19 16:30",
+  "notes": "Giao cắt nâng cao báo kết quả rõ hơn.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -90,9 +90,9 @@
     {
       "id": "GiaoCatNangCao",
       "name": "Giao cắt nâng cao",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "date": "2026-12-19",
-      "notes": "[Phúc] (ảnh nút Intersect của Solid Tools) 'chỉ cần tạo cái lỗ, cái vần giao, còn lại hai vật giữ nguyên'. Thêm kiểu \"Khoét lỗ + đường giao\" làm mặc định (khoá lưu mới mode13): sửa thẳng A tại chỗ (bỏ mặt A nằm trong B nở khe hở, giữ viền giao), B không đụng, không chép kế bên, đệ quy vào group/component lồng, một bước Ctrl+Z. A phải là group/component (suy luận, chưa hỗ trợ mặt rời). CHƯA chạy trên SketchUp thật."
+      "notes": "[Phúc] bấm Áp dụng 'không thấy thêm gì hết'. Nguyên nhân (suy luận từ ảnh): đang ở kiểu Đường giao + 'tại chỗ, ẩn A và B gốc' nên vật gốc bị ẩn, chỉ còn nhóm đường. Sửa: Đường giao luôn nằm đúng chỗ, KHÔNG ẩn A/B, vẽ nét đỏ đậm trong khung nhìn và báo số đoạn/độ dài. Khoét lỗ báo rõ khi không có phần chồng (chỉ chạm) hoặc chỉ lướt mép. Ô Kết quả bị khoá với hai kiểu này. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "GoChu",
@@ -446,6 +446,14 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.38.4: Giao cắt nâng cao báo kết quả rõ hơn."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "GiaoCatNangCao v1.3.1: [Phúc] bấm Áp dụng 'không thấy thêm gì hết'. Nguyên nhân (suy luận từ ảnh): đang ở kiểu Đường giao + 'tại chỗ, ẩn A và B gốc' nên vật gốc bị ẩn, chỉ còn nhóm đường. Sửa: Đường giao luôn nằm đúng chỗ, KHÔNG ẩn A/B, vẽ nét đỏ đậm trong khung nhìn và báo số đoạn/độ dài. Khoét lỗ báo rõ khi không có phần chồng (chỉ chạm) hoặc chỉ lướt mép. Ô Kết quả bị khoá với hai kiểu này. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.3: Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên)."
     },
     {
@@ -475,14 +483,6 @@
     {
       "date": "2026-12-19",
       "text": "GiaoCatNangCao v1.0.0: [Phúc] muốn cắt/giao phần giao giữa các vật, group, hoặc 2 đối tượng bất kỳ mà không cần là solid (Solid Tools đòi kín) và phải nhìn rõ cái nào cắt cái nào. Chọn ngay trong tool (không dùng vùng chọn sẵn): A = vật bị cắt (xanh dương), B = vật dùng để cắt (cam), nhiều vật bằng Shift, nút đổi A↔B, 4 kiểu: Đường giao, A cắt bởi B (tuỳ chọn giữ thành lỗ), Giữ phần giao, Chia A theo B; xem trước đường giao nét đỏ; làm trên bản chép phẳng, kết quả kế bên hoặc tại chỗ (ẩn gốc), một bước Ctrl+Z. Giao bằng Entities#intersect_with; trong/ngoài xét bằng tia chẵn lẻ từng vỏ (không cần solid, vỏ hở chỉ là ước đoán). CHƯA chạy trên SketchUp thật (đã thử phần tính + mock xem trước)."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi/phuong_an_moi_khung_chuan_bao_cat.rb + bao_cat_len_khung.rb (bản 2): [Phúc] 'chọn vật thể sai, xếp trong Component_49.skp'. Nay ưu tiên Component#49 (tự tìm trong model, không có thì nạp Component_49.skp từ Tải về/Desktop/Documents, chép kế bên); chân xiên nhận theo hình học (không dựa tên nhóm), bao cát nhận theo vật liệu sandbag/_21, mẫu bao = bao lá trong file. Không đưa file .skp vào kho công khai. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi phuong_an_moi_khung_chuan_bao_cat.rb: [Phúc] báo bao_cat_len_khung.rb đòi chạy khung chuẩn trước; quy tắc CỰC QUAN TRỌNG: script chạy ĐỘC LẬP (không chọn, không chạy script khác trước), rườm rà thì xuất sẵn file .rb hoàn chỉnh. File này gộp khung_chuan + bao cát: tự tìm phương án gốc, dựng bản mới kế bên có khung chuẩn, đặt bao cát lên chân xiên, một lần chạy, một bước Ctrl+Z; tự xoá bản do khung_chuan.rb/bao_cat_len_khung.rb/chính nó tạo. Rà các script: chong_chu_a.rb bỏ dùng vùng chọn; bo_chong_thay_bao.rb và bao_cat_len_khung.rb rời danh sách (chu_a_day_du.rb và file mới đã thay). CHƯA chạy trên SketchUp thật (đã kiểm Ruby 2.7 bằng gem parser)."
     }
   ]
 }
