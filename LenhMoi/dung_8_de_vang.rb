@@ -3,6 +3,7 @@
 # Cách dùng: chọn khối nguyên khối (group/component CT_PA1) rồi chạy; không chọn thì tự tìm CT_PA1.
 # Không sửa, không xoá gì: 8 đế + 8 bản sao khối nằm thành 2 hàng x 4 BÊN PHẢI khối gốc, mỗi cặp 1 group "PA_DeVang_n".
 # Hình đế: số hoá từ ảnh (SUY LUẬN: tỷ lệ 10,5 px/m, khớp khối với ảnh ref), toạ độ mét tính từ góc dưới-trái hộp bao khối.
+# Bản 5: giữ NÉT viền ở đoạn cong (bản 4 đặt soft/smooth cho cả cạnh viền cong nên SketchUp ẩn nét); nay chỉ cạnh đứng được làm mượt.
 # Bản 4: viền dựng lại bằng HÌNH HỌC THẬT: chuỗi đoạn thẳng + cung tròn (nối tiếp tuyến, góc gần vuông ép đúng 90°, cạnh gần ngang/dọc ép đúng ngang/dọc); mỗi lần chạy tự XOÁ đế/bản sao do chính script này tạo ở lần trước (tên PA_DeVang_n, CT_PA_DeVang_n) rồi dựng mới, cùng một bước Ctrl+Z.
 # Bản 3: chỗ cong (khuỷu trong, hõm) giữ ĐƯỜNG CONG thật, chỉ góc nhọn thật mới thành góc. Bản 2: đoạn thẳng = đường thẳng thật, góc gần vuông = 90° đúng, đoạn cong = nhiều điểm dày và làm mượt (soft/smooth) để nhìn cong trơn.
 # shortcut: viền cong là đường gấp khúc ~0,26 m/đoạn; đế dày 0,12 m, mặt trên cao hơn đáy khối 0,12 m (như các đế cũ).
@@ -69,14 +70,20 @@ module PhucDe8
         f = g.entities.add_face(pts)
         f.reverse! if f.normal.z < 0
         f.pushpull(-DAY.m)
-        # cạnh thuộc đoạn cong: làm mượt cho nhìn cong trơn (chỉ ẩn nét, không đổi hình)
+        # cạnh thuộc đoạn cong: chỉ làm mượt các cạnh ĐỨNG (mặt bên trơn). Cạnh viền trên/dưới giữ nét hiện (không soft/smooth)
         key = lambda { |q| [((q.x - b.min.x - d.x) / 1.m).round(2), ((q.y - b.min.y - d.y) / 1.m).round(2)] }
         g.entities.grep(Sketchup::Edge).each do |e|
           ka = key.call(e.start.position)
           kb = key.call(e.end.position)
           if (ka == kb && cv[ka]) || cv[[ka, kb]] || cv[[kb, ka]]
-            e.soft = true
-            e.smooth = true
+            if (e.start.position.z - e.end.position.z).abs > 1.0e-6
+              e.soft = true
+              e.smooth = true
+            else
+              e.soft = false
+              e.smooth = false
+              e.hidden = false
+            end
           end
         end
         ents = model.entities
