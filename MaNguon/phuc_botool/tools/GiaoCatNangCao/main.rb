@@ -3,7 +3,7 @@
 # @group: Mô hình
 # @keywords: giao, cắt, intersect, subtract, solid tools, khoét lỗ, split, chia, phần giao, không cần solid, boolean
 # @desc: Chọn ngay trong tool: A (vật bị cắt) và B (vật dùng để cắt), tô xanh/cam. Khoét lỗ + đường giao (A, B giữ nguyên), đâm thủng, A cắt bởi B, giữ phần giao, chia A theo B; không cần vật là solid.
-# @version: 1.3.0
+# @version: 1.3.1
 # @date: 2026-12-19
 # @icon: scissors
 # @module: PhucBoTool::GiaoCatNangCao
@@ -667,7 +667,13 @@ module PhucBoTool
       end
       steps << ['Dọn bản tạm', lambda do
         st[:g].erase! if st[:g] && st[:g].valid?
-        raise 'B không đâm vào A (không có mặt nào của A nằm trong B). Đã hoàn tác, không đổi gì.' if st[:n] == 0
+        if st[:n] == 0
+          segs, = Core.pair_segments(tris_of(a_items), tris_of(b_items))
+          if segs.empty?
+            raise 'A và B không có phần chồng nhau: chỉ chạm mặt/mép hoặc cách xa nhau, nên không có gì để khoét. Hãy cho B đâm vào A rồi thử lại. Đã hoàn tác, không đổi gì.'
+          end
+          raise "A và B có cắt nhau (#{segs.size} đoạn giao) nhưng không có mặt nào của A nằm trọn trong B nên không tạo được lỗ (B chỉ lướt qua mép A?). Thử kiểu “Đường giao” để xem đường giao. Đã hoàn tác, không đổi gì."
+        end
         model.commit_operation
         @op_open = false
         @prev = nil
@@ -705,7 +711,13 @@ module PhucBoTool
       if mode == 'edges'
         steps << ['Tìm đường giao', lambda do
           segs, = Core.pair_segments(tris_of_group(st[:ga]), tris_of_group(st[:gb]))
-          raise 'A và B không cắt nhau.' if segs.empty?
+          if segs.empty?
+            raise 'A và B không có phần chồng nhau: chỉ chạm mặt/mép hoặc cách xa nhau, nên không có đường giao.'
+          end
+          st[:nseg] = segs.size
+          st[:len] = segs.sum { |p, q| Core.len(Core.sub(p, q)) } * 25.4 / 1000.0
+          tw = model.edit_transform
+          st[:pts] = segs.flat_map { |p, q| [Geom::Point3d.new(*p).transform(tw), Geom::Point3d.new(*q).transform(tw)] }
           g = st[:w].entities.add_group
           segs.each { |p, q| g.entities.add_line(Geom::Point3d.new(*p), Geom::Point3d.new(*q)) }
           st[:ga].erase!
@@ -759,17 +771,22 @@ module PhucBoTool
         w.name = TITLES[mode]
         bb = Geom::BoundingBox.new
         (a_items + b_items).each { |i| bb.add(i.bounds) }
-        if @opt['where'] == 'side'
+        if mode == 'edges'
+          nil # đường giao nằm đúng chỗ, A và B gốc giữ nguyên, không ẩn
+        elsif @opt['where'] == 'side'
           w.transform!(Geom::Transformation.translation([bb.max.x - w.bounds.min.x + GAP, 0, 0]))
         else
           (a_items + b_items).each { |i| i.respond_to?(:visible=) ? (i.visible = false) : (i.hidden = true) }
         end
         model.commit_operation
         @op_open = false
-        @prev = nil
+        @prev = mode == 'edges' ? st[:pts] : nil
         @draw_cache = {}
       end]
       run_steps(TITLES[mode], steps) do
+        if mode == 'edges'
+          next "Xong: #{st[:nseg]} đoạn giao, dài khoảng #{st[:len].round(2)} m, nằm đúng chỗ (nét đỏ đậm trong khung nhìn + nhóm “#{TITLES[mode]}”). A và B giữ nguyên, không ẩn. Ctrl+Z để bỏ."
+        end
         where = @opt['where'] == 'side' ? 'đặt kế bên' : 'tại chỗ, A và B gốc đã ẩn'
         "Xong: “#{TITLES[mode]}” (#{where}). Một bước Ctrl+Z là hoàn tác."
       end
