@@ -12,6 +12,9 @@ tam giác; đừng đặt mức chặn khiến file vô dụng). HIỂU (suy lu�
 ## ⛔ LÀM THEO ẢNH REF (Phúc, 17.12.2026, BẮT BUỘC)
 Trước khi viết code theo ảnh ref: phóng to ảnh, lập bảng cho từng loại cấu kiện (số lượng, đặt ngang hay dọc, tiết diện, cách mỗi mép bao nhiêu, khoảng cách giữa các thanh, lớp trong/ngoài, chỗ bắt đầu/kết thúc, xử lý góc). Số ước lượng từ ảnh ghi là SUY LUẬN. Đủ quy trình: kho KienThucKienTruc `He-thong/quy-tac/lam-theo-ref.md`.
 
+## ⛔ DỰNG HÌNH TỪ REF (Nho, 19.12.2026)
+Thẳng ra thẳng, cong ra cong, vuông ra 90°: dựng viền thành chuỗi thẳng – cung (add_arc) – thẳng có điểm tiếp, không xấp xỉ bằng điểm nhiễu. Script tạo phương án mới thì tự xóa phương án cũ do chính nó tạo (gắn attribute nhãn, gỡ đúng nhóm có nhãn trong một bước undo, không đụng nhóm gốc). Đủ: kho KienThucKienTruc `He-thong/quy-tac/quy-tac-dung-hinh-sketchup.md`.
+
 ## Người dùng (phúc)
 - Luôn trả lời bằng tiếng Việt có dấu đầy đủ. Hỏi vài câu ngắn để hiểu đúng trước khi làm.
 - Không rành code: mỗi lần giao chỉ gửi MỘT file zip + hướng dẫn ngắn, từng bước.
@@ -349,3 +352,5 @@ GoChu v1.0.0 (2026-12-19): [Phúc] muốn tool gõ text theo font tự chọn (v
 GoChu v1.1.0 (2026-12-19): [Phúc] báo thiếu font LHanoienne trong ô Font. Nguyên nhân (suy luận): datalist chỉ hiện mục khớp chữ đang gõ. Kho nào cũng không có file font LHanoienne. Nay đọc font cài trong Windows bằng PowerShell, hiện hộp chọn + báo đã cài/chưa cài. Muốn dùng LHanoienne: Phúc cài file font vào Windows (nếu muốn tool tự nạp thì phải gửi file font, chưa có). Bộ v1.37.1. CHƯA chạy trên SketchUp thật.
 
 GoChu v1.2.0 (2026-12-19): [Phúc] 'chỉ thể hiện 3 font timenew, arial, monsreat, lhnoi' (kể 4 tên, HIỂU hiện cả 4): Times New Roman, Arial, Montserrat, LHanoienne; bỏ danh sách mọi font. Font chưa cài ghi (CHƯA cài). Bộ v1.37.2. CHƯA chạy trên SketchUp thật.
+
+Font LHanoienne (2026-12-19): [Phúc] đã cài trên laptop; file .otf lưu ở kho RIÊNG TƯ KienThucKienTruc `324-Praxis/Font/` (bản quyền Manh Nguyen, KHÔNG đưa vào kho công khai này). Máy khác phải cài tay thì GoChu mới thấy font (ô font ghi "CHƯA cài" nếu thiếu).
