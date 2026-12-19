@@ -365,3 +365,5 @@ khung_chuan.rb bản 2 (2026-12-19): [Phúc] 'tạo nguyên phương án mới k
 
 ## [Phúc 2026-12-19] SCRIPT KHÔNG BẮT CHỌN ĐỐI TƯỢNG
 Script LenhMoi tuyệt đối không dùng vùng chọn (model.selection) làm điều kiện hay đầu vào: tự tìm trong toàn model (nhóm cấp ngoài đang hiện, theo hệ chống/tên/vị trí), tự tạo bản mới đặt kế bên không đè, tự xoá bản cũ do chính nó tạo (attribute nhãn). Chọn nhầm hay không chọn không được làm script hỏng. Đã sửa khung_chuan, khung_day, chu_a_day_du, dung_8_de_vang.
+
+bao_cat_len_khung.rb (2026-12-19): [Phúc] đặt bao cát lên các khung chuẩn như ref (khoanh đỏ một phương án có nền cam, file 261217 - Model Study - nho.daedfz.dae). Tên group trong .dae bị mất nên không biết phương án nào; script làm cho mọi phương án có 'He chong chuan'. Chân xiên = thanh cao nhất trong khung; hướng ra ngoài = từ đỉnh về chân. CHƯA chạy trên SketchUp thật.
