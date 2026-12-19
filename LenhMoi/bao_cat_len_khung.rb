@@ -178,7 +178,11 @@ module PhucBaoCat
     copy.make_unique
     copy.set_attribute(TAG, 'ban', true)
     copy.name = "#{src.name.to_s.empty? ? 'Phuong an' : src.name} + bao cat"
+    decorate(model, copy, rnd)
+  end
 
+  # đặt bao cát lên mọi khung chuẩn trong bản chép `copy` (copy phải là group riêng, đã make_unique)
+  def self.decorate(model, copy, rnd)
     chuan = []
     find_chuan(copy.definition.entities, Geom::Transformation.new, chuan)
     legs = []
