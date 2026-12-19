@@ -1,5 +1,10 @@
 [
  {
+  "file": "khung_day.rb",
+  "ten": "Đổi khung chống sang kiểu khung dày theo ref, đồng đều (chọn block đỏ)",
+  "ngay": "2026-12-19"
+ },
+ {
   "file": "dung_8_de_vang.rb",
   "ten": "Dựng 8 đế theo viền vàng + đặt nguyên khối lên từng đế",
   "ngay": "2026-12-19"
@@ -22,11 +27,6 @@
  {
   "file": "chong_moi.rb",
   "ten": "Phương án chống MỚI kế bên: chân ngoài mép đế 200, thấp dần",
-  "ngay": "17.12.2026"
- },
- {
-  "file": "chong_tu_dong.rb",
-  "ten": "Dựng phương án chống kế bên (tự động, bản 2: chép đủ)",
   "ngay": "17.12.2026"
  }
 ]
