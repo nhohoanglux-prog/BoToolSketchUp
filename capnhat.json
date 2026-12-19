@@ -1,7 +1,7 @@
 {
-  "version": "1.37.2",
-  "date": "2026-12-19 11:41",
-  "notes": "Gõ chữ chỉ còn 4 font.",
+  "version": "1.37.3",
+  "date": "2026-12-19 14:19",
+  "notes": "Khung gân thêm khung chống chữ A hai kiểu.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -132,9 +132,9 @@
     {
       "id": "KhungGan",
       "name": "Khung gân và chân chống",
-      "version": "1.3.1",
-      "date": "2026-12-17",
-      "notes": "Không nâng tường nữa, chỉ thanh ngang dưới cách sàn; thanh giữa cách đều hai thanh trên dưới."
+      "version": "1.4.0",
+      "date": "2026-12-19",
+      "notes": "[Phúc] muốn khung chống cũ và khung chống kiểu dày (ref) đều có trong tool khung để dùng lại. Thêm mục \"Khung chống chữ A\": chọn kiểu Dày (ref) hoặc Cũ, thông số % chiều cao (đỉnh chân xiên 92, vươn ra 50, giằng thấp 22, giằng cao 58, độ dày 1), bấm vào mặt tường là đặt một khung ở chỗ bấm, Esc thoát, mỗi khung là một group \"Chong n\" (Ctrl+Z được). Kiểu Cũ: hai chân xiên mảnh kẹp, 2 tầng giằng; kiểu Dày: một chân xiên to, 3 tầng giằng, thanh sàn (số đo là SUY LUẬN từ ảnh ref). Chưa có thanh nối giữa các khung và bao cát (dùng LenhMoi/khung_day.rb cho cả block). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp."
     },
     {
       "id": "LenhMoi",
@@ -435,6 +435,34 @@
   "news": [
     {
       "date": "2026-12-19",
+      "text": "Bộ Tool SketchUp v1.37.3: Khung gân thêm khung chống chữ A hai kiểu."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "KhungGan v1.4.0: [Phúc] muốn khung chống cũ và khung chống kiểu dày (ref) đều có trong tool khung để dùng lại. Thêm mục \"Khung chống chữ A\": chọn kiểu Dày (ref) hoặc Cũ, thông số % chiều cao (đỉnh chân xiên 92, vươn ra 50, giằng thấp 22, giằng cao 58, độ dày 1), bấm vào mặt tường là đặt một khung ở chỗ bấm, Esc thoát, mỗi khung là một group \"Chong n\" (Ctrl+Z được). Kiểu Cũ: hai chân xiên mảnh kẹp, 2 tầng giằng; kiểu Dày: một chân xiên to, 3 tầng giằng, thanh sàn (số đo là SUY LUẬN từ ảnh ref). Chưa có thanh nối giữa các khung và bao cát (dùng LenhMoi/khung_day.rb cho cả block). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi khung_day.rb: [Phúc] muốn đổi khung trong block khoanh đỏ sang kiểu khung dày như ảnh ref (ván phẳng, thanh đứng, chân xiên to, giằng ngang nhiều tầng, thanh sàn, bao cát) và cho các khung đồng đều. Chọn cả block rồi chạy: dựng BẢN CHÉP kế bên, ẩn thanh chống cũ trong bản chép (bao cát giữ chỗ cũ, khung đã bấm bỏ chống thì không dựng lại), dựng khung dày giống hệt nhau (cùng tiết diện, giằng 3 tầng, tuỳ chọn chọn lại các khung cách đều theo khoảng cách trung vị). Số đo kiểu dày là SUY LUẬN từ ảnh ref. Block gốc không đổi; mỗi lần chạy tự xoá bản chép do chính nó tạo (attribute PhucKhungDay), một bước Ctrl+Z. Tự kiểm Ruby thường (chon_deu), cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi/dung_8_de_vang.rb bản 6: bỏ nấc ở chỗ nối đoạn thẳng với cung. Nguyên nhân: ở PA1, PA2, PA8 số hoá để lại bước ngang 0,06-0,36 m (rẽ ~90° rồi ~-90°) giữa đoạn thẳng và cung nên viền bị cụt. bo_nac() bỏ điểm gây bước, đoạn thẳng nối thẳng sang cung (lệch < 1°); tu_kiem kiểm còn nấc = 0. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi/dung_8_de_vang.rb bản 5: sửa mất nét ở đoạn cong. Nguyên nhân (suy luận, khớp ảnh): bản 4 đặt soft+smooth cho cả cạnh viền cong nên SketchUp ẩn nét. Nay chỉ cạnh đứng được làm mượt, cạnh viền trên/dưới luôn hiện. Hình học và cơ chế xoá bản cũ giữ nguyên. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi dung_8_de_vang.rb bản 4: [Phúc] 'đường thẳng phải ra thẳng, cong phải ra cong, sau đoạn cong có đường thẳng vuông góc' + 'tạo cái mới thì xoá pan cũ'. Viền dựng lại bằng hình học thật: chuỗi đoạn thẳng + cung tròn (tìm bằng quy hoạch động từ nét vàng), cạnh gần ngang/dọc ép đúng ngang/dọc, hai cạnh gần vuông góc ép đúng 90°, cung nối tiếp tuyến với hai đường thẳng. Mỗi lần chạy tự xoá nhóm do chính script tạo lần trước (PA_DeVang_n, CT_PA_DeVang_n) rồi dựng mới trong một bước Ctrl+Z; không đụng khối gốc, đế trắng cũ, nhóm khác. Vẽ đè lên ảnh: lệch tối đa vài px (≈0,3 m) trừ một chỗ ~1,4 m. Tự kiểm Ruby thường; CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
+      "text": "LenhMoi dung_8_de_vang.rb bản 3: [Phúc] 'những chỗ cong phải rõ cong' (ảnh khuỷu/hõm cong trong viền vàng bị thành đoạn thẳng và góc nhọn). Lỗi bản 2: đoạn cong ngắn giữa hai đường thẳng bị coi là góc rồi thay bằng giao điểm hai đường. Nay chỉ coi là góc khi đường cong nằm sát (dưới 0,35 m) giao điểm; còn lại giữ đường cong thật (điểm dày, làm mượt). Chỉ sửa đoạn cong, cạnh thẳng/vuông giữ như bản 2; áp cho cả 8 phương án. Tự kiểm Ruby thường; CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.37.2: Gõ chữ chỉ còn 4 font."
     },
     {
@@ -444,34 +472,6 @@
     {
       "date": "2026-12-19",
       "text": "LenhMoi dung_8_de_vang.rb bản 2: [Phúc] 'nét cong phải rõ cong, nét thẳng phải rõ thẳng, vuông phải rõ vuông' (cho cả 8 phương án). Số hoá lại viền vàng: đoạn thẳng = đường thẳng thật (cạnh gần ngang/dọc ép đúng ngang/dọc, hai cạnh gần vuông góc ép đúng 90°), góc nối bằng giao hai đường, đoạn cong = điểm dày ~0,26 m và cạnh cong được làm mượt (soft/smooth). Tự kiểm bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.37.1: Gõ chữ hiện danh sách font cài trong Windows."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GoChu v1.1.0: [Phúc] báo thiếu font LHanoienne trong ô Font (ô gợi ý chỉ lọc theo chữ đang gõ nên chỉ thấy Montserrat). Nay đọc danh sách font đã cài trong Windows (PowerShell, InstalledFontCollection) vào hộp chọn, và báo ngay font gõ vào ĐÃ CÀI hay CHƯA CÀI, kèm tên gần giống. Không có file font LHanoienne trong các kho nên tool không tự nạp font được: phải cài file font vào Windows. CHƯA chạy trên SketchUp/Windows thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "LenhMoi dung_8_de_vang.rb: [Phúc] vẽ viền vàng 8 phương án đế mới (ảnh 2 hàng x 4), muốn dựng đế và đặt nguyên khối (khoanh đỏ) lên trên. Hình đế SỐ HOÁ TỪ ẢNH (tỷ lệ 10,5 px/m khớp khối CT_PA1 với ảnh = suy luận), 8 đế + 8 bản sao khối nằm bên phải khối gốc, không sửa/xoá gì. Tự kiểm diện tích chạy được bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.37.0: thêm tool Gõ chữ theo font."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GoChu v1.0.0: [Phúc] muốn gõ chữ theo font tự chọn (Montserrat, LHanoienne...), bấm tạo rồi kéo scale ngay trên màn hình. Hộp thoại nhập chữ, font, cao, dày, đậm/nghiêng, dựng đứng; bấm Tạo thì chữ 3D (add_3d_text, một group) đi theo chuột, bấm để đặt, kéo chuột để scale (đầu phải chữ bám theo chuột), bấm để xong; gõ số = chiều cao chữ mm; Esc huỷ, Ctrl+Z được. Font phải đã cài trong Windows (thiếu font SketchUp tự dùng font khác, không báo). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp Ruby."
-    },
-    {
-      "date": "2026-12-18",
-      "text": "CatMoHinh v1.0.0: [Phúc] muốn tool cắt chia khối chung cư thành 3 phần theo đường vẽ (ảnh đường cam: một đường chính + một nhánh chữ T). Chọn group/component, bấm tool, vẽ đường cắt trên mặt bằng (Enter xong đường, Enter lần nữa để cắt); cắt thẳng đứng trên BẢN SAO làm phẳng, mỗi phần một group *_PhanN, bản gốc chỉ ẩn, Ctrl+Z được. Vẽ đường chính trước, nhánh sau (nhánh chỉ cắt phần chứa nó). Không tạo khớp ghép; bịt mặt cắt là tuỳ chọn thử. Phần tính toán (plan.rb) đã thử bằng Ruby thường (ra đúng 3 phần), phần SketchUp CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-18",
-      "text": "KhoiIn3D v1.2.0: [Phúc] muốn nút \"giản lược nét\" trong tool in 3D để mô hình nhìn như một khối bình thường (ảnh khối chung cư nét chằng chịt). Thêm khung: Tắt nét / Hiện nét lại (chỉ đổi hiển thị: Edges, Profiles, Extension...; lưu giá trị cũ vào model) và Ẩn nét thừa / Hiện lại nét đã ẩn (ẩn cạnh giữa hai mặt cùng phẳng, trong vùng chọn hoặc cả mô hình; chỉ ẩn không xoá, lưu danh sách id để trả đúng, Ctrl+Z được). Nét còn lại sau khi ẩn là suy luận chưa kiểm với mô hình thật. Đã kiểm cú pháp Ruby 2.7, CHƯA chạy trên SketchUp thật."
     }
   ]
 }
