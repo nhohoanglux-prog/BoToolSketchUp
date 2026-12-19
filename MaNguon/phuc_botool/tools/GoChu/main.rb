@@ -2,7 +2,7 @@
 # @name: Gõ chữ theo font
 # @group: Mô hình
 # @desc: Gõ chữ, chọn font (Montserrat, LHanoienne...), bấm Tạo rồi rê chuột đặt chỗ và kéo scale ngay trên màn hình.
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-19
 # @icon: type
 # @module: PhucBoTool::GoChu
@@ -10,6 +10,7 @@
 # shortcut: font phải đã cài trong Windows (SketchUp không báo lỗi nếu thiếu, tự dùng font khác); chữ một dòng.
 
 require 'json'
+require 'tmpdir'
 
 module PhucBoTool
   module GoChu
@@ -29,9 +30,24 @@ module PhucBoTool
                                 width: 340, height: 430, resizable: true)
       file = File.join(File.dirname(__FILE__.dup.force_encoding('UTF-8')), 'dialog.html')
       @dlg.set_html(File.read(file, encoding: 'utf-8'))
-      @dlg.add_action_callback('ready') { |*| @dlg.execute_script("setState(#{prefs.to_json})") }
+      @dlg.add_action_callback('ready') do |*|
+        @dlg.execute_script("setState(#{prefs.to_json})")
+        @dlg.execute_script("setFonts(#{fonts.to_json})")
+      end
       @dlg.add_action_callback('create') { |_c, js| create(JSON.parse(js)) }
       @dlg.show
+    end
+
+    # Font đã cài trong Windows (đọc 1 lần bằng PowerShell, nhớ lại); lỗi thì trả [] để hộp thoại dùng danh sách gợi ý.
+    def self.fonts
+      return @fonts if @fonts
+      f = File.join(Dir.tmpdir, 'PhucGoChu_fonts.txt')
+      File.delete(f) if File.exist?(f)
+      cmd = "Add-Type -AssemblyName System.Drawing; (New-Object System.Drawing.Text.InstalledFontCollection).Families | ForEach-Object { $_.Name } | Out-File -Encoding utf8 '#{f}'"
+      system('powershell', '-NoProfile', '-Command', cmd, err: File::NULL, out: File::NULL)
+      @fonts = File.exist?(f) ? File.read(f, encoding: 'bom|utf-8').split(/\r?\n/).map(&:strip).reject(&:empty?).uniq.sort_by(&:downcase) : []
+    rescue StandardError
+      @fonts = []
     end
 
     def self.create(p)
