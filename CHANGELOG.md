@@ -4,6 +4,8 @@ Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <Tê
 
 ## 2026-12-19
 - LenhMoi dung_8_de_vang.rb: [Phúc] vẽ viền vàng 8 phương án đế mới (ảnh 2 hàng x 4), muốn dựng đế và đặt nguyên khối (khoanh đỏ) lên trên. Hình đế SỐ HOÁ TỪ ẢNH (tỷ lệ 10,5 px/m khớp khối CT_PA1 với ảnh = suy luận), 8 đế + 8 bản sao khối nằm bên phải khối gốc, không sửa/xoá gì. Tự kiểm diện tích chạy được bằng Ruby thường; phần SketchUp CHƯA chạy trên SketchUp thật.
+- Bộ Tool SketchUp v1.37.0: thêm tool Gõ chữ theo font.
+- GoChu v1.0.0: [Phúc] muốn gõ chữ theo font tự chọn (Montserrat, LHanoienne...), bấm tạo rồi kéo scale ngay trên màn hình. Hộp thoại nhập chữ, font, cao, dày, đậm/nghiêng, dựng đứng; bấm Tạo thì chữ 3D (add_3d_text, một group) đi theo chuột, bấm để đặt, kéo chuột để scale (đầu phải chữ bám theo chuột), bấm để xong; gõ số = chiều cao chữ mm; Esc huỷ, Ctrl+Z được. Font phải đã cài trong Windows (thiếu font SketchUp tự dùng font khác, không báo). CHƯA chạy trên SketchUp thật; mới kiểm cú pháp Ruby.
 
 ## 2026-12-18
 - CatMoHinh v1.0.0: [Phúc] muốn tool cắt chia khối chung cư thành 3 phần theo đường vẽ (ảnh đường cam: một đường chính + một nhánh chữ T). Chọn group/component, bấm tool, vẽ đường cắt trên mặt bằng (Enter xong đường, Enter lần nữa để cắt); cắt thẳng đứng trên BẢN SAO làm phẳng, mỗi phần một group *_PhanN, bản gốc chỉ ẩn, Ctrl+Z được. Vẽ đường chính trước, nhánh sau (nhánh chỉ cắt phần chứa nó). Không tạo khớp ghép; bịt mặt cắt là tuỳ chọn thử. Phần tính toán (plan.rb) đã thử bằng Ruby thường (ra đúng 3 phần), phần SketchUp CHƯA chạy trên SketchUp thật.
