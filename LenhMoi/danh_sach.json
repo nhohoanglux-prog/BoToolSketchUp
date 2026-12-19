@@ -1,7 +1,7 @@
 [
  {
-  "file": "bao_cat_len_khung.rb",
-  "ten": "Đặt bao cát lên chân các khung chuẩn như ref (tự tìm, không cần chọn)",
+  "file": "phuong_an_moi_khung_chuan_bao_cat.rb",
+  "ten": "MỘT FILE: phương án mới kế bên có khung chuẩn + bao cát (tự tìm, không chọn, không chạy gì trước)",
   "ngay": "2026-12-19"
  },
  {
@@ -22,11 +22,6 @@
  {
   "file": "chu_a_day_du.rb",
   "ten": "Khung chữ A trọn bộ: dựng, bao cát, bấm bỏ chống",
-  "ngay": "2026-12-17"
- },
- {
-  "file": "bo_chong_thay_bao.rb",
-  "ten": "Bỏ chống chỗ không cần + thay bao cát",
   "ngay": "2026-12-17"
  }
 ]

@@ -35,6 +35,10 @@ module PhucKhungChuan
     true
   end
 
+  def self.copies
+    @copies ||= []
+  end
+
   def self.group?(e)
     e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
   end
@@ -370,6 +374,7 @@ module PhucKhungChuan
     inner.name = 'He chong chuan'
     g.erase!
     model.active_view.zoom([copy])
+    copies << copy
     "#{copy.name}: #{picks.size}/#{n_all} khung"
   end
 end
