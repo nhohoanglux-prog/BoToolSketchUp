@@ -8,6 +8,7 @@
 #     Không thấy tên kiểu đó thì dự phòng: tấm mỏng (dày <= 0,6 m, rộng >= 1 m), tên ghi "?".
 #  2. Chỉ lấy MẶT TƯỜNG CHÍNH; mặt cạnh dày/mặt mỏng ở mép/đáy (vuông góc mặt chính, như miếng Phúc gạch X) bị BỎ QUA, không xoá, và ghi diện tích bỏ qua vào bảng.
 #     Diện tích = diện tích MẶT TƯỜNG (tổng các mặt cùng hướng). Tường có 2 mặt chênh nhau thì lấy mặt LỚN HƠN (dự trù hao hụt).
+#     Độ dày = khoảng cách hai mặt chính: ghi cạnh diện tích VÀ vẽ Dimension (như ô "200 mm") trong group chú thích; hai mặt lệch hơn 2 mm thì ghi "không đều".
 #  3. Tool CHỈ ĐỌC tường (không mở sửa, không make_unique, không đổi vị trí). Chữ "9,92 m²" nằm NGOÀI, trong MỘT group riêng
 #     "Chú thích diện tích tường" (tag riêng cùng tên), đặt sát mặt lớn của từng tường. Xoá = xoá group đó. Một bước Ctrl+Z.
 #  4. Có kiểm: trước và sau so từng tường: số mặt, số cạnh, tổng diện tích, vị trí (transformation), hộp bao. Khác thì báo.
@@ -154,6 +155,19 @@ module PhucDienTichTuong
     sp = pos.inject(0.0) { |s, i| s + i[2] }
     sn = neg.inject(0.0) { |s, i| s + i[2] }
     side = sp >= sn ? pos : neg
+    off = lambda do |i|
+      q = (world * i[1]) * i[0].vertices.first.position
+      n0.dot(Geom::Vector3d.new(q.x, q.y, q.z)) * 0.0254
+    end
+    big_ref = lambda { |set| set.select { |i| i[2] >= 0.05 * best[2] } }
+    op = big_ref.call(pos).map(&off)
+    on = big_ref.call(neg).map(&off)
+    day = nil
+    deu = true
+    if !op.empty? && !on.empty?
+      day = (off.call(pos.max_by { |i| i[2] }) - off.call(neg.max_by { |i| i[2] })).abs
+      deu = (op.max - op.min) < 0.002 && (on.max - on.min) < 0.002
+    end
     big = side.max_by { |i| i[2] }
     f, tr = big[0], big[1]
     # trọng tâm theo diện tích trong toạ độ cục bộ của tường
@@ -173,7 +187,28 @@ module PhucDienTichTuong
     nl = f.normal.transform(tr)
     nl.normalize! if nl.length > 0
     bo = info.inject(0.0) { |t, i| t + i[2] } - sp - sn
-    { pos: sp, neg: sn, bo: bo, area: [sp, sn].max, pt: pt, nrm: nl, faces: info.size }
+    { day: day, deu: deu, n0: n0, huong: (side.equal?(pos) ? -1 : 1), vtx: (tr * f.vertices.first.position), pos: sp, neg: sn, bo: bo, area: [sp, sn].max, pt: pt, nrm: nl, faces: info.size }
+  end
+
+  def self.day_txt(m)
+    return '' if m[:day].nil?
+    " · dày #{(m[:day] * 1000).round} mm#{m[:deu] ? '' : ' (không đều)'}"
+  end
+
+  # Dimension độ dày: từ một đỉnh của mặt chính sang mặt đối diện (nằm trong group chú thích, không đụng tường)
+  def self.ghi_dim(gr, world, m)
+    return if m[:day].nil? || m[:day] < 0.001
+    a = world * m[:vtx]
+    v = m[:n0].clone
+    v.length = m[:day] / 0.0254 * m[:huong].abs
+    v.reverse! if m[:huong] < 0
+    b = a.offset(v)
+    side = v.cross(Geom::Vector3d.new(0, 0, 1))
+    side = v.cross(Geom::Vector3d.new(1, 0, 0)) if side.length < 1e-6
+    side.length = 0.3 / 0.0254
+    gr.entities.add_dimension_linear(a, b, side)
+  rescue StandardError
+    nil
   end
 
   def self.nhom(model)
@@ -223,8 +258,9 @@ module PhucDienTichTuong
           pw = world * m[:pt]
           nw = m[:nrm].transform(world)
           nw.normalize! if nw.length > 0
-          gr.entities.add_text("#{name}: #{fmt(m[:area])} m²", pw.offset(nw, 0.5))
-          rows << [name, m[:pos], m[:neg], m[:area], m[:bo]]
+          gr.entities.add_text("#{name}: #{fmt(m[:area])} m²#{day_txt(m)}", pw.offset(nw, 0.5))
+          ghi_dim(gr, world, m)
+          rows << [name, m[:pos], m[:neg], m[:area], m[:bo], m[:day], m[:deu]]
         end
       end
       model.commit_operation
@@ -241,20 +277,22 @@ module PhucDienTichTuong
     end
 
     gop = {}
-    rows.each do |n, a, b, c, bo|
+    rows.each do |n, a, b, c, bo, day, deu|
       g = (gop[n] ||= { sl: 0, max: 0.0, min: 1e9, a: 0.0, b: 0.0, bo: 0.0 })
       g[:bo] = [g[:bo], bo].max
+      g[:day] = day if day && (g[:day].nil? || day > g[:day])
+      g[:deu] = false unless deu
       g[:sl] += 1
       g[:max] = [g[:max], c].max
       g[:min] = [g[:min], c].min
       g[:a] = [g[:a], a].max
       g[:b] = [g[:b], b].max
     end
-    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tSố bản\tMặt cạnh/mỏng BỎ QUA (m2)"]
+    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tSố bản\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)"]
     gop.keys.sort.each do |n|
       g = gop[n]
       lech = g[:min] < g[:max] * 0.99 ? ' (các bản lệch nhau, lấy bản lớn nhất)' : ''
-      out << "#{n}\t#{fmt(g[:a])}\t#{fmt(g[:b])}\t#{fmt(g[:max])}\t#{g[:sl]}\t#{fmt(g[:bo])}#{lech}"
+      out << "#{n}\t#{fmt(g[:a])}\t#{fmt(g[:b])}\t#{fmt(g[:max])}\t#{g[:sl]}\t#{g[:day] ? (g[:day] * 1000).round.to_s + (g[:deu] ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(g[:bo])}#{lech}"
     end
     out << ''
     out << "Tổng theo chữ cái (cộng các phần A1, A2... mỗi phần lấy 1 lần)\tm2"
