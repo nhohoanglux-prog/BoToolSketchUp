@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# LENH: Ghi diện tích tường bằng CHỮ 3D dưới chữ tên (v3, 2026-12-21)
+# LENH: Ghi diện tích tường bằng CHỮ 3D dưới chữ tên (v4, 2026-12-21)
 # Thả file vào SketchUp. Không cần chọn gì. Ctrl+Z = 1 bước trả lại. Xoá hết chú thích: file xoa_chu_thich_tuong.rb
 #
 # QUY TẮC CỨNG CỦA PHÚC: TƯỜNG CÔNG TRÌNH TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG.
@@ -14,7 +14,10 @@
 # CHỮ DIỆN TÍCH = chữ 3D Montserrat đậm, cao 30% chữ tên, đặt NGAY DƯỚI chữ tên, cùng hướng đọc với chữ tên:
 #    "10.35 m2 - 200 mm" (diện tích phía lớn hơn - độ dày). Tấm tách ra và tấm tại chỗ đều có chữ (mỗi tấm 1 dòng).
 # DIỆN TÍCH = tổng mặt cùng hướng với mặt lớn nhất, lấy PHÍA LỚN HƠN (dự trù hao hụt); mặt cạnh dày bị bỏ qua (có ghi).
-# Chữ tên 3D không đọc được thành chữ: tên trong bảng báo cáo lấy từ tên group nếu có, không thì "?1, ?2..." kèm toạ độ.
+# TÊN TẤM (v4), thử theo thứ tự: (1) tên Phúc đã đặt bằng dat_ten_tuong.rb (lưu ở THUỘC TÍNH MÔ HÌNH, không ghi vào tường),
+#   (2) tên group, (3) TỰ NHẬN DẠNG chữ 3D: so hình các nét chữ (tỉ lệ rộng/cao, số lỗ, độ đặc) với chữ Montserrat/Arial
+#   do chính SketchUp tạo ra (SUY LUẬN: chưa kiểm với font thật của Phúc), (4) không chắc thì "?k".
+#   Tấm tách ra và tấm tại chỗ cùng diện tích + độ dày được GHÉP CẶP: một tấm đã nhận ra tên thì tấm kia lấy chung.
 # shortcut: nhận diện "trong suốt + chữ tên" là SUY LUẬN từ ảnh; khung chữ lấy theo trục của chữ tên; CHƯA chạy trên SketchUp thật.
 require 'tmpdir'
 
@@ -164,6 +167,159 @@ module PhucDienTichTuong
     end
   end
 
+
+  # ---------- nhận dạng chữ tên 3D (v4) ----------
+  FONTS_REF = [['Montserrat', true], ['Montserrat', false], ['Arial', true], ['Arial', false]].freeze
+
+  def self.glyph_sigs(entities, sx = 1.0, sy = 1.0)
+    fs = entities.grep(Sketchup::Face).select { |f| f.normal.z.abs > 0.98 }
+    return [] if fs.empty?
+    zf = fs.map { |f| f.vertices.first.position.z }
+    top = zf.max
+    items = []
+    fs.each_with_index do |f, i|
+      next unless (zf[i] - top).abs < 1e-4
+      pts = f.outer_loop.vertices.map(&:position)
+      xs = pts.map { |q| q.x * sx }
+      ys = pts.map { |q| q.y * sy }
+      items << { x0: xs.min, x1: xs.max, y0: ys.min, y1: ys.max, a: f.area * sx * sy, h: f.loops.size - 1 }
+    end
+    items.sort_by! { |g| g[:x0] }
+    merged = []
+    items.each do |g|
+      last = merged.last
+      if last && g[:x0] <= last[:x1] + 1e-6
+        last[:x1] = [last[:x1], g[:x1]].max
+        last[:y0] = [last[:y0], g[:y0]].min
+        last[:y1] = [last[:y1], g[:y1]].max
+        last[:a] += g[:a]
+        last[:h] += g[:h]
+      else
+        merged << g.dup
+      end
+    end
+    merged.map do |g|
+      w = g[:x1] - g[:x0]
+      h = g[:y1] - g[:y0]
+      next nil if w <= 0 || h <= 0
+      { r: w / h, fill: g[:a] / (w * h), holes: g[:h] }
+    end.compact
+  end
+
+  # bảng chữ chuẩn do SketchUp tự tạo (dựng tạm rồi huỷ thao tác, không để lại gì)
+  def self.bang_chuan(model)
+    chars = ('A'..'Z').to_a + ['i'] + ('0'..'9').to_a
+    tab = {}
+    model.start_operation('Bảng chữ chuẩn (tạm)', true)
+    begin
+      FONTS_REF.each do |font, bold|
+        chars.each do |ch|
+          g = model.entities.add_group
+          g.entities.add_3d_text(ch, TextAlignLeft, font, bold, false, 1.0, 0.0, 0.0, true, 0.05)
+          sg = glyph_sigs(g.entities)
+          (tab[ch] ||= []) << sg.first if sg.size == 1
+        end
+      end
+    ensure
+      model.abort_operation
+    end
+    tab
+  end
+
+  def self.khoang(g, ref)
+    2.0 * (g[:r] - ref[:r]).abs + 3.0 * (g[:fill] - ref[:fill]).abs + (g[:holes] == ref[:holes] ? 0.0 : 1.0)
+  end
+
+  # trả [ký tự, độ lệch, độ lệch của ký tự đứng nhì] cho 1 nét chữ; pos 0 = chữ cái, 1 = chữ số
+  def self.doan_ky_tu(g, tab, pos)
+    cand = tab.select { |ch, _v| pos.zero? ? ch !~ /\d/ : ch =~ /\d/ }
+    sc = cand.map { |ch, refs| [ch, refs.map { |r| khoang(g, r) }.min] }.sort_by { |x| x[1] }
+    return nil if sc.empty?
+    [sc[0][0], sc[0][1], sc[1] ? sc[1][1] : 9.0]
+  end
+
+  def self.doc_ten_chu(chu, tab)
+    c, w = chu
+    sg = glyph_sigs(ents(c), w.xscale, w.yscale)
+    return nil if sg.empty? || sg.size > 2
+    out = ''
+    worst = 0.0
+    sg.each_with_index do |g, i|
+      d = doan_ky_tu(g, tab, i)
+      return nil unless d
+      return nil if d[1] > 0.45 || d[2] - d[1] < 0.04
+      out << d[0]
+      worst = [worst, d[1]].max
+    end
+    ten = ten_chuan(out)
+    ten ? [ten, worst] : nil
+  end
+
+  def self.khoa_ten(inst)
+    inst.respond_to?(:persistent_id) ? "ten_#{inst.persistent_id}" : nil
+  end
+
+  def self.ten_da_dat(model, inst)
+    k = khoa_ten(inst)
+    k ? model.get_attribute(TAG, k) : nil
+  end
+
+  # gán tên: đã đặt -> tên group -> nhận dạng; ghép cặp theo (diện tích, độ dày); còn lại ?k
+  def self.gan_ten(model, st)
+    walls = st[:tuong]
+    tab = nil
+    walls.each do |w|
+      dat = ten_da_dat(model, w[0])
+      if dat && !dat.to_s.empty?
+        w[2] = dat
+        w[3] = 'Phúc đã đặt'
+      end
+    end
+    walls.each do |w|
+      next if w[2]
+      tab ||= bang_chuan(model)
+      r = doc_ten_chu(w[4], tab)
+      if r
+        w[2] = r[0]
+        w[3] = format('nhận dạng chữ 3D (đoán, độ lệch %.2f)', r[1])
+      end
+    end
+    # khoá cặp
+    walls.each do |w|
+      m = measure(w[0], w[1])
+      w[7] = m ? [m[:area].round(2), m[:day] ? (m[:day] * 1000).round(-1) : 0] : nil
+    end
+    walls.group_by { |w| w[7] }.each do |k, grp|
+      next if k.nil? || grp.size < 2
+      names = grp.map { |w| w[2] }.compact.uniq
+      if names.size == 1
+        grp.each do |w|
+          next if w[2]
+          w[2] = names[0]
+          w[3] = 'ghép cặp (cùng diện tích + độ dày)'
+        end
+      elsif names.size > 1
+        # hai tên khác nhau trong cùng một cặp: giữ tên Phúc đặt, còn lại bỏ về ?k
+        dat = grp.select { |w| w[3] == 'Phúc đã đặt' }.map { |w| w[2] }.uniq
+        keep = dat.size == 1 ? dat[0] : nil
+        grp.each do |w|
+          next if w[3] == 'Phúc đã đặt'
+          w[2] = keep
+          w[3] = keep ? 'ghép cặp (theo tên Phúc đặt)' : nil
+        end
+      end
+    end
+    chua = walls.select { |w| w[2].nil? }
+    chua.sort_by! do |w|
+      c = w[1] * w[0].definition.bounds.center
+      [(c.x * 0.0254).round(0), (c.y * 0.0254).round(1)]
+    end
+    chua.each_with_index do |w, i|
+      w[2] = "?#{i + 1}"
+      w[3] = 'chữ 3D (chưa nhận ra)'
+    end
+  end
+
   def self.geo_sig(entities)
     f = 0
     ed = 0
@@ -283,15 +439,8 @@ module PhucDienTichTuong
   def self.tim_tuong(model)
     st = { tuong: [], thieu_chu: 0, dac: 0, seen: 0 }
     quet(model.entities, Geom::Transformation.new, 0, st)
-    chua = st[:tuong].select { |w| w[2].nil? }
-    chua.sort_by! do |w|
-      c = w[1] * w[0].definition.bounds.center
-      [(c.x * 0.0254).round(0), (c.y * 0.0254).round(1)]
-    end
-    chua.each_with_index do |w, i|
-      w[2] = "?#{i + 1}"
-      w[3] = 'chữ 3D (không đọc được)'
-    end
+    st[:tuong].each { |w| w[2] = ten_chuan(part_name(w[0])) || ten_chuan(part_name(w[4][0])); w[3] = w[2] ? 'tên group' : nil }
+    gan_ten(model, st)
     st
   end
 
@@ -302,6 +451,62 @@ module PhucDienTichTuong
     sub.entities.add_3d_text(text, TextAlignCenter, 'Montserrat', true, false, h, 0.0, 0.0, true, ext)
     sub.transformation = Geom::Transformation.axes(org, xa, ya, za)
     sub
+  end
+
+
+  # ---- đặt tên tay: chạy dat_ten_tuong.rb. Tên lưu ở thuộc tính MÔ HÌNH (không ghi vào tường) ----
+  def self.dat_ten
+    model = Sketchup.active_model
+    st = tim_tuong(model)
+    walls = st[:tuong]
+    if walls.empty?
+      UI.messagebox('Không thấy tấm tường trong suốt có chữ tên nào.')
+      return
+    end
+    nhom_cap = walls.group_by { |w| w[7] || w[0].object_id }.values
+    cho = nhom_cap.select { |g| g.any? { |w| w[3] != 'Phúc đã đặt' } }
+    if cho.empty?
+      UI.messagebox('Mọi tấm đều đã có tên Phúc đặt.')
+      return
+    end
+    r = UI.messagebox("Có #{cho.size} cặp/tấm chưa chắc tên (tổng #{walls.size} tấm).\nTool lần lượt phóng tới từng tấm, bạn gõ tên (vd A2). Tấm cùng diện tích + độ dày được hỏi một lần cho cả cặp.\nĐể trống = bỏ qua tấm đó, Hủy = dừng. Tường KHÔNG bị đụng (tên lưu trong thuộc tính mô hình).", MB_OKCANCEL)
+    return if r == IDCANCEL
+    view = model.active_view
+    cam = view.camera
+    saved = [cam.eye, cam.target, cam.up]
+    dem = 0
+    model.start_operation('Đặt tên tấm tường', true)
+    begin
+      cho.each_with_index do |grp, i|
+        begin
+          view.zoom(grp.map { |w| w[0] })
+        rescue StandardError
+          nil
+        end
+        goi_y = grp.map { |w| w[2] }.find { |n| !n.to_s.start_with?('?') }.to_s
+        ket = UI.inputbox(["Tên tấm (#{i + 1}/#{cho.size}, #{grp.size} tấm cùng cặp)"], [goi_y], "Đặt tên: #{format('%.2f', grp[0][7] ? grp[0][7][0] : 0)} m2")
+        break unless ket
+        ten = ket[0].to_s.strip
+        next if ten.empty?
+        grp.each do |w|
+          k = khoa_ten(w[0])
+          next unless k
+          model.set_attribute(TAG, k, ten_chuan(ten) || ten)
+          dem += 1
+        end
+      end
+      model.commit_operation
+    rescue StandardError => ex
+      model.abort_operation
+      UI.messagebox("Lỗi, đã trả lại như cũ: #{ex.message}")
+    ensure
+      begin
+        cam.set(saved[0], saved[1], saved[2])
+      rescue StandardError
+        nil
+      end
+    end
+    UI.messagebox("Đã lưu tên cho #{dem} tấm. Chạy lại dien_tich_tuong.rb để ghi diện tích.")
   end
 
   def self.run
@@ -353,13 +558,13 @@ module PhucDienTichTuong
     end
     walls.each_with_index { |w, i| loi << "#{w[2]}: HÌNH BỊ ĐỔI" if full_sig(w[0]) != truoc[i] }
 
-    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tNguồn tên\tKhung chữ"]
+    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tNguồn tên\tKhung chữ\tKiểm riêng"]
     gop = {}
     rows.each do |n, a, b, c, bo, day, deu, nguon, _inst, _w, gc|
       g = (gop[n] ||= { sl: 0, max: 0.0 })
       g[:sl] += 1
       g[:max] = [g[:max], c].max
-      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{nguon}\t#{gc}"
+      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{nguon}\t#{gc}\t#{(day.nil? || day < 0.05 || day > 0.35 || !deu) ? 'LẠ: độ dày bất thường, kiểm lại' : ''}"
     end
     out << ''
     out << 'Tổng theo chữ cái (mỗi tên 1 lần, lấy bản lớn nhất)'
