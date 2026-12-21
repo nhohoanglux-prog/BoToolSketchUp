@@ -1,7 +1,7 @@
 {
-  "version": "1.38.5",
-  "date": "2026-12-19 16:33",
-  "notes": "Giao cắt nâng cao sửa thẻ Khoét lỗ không bấm được.",
+  "version": "1.39.0",
+  "date": "2026-12-21 09:25",
+  "notes": "Thêm tool Nhìn thẳng góc mặt.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -177,6 +177,13 @@
       "version": "1.0.1",
       "date": "2026-12-17",
       "notes": "Gõ đẹp, tinh tế, x-ray, mờ... là ra."
+    },
+    {
+      "id": "NhinThang",
+      "name": "Nhìn thẳng góc mặt",
+      "version": "1.0.0",
+      "date": "2026-12-21",
+      "notes": "[Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó'. Bấm vào mặt (kể cả mặt trong group/component), camera quay tới điểm bấm, nhìn vuông góc mặt, từ phía người xem; giữ khoảng cách và kiểu chiếu (song song/phối cảnh) đang dùng; hướng lên = trục Z chiếu vào mặt (mặt nằm ngang thì theo hướng lên của camera hiện tại). Bấm tiếp mặt khác, Esc thoát; không đổi mô hình, không cần chọn trước. Phần tính camera đã thử bằng Ruby mock; CHƯA chạy trên SketchUp thật (PickHelper#transformation_at cho mặt trong group chưa kiểm). Không tự phóng vừa mặt (SUY LUẬN: chỉ cần hướng nhìn)."
     },
     {
       "id": "OngKinh",
@@ -364,6 +371,8 @@
     "phuc_botool/tools/NetNhat/dialog.html",
     "phuc_botool/tools/NetNhat/icon.svg",
     "phuc_botool/tools/NetNhat/main.rb",
+    "phuc_botool/tools/NhinThang/icon.svg",
+    "phuc_botool/tools/NhinThang/main.rb",
     "phuc_botool/tools/OngKinh/dialog.html",
     "phuc_botool/tools/OngKinh/icon.svg",
     "phuc_botool/tools/OngKinh/main.rb",
@@ -445,6 +454,14 @@
   ],
   "news": [
     {
+      "date": "2026-12-21",
+      "text": "Bộ Tool SketchUp v1.39.0: thêm tool Nhìn thẳng góc mặt."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "NhinThang v1.0.0: [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó'. Bấm vào mặt (kể cả mặt trong group/component), camera quay tới điểm bấm, nhìn vuông góc mặt, từ phía người xem; giữ khoảng cách và kiểu chiếu (song song/phối cảnh) đang dùng; hướng lên = trục Z chiếu vào mặt (mặt nằm ngang thì theo hướng lên của camera hiện tại). Bấm tiếp mặt khác, Esc thoát; không đổi mô hình, không cần chọn trước. Phần tính camera đã thử bằng Ruby mock; CHƯA chạy trên SketchUp thật (PickHelper#transformation_at cho mặt trong group chưa kiểm). Không tự phóng vừa mặt (SUY LUẬN: chỉ cần hướng nhìn)."
+    },
+    {
       "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.5: Giao cắt nâng cao sửa thẻ Khoét lỗ không bấm được."
     },
@@ -475,14 +492,6 @@
     {
       "date": "2026-12-19",
       "text": "GiaoCatNangCao v1.2.0: [Phúc] 'cắt đi thì muốn phần cắt rộng hơn khoảng 5 ly'. Ô \"Chừa khe hở quanh B\" mặc định 5 mm cho Đâm thủng và A cắt bởi B (khoá lưu mới 'khe' nên không dính giá trị 0 cũ). Đổi cách nở: dời từng đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc miter, mọi mặt dời đúng d, đúng cả với thanh xiên), thay cho nở theo 3 trục. Chiều ngoài xác định bằng tia chẵn lẻ; B hở không xác định được thì giữ chiều pháp tuyến sẵn có (suy luận). CHƯA chạy trên SketchUp thật (transform_by_vectors cho đỉnh)."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.38.1: Giao cắt nâng cao thêm kiểu Đâm thủng."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GiaoCatNangCao v1.1.0: [Phúc] gửi ảnh: muốn nguyên group (nhiều thanh) đâm thủng 2 tấm tường. Thêm kiểu \"Đâm thủng: B đâm thủng các A\" (mặc định), nhiều tường A cùng lúc, ô \"Chừa khe hở quanh B\" (mm, xấp xỉ: nở B theo 3 trục), \"Giữ thành lỗ\" cho cả Đâm thủng và A cắt bởi B. Sửa nhận lỗ: mảnh của A có mọi cạnh là cạnh giao (vòng giao khép kín) cũng tính là lỗ dù B không kín (trước chỉ dựa vào tia chẵn lẻ nên B là group hở thì không khoét). Luôn giao cắt cả hai chiều để nhận cạnh giao. Chưa chạy trên SketchUp thật; nghi (suy luận) ảnh Phúc gửi đang chọn group làm A (bị cắt) nên không ra lỗ."
     }
   ]
 }

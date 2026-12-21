@@ -82,6 +82,7 @@ I['NetNhat'] = poly([(6, 16), (24, 7), (42, 16), (24, 25)], '#f4ead9', '#8a8a8a'
 I['KhungGan'] = box(-17, -2, -16, 34, 4, 30, C['wood']) + ''.join(box(x, 2, -16, 4, 4, 30, C['orange']) for x in (-15, -2, 11)) + line('M11 26 L4 43 M37 20 L44 37', C['dark'], 2.6)
 
 I['GiaoCatNangCao'] = box(-19, -9, -12, 24, 20, 16, C['blue']) + box(-3, -11, -6, 24, 20, 16, C['orange']) + line('M-1 30 L23 18', C['red'], 3.2)
+I['NhinThang'] = poly([(6, 14), (30, 4), (44, 20), (20, 34)], lite(C['blue']), deep(C['blue']), 1.4) + arrow(25, 19, 25, 44, C['red'], 2.6) + dot(25, 19, 3, C['red'])
 I['GoChu'] = box(-17, -12, -12, 34, 24, 5, C['gray']) + shape('M14 9 H34 V15 H27 V34 H21 V15 H14 Z', C['blue']) + arrow(22, 43, 40, 43, C['red'], 2.4)
 
 if __name__ == '__main__':
