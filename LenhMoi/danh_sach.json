@@ -1,5 +1,10 @@
 [
  {
+  "file": "dien_tich_tuong.rb",
+  "ten": "Ghi diện tích từng tường (chữ nằm ngoài, tường không bị đụng; lấy mặt lớn hơn; xuất bảng dán Google Sheet)",
+  "ngay": "2026-12-21"
+ },
+ {
   "file": "phuong_an_moi_khung_chuan_bao_cat.rb",
   "ten": "Bao cát lên chân khung của Component#49 (tự tìm/nạp file Component_49.skp, không chọn, kế bên); không có thì khung chuẩn + bao cát",
   "ngay": "2026-12-19"
