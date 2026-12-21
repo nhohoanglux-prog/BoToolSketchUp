@@ -383,3 +383,5 @@ GiaoCatNangCao v1.3.0 (2026-12-19): [Phúc] kèm ảnh nút Intersect của Soli
 GiaoCatNangCao v1.3.1 (2026-12-19): [Phúc] 'thấy thêm cái gì hết trơn, cái kia đâu?': kiểu Đường giao + 'ẩn A và B gốc' làm vật biến mất. Nay Đường giao tại chỗ, không ẩn, @prev giữ nét đỏ, báo số đoạn. QUY TẮC: mọi tool phải báo kết quả rõ (số lượng, hoặc lý do không có gì: chỉ chạm/không chồng). CHƯA chạy trên SketchUp thật.
 
 GiaoCatNangCao v1.3.3 (2026-12-19): LỖI [Phúc] báo 'chọn thẻ Khoét lỗ không được': hằng số MODES `unless defined?` giữ bản cũ sau cập nhật nóng. QUY TẮC: danh sách kiểu/tiêu đề phải là HÀM, không phải hằng số (lặp lại bài KhungGan v1.2.0). Luôn mở với kiểu mặc định chọn sẵn, nút chính cố định ở đáy hộp thoại.
+
+NhinThang v1.0.0 (2026-12-21): [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó trong SU'. Picker bấm mặt -> camera.set nhìn vuông góc, giữ khoảng cách + kiểu chiếu, up = Z chiếu vào mặt. Không sửa mô hình. CHƯA chạy trên SketchUp thật (transformation_at cho mặt trong group chưa kiểm).
