@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-21
+- Bộ Tool SketchUp v1.40.0: tool đã ghim hiện thành nút icon trên THANH CÔNG CỤ thật của SketchUp (thanh "Tool đã ghim (Bộ Tool)", cùng hàng với thanh gốc). [Phúc] gửi ảnh khoanh đỏ hàng thanh công cụ: muốn các tool ghim nằm ra ngoài đó. Thanh dựng lúc mở SketchUp từ danh sách ghim; ghim thêm lúc đang chạy thì nút hiện ngay (thử), bỏ ghim thì nút xám và biến mất khi mở lại SketchUp (SUY LUẬN: UI::Toolbar không bớt nút lúc chạy). Icon = icon.svg của tool. Thanh nhỏ cũ (Thanh Tool) vẫn giữ. Kéo thanh tới hàng mong muốn một lần, SketchUp nhớ vị trí. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.39.0: thêm tool Nhìn thẳng góc mặt.
 - NhinThang v1.0.0: [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó'. Bấm vào mặt (kể cả mặt trong group/component), camera quay tới điểm bấm, nhìn vuông góc mặt, từ phía người xem; giữ khoảng cách và kiểu chiếu (song song/phối cảnh) đang dùng; hướng lên = trục Z chiếu vào mặt (mặt nằm ngang thì theo hướng lên của camera hiện tại). Bấm tiếp mặt khác, Esc thoát; không đổi mô hình, không cần chọn trước. Phần tính camera đã thử bằng Ruby mock; CHƯA chạy trên SketchUp thật (PickHelper#transformation_at cho mặt trong group chưa kiểm). Không tự phóng vừa mặt (SUY LUẬN: chỉ cần hướng nhìn).
 

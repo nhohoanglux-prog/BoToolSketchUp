@@ -1,7 +1,7 @@
 {
-  "version": "1.39.0",
-  "date": "2026-12-21 09:25",
-  "notes": "Thêm tool Nhìn thẳng góc mặt.",
+  "version": "1.40.0",
+  "date": "2026-12-21 09:29",
+  "notes": "Tool đã ghim hiện thành nút icon trên THANH CÔNG CỤ thật của SketchUp (thanh \"Tool đã ghim (Bộ Tool)\", cùng hàng với thanh gốc). [Phúc] gửi ảnh khoanh đỏ hàng thanh công cụ: muốn các tool ghim nằm ra ngoài đó. Thanh dựng lúc mở SketchUp từ danh sách ghim; ghim thêm lúc đang chạy thì nút hiện ngay (thử), bỏ ghim thì nút xám và biến mất khi mở lại SketchUp (SUY LUẬN: UI::Toolbar không bớt nút lúc chạy). Icon = icon.svg của tool. Thanh nhỏ cũ (Thanh Tool) vẫn giữ. Kéo thanh tới hàng mong muốn một lần, SketchUp nhớ vị trí. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -455,6 +455,10 @@
   "news": [
     {
       "date": "2026-12-21",
+      "text": "Bộ Tool SketchUp v1.40.0: tool đã ghim hiện thành nút icon trên THANH CÔNG CỤ thật của SketchUp (thanh \"Tool đã ghim (Bộ Tool)\", cùng hàng với thanh gốc). [Phúc] gửi ảnh khoanh đỏ hàng thanh công cụ: muốn các tool ghim nằm ra ngoài đó. Thanh dựng lúc mở SketchUp từ danh sách ghim; ghim thêm lúc đang chạy thì nút hiện ngay (thử), bỏ ghim thì nút xám và biến mất khi mở lại SketchUp (SUY LUẬN: UI::Toolbar không bớt nút lúc chạy). Icon = icon.svg của tool. Thanh nhỏ cũ (Thanh Tool) vẫn giữ. Kéo thanh tới hàng mong muốn một lần, SketchUp nhớ vị trí. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-21",
       "text": "Bộ Tool SketchUp v1.39.0: thêm tool Nhìn thẳng góc mặt."
     },
     {
@@ -488,10 +492,6 @@
     {
       "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.2: Giao cắt nâng cao chừa khe hở 5 mm."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GiaoCatNangCao v1.2.0: [Phúc] 'cắt đi thì muốn phần cắt rộng hơn khoảng 5 ly'. Ô \"Chừa khe hở quanh B\" mặc định 5 mm cho Đâm thủng và A cắt bởi B (khoá lưu mới 'khe' nên không dính giá trị 0 cũ). Đổi cách nở: dời từng đỉnh của B ra ngoài theo pháp tuyến các mặt kề (nối góc miter, mọi mặt dời đúng d, đúng cả với thanh xiên), thay cho nở theo 3 trục. Chiều ngoài xác định bằng tia chẵn lẻ; B hở không xác định được thì giữ chiều pháp tuyến sẵn có (suy luận). CHƯA chạy trên SketchUp thật (transform_by_vectors cho đỉnh)."
     }
   ]
 }
