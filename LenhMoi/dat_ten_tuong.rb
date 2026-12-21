@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# LENH: ĐẶT TÊN TẤM TƯỜNG bằng tay (v4.1, 2026-12-21). Dùng khi dien_tich_tuong.rb ghi '?k'. File tự chạy một mình.
+# LENH: ĐẶT TÊN TẤM TƯỜNG bằng tay (v4.2, 2026-12-21). Dùng khi dien_tich_tuong.rb ghi '?k'. File tự chạy một mình.
 # (cùng mã với dien_tich_tuong.rb, chỉ khác dòng cuối)
 # Thả file vào SketchUp. Không cần chọn gì. Ctrl+Z = 1 bước trả lại. Xoá hết chú thích: file xoa_chu_thich_tuong.rb
 #
@@ -346,6 +346,39 @@ module PhucDienTichTuong
     [geo_sig(ents(inst)), inst.transformation.to_a.map { |v| v.round(5) }, [bb.min.to_a, bb.max.to_a].flatten.map { |v| v.round(4) }, ents(inst).size]
   end
 
+  # Tách các mặt thành KHỐI RỜI (liên thông qua cạnh chung, trong cùng một group/component).
+  # Tấm gồm nhiều khối rời (vd. group chứa thêm một tấm khác) thì chỉ đo khối lớn nhất, phần còn lại ghi "bỏ qua".
+  def self.khoi_roi(list)
+    idx = {}
+    list.each_with_index { |(f, _t), i| idx[f.entityID] = i }
+    par = (0...list.size).to_a
+    find = lambda do |x|
+      while par[x] != x
+        par[x] = par[par[x]]
+        x = par[x]
+      end
+      x
+    end
+    list.each_with_index do |(f, t), i|
+      f.edges.each do |ed|
+        ed.faces.each do |g|
+          j = idx[g.entityID]
+          next if j.nil? || j == i || !list[j][1].equal?(t)
+          par[find.call(i)] = find.call(j)
+        end
+      end
+    end
+    list.each_index.group_by { |i| find.call(i) }.values
+  end
+
+  def self.so_do(info, n0)
+    pos = info.select { |i| i[3].dot(n0) > 0.98 }
+    neg = info.select { |i| i[3].dot(n0) < -0.98 }
+    sp = pos.inject(0.0) { |s, i| s + i[2] }
+    sn = neg.inject(0.0) { |s, i| s + i[2] }
+    [pos, neg, sp, sn]
+  end
+
   # chỉ ĐỌC. Trả Hash hoặc nil
   def self.measure(inst, world)
     list = faces_of(ents(inst), Geom::Transformation.new)
@@ -356,13 +389,18 @@ module PhucDienTichTuong
       n.normalize! if n.length > 0
       [f, tr, f.area(w) * M2, n]
     end
-    best = info.max_by { |i| i[2] }
+    tong = info.inject(0.0) { |t, i| t + i[2] }
+    # chọn khối rời có mặt lớn nhất làm "tấm chính"
+    comps = khoi_roi(list).map { |ix| ix.map { |i| info[i] } }
+    comps.reject! { |c| c.empty? }
+    main = comps.max_by do |c|
+      b = c.max_by { |i| i[2] }
+      so_do(c, b[3]).values_at(2, 3).max
+    end
+    best = main.max_by { |i| i[2] }
     return nil if best[2] <= 0
     n0 = best[3]
-    pos = info.select { |i| i[3].dot(n0) > 0.98 }
-    neg = info.select { |i| i[3].dot(n0) < -0.98 }
-    sp = pos.inject(0.0) { |s, i| s + i[2] }
-    sn = neg.inject(0.0) { |s, i| s + i[2] }
+    pos, neg, sp, sn = so_do(main, n0)
     off = lambda do |i|
       q = (world * i[1]) * i[0].vertices.first.position
       n0.dot(Geom::Vector3d.new(q.x, q.y, q.z)) * 0.0254
@@ -376,8 +414,9 @@ module PhucDienTichTuong
       day = (off.call(pos.max_by { |i| i[2] }) - off.call(neg.max_by { |i| i[2] })).abs
       deu = (op.max - op.min) < 0.002 && (on.max - on.min) < 0.002
     end
-    tong = info.inject(0.0) { |t, i| t + i[2] }
-    { day: day, deu: deu, n0: n0, pos: sp, neg: sn, bo: tong - sp - sn, area: [sp, sn].max, faces: info.size }
+    chinh = main.inject(0.0) { |t, i| t + i[2] }
+    roi = tong - chinh
+    { day: day, deu: deu, n0: n0, pos: sp, neg: sn, bo: chinh - sp - sn, roi: roi, nkhoi: comps.size, area: [sp, sn].max, faces: info.size }
   end
 
   def self.day_txt(m)
@@ -401,12 +440,11 @@ module PhucDienTichTuong
     if ez <= ex * 0.9 && ez <= ey * 0.9
       det = xa.cross(ya).dot(za)
       zbase = bb.min.z
-      if det < 0
-        xa.reverse!
-        zbase = bb.max.z
-      end
+      # chữ tên bị lật gương (det < 0): chữ tên đọc đúng từ phía -za; chữ mới phải đọc đúng từ CÙNG phía đó
+      # => giữ nguyên xa, ya và lấy z' = xa x ya (= -za), đáy đặt ở mặt max z để chữ dày vào trong bề dày chữ tên
+      zbase = bb.max.z if det < 0
       base = w * Geom::Point3d.new(mx, bb.min.y, zbase)
-      [base, xa, ya, xa.cross(ya), ey, 'theo trục chữ tên']
+      [base, xa, ya, xa.cross(ya), ey, det < 0 ? 'theo trục chữ tên (chữ tên lật gương, đã xử lý)' : 'theo trục chữ tên']
     else
       # dự phòng: chữ tên không nằm phẳng theo trục riêng => dựng khung theo mặt tường
       za = n0.clone
@@ -564,7 +602,7 @@ module PhucDienTichTuong
         hc = hn * 0.3
         org2 = doi(org, ya, -((hn * 0.2 + hc) / 0.0254))
         ghi_chu_3d(gr, "#{fmt_dot(m[:area])} m2#{day_txt(m)}", org2, xa, ya, za, hc)
-        rows << [name, m[:pos], m[:neg], m[:area], m[:bo], m[:day], m[:deu], nguon, inst, world, gc]
+        rows << [name, m[:pos], m[:neg], m[:area], m[:bo], m[:day], m[:deu], nguon, inst, world, gc, m[:roi], m[:nkhoi]]
       end
       model.commit_operation
     rescue StandardError => ex
@@ -574,13 +612,13 @@ module PhucDienTichTuong
     end
     walls.each_with_index { |w, i| loi << "#{w[2]}: HÌNH BỊ ĐỔI" if full_sig(w[0]) != truoc[i] }
 
-    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tNguồn tên\tKhung chữ\tKiểm riêng"]
+    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tKhối rời BỎ QUA (m2)\tNguồn tên\tKhung chữ\tKiểm riêng"]
     gop = {}
-    rows.each do |n, a, b, c, bo, day, deu, nguon, _inst, _w, gc|
+    rows.each do |n, a, b, c, bo, day, deu, nguon, _inst, _w, gc, roi, nk|
       g = (gop[n] ||= { sl: 0, max: 0.0 })
       g[:sl] += 1
       g[:max] = [g[:max], c].max
-      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{nguon}\t#{gc}\t#{(day.nil? || day < 0.05 || day > 0.35 || !deu) ? 'LẠ: độ dày bất thường, kiểm lại' : ''}"
+      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{fmt(roi)}\t#{nguon}\t#{gc}\t#{(nk > 1 ? "GỒM #{nk} KHỐI RỜI: chỉ lấy khối lớn nhất; " : '') + ((day.nil? || day < 0.05 || day > 0.35 || !deu) ? 'LẠ: độ dày bất thường, kiểm lại' : '')}"
     end
     out << ''
     out << 'Tổng theo chữ cái (mỗi tên 1 lần, lấy bản lớn nhất)'
