@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.39.0
-# @date: 2026-12-21 09:25
+# @version: 1.40.0
+# @date: 2026-12-21 09:29
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -154,6 +154,38 @@ module PhucBoTool
     Sketchup.write_default(PREF, 'pins', list.join(','))
     send_list
     send_bar
+    sync_pin_toolbar
+  end
+
+  # Thanh công cụ THẬT của SketchUp (nằm cùng hàng với thanh gốc): mỗi tool đã ghim là một nút icon.
+  # SketchUp không cho bớt nút khi đang chạy: ghim thêm thì nút hiện ngay (thử), bỏ ghim thì nút xám, hết hẳn khi mở lại SketchUp.
+  def self.sync_pin_toolbar
+    first = @pin_tb.nil?
+    @pin_tb ||= UI::Toolbar.new('Tool đã ghim (Bộ Tool)')
+    @pin_cmds ||= {}
+    added = false
+    all = tools
+    pin_ids.each do |id|
+      next if @pin_cmds[id]
+      t = all.find { |x| x['id'] == id }
+      next unless t
+      cmd = UI::Command.new(t['name']) { run(id, false) }
+      svg = File.join(File.dirname(t['file']), 'icon.svg')
+      icon = File.exist?(svg) ? svg : File.join(ROOT, 'icon.svg')
+      cmd.small_icon = icon
+      cmd.large_icon = icon
+      cmd.tooltip = t['name']
+      cmd.status_bar_text = t['desc'].to_s
+      cmd.set_validation_proc { pin_ids.include?(id) && !hidden_ids.include?(id) ? MF_ENABLED : MF_GRAYED }
+      @pin_tb.add_item(cmd)
+      @pin_cmds[id] = cmd
+      added = true
+    end
+    return unless first || added
+    @pin_tb.restore if first
+    @pin_tb.show if first ? @pin_tb.get_last_state != TB_HIDDEN : true
+  rescue StandardError => e
+    puts "Bộ Tool: không dựng được thanh tool đã ghim: #{e.message}"
   end
 
   def self.autohide?
@@ -466,6 +498,7 @@ module PhucBoTool
     tb.show if tb.get_last_state != TB_HIDDEN
     file_loaded('phuc_botool/launcher')
   end
+  sync_pin_toolbar
   PhucBoTool.once(2) { autostart }
   giu_thanh
   PhucBoTool.once(5) { auto_update }

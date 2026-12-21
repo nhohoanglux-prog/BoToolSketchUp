@@ -385,3 +385,5 @@ GiaoCatNangCao v1.3.1 (2026-12-19): [Phúc] 'thấy thêm cái gì hết trơn, 
 GiaoCatNangCao v1.3.3 (2026-12-19): LỖI [Phúc] báo 'chọn thẻ Khoét lỗ không được': hằng số MODES `unless defined?` giữ bản cũ sau cập nhật nóng. QUY TẮC: danh sách kiểu/tiêu đề phải là HÀM, không phải hằng số (lặp lại bài KhungGan v1.2.0). Luôn mở với kiểu mặc định chọn sẵn, nút chính cố định ở đáy hộp thoại.
 
 NhinThang v1.0.0 (2026-12-21): [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó trong SU'. Picker bấm mặt -> camera.set nhìn vuông góc, giữ khoảng cách + kiểu chiếu, up = Z chiếu vào mặt. Không sửa mô hình. CHƯA chạy trên SketchUp thật (transformation_at cho mặt trong group chưa kiểm).
+
+Khung v1.40.0 (2026-12-21): [Phúc] gửi ảnh khoanh đỏ thanh công cụ SketchUp, muốn tool ghim nằm ra đó. sync_pin_toolbar trong launcher.rb: UI::Toolbar thật 'Tool đã ghim (Bộ Tool)', mỗi tool ghim một UI::Command (icon.svg của tool, validation proc xám khi bỏ ghim). Bớt nút chỉ có hiệu lực khi mở lại SketchUp (suy luận); thêm nút lúc chạy là thử. CHƯA chạy trên SketchUp thật.
