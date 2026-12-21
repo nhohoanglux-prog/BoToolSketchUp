@@ -2,7 +2,7 @@
 # @name: Gõ chữ theo font
 # @group: Mô hình
 # @desc: Gõ chữ, chọn font (Montserrat, LHanoienne...), bấm Tạo rồi rê chuột đặt chỗ và kéo scale ngay trên màn hình.
-# @version: 1.3.0
+# @version: 1.3.1
 # @date: 2026-12-21
 # @icon: type
 # @module: PhucBoTool::GoChu
@@ -77,6 +77,7 @@ module PhucBoTool
       def initialize(group, upright, onface = true)
         @g = group
         @onface = onface
+        @upright = upright
         @frame = nil # [x, y, n] của mặt đang trỏ (hệ toạ độ thế giới)
         @face_loop = nil
         @rot = upright ? Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees) : Geom::Transformation.new
@@ -115,6 +116,16 @@ module PhucBoTool
         @g.transformation = base * Geom::Transformation.scaling(@s)
       end
 
+      # Dựng đứng không có mặt: chữ đứng, quay mặt chữ về phía người xem (đọc đúng chiều, không lật gương).
+      def upright_frame(view)
+        n = Geom::Vector3d.new(-view.camera.direction.x, -view.camera.direction.y, 0)
+        return nil if n.length < 1e-3
+        n.normalize!
+        x = Z_AXIS.cross(n)
+        x.normalize!
+        [x, Z_AXIS.clone, n]
+      end
+
       # Mặt đang trỏ -> khung chữ: x nằm ngang trên mặt (chữ đọc từ trái sang phải), y dốc theo mặt, z = pháp tuyến hướng về người xem.
       def face_frame(view)
         face = @ip.face
@@ -141,6 +152,7 @@ module PhucBoTool
         if @phase == 0
           @pos = @ip.position
           @frame, @face_loop = @onface ? face_frame(view) : nil
+          @frame = upright_frame(view) if @frame.nil? && @upright
         else
           v = @ip.position - @pos
           if @frame

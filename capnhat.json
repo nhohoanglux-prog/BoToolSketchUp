@@ -1,7 +1,7 @@
 {
-  "version": "1.41.0",
-  "date": "2026-12-21 11:20",
-  "notes": "Gõ chữ đặt lên mặt xiên.",
+  "version": "1.41.1",
+  "date": "2026-12-21 11:22",
+  "notes": "Gõ chữ không còn bị lật gương.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -97,9 +97,9 @@
     {
       "id": "GoChu",
       "name": "Gõ chữ theo font",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "date": "2026-12-21",
-      "notes": "[Phúc] 'font chữ đặt lên mặt phẳng xiên'. Thêm ô \"Đặt lên mặt (kể cả mặt xiên)\" (mặc định bật): rê chuột lên mặt bất kỳ (kể cả mặt trong group/component, mặt nghiêng), mặt được viền xanh, chữ nằm sát mặt đó: trục ngang = nằm ngang trên mặt (chữ đọc trái sang phải), trục dọc = dốc theo mặt, chiều dày đùn ra phía người xem; mặt nằm ngang thì theo phương ngang màn hình. Kéo scale đo theo phương trong mặt. Chữ phẳng (dày 0) nhích 0,1 mm khỏi mặt. Không trỏ vào mặt nào thì đặt tự do như cũ. Giới hạn (SUY LUẬN): chữ dựng theo toạ độ thế giới, nên khi đang mở sửa trong group đã dời/xoay thì vị trí có thể lệch. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật (InputPoint#face/#transformation cho mặt trong group chưa kiểm)."
+      "notes": "[Phúc] 'nó còn bị ngược nữa' (ảnh chữ C lật gương; hộp thoại trong ảnh chưa có ô Đặt lên mặt nên là bản cũ chưa cập nhật). Nguyên nhân (suy luận): \"Dựng đứng\" cũ chỉ xoay 90° quanh X nên mặt chữ luôn hướng -Y, nhìn từ phía +Y thì thấy ngược. Sửa: \"Dựng đứng\" không có mặt thì quay mặt chữ về phía người xem; khung chữ luôn (x, y, pháp tuyến) thuận tay phải với pháp tuyến hướng người xem. Đã kiểm bằng phép tính vector ở 5 hướng mặt (đứng, xiên, quay ngược): x × y = pháp tuyến, y hướng lên. CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "HoanDoiTang",
@@ -455,6 +455,14 @@
   "news": [
     {
       "date": "2026-12-21",
+      "text": "Bộ Tool SketchUp v1.41.1: Gõ chữ không còn bị lật gương."
+    },
+    {
+      "date": "2026-12-21",
+      "text": "GoChu v1.3.1: [Phúc] 'nó còn bị ngược nữa' (ảnh chữ C lật gương; hộp thoại trong ảnh chưa có ô Đặt lên mặt nên là bản cũ chưa cập nhật). Nguyên nhân (suy luận): \"Dựng đứng\" cũ chỉ xoay 90° quanh X nên mặt chữ luôn hướng -Y, nhìn từ phía +Y thì thấy ngược. Sửa: \"Dựng đứng\" không có mặt thì quay mặt chữ về phía người xem; khung chữ luôn (x, y, pháp tuyến) thuận tay phải với pháp tuyến hướng người xem. Đã kiểm bằng phép tính vector ở 5 hướng mặt (đứng, xiên, quay ngược): x × y = pháp tuyến, y hướng lên. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-21",
       "text": "Bộ Tool SketchUp v1.41.0: Gõ chữ đặt lên mặt xiên."
     },
     {
@@ -484,14 +492,6 @@
     {
       "date": "2026-12-19",
       "text": "Bộ Tool SketchUp v1.38.4: Giao cắt nâng cao báo kết quả rõ hơn."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GiaoCatNangCao v1.3.1: [Phúc] bấm Áp dụng 'không thấy thêm gì hết'. Nguyên nhân (suy luận từ ảnh): đang ở kiểu Đường giao + 'tại chỗ, ẩn A và B gốc' nên vật gốc bị ẩn, chỉ còn nhóm đường. Sửa: Đường giao luôn nằm đúng chỗ, KHÔNG ẩn A/B, vẽ nét đỏ đậm trong khung nhìn và báo số đoạn/độ dài. Khoét lỗ báo rõ khi không có phần chồng (chỉ chạm) hoặc chỉ lướt mép. Ô Kết quả bị khoá với hai kiểu này. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.38.3: Giao cắt nâng cao thêm kiểu Khoét lỗ + đường giao (A, B giữ nguyên)."
     }
   ]
 }
