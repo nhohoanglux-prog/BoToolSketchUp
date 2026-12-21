@@ -1,28 +1,29 @@
 # encoding: UTF-8
-# LENH: Ghi diện tích + độ dày từng tường (v2, 2026-12-21)
-# Thả file vào SketchUp (hoặc tool "Chạy file .rb"). Không cần chọn gì. Ctrl+Z = 1 bước trả lại.
+# LENH: Ghi diện tích tường bằng CHỮ 3D dưới chữ tên (v3, 2026-12-21)
+# Thả file vào SketchUp. Không cần chọn gì. Ctrl+Z = 1 bước trả lại. Xoá hết chú thích: file xoa_chu_thich_tuong.rb
 #
 # QUY TẮC CỨNG CỦA PHÚC: TƯỜNG CÔNG TRÌNH TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG.
-#  - Tool CHỈ ĐỌC tường. Chữ "A1: 9,92 m² · dày 200 mm" + Dimension độ dày nằm trong MỘT group riêng
-#    "Chú thích diện tích tường" (tag cùng tên) đặt ngoài, sát mặt lớn của từng tường. Xoá group đó là hết.
-#  - Trước và sau so từng tường: số mặt, số cạnh, tổng diện tích, vị trí, hộp bao. Khác thì báo.
+#  - Tool CHỈ ĐỌC tường. Chữ 3D diện tích nằm trong MỘT group riêng "Chú thích diện tích tường"
+#    (mỗi dòng chữ 1 group con). Trước/sau so từng tường: số mặt, cạnh, diện tích, vị trí, hộp bao.
 #
-# CÁCH TÌM TƯỜNG (v2, sửa lỗi v1 chỉ ra D, L, M):
-#  1. Tường = group/component DẠNG TẤM (dày <= 0,6 m, rộng >= 0,5 m) mà bên trong có chữ tên:
-#     group/component con (chữ 3D) hoặc Text, hoặc chính nó đặt tên kiểu A1, H2, i2, "Tường C3".
-#  2. Chữ 3D thường không đọc được thành chữ. Khi đó tường tên "?1, ?2..." (xếp theo vị trí) kèm bảng
-#     đối chiếu: tên group, tên definition, tên các group con, toạ độ tâm. Tên thật ghi vào Google Sheet sau.
-#  3. Không đủ tường theo cách 1 (< 3) thì nhận mọi tấm mỏng rộng >= 0,5 m (cách dự phòng, ghi rõ trong báo cáo).
-#  4. In ra danh sách các group/component cấp ngoài đã duyệt và lý do bỏ qua.
-# DIỆN TÍCH = tổng các mặt cùng hướng với mặt lớn nhất, lấy PHÍA LỚN HƠN (dự trù hao hụt). Mặt cạnh dày
-#    và mặt mỏng ở mép bị bỏ qua (có ghi diện tích bỏ qua). Độ dày = khoảng cách hai mặt chính.
-# shortcut: tâm chữ = trọng tâm mặt lớn nhất; chữ không đi theo nếu dời tường sau này; CHƯA chạy trên SketchUp thật.
+# CHỈ LÀM VỚI TẤM TƯỜNG TRONG SUỐT ĐÃ TÁCH VÀ ĐẶT TÊN (A1, A2, B1...). Không quét "mọi thứ":
+#  Tấm tường = group/component DẠNG TẤM (dày <= 0,6 m, rộng >= 0,5 m)
+#              + vật liệu TRONG SUỐT (alpha < 0,98) ở mặt lớn hoặc ở chính group
+#              + có CHỮ TÊN 3D (group/component nhỏ, phẳng) nằm trong tấm hoặc nằm sát mặt tấm.
+#  Thiếu một trong ba thì bỏ qua (nhà máy, cây, kính cửa... không bị đụng). Quá 80 tấm thì DỪNG, không ghi gì.
+# CHỮ DIỆN TÍCH = chữ 3D Montserrat đậm, cao 30% chữ tên, đặt NGAY DƯỚI chữ tên, cùng hướng đọc với chữ tên:
+#    "10.35 m2 - 200 mm" (diện tích phía lớn hơn - độ dày). Tấm tách ra và tấm tại chỗ đều có chữ (mỗi tấm 1 dòng).
+# DIỆN TÍCH = tổng mặt cùng hướng với mặt lớn nhất, lấy PHÍA LỚN HƠN (dự trù hao hụt); mặt cạnh dày bị bỏ qua (có ghi).
+# Chữ tên 3D không đọc được thành chữ: tên trong bảng báo cáo lấy từ tên group nếu có, không thì "?1, ?2..." kèm toạ độ.
+# shortcut: nhận diện "trong suốt + chữ tên" là SUY LUẬN từ ảnh; khung chữ lấy theo trục của chữ tên; CHƯA chạy trên SketchUp thật.
 require 'tmpdir'
 
 module PhucDienTichTuong
   TAG = 'PhucDienTich'.freeze
+  GR_NAME = 'Chú thích diện tích tường'.freeze
   M2 = 0.0254 * 0.0254
   MAX_NUT = 30_000
+  MAX_TUONG = 80
 
   def self.re_name
     /\A\s*(?:t.{1,3}ng\s+)?([A-Za-z])\s*[-_. ]?\s*(\d*)\s*(?:[^A-Za-z0-9].*)?\z/
@@ -30,6 +31,10 @@ module PhucDienTichTuong
 
   def self.fmt(a)
     format('%.2f', a).tr('.', ',')
+  end
+
+  def self.fmt_dot(a)
+    format('%.2f', a)
   end
 
   def self.container?(e)
@@ -51,78 +56,58 @@ module PhucDienTichTuong
     m ? "#{m[1].upcase}#{m[2]}" : nil
   end
 
-  # kích thước (m) đã nhân tỉ lệ thế giới, xếp tăng dần
+  def self.an?(e)
+    e.hidden? || (e.layer && !e.layer.visible?)
+  end
+
+  def self.chu_thich?(e)
+    container?(e) && e.get_attribute(TAG, 'nhom')
+  end
+
   def self.dims(e, world)
     bb = e.definition.bounds
     [bb.width * world.xscale, bb.height * world.yscale, bb.depth * world.zscale].map { |v| v.abs * 0.0254 }.sort
   end
 
-  # tên từ chữ bên trong: group/component con, Text (tối đa 2 cấp)
-  def self.child_label(e, depth = 0)
-    ents(e).each do |c|
-      if c.is_a?(Sketchup::Text)
-        n = ten_chuan(c.text)
-        return n if n
-      elsif container?(c)
-        n = ten_chuan(part_name(c))
-        return n if n
-        if depth < 1
-          n = child_label(c, depth + 1)
-          return n if n
-        end
-      end
-    end
-    nil
+  # ---- chữ tên 3D: group/component nhỏ (<= 1 m), có mặt, phẳng (mỏng nhất <= 0,1 m)
+  def self.chu_ten?(c, tr)
+    return false unless container?(c)
+    return false if an?(c) || chu_thich?(c)
+    d = dims(c, tr * c.transformation)
+    d[2] <= 1.0 && d[2] > 0.0 && d[0] <= 0.1 && ents(c).any? { |x| x.is_a?(Sketchup::Face) || container?(x) }
   end
 
-  def self.co_con?(e)
-    ents(e).any? { |c| container?(c) || c.is_a?(Sketchup::Text) }
+  # trả [chữ_tên, world_của_chữ] hoặc nil. Tìm trong tường rồi tới các vật cùng cấp sát mặt tường.
+  def self.tim_chu_ten(inst, world, parent_ents, parent_tr)
+    best = nil
+    ents(inst).each do |c|
+      next unless chu_ten?(c, world)
+      w = world * c.transformation
+      sz = dims(c, w)[2]
+      best = [c, w, sz] if best.nil? || sz > best[2]
+    end
+    return [best[0], best[1]] if best
+    bb = inst.bounds
+    lo = bb.min
+    hi = bb.max
+    pad = 0.05 / 0.0254
+    parent_ents.each do |c|
+      next if c.equal?(inst) || !chu_ten?(c, parent_tr)
+      w = parent_tr * c.transformation
+      p = w * c.definition.bounds.center
+      next unless p.x >= lo.x - pad && p.x <= hi.x + pad && p.y >= lo.y - pad && p.y <= hi.y + pad && p.z >= lo.z - pad && p.z <= hi.z + pad
+      sz = dims(c, w)[2]
+      best = [c, w, sz] if best.nil? || sz > best[2]
+    end
+    best ? [best[0], best[1]] : nil
+  end
+
+  def self.alpha_of(mat)
+    mat ? mat.alpha : 1.0
   end
 
   def self.co_mat?(e)
     ents(e).any? { |c| c.is_a?(Sketchup::Face) || (container?(c) && co_mat?(c)) }
-  end
-
-  def self.an?(e)
-    e.hidden? || (e.layer && !e.layer.visible?)
-  end
-
-  # st: {tuong: [[inst, world, ten, nguon]], bo: [[tên, dims, lý do]], seen: n}
-  def self.quet(entities, tr, depth, st, chat)
-    entities.each do |e|
-      next unless container?(e)
-      return if st[:seen] > MAX_NUT
-      st[:seen] += 1
-      t = tr * e.transformation
-      top = depth.zero?
-      if an?(e)
-        st[:bo] << [part_name(e), nil, 'đang ẩn'] if top
-        next
-      end
-      d = dims(e, t)
-      mong = d[0] <= 0.6 && d[1] >= 0.5 && d[2] <= 15
-      ten = ten_chuan(part_name(e))
-      nguon = ten ? 'tên group' : nil
-      if ten.nil? && mong
-        ten = child_label(e)
-        nguon = 'tên chữ bên trong' if ten
-      end
-      if mong && co_mat?(e) && (chat ? (ten || co_con?(e)) : true)
-        st[:tuong] << [e, t, ten, nguon || (chat ? 'chữ 3D (không đọc được)' : 'tấm mỏng')]
-      else
-        if top
-          ly = if !mong
-                 "không phải tấm mỏng (#{d.map { |v| format('%.2f', v) }.join('x')} m)"
-               elsif !co_mat?(e)
-                 'không có mặt'
-               else
-                 'không thấy chữ tên bên trong'
-               end
-          st[:bo] << [part_name(e), d, ly]
-        end
-        quet(ents(e), t, depth + 1, st, chat) if depth < 4
-      end
-    end
   end
 
   def self.faces_of(entities, tr, out = [], depth = 0)
@@ -138,6 +123,45 @@ module PhucDienTichTuong
       end
     end
     out
+  end
+
+  def self.trong_suot?(inst)
+    return true if alpha_of(inst.material) < 0.98
+    list = faces_of(ents(inst), Geom::Transformation.new)
+    list.sort_by { |f, _t| -f.area }.first(4).any? do |f, _t|
+      alpha_of(f.material) < 0.98 || alpha_of(f.back_material) < 0.98
+    end
+  end
+
+  # st: {tuong: [[inst, world, ten, nguon, parent_ents, parent_tr]], thieu_chu: n, dac: n, seen: n}
+  def self.quet(entities, tr, depth, st)
+    entities.each do |e|
+      next unless container?(e)
+      return if st[:seen] > MAX_NUT
+      st[:seen] += 1
+      next if chu_thich?(e)
+      if an?(e)
+        next
+      end
+      t = tr * e.transformation
+      d = dims(e, t)
+      mong = d[0] <= 0.6 && d[1] >= 0.5 && d[2] <= 15
+      if mong && co_mat?(e)
+        if trong_suot?(e)
+          chu = tim_chu_ten(e, t, entities, tr)
+          if chu
+            ten = ten_chuan(part_name(e)) || ten_chuan(part_name(chu[0]))
+            st[:tuong] << [e, t, ten, ten ? 'tên group' : nil, chu, entities, tr]
+            next
+          else
+            st[:thieu_chu] += 1
+          end
+        else
+          st[:dac] += 1
+        end
+      end
+      quet(ents(e), t, depth + 1, st) if depth < 3
+    end
   end
 
   def self.geo_sig(entities)
@@ -182,7 +206,6 @@ module PhucDienTichTuong
     neg = info.select { |i| i[3].dot(n0) < -0.98 }
     sp = pos.inject(0.0) { |s, i| s + i[2] }
     sn = neg.inject(0.0) { |s, i| s + i[2] }
-    side = sp >= sn ? pos : neg
     off = lambda do |i|
       q = (world * i[1]) * i[0].vertices.first.position
       n0.dot(Geom::Vector3d.new(q.x, q.y, q.z)) * 0.0254
@@ -196,48 +219,61 @@ module PhucDienTichTuong
       day = (off.call(pos.max_by { |i| i[2] }) - off.call(neg.max_by { |i| i[2] })).abs
       deu = (op.max - op.min) < 0.002 && (on.max - on.min) < 0.002
     end
-    big = side.max_by { |i| i[2] }
-    f = big[0]
-    tr = big[1]
-    mesh = f.mesh
-    cx = cy = cz = at = 0.0
-    mesh.polygons.each do |poly|
-      p0, p1, p2 = poly.map(&:abs).first(3).map { |i| mesh.point_at(i) }
-      ar = (p1 - p0).cross(p2 - p0).length / 2.0
-      cx += ar * (p0.x + p1.x + p2.x) / 3.0
-      cy += ar * (p0.y + p1.y + p2.y) / 3.0
-      cz += ar * (p0.z + p1.z + p2.z) / 3.0
-      at += ar
-    end
-    return nil if at <= 0
-    nl = f.normal.transform(tr)
-    nl.normalize! if nl.length > 0
     tong = info.inject(0.0) { |t, i| t + i[2] }
-    {
-      day: day, deu: deu, n0: n0, huong: (side.equal?(pos) ? -1 : 1),
-      vtx: (tr * f.vertices.first.position), pos: sp, neg: sn, bo: tong - sp - sn,
-      area: [sp, sn].max, pt: (tr * Geom::Point3d.new(cx / at, cy / at, cz / at)), nrm: nl, faces: info.size
-    }
+    { day: day, deu: deu, n0: n0, pos: sp, neg: sn, bo: tong - sp - sn, area: [sp, sn].max, faces: info.size }
   end
 
   def self.day_txt(m)
     return '' if m[:day].nil?
-    " · dày #{(m[:day] * 1000).round} mm#{m[:deu] ? '' : ' (không đều)'}"
+    " - #{(m[:day] * 1000).round} mm"
   end
 
-  def self.ghi_dim(gr, world, m)
-    return if m[:day].nil? || m[:day] < 0.001
-    a = world * m[:vtx]
-    v = m[:n0].clone
-    v.length = m[:day] / 0.0254
-    v.reverse! if m[:huong] < 0
-    b = a.offset(v)
-    side = v.cross(Geom::Vector3d.new(0, 0, 1))
-    side = v.cross(Geom::Vector3d.new(1, 0, 0)) if side.length < 1e-6
-    side.length = 0.3 / 0.0254
-    gr.entities.add_dimension_linear(a, b, side)
-  rescue StandardError
-    nil
+  # Khung đặt chữ dưới chữ tên. Trả [origin, xa, ya, za, cao_chu_ten_m, ghi_chu]
+  def self.khung(chu, wall_world, n0)
+    c, w = chu
+    bb = c.definition.bounds
+    xa = Geom::Vector3d.new(1, 0, 0).transform(w)
+    ya = Geom::Vector3d.new(0, 1, 0).transform(w)
+    za = Geom::Vector3d.new(0, 0, 1).transform(w)
+    [xa, ya, za].each { |v| v.normalize! if v.length > 0 }
+    ex = bb.width * w.xscale * 0.0254
+    ey = bb.height * w.yscale * 0.0254
+    ez = bb.depth * w.zscale * 0.0254
+    mx = (bb.min.x + bb.max.x) / 2.0
+    ctr_w = w * bb.center
+    if ez <= ex * 0.9 && ez <= ey * 0.9
+      det = xa.cross(ya).dot(za)
+      zbase = bb.min.z
+      if det < 0
+        xa.reverse!
+        zbase = bb.max.z
+      end
+      base = w * Geom::Point3d.new(mx, bb.min.y, zbase)
+      [base, xa, ya, xa.cross(ya), ey, 'theo trục chữ tên']
+    else
+      # dự phòng: chữ tên không nằm phẳng theo trục riêng => dựng khung theo mặt tường
+      za = n0.clone
+      wc = wall_world * Geom::Point3d.new(0, 0, 0)
+      v = Geom::Vector3d.new(ctr_w.x - wc.x, ctr_w.y - wc.y, ctr_w.z - wc.z)
+      za.reverse! if v.length > 0 && v.dot(za) < 0
+      xa = Geom::Vector3d.new(0, 0, 1).cross(za)
+      xa = Geom::Vector3d.new(1, 0, 0).cross(za) if xa.length < 1e-6
+      xa.normalize!
+      ya = za.cross(xa)
+      ya.normalize!
+      h = [ex, ey, ez].sort[1]
+      base = doi(ctr_w, ya, -(h / 2.0) / 0.0254)
+      [base, xa, ya, za, h, 'dự phòng theo mặt tường (suy luận)']
+    end
+  end
+
+  # dời điểm p theo hướng v một đoạn d (inch, âm = ngược hướng)
+  def self.doi(p, v, d)
+    return p if d.abs < 1e-9
+    vv = v.clone
+    vv.length = d.abs
+    vv.reverse! if d < 0
+    p.offset(vv)
   end
 
   def self.nhom(model)
@@ -245,68 +281,69 @@ module PhucDienTichTuong
   end
 
   def self.tim_tuong(model)
-    st = { tuong: [], bo: [], seen: 0 }
-    quet(model.entities, Geom::Transformation.new, 0, st, true)
-    dp = false
-    if st[:tuong].size < 3
-      st = { tuong: [], bo: [], seen: 0 }
-      quet(model.entities, Geom::Transformation.new, 0, st, false)
-      dp = true
-    end
-    # đặt tên ?k cho tường chưa có tên, theo vị trí (x rồi y)
+    st = { tuong: [], thieu_chu: 0, dac: 0, seen: 0 }
+    quet(model.entities, Geom::Transformation.new, 0, st)
     chua = st[:tuong].select { |w| w[2].nil? }
     chua.sort_by! do |w|
       c = w[1] * w[0].definition.bounds.center
       [(c.x * 0.0254).round(0), (c.y * 0.0254).round(1)]
     end
-    chua.each_with_index { |w, i| w[2] = "?#{i + 1}" }
-    [st, dp]
+    chua.each_with_index do |w, i|
+      w[2] = "?#{i + 1}"
+      w[3] = 'chữ 3D (không đọc được)'
+    end
+    st
+  end
+
+  def self.ghi_chu_3d(gr, text, org, xa, ya, za, cao_m)
+    sub = gr.entities.add_group
+    h = cao_m / 0.0254
+    ext = [[h * 0.15, 0.5 / 25.4].max, 3.0 / 25.4].min
+    sub.entities.add_3d_text(text, TextAlignCenter, 'Montserrat', true, false, h, 0.0, 0.0, true, ext)
+    sub.transformation = Geom::Transformation.axes(org, xa, ya, za)
+    sub
   end
 
   def self.run
     model = Sketchup.active_model
-    st, dp = tim_tuong(model)
+    st = tim_tuong(model)
     walls = st[:tuong]
     if walls.empty?
-      UI.messagebox("Không thấy tường nào (đã duyệt #{st[:seen]} group/component).\nLý do bỏ qua xem Ruby Console (Window > Ruby Console).")
-      st[:bo].first(60).each { |b| puts "BỎ QUA #{b[0].inspect}: #{b[2]}" }
+      UI.messagebox("Không thấy tấm tường trong suốt có chữ tên nào (đã duyệt #{st[:seen]} group/component).\n" \
+                    "Tấm mỏng trong suốt nhưng thiếu chữ tên: #{st[:thieu_chu]}.\nTấm mỏng không trong suốt: #{st[:dac]}.\n" \
+                    "Không ghi gì vào mô hình. Gửi mình ảnh/tên một tấm tường (A1...) để chỉnh cách nhận diện.")
       return
     end
-
-    co_san = nhom(model)
-    xoa = false
-    unless co_san.empty?
-      r = UI.messagebox("Đã có chú thích diện tích.\nCó = cập nhật lại.\nKhông = xoá chú thích (tường không đụng tới).", MB_YESNOCANCEL)
-      return if r == IDCANCEL
-      xoa = (r == IDNO)
+    if walls.size > MAX_TUONG
+      UI.messagebox("Tìm thấy #{walls.size} tấm (> #{MAX_TUONG}): có vẻ nhận nhầm. DỪNG, không ghi gì.")
+      return
     end
+    r = UI.messagebox("Tìm thấy #{walls.size} tấm tường trong suốt có chữ tên.\nGhi diện tích bằng chữ 3D ngay dưới chữ tên?\n(Tường không bị đụng; Ctrl+Z để trả lại.)", MB_OKCANCEL)
+    return if r == IDCANCEL
 
     rows = []
     loi = []
     truoc = walls.map { |w| full_sig(w[0]) }
-    model.start_operation(xoa ? 'Xoá chú thích diện tích' : 'Ghi diện tích tường', true)
+    model.start_operation('Ghi diện tích tường (chữ 3D)', true)
     begin
-      co_san.each(&:erase!)
-      unless xoa
-        gr = model.entities.add_group
-        gr.name = 'Chú thích diện tích tường'
-        gr.set_attribute(TAG, 'nhom', true)
-        tag = model.layers['Chú thích diện tích tường'] || model.layers.add('Chú thích diện tích tường')
-        gr.layer = tag
-        walls.each_with_index do |(inst, world, name, nguon), i|
-          Sketchup.status_text = "Diện tích tường #{i + 1}/#{walls.size}: #{name}"
-          m = measure(inst, world)
-          if m.nil?
-            loi << "#{name}: không có mặt nào để đo"
-            next
-          end
-          pw = world * m[:pt]
-          nw = m[:nrm].transform(world)
-          nw.normalize! if nw.length > 0
-          gr.entities.add_text("#{name}: #{fmt(m[:area])} m²#{day_txt(m)}", pw.offset(nw, 0.5))
-          ghi_dim(gr, world, m)
-          rows << [name, m[:pos], m[:neg], m[:area], m[:bo], m[:day], m[:deu], nguon, inst, world]
+      nhom(model).each(&:erase!)
+      gr = model.entities.add_group
+      gr.name = GR_NAME
+      gr.set_attribute(TAG, 'nhom', true)
+      tag = model.layers[GR_NAME] || model.layers.add(GR_NAME)
+      gr.layer = tag
+      walls.each_with_index do |(inst, world, name, nguon, chu, _pe, _pt), i|
+        Sketchup.status_text = "Diện tích tường #{i + 1}/#{walls.size}: #{name}"
+        m = measure(inst, world)
+        if m.nil?
+          loi << "#{name}: không có mặt nào để đo"
+          next
         end
+        org, xa, ya, za, hn, gc = khung(chu, world, m[:n0])
+        hc = hn * 0.3
+        org2 = doi(org, ya, -((hn * 0.2 + hc) / 0.0254))
+        ghi_chu_3d(gr, "#{fmt_dot(m[:area])} m2#{day_txt(m)}", org2, xa, ya, za, hc)
+        rows << [name, m[:pos], m[:neg], m[:area], m[:bo], m[:day], m[:deu], nguon, inst, world, gc]
       end
       model.commit_operation
     rescue StandardError => ex
@@ -316,18 +353,13 @@ module PhucDienTichTuong
     end
     walls.each_with_index { |w, i| loi << "#{w[2]}: HÌNH BỊ ĐỔI" if full_sig(w[0]) != truoc[i] }
 
-    if xoa
-      UI.messagebox('Đã xoá chú thích diện tích. Tường không đụng tới.')
-      return
-    end
-
-    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tNguồn tên"]
+    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tDày (mm)\tMặt cạnh/mỏng BỎ QUA (m2)\tNguồn tên\tKhung chữ"]
     gop = {}
-    rows.each do |n, a, b, c, bo, day, deu, nguon, _inst, _w|
+    rows.each do |n, a, b, c, bo, day, deu, nguon, _inst, _w, gc|
       g = (gop[n] ||= { sl: 0, max: 0.0 })
       g[:sl] += 1
       g[:max] = [g[:max], c].max
-      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{nguon}"
+      out << "#{n}\t#{fmt(a)}\t#{fmt(b)}\t#{fmt(c)}\t#{day ? (day * 1000).round.to_s + (deu ? '' : ' (không đều)') : 'không đo được'}\t#{fmt(bo)}\t#{nguon}\t#{gc}"
     end
     out << ''
     out << 'Tổng theo chữ cái (mỗi tên 1 lần, lấy bản lớn nhất)'
@@ -335,20 +367,15 @@ module PhucDienTichTuong
       out << "Tường #{ch}\t#{fmt(ns.inject(0.0) { |s, n| s + gop[n][:max] })}"
     end
     out << ''
-    out << "Đã duyệt #{st[:seen]} group/component, nhận #{walls.size} tường#{dp ? ' (CÁCH DỰ PHÒNG: mọi tấm mỏng, kiểm lại)' : ''}."
+    out << "Đã duyệt #{st[:seen]} group/component, nhận #{walls.size} tấm tường trong suốt có chữ tên (bỏ: #{st[:thieu_chu]} tấm trong suốt thiếu chữ tên, #{st[:dac]} tấm không trong suốt)."
     unless rows.select { |r| r[0].start_with?('?') }.empty?
-      out << 'Tường chưa đọc được tên (chữ 3D). Bảng đối chiếu: tên | group | definition | group con | tâm x,y,z (m)'
+      out << 'Tường chưa đọc được tên (chữ 3D). Bảng đối chiếu: tên | group | definition | tâm x,y,z (m)'
       rows.select { |r| r[0].start_with?('?') }.each do |r|
         inst = r[8]
-        w = r[9]
-        kids = ents(inst).select { |c| container?(c) }.first(6).map { |c| "#{c.name.inspect}/#{c.is_a?(Sketchup::ComponentInstance) ? c.definition.name.inspect : '-'}" }.join(' ; ')
-        c = w * inst.definition.bounds.center
-        out << "#{r[0]}\t#{inst.name.inspect}\t#{inst.definition.name.inspect}\t#{kids}\t#{[c.x, c.y, c.z].map { |v| format('%.1f', v * 0.0254) }.join(', ')}"
+        c = r[9] * inst.definition.bounds.center
+        out << "#{r[0]}\t#{inst.name.inspect}\t#{inst.is_a?(Sketchup::ComponentInstance) ? inst.definition.name.inspect : '-'}\t#{[c.x, c.y, c.z].map { |v| format('%.1f', v * 0.0254) }.join(', ')}"
       end
     end
-    out << ''
-    out << 'Đã bỏ qua (nhóm cấp ngoài cùng, tối đa 60):'
-    st[:bo].first(60).each { |b| out << "#{b[0].inspect}\t#{b[2]}" }
     out.concat(loi.map { |l| "CẢNH BÁO: #{l}" })
 
     dir = File.join(Dir.home, 'Documents')
@@ -368,7 +395,7 @@ module PhucDienTichTuong
       nil
     end
     hinh = loi.any? { |l| l.include?('HÌNH BỊ ĐỔI') } ? 'CÓ CẢNH BÁO HÌNH ĐỔI, xem Ruby Console' : 'Tường KHÔNG đổi (so trước/sau: số mặt, cạnh, diện tích, vị trí, hộp bao)'
-    UI.messagebox("Đã ghi diện tích vào #{rows.size} tường (#{gop.size} tên).\n#{hinh}\nBảng đã chép vào clipboard và lưu ở:\n#{path}#{loi.empty? ? '' : "\n\nCảnh báo: #{loi.size} (xem Ruby Console)"}")
+    UI.messagebox("Đã ghi chữ 3D diện tích cho #{rows.size} tấm (#{gop.size} tên).\n#{hinh}\nBảng đã chép vào clipboard và lưu ở:\n#{path}#{loi.empty? ? '' : "\n\nCảnh báo: #{loi.size} (xem Ruby Console)"}")
   end
 end
 

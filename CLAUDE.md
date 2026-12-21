@@ -394,3 +394,5 @@ GoChu v1.3.0 (2026-12-21): [Phúc] 'font chữ đặt lên mặt phẳng xiên' 
 
 ## ⛔🔴 [Phúc 2026-12-21] CHỈ GIAO FILE .rb TẢI ĐƯỢC (THAY quy tắc 'không bắt tải file' ngày 14.12)
 Phúc: 'tôi kêu bạn gửi file rb tôi paste vô chứ đâu có kêu bạn vô Chạy lệnh mới, từ giờ chỉ nhớ tải file rb'. Mọi script SketchUp làm riêng: LUÔN lưu file .rb vào /mnt/project-files/sketchup/ và đính kèm trong tin nhắn để Phúc tải/thả; KHÔNG bảo Phúc dùng bảng 'Chạy lệnh mới của Claude'. Vẫn có thể giữ bản trong LenhMoi/ để lưu trữ, nhưng không coi đó là cách giao.
+
+dien_tich_tuong.rb v3 (2026-12-21): LỖI [Phúc] báo v2 quét cả nhà máy/cây và dùng chữ 2D. QUY TẮC: chú thích 'tường' chỉ áp cho đúng loại vật Phúc nêu (tấm trong suốt có chữ tên), KHÔNG có cách dự phòng quét hết; chú thích diện tích = chữ 3D (add_3d_text) dưới chữ tên, không dùng Text 2D/Dimension rải khắp. Luôn kèm file xoá chú thích. CHƯA chạy trên SketchUp thật.
