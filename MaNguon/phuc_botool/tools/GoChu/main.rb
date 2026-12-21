@@ -2,8 +2,8 @@
 # @name: Gõ chữ theo font
 # @group: Mô hình
 # @desc: Gõ chữ, chọn font (Montserrat, LHanoienne...), bấm Tạo rồi rê chuột đặt chỗ và kéo scale ngay trên màn hình.
-# @version: 1.2.0
-# @date: 2026-12-19
+# @version: 1.3.0
+# @date: 2026-12-21
 # @icon: type
 # @module: PhucBoTool::GoChu
 # @keywords: text, chu, font, montserrat, lhanoienne, chu 3d, tieu de, scale chu
@@ -15,7 +15,7 @@ require 'tmpdir'
 module PhucBoTool
   module GoChu
     DEF = { 'text' => 'Chữ mẫu', 'font' => 'Montserrat', 'bold' => false, 'italic' => false,
-            'height' => 100.0, 'depth' => 5.0, 'upright' => false }
+            'height' => 100.0, 'depth' => 5.0, 'upright' => false, 'onface' => true }
 
     def self.prefs
       s = Sketchup.read_default('PhucBoTool', 'GoChu', '')
@@ -65,7 +65,7 @@ module PhucBoTool
         return UI.messagebox('SketchUp không tạo được chữ này.')
       end
       g.name = 'Chữ: ' + text[0, 30]
-      model.select_tool(Placer.new(g, p['upright'] ? true : false))
+      model.select_tool(Placer.new(g, p['upright'] ? true : false, p['onface'] == false ? false : true))
     rescue StandardError => e
       Sketchup.active_model.abort_operation
       UI.messagebox('Lỗi: ' + e.message)
@@ -74,8 +74,11 @@ module PhucBoTool
     # Bước 1: chữ đi theo chuột, bấm để đặt. Bước 2: kéo chuột để scale (đầu phải của chữ bám theo chuột), bấm để xong.
     # Gõ số rồi Enter = chiều cao chữ (mm). Esc = huỷ hẳn.
     class Placer
-      def initialize(group, upright)
+      def initialize(group, upright, onface = true)
         @g = group
+        @onface = onface
+        @frame = nil # [x, y, n] của mặt đang trỏ (hệ toạ độ thế giới)
+        @face_loop = nil
         @rot = upright ? Geom::Transformation.rotation(ORIGIN, X_AXIS, 90.degrees) : Geom::Transformation.new
         @ip = Sketchup::InputPoint.new
         @phase = 0
@@ -85,10 +88,11 @@ module PhucBoTool
         @h0 = [b.height, 1.mm].max
         @pos = ORIGIN
         @s = 1.0
+        @depth0 = group.definition.bounds.depth > 0.01.mm
       end
 
       def activate
-        Sketchup.status_text = 'Rê chuột đặt chữ, bấm để đặt. Esc = huỷ.'
+        Sketchup.status_text = @onface ? 'Rê chuột lên MẶT cần đặt chữ (kể cả mặt xiên), bấm để đặt. Esc = huỷ.' : 'Rê chuột đặt chữ, bấm để đặt. Esc = huỷ.'
         apply
       end
 
@@ -102,7 +106,33 @@ module PhucBoTool
       end
 
       def apply
-        @g.transformation = Geom::Transformation.translation(@pos.to_a) * @rot * Geom::Transformation.scaling(@s)
+        base = if @frame
+                 off = @depth0 ? 0 : 0.1.mm # chữ phẳng nhích 0,1 mm khỏi mặt để không z-fighting
+                 Geom::Transformation.axes(@pos.offset(@frame[2], off), @frame[0], @frame[1], @frame[2])
+               else
+                 Geom::Transformation.translation(@pos.to_a) * @rot
+               end
+        @g.transformation = base * Geom::Transformation.scaling(@s)
+      end
+
+      # Mặt đang trỏ -> khung chữ: x nằm ngang trên mặt (chữ đọc từ trái sang phải), y dốc theo mặt, z = pháp tuyến hướng về người xem.
+      def face_frame(view)
+        face = @ip.face
+        return nil unless face
+        tr = @ip.respond_to?(:transformation) ? @ip.transformation : Geom::Transformation.new
+        n = face.normal.transform(tr)
+        return nil if n.length < 1e-6
+        n.normalize!
+        n.reverse! if n.dot(view.camera.direction) > 0
+        x = Z_AXIS.cross(n)
+        x = view.camera.xaxis.clone if x.length < 1e-3 # mặt nằm ngang: theo phương ngang của màn hình
+        x.normalize!
+        y = n.cross(x)
+        y.normalize!
+        loop = face.outer_loop.vertices.map { |v| v.position.transform(tr) }
+        [[x, y, n], loop]
+      rescue StandardError
+        nil
       end
 
       def onMouseMove(_f, x, y, view)
@@ -110,8 +140,14 @@ module PhucBoTool
         return unless @ip.valid?
         if @phase == 0
           @pos = @ip.position
+          @frame, @face_loop = @onface ? face_frame(view) : nil
         else
-          @s = [(@ip.position - @pos).length / @w0, 0.01].max
+          v = @ip.position - @pos
+          if @frame
+            d = v.dot(@frame[2])
+            v = Geom::Vector3d.new(v.x - @frame[2].x * d, v.y - @frame[2].y * d, v.z - @frame[2].z * d)
+          end
+          @s = [v.length / @w0, 0.01].max
           Sketchup.vcb_label = 'Cao chữ (mm)'
           Sketchup.vcb_value = format('%.1f', @h0 * @s / 1.mm)
         end
@@ -123,6 +159,7 @@ module PhucBoTool
         onMouseMove(0, x, y, view)
         if @phase == 0
           @phase = 1
+          @face_loop = nil
           Sketchup.status_text = 'Kéo chuột để scale, bấm để xong. Gõ số = chiều cao chữ (mm). Esc = huỷ.'
         else
           finish
@@ -148,6 +185,10 @@ module PhucBoTool
 
       def draw(view)
         @ip.draw(view) if @ip.valid?
+        return unless @face_loop && @face_loop.size > 2
+        view.line_width = 3
+        view.drawing_color = Sketchup::Color.new(0, 120, 255)
+        view.draw(GL_LINE_LOOP, @face_loop)
       end
     end
   end

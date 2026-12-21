@@ -387,3 +387,5 @@ GiaoCatNangCao v1.3.3 (2026-12-19): LỖI [Phúc] báo 'chọn thẻ Khoét lỗ
 NhinThang v1.0.0 (2026-12-21): [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó trong SU'. Picker bấm mặt -> camera.set nhìn vuông góc, giữ khoảng cách + kiểu chiếu, up = Z chiếu vào mặt. Không sửa mô hình. CHƯA chạy trên SketchUp thật (transformation_at cho mặt trong group chưa kiểm).
 
 Khung v1.40.0 (2026-12-21): [Phúc] gửi ảnh khoanh đỏ thanh công cụ SketchUp, muốn tool ghim nằm ra đó. sync_pin_toolbar trong launcher.rb: UI::Toolbar thật 'Tool đã ghim (Bộ Tool)', mỗi tool ghim một UI::Command (icon.svg của tool, validation proc xám khi bỏ ghim). Bớt nút chỉ có hiệu lực khi mở lại SketchUp (suy luận); thêm nút lúc chạy là thử. CHƯA chạy trên SketchUp thật.
+
+GoChu v1.3.0 (2026-12-21): [Phúc] 'font chữ đặt lên mặt phẳng xiên' (ảnh hộp thoại Gõ chữ). Ô onface (mặc định bật): Placer lấy mặt từ InputPoint#face, khung = Transformation.axes(x ngang trên mặt, y dốc theo mặt, z pháp tuyến hướng người xem). Bộ v1.41.0. CHƯA chạy trên SketchUp thật.

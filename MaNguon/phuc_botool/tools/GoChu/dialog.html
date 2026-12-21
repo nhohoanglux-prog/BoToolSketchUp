@@ -18,9 +18,10 @@ button{font:inherit;width:100%;padding:9px;border-radius:8px;border:1px solid #1
 <div class="r" style="margin-top:12px">
 <label class="ck"><input id="bold" type="checkbox"> Đậm</label>
 <label class="ck"><input id="italic" type="checkbox"> Nghiêng</label>
-<label class="ck"><input id="upright" type="checkbox"> Dựng đứng</label></div>
+<label class="ck"><input id="upright" type="checkbox"> Dựng đứng</label>
+<label class="ck" style="margin-top:6px"><input id="onface" type="checkbox"> Đặt lên mặt (kể cả mặt xiên)</label></div>
 <button onclick="go()">Tạo chữ</button>
-<div class="n">Bấm Tạo, rê chuột tới chỗ muốn đặt rồi bấm. Sau đó kéo chuột để scale, bấm lần nữa để xong. Gõ số + Enter = chiều cao chữ (mm). Esc = huỷ.</div>
+<div class="n">Bấm Tạo, rê chuột lên mặt muốn đặt (mặt được viền xanh, chữ nằm sát mặt đó, kể cả mặt xiên) rồi bấm. Bỏ tick "Đặt lên mặt" thì đặt tự do. Sau đó kéo chuột để scale, bấm lần nữa để xong. Gõ số + Enter = chiều cao chữ (mm). Esc = huỷ.</div>
 <script>
 function $(i){return document.getElementById(i)}
 var FONTS=[],LIST=['Times New Roman','Arial','Montserrat','LHanoienne'];
@@ -38,11 +39,11 @@ function chk(){
 }
 function setState(s){
   $('text').value=s.text;fill(s.font);$('height').value=s.height;$('depth').value=s.depth;
-  $('bold').checked=s.bold;chk();$('italic').checked=s.italic;$('upright').checked=s.upright;
+  $('bold').checked=s.bold;chk();$('italic').checked=s.italic;$('upright').checked=s.upright;$('onface').checked=s.onface!==false;
 }
 function go(){
   sketchup.create(JSON.stringify({text:$('text').value,font:$('font').value,height:parseFloat($('height').value)||100,
-    depth:parseFloat($('depth').value)||0,bold:$('bold').checked,italic:$('italic').checked,upright:$('upright').checked}));
+    depth:parseFloat($('depth').value)||0,bold:$('bold').checked,italic:$('italic').checked,upright:$('upright').checked,onface:$('onface').checked}));
 }
 window.onload=function(){sketchup.ready()};
 </script>
