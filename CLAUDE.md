@@ -391,3 +391,6 @@ Khung v1.40.0 (2026-12-21): [Phúc] gửi ảnh khoanh đỏ thanh công cụ Sk
 GoChu v1.3.0 (2026-12-21): [Phúc] 'font chữ đặt lên mặt phẳng xiên' (ảnh hộp thoại Gõ chữ). Ô onface (mặc định bật): Placer lấy mặt từ InputPoint#face, khung = Transformation.axes(x ngang trên mặt, y dốc theo mặt, z pháp tuyến hướng người xem). Bộ v1.41.0. CHƯA chạy trên SketchUp thật.
 
 ⛔ [Phúc 2026-12-21] TƯỜNG VẬT THỂ CỦA CÔNG TRÌNH TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG (chỉnh là đổi cả mô hình): tool chỉ đọc, chữ chú thích đặt trong group riêng bên ngoài, trước/sau phải so số mặt/cạnh/diện tích/vị trí. Mẫu: LenhMoi/dien_tich_tuong.rb (diện tích từng tường, xuất bảng dán Google Sheet 'Bảng dự toán - Nhà máy 324').
+
+## ⛔🔴 [Phúc 2026-12-21] CHỈ GIAO FILE .rb TẢI ĐƯỢC (THAY quy tắc 'không bắt tải file' ngày 14.12)
+Phúc: 'tôi kêu bạn gửi file rb tôi paste vô chứ đâu có kêu bạn vô Chạy lệnh mới, từ giờ chỉ nhớ tải file rb'. Mọi script SketchUp làm riêng: LUÔN lưu file .rb vào /mnt/project-files/sketchup/ và đính kèm trong tin nhắn để Phúc tải/thả; KHÔNG bảo Phúc dùng bảng 'Chạy lệnh mới của Claude'. Vẫn có thể giữ bản trong LenhMoi/ để lưu trữ, nhưng không coi đó là cách giao.
