@@ -398,3 +398,5 @@ Phúc: 'tôi kêu bạn gửi file rb tôi paste vô chứ đâu có kêu bạn 
 dien_tich_tuong.rb v3 (2026-12-21): LỖI [Phúc] báo v2 quét cả nhà máy/cây và dùng chữ 2D. QUY TẮC: chú thích 'tường' chỉ áp cho đúng loại vật Phúc nêu (tấm trong suốt có chữ tên), KHÔNG có cách dự phòng quét hết; chú thích diện tích = chữ 3D (add_3d_text) dưới chữ tên, không dùng Text 2D/Dimension rải khắp. Luôn kèm file xoá chú thích. CHƯA chạy trên SketchUp thật.
 
 dien_tich_tuong.rb v4 (2026-12-21): tên tấm = Phúc đặt (thuộc tính mô hình) > tên group > nhận dạng chữ 3D (đoán, chưa hiệu chỉnh) > ?k; tấm cùng diện tích+độ dày ghép cặp. Không ghi attribute vào tường. CHƯA chạy trên SketchUp thật.
+
+dien_tich_tuong.rb v4.1 (2026-12-21): LỖI [Phúc] báo: đặt tên phóng tới kính bình thường (0.00 m2). Tấm không đo được/< 0,3 m2 bị loại trước khi hỏi; luôn chọn tô sáng tấm đang hỏi. CHƯA chạy trên SketchUp thật.

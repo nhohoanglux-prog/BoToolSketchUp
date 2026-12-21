@@ -1,5 +1,5 @@
 # encoding: UTF-8
-# LENH: ĐẶT TÊN TẤM TƯỜNG bằng tay (v4, 2026-12-21). Dùng khi dien_tich_tuong.rb ghi '?k'. File tự chạy một mình.
+# LENH: ĐẶT TÊN TẤM TƯỜNG bằng tay (v4.1, 2026-12-21). Dùng khi dien_tich_tuong.rb ghi '?k'. File tự chạy một mình.
 # (cùng mã với dien_tich_tuong.rb, chỉ khác dòng cuối)
 # Thả file vào SketchUp. Không cần chọn gì. Ctrl+Z = 1 bước trả lại. Xoá hết chú thích: file xoa_chu_thich_tuong.rb
 #
@@ -440,6 +440,14 @@ module PhucDienTichTuong
   def self.tim_tuong(model)
     st = { tuong: [], thieu_chu: 0, dac: 0, seen: 0 }
     quet(model.entities, Geom::Transformation.new, 0, st)
+    # bỏ tấm không đo được diện tích (không có mặt) hoặc < 0,3 m2: thường là kính/chi tiết, KHÔNG phải tường tách
+    st[:khong_do] = 0
+    st[:tuong].select! do |w|
+      m = measure(w[0], w[1])
+      ok = m && m[:area] >= 0.3
+      st[:khong_do] += 1 unless ok
+      ok
+    end
     st[:tuong].each { |w| w[2] = ten_chuan(part_name(w[0])) || ten_chuan(part_name(w[4][0])); w[3] = w[2] ? 'tên group' : nil }
     gan_ten(model, st)
     st
@@ -470,7 +478,7 @@ module PhucDienTichTuong
       UI.messagebox('Mọi tấm đều đã có tên Phúc đặt.')
       return
     end
-    r = UI.messagebox("Có #{cho.size} cặp/tấm chưa chắc tên (tổng #{walls.size} tấm).\nTool lần lượt phóng tới từng tấm, bạn gõ tên (vd A2). Tấm cùng diện tích + độ dày được hỏi một lần cho cả cặp.\nĐể trống = bỏ qua tấm đó, Hủy = dừng. Tường KHÔNG bị đụng (tên lưu trong thuộc tính mô hình).", MB_OKCANCEL)
+    r = UI.messagebox("Có #{cho.size} cặp/tấm chưa chắc tên (tổng #{walls.size} tấm).\nTool lần lượt phóng tới từng tấm, bạn gõ tên (vd A2). Tấm cùng diện tích + độ dày được hỏi một lần cho cả cặp.\nTấm đang hỏi được CHỌN (tô sáng). Để trống + OK = bỏ qua tấm đó, Hủy = dừng (tên đã đặt vẫn được lưu). Tường KHÔNG bị đụng (tên lưu trong thuộc tính mô hình).", MB_OKCANCEL)
     return if r == IDCANCEL
     view = model.active_view
     cam = view.camera
@@ -484,8 +492,14 @@ module PhucDienTichTuong
         rescue StandardError
           nil
         end
+        begin
+          model.selection.clear
+          grp.each { |w| model.selection.add(w[0]) }
+        rescue StandardError
+          nil
+        end
         goi_y = grp.map { |w| w[2] }.find { |n| !n.to_s.start_with?('?') }.to_s
-        ket = UI.inputbox(["Tên tấm (#{i + 1}/#{cho.size}, #{grp.size} tấm cùng cặp)"], [goi_y], "Đặt tên: #{format('%.2f', grp[0][7] ? grp[0][7][0] : 0)} m2")
+        ket = UI.inputbox(["Tên (#{i + 1}/#{cho.size}; trống=bỏ qua, Hủy=dừng)"], [goi_y], "Đặt tên: #{format('%.2f', grp[0][7] ? grp[0][7][0] : 0)} m2")
         break unless ket
         ten = ket[0].to_s.strip
         next if ten.empty?
@@ -503,6 +517,7 @@ module PhucDienTichTuong
     ensure
       begin
         cam.set(saved[0], saved[1], saved[2])
+        model.selection.clear
       rescue StandardError
         nil
       end
@@ -573,7 +588,7 @@ module PhucDienTichTuong
       out << "Tường #{ch}\t#{fmt(ns.inject(0.0) { |s, n| s + gop[n][:max] })}"
     end
     out << ''
-    out << "Đã duyệt #{st[:seen]} group/component, nhận #{walls.size} tấm tường trong suốt có chữ tên (bỏ: #{st[:thieu_chu]} tấm trong suốt thiếu chữ tên, #{st[:dac]} tấm không trong suốt)."
+    out << "Đã duyệt #{st[:seen]} group/component, nhận #{walls.size} tấm tường trong suốt có chữ tên (bỏ: #{st[:thieu_chu]} tấm trong suốt thiếu chữ tên, #{st[:dac]} tấm không trong suốt, #{st[:khong_do]} tấm không đo được hoặc < 0,3 m2)."
     unless rows.select { |r| r[0].start_with?('?') }.empty?
       out << 'Tường chưa đọc được tên (chữ 3D). Bảng đối chiếu: tên | group | definition | tâm x,y,z (m)'
       rows.select { |r| r[0].start_with?('?') }.each do |r|
