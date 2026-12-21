@@ -6,7 +6,8 @@
 # Cách làm (Phúc chốt 2026-12-21: TƯỜNG CÔNG TRÌNH TUYỆT ĐỐI KHÔNG ĐƯỢC ĐỤNG VÀO):
 #  1. Tự tìm mọi group/component có TÊN dạng A, A1, A2, B... "Tường C3" (mọi cấp, cả bản tách ra lẫn bản đúng vị trí).
 #     Không thấy tên kiểu đó thì dự phòng: tấm mỏng (dày <= 0,6 m, rộng >= 1 m), tên ghi "?".
-#  2. Diện tích = diện tích MẶT TƯỜNG (tổng các mặt cùng hướng). Tường có 2 mặt chênh nhau thì lấy mặt LỚN HƠN (dự trù hao hụt).
+#  2. Chỉ lấy MẶT TƯỜNG CHÍNH; mặt cạnh dày/mặt mỏng ở mép/đáy (vuông góc mặt chính, như miếng Phúc gạch X) bị BỎ QUA, không xoá, và ghi diện tích bỏ qua vào bảng.
+#     Diện tích = diện tích MẶT TƯỜNG (tổng các mặt cùng hướng). Tường có 2 mặt chênh nhau thì lấy mặt LỚN HƠN (dự trù hao hụt).
 #  3. Tool CHỈ ĐỌC tường (không mở sửa, không make_unique, không đổi vị trí). Chữ "9,92 m²" nằm NGOÀI, trong MỘT group riêng
 #     "Chú thích diện tích tường" (tag riêng cùng tên), đặt sát mặt lớn của từng tường. Xoá = xoá group đó. Một bước Ctrl+Z.
 #  4. Có kiểm: trước và sau so từng tường: số mặt, số cạnh, tổng diện tích, vị trí (transformation), hộp bao. Khác thì báo.
@@ -171,7 +172,8 @@ module PhucDienTichTuong
     pt = tr * Geom::Point3d.new(cx / at, cy / at, cz / at)
     nl = f.normal.transform(tr)
     nl.normalize! if nl.length > 0
-    { pos: sp, neg: sn, area: [sp, sn].max, pt: pt, nrm: nl, faces: info.size }
+    bo = info.inject(0.0) { |t, i| t + i[2] } - sp - sn
+    { pos: sp, neg: sn, bo: bo, area: [sp, sn].max, pt: pt, nrm: nl, faces: info.size }
   end
 
   def self.nhom(model)
@@ -222,7 +224,7 @@ module PhucDienTichTuong
           nw = m[:nrm].transform(world)
           nw.normalize! if nw.length > 0
           gr.entities.add_text("#{name}: #{fmt(m[:area])} m²", pw.offset(nw, 0.5))
-          rows << [name, m[:pos], m[:neg], m[:area], inst.persistent_id]
+          rows << [name, m[:pos], m[:neg], m[:area], m[:bo]]
         end
       end
       model.commit_operation
@@ -239,19 +241,20 @@ module PhucDienTichTuong
     end
 
     gop = {}
-    rows.each do |n, a, b, c, _|
-      g = (gop[n] ||= { sl: 0, max: 0.0, min: 1e9, a: 0.0, b: 0.0 })
+    rows.each do |n, a, b, c, bo|
+      g = (gop[n] ||= { sl: 0, max: 0.0, min: 1e9, a: 0.0, b: 0.0, bo: 0.0 })
+      g[:bo] = [g[:bo], bo].max
       g[:sl] += 1
       g[:max] = [g[:max], c].max
       g[:min] = [g[:min], c].min
       g[:a] = [g[:a], a].max
       g[:b] = [g[:b], b].max
     end
-    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tSố bản"]
+    out = ["Tên\tMặt 1 (m2)\tMặt 2 (m2)\tLấy (m2)\tSố bản\tMặt cạnh/mỏng BỎ QUA (m2)"]
     gop.keys.sort.each do |n|
       g = gop[n]
       lech = g[:min] < g[:max] * 0.99 ? ' (các bản lệch nhau, lấy bản lớn nhất)' : ''
-      out << "#{n}\t#{fmt(g[:a])}\t#{fmt(g[:b])}\t#{fmt(g[:max])}\t#{g[:sl]}#{lech}"
+      out << "#{n}\t#{fmt(g[:a])}\t#{fmt(g[:b])}\t#{fmt(g[:max])}\t#{g[:sl]}\t#{fmt(g[:bo])}#{lech}"
     end
     out << ''
     out << "Tổng theo chữ cái (cộng các phần A1, A2... mỗi phần lấy 1 lần)\tm2"
