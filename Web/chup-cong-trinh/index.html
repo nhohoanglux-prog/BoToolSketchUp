@@ -29,7 +29,10 @@ button,.btn{font:inherit;border:0;border-radius:12px;padding:11px 14px;backgroun
 .sheet button{background:#f2f2f4;color:#111}
 .sheet button.main{background:#111;color:#fff}
 .row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
-#pic{width:100%;flex:1;min-height:0;object-fit:contain}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+#saveAll{display:block;width:calc(100% - 48px);margin:8px 24px 0;background:#fff;color:#000;font-weight:600}
+#saveAll[hidden]{display:none}
 small{color:#888;line-height:1.5}
 a{color:#06c}
 </style>
@@ -41,7 +44,9 @@ a{color:#06c}
     <video id="video" playsinline muted autoplay></video>
     <canvas id="over"></canvas>
     <div id="hint">Đang mở camera…</div>
+    <div id="toast"></div>
   </div>
+  <button id="saveAll" hidden></button>
   <div id="bar">
     <button class="side" id="openSet">Cài đặt</button>
     <button id="shot" aria-label="Chụp" disabled></button>
@@ -59,19 +64,15 @@ a{color:#06c}
   <label for="size">Cỡ chữ</label>
   <select id="size"><option value="0.8">Nhỏ</option><option value="1">Vừa</option><option value="1.3">Lớn</option></select>
   <div class="row"><button id="maps">Kiểm tra trên Google Maps</button><button class="main" id="closeSet">Xong</button></div>
+  <div class="row"><button id="resave" hidden></button></div>
+  <p><small>Chụp là ảnh được giữ ngay trong trang. Bấm <b>Lưu vào Ảnh</b> (nút trắng) rồi chọn <b>Lưu hình ảnh</b> để đưa cả đợt vào album, nên lưu trong ngày.</small></p>
   <p><small>Địa chỉ lấy từ © OpenStreetMap, có thể khác Google Maps. Sai thì sửa ở ô Địa chỉ, khi sang công trình khác nhớ xoá trống.</small></p>
-</div>
-
-<div class="sheet" id="done">
-  <img id="pic" alt="Ảnh đã đóng dấu">
-  <div class="row"><button id="again">Chụp tiếp</button><button class="main" id="save">Lưu vào Ảnh</button></div>
-  <p style="text-align:center;margin:10px 0 0"><small>Bấm <b>Lưu vào Ảnh</b> rồi chọn <b>Lưu hình ảnh</b>. Chụp tiếp mà chưa lưu là mất ảnh này.</small></p>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const video=$('video'),over=$('over');
-let fix=null,auto='',geoAt=null,geoBusy=false,file=null,saved=true;
+let fix=null,auto='',geoAt=null,geoBusy=false,busy=false;
 
 // Cài đặt nhớ trên máy
 for(const k of ['who','job','addr','pos','size']){
@@ -163,32 +164,61 @@ async function finish(src,W,H){
   const g=c.getContext('2d'); g.drawImage(src,0,0,c.width,c.height); stamp(g,c.width,c.height,d);
   const blob=await clean(await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)));
   const name=`congtrinh_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
-  file=new File([blob],name,{type:'image/jpeg'}); saved=false;
-  URL.revokeObjectURL($('pic').src); $('pic').src=URL.createObjectURL(blob);
-  $('done').classList.add('on');
+  c.width=c.height=0; // trả bộ nhớ
+  await keep(new File([blob],name,{type:'image/jpeg'}));
 }
 
-const okToShoot=()=>fix||confirm('Chưa có toạ độ GPS. Vẫn chụp?');
-$('shot').onclick=()=>{if(okToShoot())finish(video,video.videoWidth,video.videoHeight)};
+// Ảnh chụp được giữ ngay trong máy (IndexedDB), không hỏi gì; đưa vào album Ảnh theo đợt
+const MAX=30; // số ảnh mỗi lần chia sẻ
+let queue=[],sent=[],db=null;
+const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('anh',mode),r=fn(t.objectStore('anh'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)});
+const opened=new Promise((ok,no)=>{const r=indexedDB.open('ct',1);r.onupgradeneeded=()=>r.result.createObjectStore('anh',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})
+  .then(async d=>{db=d;for(const x of await tx('readonly',s=>s.getAll())){x.file=new File([x.blob],x.name,{type:'image/jpeg'});(x.sent?sent:queue).push(x)}refresh()})
+  .catch(()=>{});
+let timer;
+function toast(t){$('toast').textContent=t;$('toast').className='on';clearTimeout(timer);timer=setTimeout(()=>$('toast').className='',1500)}
+function refresh(){
+  $('saveAll').hidden=!queue.length; $('saveAll').textContent=queue.length>MAX?`Lưu ${MAX}/${queue.length} ảnh vào Ảnh`:`Lưu ${queue.length} ảnh vào Ảnh`;
+  $('resave').hidden=!sent.length; $('resave').textContent=`Lưu lại đợt vừa rồi (${sent.length} ảnh)`;
+}
+async function keep(file){
+  await opened;
+  const x={name:file.name,blob:file,sent:0}; let stored=false;
+  try{x.id=await tx('readwrite',s=>s.add(x));stored=true}catch(e){}
+  x.file=file; queue.push(x); refresh();
+  toast(stored?`Đã giữ ảnh (${queue.length})`:'Máy không cho giữ ảnh: lưu ngay, đừng đóng trang');
+}
+async function toPhotos(list){
+  const files=list.map(x=>x.file);
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files});return true}catch(e){if(e.name!=='AbortError')toast('Chưa lưu được, bấm lại');return false}
+  }
+  for(const f of files){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}
+  return true;
+}
+$('saveAll').onclick=async()=>{
+  const batch=queue.slice(0,MAX);
+  if(!await toPhotos(batch))return;
+  // chỉ giữ một đợt đã lưu để lưu lại nếu lỡ chọn nhầm trong bảng chia sẻ
+  const old=sent; sent=batch; queue=queue.filter(x=>!batch.includes(x)); refresh();
+  try{await tx('readwrite',s=>{for(const x of old)if(x.id)s.delete(x.id);for(const x of batch)if(x.id)s.put({id:x.id,name:x.name,blob:x.blob,sent:1})})}catch(e){}
+};
+$('resave').onclick=()=>toPhotos(sent);
+
+async function capture(src,W,H){
+  if(busy)return; busy=true; $('shot').disabled=true;
+  try{await finish(src,W,H)}catch(e){toast('Chụp lỗi, bấm lại')}
+  busy=false; $('shot').disabled=!video.videoWidth;
+}
+$('shot').onclick=()=>capture(video,video.videoWidth,video.videoHeight);
 $('native').onchange=e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f)return;
   const img=new Image(), url=URL.createObjectURL(f);
-  img.onload=async()=>{await finish(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)};
-  img.onerror=()=>alert('Không đọc được ảnh này.');
+  img.onload=async()=>{await capture(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)};
+  img.onerror=()=>toast('Không đọc được ảnh này');
   img.src=url;
 };
 
-$('save').onclick=async()=>{
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-    try{await navigator.share({files:[file]});saved=true}catch(e){if(e.name!=='AbortError')alert('Chưa lưu được. Nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.')}
-  }else{
-    const a=document.createElement('a');a.href=$('pic').src;a.download=file.name;a.click();saved=true;
-  }
-};
-$('again').onclick=()=>{
-  if(!saved&&!confirm('Ảnh này chưa lưu. Bỏ ảnh và chụp tiếp?'))return;
-  $('done').classList.remove('on'); startCam();
-};
 $('openSet').onclick=()=>$('set').classList.add('on');
 $('closeSet').onclick=()=>{$('set').classList.remove('on');draw()};
 $('maps').onclick=()=>fix?window.open(`https://www.google.com/maps?q=${fix.latitude},${fix.longitude}`):alert('Chưa có toạ độ.');
