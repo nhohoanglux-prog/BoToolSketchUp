@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Chụp CT">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Ảnh công trình</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:15px -apple-system,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#status{padding:8px 14px;font-size:13px;text-align:center;color:#bbb;min-height:34px}
+#status.ok{color:#fff}
+#view{flex:1;position:relative;min-height:0}
+#view video,#view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:30px;text-align:center;color:#aaa}
+#bar{display:flex;align-items:center;justify-content:space-between;padding:12px 24px 16px}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:#222;color:#fff;cursor:pointer}
+#shot{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid #000;box-shadow:0 0 0 3px #fff;padding:0}
+#shot:disabled{opacity:.3}
+.side{width:92px;text-align:center;font-size:13px}
+.sheet{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;background:#fff;color:#111;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px);overflow:auto}
+.sheet.on{display:flex}
+.sheet label{display:block;margin:14px 0 6px;font-size:13px;color:#666}
+.sheet input,.sheet select,.sheet textarea{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px 12px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#111}
+.sheet button{background:#f2f2f4;color:#111}
+.sheet button.main{background:#111;color:#fff}
+.row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
+#pic{width:100%;flex:1;min-height:0;object-fit:contain}
+small{color:#888;line-height:1.5}
+a{color:#06c}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="status">Đang lấy vị trí…</div>
+  <div id="view">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas id="over"></canvas>
+    <div id="hint">Đang mở camera…</div>
+  </div>
+  <div id="bar">
+    <button class="side" id="openSet">Cài đặt</button>
+    <button id="shot" aria-label="Chụp" disabled></button>
+    <label class="btn side">Camera iPhone<input id="native" type="file" accept="image/*" capture="environment" hidden></label>
+  </div>
+</div>
+
+<div class="sheet" id="set">
+  <h2 style="margin:0">Cài đặt khung chữ</h2>
+  <label for="who">Người chụp</label><input id="who" autocomplete="name" placeholder="Tên của bạn">
+  <label for="job">Công trình / ghi chú (không bắt buộc)</label><input id="job">
+  <label for="addr">Địa chỉ (để trống = tự lấy theo GPS)</label><textarea id="addr" rows="3"></textarea>
+  <label for="pos">Vị trí khung chữ</label>
+  <select id="pos"><option value="bl">Dưới, bên trái</option><option value="br">Dưới, bên phải</option><option value="tl">Trên, bên trái</option><option value="tr">Trên, bên phải</option></select>
+  <label for="size">Cỡ chữ</label>
+  <select id="size"><option value="0.8">Nhỏ</option><option value="1">Vừa</option><option value="1.3">Lớn</option></select>
+  <div class="row"><button id="maps">Kiểm tra trên Google Maps</button><button class="main" id="closeSet">Xong</button></div>
+  <p><small>Địa chỉ lấy từ © OpenStreetMap, có thể khác Google Maps. Sai thì sửa ở ô Địa chỉ, khi sang công trình khác nhớ xoá trống.</small></p>
+</div>
+
+<div class="sheet" id="done">
+  <img id="pic" alt="Ảnh đã đóng dấu">
+  <div class="row"><button id="again">Chụp tiếp</button><button class="main" id="save">Lưu vào Ảnh</button></div>
+  <p style="text-align:center;margin:10px 0 0"><small>Bấm <b>Lưu vào Ảnh</b> rồi chọn <b>Lưu hình ảnh</b>. Chụp tiếp mà chưa lưu là mất ảnh này.</small></p>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video'),over=$('over');
+let fix=null,auto='',geoAt=null,geoBusy=false,file=null,saved=true;
+
+// Cài đặt nhớ trên máy
+for(const k of ['who','job','addr','pos','size']){
+  const v=localStorage.getItem('ct_'+k); if(v!==null)$(k).value=v;
+  $(k).oninput=()=>{localStorage.setItem('ct_'+k,$(k).value);draw()};
+}
+
+const two=n=>String(n).padStart(2,'0');
+const stampTime=d=>`${two(d.getDate())}/${two(d.getMonth()+1)}/${d.getFullYear()}  ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+
+function lines(d){
+  const out=[];
+  if($('who').value.trim())out.push({t:$('who').value.trim(),b:true});
+  if($('job').value.trim())out.push({t:$('job').value.trim()});
+  out.push({t:stampTime(d)});
+  out.push({t:fix?`${fix.latitude.toFixed(6)}, ${fix.longitude.toFixed(6)}  (±${Math.round(fix.accuracy)} m)`:'Chưa có toạ độ'});
+  const a=$('addr').value.trim()||auto; if(a)out.push({t:a});
+  return out;
+}
+
+// Vẽ khung chữ, dùng chung cho xem trước và ảnh thật nên hai bên giống nhau
+function stamp(g,W,H,d){
+  const s=Math.min(W,H)*0.03*$('size').value, pad=s*0.7, lh=s*1.32, max=Math.min(W*0.92,Math.min(W,H)*0.85)-pad*2;
+  const rows=[];
+  for(const l of lines(d)){
+    const font=`${l.b?'700':'400'} ${l.b?s*1.15:s}px -apple-system,system-ui,sans-serif`; g.font=font;
+    let cur='';
+    for(let w of l.t.split(/\s+/)){
+      const next=cur?cur+' '+w:w;
+      if(g.measureText(next).width<=max){cur=next;continue}
+      if(cur)rows.push({t:cur,font});
+      while(g.measureText(w).width>max&&w.length>1){
+        let n=w.length-1; while(n>1&&g.measureText(w.slice(0,n)).width>max)n--;
+        rows.push({t:w.slice(0,n),font}); w=w.slice(n);
+      }
+      cur=w;
+    }
+    rows.push({t:cur,font});
+  }
+  let bw=0; for(const r of rows){g.font=r.font;bw=Math.max(bw,g.measureText(r.t).width)}
+  bw+=pad*2; const bh=rows.length*lh+pad*2-(lh-s), m=Math.min(W,H)*0.025, p=$('pos').value;
+  const x=p[1]==='l'?m:W-m-bw, y=p[0]==='t'?m:H-m-bh;
+  g.fillStyle='rgba(0,0,0,.55)'; g.beginPath();
+  if(g.roundRect)g.roundRect(x,y,bw,bh,s*0.5); else g.rect(x,y,bw,bh);
+  g.fill();
+  g.fillStyle='#fff'; g.textBaseline='top'; g.textAlign=p[1]==='l'?'left':'right';
+  rows.forEach((r,i)=>{g.font=r.font;g.fillText(r.t,p[1]==='l'?x+pad:x+bw-pad,y+pad+i*lh)});
+}
+
+function draw(){
+  const W=video.videoWidth,H=video.videoHeight; if(!W)return;
+  over.width=W; over.height=H; stamp(over.getContext('2d'),W,H,new Date());
+}
+setInterval(draw,1000);
+video.onloadedmetadata=video.onresize=()=>{$('hint').hidden=true;$('hint').style.display='none';$('shot').disabled=false;draw()};
+
+async function startCam(){
+  try{
+    if(video.srcObject)video.srcObject.getTracks().forEach(t=>t.stop());
+    video.srcObject=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:3840},height:{ideal:2160}}});
+    await video.play();
+  }catch(e){
+    $('hint').style.display='flex';$('shot').disabled=true;
+    $('hint').textContent='Không mở được camera trong trang. Bấm "Camera iPhone" ở góc phải dưới, ảnh vẫn được đóng dấu.';
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)return;
+  const t=video.srcObject&&video.srcObject.getVideoTracks()[0];
+  if(!t||t.readyState!=='live'||t.muted)startCam(); else video.play();
+});
+
+// Bỏ mọi khối siêu dữ liệu (EXIF, GPS, XMP…) khỏi JPEG; giữ APP0 và hồ sơ màu APP2
+async function clean(blob){
+  const a=new Uint8Array(await blob.arrayBuffer()), keep=[a.subarray(0,2)];
+  let i=2;
+  while(i+4<=a.length&&a[i]===0xFF&&a[i+1]!==0xDA){
+    const m=a[i+1], n=2+(a[i+2]<<8|a[i+3]);
+    if(!((m>=0xE1&&m<=0xEF&&m!==0xE2)||m===0xFE))keep.push(a.subarray(i,i+n));
+    i+=n;
+  }
+  keep.push(a.subarray(i));
+  return new Blob(keep,{type:'image/jpeg'});
+}
+
+async function finish(src,W,H){
+  const d=new Date(), k=Math.min(1,4096/Math.max(W,H)); // iPhone giới hạn cỡ canvas
+  const c=document.createElement('canvas'); c.width=Math.round(W*k); c.height=Math.round(H*k);
+  const g=c.getContext('2d'); g.drawImage(src,0,0,c.width,c.height); stamp(g,c.width,c.height,d);
+  const blob=await clean(await new Promise(r=>c.toBlob(r,'image/jpeg',0.92)));
+  const name=`congtrinh_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}_${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+  file=new File([blob],name,{type:'image/jpeg'}); saved=false;
+  URL.revokeObjectURL($('pic').src); $('pic').src=URL.createObjectURL(blob);
+  $('done').classList.add('on');
+}
+
+const okToShoot=()=>fix||confirm('Chưa có toạ độ GPS. Vẫn chụp?');
+$('shot').onclick=()=>{if(okToShoot())finish(video,video.videoWidth,video.videoHeight)};
+$('native').onchange=e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  const img=new Image(), url=URL.createObjectURL(f);
+  img.onload=async()=>{await finish(img,img.naturalWidth,img.naturalHeight);URL.revokeObjectURL(url)};
+  img.onerror=()=>alert('Không đọc được ảnh này.');
+  img.src=url;
+};
+
+$('save').onclick=async()=>{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});saved=true}catch(e){if(e.name!=='AbortError')alert('Chưa lưu được. Nhấn giữ vào ảnh rồi chọn Lưu vào Ảnh.')}
+  }else{
+    const a=document.createElement('a');a.href=$('pic').src;a.download=file.name;a.click();saved=true;
+  }
+};
+$('again').onclick=()=>{
+  if(!saved&&!confirm('Ảnh này chưa lưu. Bỏ ảnh và chụp tiếp?'))return;
+  $('done').classList.remove('on'); startCam();
+};
+$('openSet').onclick=()=>$('set').classList.add('on');
+$('closeSet').onclick=()=>{$('set').classList.remove('on');draw()};
+$('maps').onclick=()=>fix?window.open(`https://www.google.com/maps?q=${fix.latitude},${fix.longitude}`):alert('Chưa có toạ độ.');
+
+const meters=(a,b)=>Math.hypot(a.latitude-b.latitude,(a.longitude-b.longitude)*Math.cos(a.latitude*Math.PI/180))*111320;
+async function address(){
+  if(geoBusy||!fix||(geoAt&&meters(geoAt,fix)<30))return;
+  geoBusy=true; const at=fix;
+  if(geoAt&&meters(geoAt,at)>100)auto='';
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=vi&lat=${at.latitude}&lon=${at.longitude}`);
+    if(r.ok){auto=(await r.json()).display_name||'';geoAt=at}
+  }catch(e){}
+  setTimeout(()=>geoBusy=false,5000); // OpenStreetMap giới hạn số lần hỏi
+  showStatus(); draw();
+}
+function showStatus(){
+  if(!fix)return;
+  $('status').className='ok';
+  $('status').textContent=`GPS ±${Math.round(fix.accuracy)} m · ${$('addr').value.trim()||auto||'chưa có địa chỉ (cần mạng)'}`;
+}
+navigator.geolocation.watchPosition(
+  p=>{fix=p.coords;showStatus();address();draw()},
+  e=>{if(!fix){$('status').className='';$('status').textContent=e.code===1?'Bạn chưa cho phép vị trí. Vào Cài đặt iPhone › Quyền riêng tư › Dịch vụ định vị để bật.':'Đang tìm GPS…'}},
+  {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+setInterval(address,6000);
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+startCam();
+</script>
+</body>
+</html>

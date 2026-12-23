@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-23
+- Web/chup-cong-trinh: trang chụp ảnh đóng dấu cho iPhone (chạy qua GitHub Pages, không thuộc bảng Bộ Tool). CHƯA thử trên iPhone thật.
+
 ## 2026-12-21
 - dien_tich_tuong.rb v4.2 + dat_ten_tuong.rb: [Phúc] 'TỰ KIỂM LẠI ĐI' (ảnh): B2 thật 10,02 m2 mà tool ra 18,23 (không đều, 400 mm). SUY LUẬN: 18,23 - 10,02 = 8,21 = đúng diện tích một tấm khác (?22/G1) => tấm đó là group chứa thêm tấm rời bên trong, tool cộng cả hai. Nay tách mặt thành KHỐI RỜI (liên thông qua cạnh chung trong cùng group), chỉ đo khối lớn nhất, cột mới 'Khối rời BỎ QUA' + cờ 'GỒM n KHỐI RỜI'. Chữ tên bị lật gương (det<0): trước đây chữ diện tích đọc đúng từ phía NGƯỢC với chữ tên (nhìn từ mặt sau thấy lật); nay giữ xa/ya và z'=xa x ya để cùng phía. Chữ 'X m2' to không kèm độ dày trên ảnh (A1, B2, B3, F1...) KHÔNG phải của v4: là chữ cũ (v1/v2 hoặc tự gõ), tool không xoá. Thử Ruby mock (2 khối rời ra 10,0 thay vì 26), CHƯA chạy trên SketchUp thật.
 - dien_tich_tuong.rb v4.1 + dat_ten_tuong.rb: [Phúc] tool đặt tên phóng tới kính bình thường (hỏi 0.00 m2). Bỏ mọi tấm không đo được diện tích hoặc < 0,3 m2 (nguyên nhân 0.00: tấm không có mặt để đo, SUY LUẬN); khi hỏi tên thì CHỌN (tô sáng) đúng tấm, trống = bỏ qua, Hủy = dừng vẫn giữ tên đã đặt. CHƯA chạy trên SketchUp thật.
