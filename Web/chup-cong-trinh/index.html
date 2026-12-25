@@ -31,8 +31,16 @@ button,.btn{font:inherit;border:0;border-radius:12px;padding:11px 14px;backgroun
 .row{display:flex;gap:10px;margin-top:16px}.row>*{flex:1}
 #toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 #toast.on{opacity:1}
-#saveAll{display:block;width:calc(100% - 48px);margin:8px 24px 0;background:#fff;color:#000;font-weight:600}
-#saveAll[hidden]{display:none}
+#saveRow{display:flex;gap:8px;margin:8px 24px 0}
+#saveRow button[hidden]{display:none}
+#reset,#review{flex:none;font-size:13px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.sheet #grid button{position:relative;padding:0;aspect-ratio:1;overflow:hidden;border-radius:8px}
+#grid img{width:100%;height:100%;object-fit:cover;display:block}
+#grid span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px}
+#big{flex:1;min-height:0;width:100%;object-fit:contain}
+#one{z-index:6;overflow:hidden}
+#saveAll{flex:1;background:#fff;color:#000;font-weight:600}
 small{color:#888;line-height:1.5}
 a{color:#06c}
 </style>
@@ -46,12 +54,28 @@ a{color:#06c}
     <div id="hint">Đang mở camera…</div>
     <div id="toast"></div>
   </div>
-  <button id="saveAll" hidden></button>
+  <div id="saveRow">
+    <button id="reset" hidden>↻ Làm mới</button>
+    <button id="review" hidden>Xem ảnh</button>
+    <button id="saveAll" hidden></button>
+  </div>
   <div id="bar">
     <button class="side" id="openSet">Cài đặt</button>
     <button id="shot" aria-label="Chụp" disabled></button>
     <label class="btn side">Camera iPhone<input id="native" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
+</div>
+
+<div class="sheet" id="list">
+  <h2 style="margin:0">Ảnh đang giữ</h2>
+  <p><small>Bấm vào ảnh để xem lớn, không ưng thì xoá. Xong rồi lưu một lần.</small></p>
+  <div id="grid"></div>
+  <div class="row"><button id="closeList">Chụp tiếp</button><button class="main" id="saveList"></button></div>
+</div>
+
+<div class="sheet" id="one">
+  <img id="big" alt="Ảnh đang xem">
+  <div class="row"><button id="back">Quay lại</button><button id="del" style="color:#c00">Xoá ảnh này</button></div>
 </div>
 
 <div class="sheet" id="set">
@@ -178,6 +202,7 @@ const opened=new Promise((ok,no)=>{const r=indexedDB.open('ct',1);r.onupgradenee
 let timer;
 function toast(t){$('toast').textContent=t;$('toast').className='on';clearTimeout(timer);timer=setTimeout(()=>$('toast').className='',1500)}
 function refresh(){
+  $('reset').hidden=$('review').hidden=!(queue.length+sent.length);
   $('saveAll').hidden=!queue.length; $('saveAll').textContent=queue.length>MAX?`Lưu ${MAX}/${queue.length} ảnh vào Ảnh`:`Lưu ${queue.length} ảnh vào Ảnh`;
   $('resave').hidden=!sent.length; $('resave').textContent=`Lưu lại đợt vừa rồi (${sent.length} ảnh)`;
 }
@@ -204,6 +229,40 @@ $('saveAll').onclick=async()=>{
   try{await tx('readwrite',s=>{for(const x of old)if(x.id)s.delete(x.id);for(const x of batch)if(x.id)s.put({id:x.id,name:x.name,blob:x.blob,sent:1})})}catch(e){}
 };
 $('resave').onclick=()=>toPhotos(sent);
+// Làm mới: bỏ mọi ảnh đang giữ trong trang (ảnh đã vào app Ảnh không bị đụng)
+$('reset').onclick=async()=>{
+  const msg=queue.length?`Xoá ${queue.length} ảnh CHƯA lưu trong trang? Không lấy lại được.`:'Xoá các ảnh cũ đã lưu khỏi trang?';
+  if(!confirm(msg+'\nẢnh trong app Ảnh vẫn còn nguyên.'))return;
+  if(await drop([...queue,...sent]))toast('Đã làm mới');
+};
+async function drop(gone){
+  try{await tx('readwrite',s=>{for(const x of gone)if(x.id)s.delete(x.id)})}catch(e){alert('Chưa xoá được, bấm lại.');return false}
+  queue=queue.filter(x=>!gone.includes(x)); sent=sent.filter(x=>!gone.includes(x)); refresh(); return true;
+}
+
+// Xem lại ảnh đang giữ, xoá từng tấm rồi lưu một lần
+let urls=[],cur=null;
+function showList(){
+  urls.forEach(u=>URL.revokeObjectURL(u)); urls=[];
+  $('grid').textContent='';
+  for(const x of [...queue,...sent]){
+    const b=document.createElement('button'), img=document.createElement('img'), u=URL.createObjectURL(x.file);
+    urls.push(u); img.src=u; img.alt=x.name; img.loading='lazy'; b.append(img);
+    if(sent.includes(x)){const t=document.createElement('span');t.textContent='Đã lưu';b.append(t)}
+    b.onclick=()=>{cur=x;$('big').src=u;$('one').classList.add('on')};
+    $('grid').append(b);
+  }
+  $('saveList').hidden=!queue.length; $('saveList').textContent=$('saveAll').textContent;
+  $('list').classList.toggle('on',!!(queue.length+sent.length));
+}
+$('review').onclick=showList;
+$('closeList').onclick=()=>$('list').classList.remove('on');
+$('back').onclick=()=>$('one').classList.remove('on');
+$('del').onclick=async()=>{
+  if(!cur||!confirm('Xoá ảnh này khỏi trang?'))return;
+  if(await drop([cur])){$('one').classList.remove('on');showList()}
+};
+$('saveList').onclick=async()=>{await $('saveAll').onclick();showList()};
 
 async function capture(src,W,H){
   if(busy)return; busy=true; $('shot').disabled=true;
