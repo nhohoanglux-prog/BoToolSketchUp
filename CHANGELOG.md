@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-25
+- Quy trình: tool mới/tính năng lớn viết đặc tả trước (spec-kit bản gọn), xem CLAUDE.md.
+
 ## 2026-12-23
 - Web/chup-cong-trinh (23.12.2026): [Nho] chụp là tự giữ ảnh, chụp tiếp không hỏi (bỏ màn hình xem lại và câu hỏi thiếu GPS); lưu cả đợt vào Ảnh bằng một nút. Thử Chromium giả lập, CHƯA thử iPhone thật.
 - Web/chup-cong-trinh: trang chụp ảnh đóng dấu cho iPhone (chạy qua GitHub Pages, không thuộc bảng Bộ Tool). CHƯA thử trên iPhone thật.

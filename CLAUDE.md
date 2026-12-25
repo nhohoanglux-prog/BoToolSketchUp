@@ -402,3 +402,6 @@ dien_tich_tuong.rb v4 (2026-12-21): tên tấm = Phúc đặt (thuộc tính mô
 dien_tich_tuong.rb v4.1 (2026-12-21): LỖI [Phúc] báo: đặt tên phóng tới kính bình thường (0.00 m2). Tấm không đo được/< 0,3 m2 bị loại trước khi hỏi; luôn chọn tô sáng tấm đang hỏi. CHƯA chạy trên SketchUp thật.
 
 dien_tich_tuong.rb v4.2 (2026-12-21): [Phúc] 'tự kiểm lại': B2 ra 18,23 thay vì 10,02 (chênh = 8,21 = một tấm khác, SUY LUẬN: group chứa tấm rời). Đo theo khối rời (khoi_roi), chỉ lấy khối lớn nhất; sửa hướng chữ khi chữ tên lật gương. QUY TẮC: mọi số đo diện tích phải đối chiếu số Phúc tự đo trên ảnh (B1 12,96 khớp). CHƯA chạy trên SketchUp thật.
+
+## [Phúc 25.12.2026] Spec-kit
+Tool mới, tính năng nhiều bước, lỗi sửa mãi chưa xong: viết đặc tả trước theo kho KienThucKienTruc `He-thong/skills/spec-kit/SKILL.md`. Việc nhỏ thì không dùng. Kho này công khai: đặc tả không ghi thông tin riêng.
