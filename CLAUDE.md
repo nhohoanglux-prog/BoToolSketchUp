@@ -278,10 +278,10 @@ OngKinh v1.0.0 (2026-12-14): [Phúc] muốn trong SU chỉnh được tiêu cự
 ## [Phúc 2026-12-14] KHÔNG BẮT PHÚC TẢI FILE
 Mỗi script .rb làm riêng cho Phúc: thêm file `LenhMoi/<ten_khong_dau>.rb` và chèn một mục vào ĐẦU `LenhMoi/danh_sach.json` ({file, ten, ngay}), giữ tối đa 6 mục (mục cũ rời danh sách), đẩy lên main; Phúc bấm tool "Chạy lệnh mới của Claude" rồi bấm Chạy (không cần cập nhật bộ). Script phải chạy lại được sau khi hoàn tác. Kho CÔNG KHAI: không đưa dữ liệu riêng vào script. Vẫn viết Ruby 2.7, chạy ruby -c.
 
-## 🔴 CHỌN MODEL (Phúc, 14.12.2026)
-- Ưu tiên model nhẹ, ít token: việc không quá khó dùng **Haiku** (kể cả khi giao việc cho subagent); Haiku làm không được mới dùng **Sonnet**. Kết quả vẫn phải chính xác.
-- **Không dùng Opus** hoặc model nặng hơn, trừ khi Phúc cho phép.
-- AI không tự đổi được model của đoạn chat: chat đang ở model nặng thì nhắc Phúc 1 dòng để đổi.
+## 🔴 CHỌN MODEL (Phúc, 26.12.2026, thay bản 14.12)
+- **Chỉ dùng Sonnet** (kể cả khi mở luồng mới hay giao việc cho subagent). Không dùng Opus, Haiku hay model khác.
+- Ngoại lệ duy nhất: chính Phúc tự chọn hoặc yêu cầu model khác.
+- AI không tự đổi được model của đoạn chat: chat đang chạy model khác mà Phúc không chọn thì nhắc 1 dòng để đổi.
 
 DungBoiCanh v1.0.0 (2026-12-14): đúc từ việc dựng map UIA Yongding. Online: Overpass (nhà, đường, nước, cỏ) + SRTM30m (opentopodata, 100 điểm/lượt), lọc trung vị 5x5, ô "đất bằng"; lưu JSON vào Documents/BoiCanh và dựng lại được từ file (thêm nhà thiếu vào "elements"). Offline: Delaunay từ đường/điểm chọn hoặc CSV. core.rb là Ruby thuần. Đã thử SketchUp mock với OSM + cao độ thật (TP.HCM; OSM lấy từ api.openstreetmap.org đổi sang dạng out geom, Overpass chưa gọi thật), CHƯA chạy trên SketchUp thật. Chưa làm: ảnh vệ tinh, mái nhà, cầu, lỗ trong khối nhà. Quy trình: kho KienThucKienTruc Cong-cu/Dung-boi-canh-dia-hinh/.
 
