@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-26
+- Quy trình (26.12.2026): [Phúc] chỉ dùng Sonnet, trừ khi Phúc tự chọn model khác.
+
 ## 2026-12-25
 - Web/chup-cong-trinh (25.12.2026): [Phúc] ảnh chụp thử cũ còn nằm trong trang, thêm nút nhỏ "Làm mới" bên trái nút Lưu, hỏi lại rồi xoá ảnh đang giữ trong trang; thêm "Xem ảnh" để xem lại, xoá từng tấm rồi mới lưu. Thử Chromium giả lập, CHƯA thử iPhone thật.
 - Quy trình: tool mới/tính năng lớn viết đặc tả trước (spec-kit bản gọn), xem CLAUDE.md.
