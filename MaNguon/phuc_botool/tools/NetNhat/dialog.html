@@ -15,7 +15,10 @@ button.main{background:#222;color:#fff}
 .g.c4 button{width:23.5%}
 button.on{background:#222;color:#fff}
 .val{float:right;color:#777}
+.top{position:sticky;top:0;background:#fff;padding:2px 0 4px;z-index:2}
+.top button{border-width:2px;font-weight:600}
 </style></head><body>
+<div class="top"><button onclick="sketchup.restore()">⟲ Về như trước khi diễn họa</button></div>
 
 <div class="row"><h4>Góc trục đo (không tụ, giữ hướng đang nhìn)</h4><div class="g" id="views"></div>
 <div>Xoay <span class="val" id="azv"></span></div><input type="range" id="az" min="0" max="360" value="45">
@@ -42,7 +45,6 @@ button.on{background:#222;color:#fff}
 
 <button class="main" onclick="apply()">Bật nét nhạt</button>
 <button id="sh" onclick="toggle()">Bóng đổ: Tắt</button>
-<button onclick="sketchup.restore()">Trả lại như cũ</button>
 
 <button onclick="sketchup.export()">Xuất ảnh PNG</button>
 

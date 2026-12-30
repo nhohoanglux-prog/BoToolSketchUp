@@ -1,7 +1,7 @@
 {
-  "version": "1.53.0",
-  "date": "2026-12-30 17:21",
-  "notes": "Thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác.",
+  "version": "1.53.1",
+  "date": "2026-12-30 17:22",
+  "notes": "Nút về như trước khi diễn họa nằm đầu bảng.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -216,9 +216,9 @@
     {
       "id": "NetNhat",
       "name": "Diễn họa nét nhạt",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "date": "2026-12-30",
-      "notes": "[Nho] bấm góc khác giữ nguyên hướng đang nhìn (mẫu isometric chỉ đổi độ cao), xoay 90° tính từ hướng đang nhìn."
+      "notes": "[Nho] một nút ở đầu bảng trả lại góc nhìn, style, bóng đổ, cây và người như trước khi diễn họa."
     },
     {
       "id": "NhinThang",
@@ -511,6 +511,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.53.1: nút về như trước khi diễn họa nằm đầu bảng."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "NetNhat v1.1.3: [Nho] một nút ở đầu bảng trả lại góc nhìn, style, bóng đổ, cây và người như trước khi diễn họa."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.53.0: thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác."
     },
     {
@@ -540,14 +548,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.51.0: thêm tool \"Hiện hết vật bị ẩn\" (nhóm Tiện ích)."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "HienTatCa v1.0.0: [Nho] ẩn xong bỏ ẩn khó lấy lại: một nút hiện mọi vật bị ẩn kể cả trong group/component và bật lại tag đang tắt, Ctrl+Z trả lại; nét ẩn trên mặt đang hiện thì hỏi trước. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì."
     }
   ]
 }
