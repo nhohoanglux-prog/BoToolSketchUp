@@ -1,7 +1,7 @@
 {
-  "version": "1.45.0",
-  "date": "2026-12-30 09:40",
-  "notes": "Cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude).",
+  "version": "1.46.0",
+  "date": "2026-12-30 10:10",
+  "notes": "Thêm tool \"Đánh dấu mái lên tường\" (nhóm Mô hình).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -51,6 +51,13 @@
       "version": "1.2.0",
       "date": "2026-12-30",
       "notes": "[Phúc] muốn dời nguyên miếng gỗ nằm lên mặt phẳng, giữ tên: kiểu \"Kích thước thật\" nay dời cả miếng (bề dày, vật liệu); chọn chữ cái đặt tên trong bảng, số tự nhảy (A01, A02…, mỗi chữ đếm riêng); tick \"Giữ lại miếng gốc\" nếu chỉ muốn chép. Ctrl+Z trả lại."
+    },
+    {
+      "id": "DauMaiTuong",
+      "name": "Đánh dấu mái lên tường",
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": "[Nho] muốn cạnh mái chạm tường thì có dấu trên tường: tự tìm mọi chỗ mái dốc chạm/hở ít/xuyên tường đứng, vạch nét đỏ và ghi cao độ hai đầu trong nhóm riêng, không sửa tường và mái. Thử Ruby thường và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DayTreo",
@@ -327,6 +334,8 @@
     "phuc_botool/tools/DanChay/main.rb",
     "phuc_botool/tools/DanGiay/icon.svg",
     "phuc_botool/tools/DanGiay/main.rb",
+    "phuc_botool/tools/DauMaiTuong/icon.svg",
+    "phuc_botool/tools/DauMaiTuong/main.rb",
     "phuc_botool/tools/DayTreo/icon.svg",
     "phuc_botool/tools/DayTreo/main.rb",
     "phuc_botool/tools/DoVatLieu/dialog.html",
@@ -473,6 +482,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.46.0: thêm tool \"Đánh dấu mái lên tường\" (nhóm Mô hình)."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "DauMaiTuong v1.0.0: [Nho] muốn cạnh mái chạm tường thì có dấu trên tường: tự tìm mọi chỗ mái dốc chạm/hở ít/xuyên tường đứng, vạch nét đỏ và ghi cao độ hai đầu trong nhóm riêng, không sửa tường và mái. Thử Ruby thường và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.45.0: cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude)."
     },
     {
@@ -502,14 +519,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.42.0: thêm tool \"Dàn mặt ra giấy cắt\" (nhóm In ấn)."
-    },
-    {
-      "date": "2026-12-26",
-      "text": "Quy trình (26.12.2026): [Phúc] chỉ dùng Sonnet, trừ khi Phúc tự chọn model khác."
-    },
-    {
-      "date": "2026-12-25",
-      "text": "Web/chup-cong-trinh (25.12.2026): [Phúc] ảnh chụp thử cũ còn nằm trong trang, thêm nút nhỏ \"Làm mới\" bên trái nút Lưu, hỏi lại rồi xoá ảnh đang giữ trong trang; thêm \"Xem ảnh\" để xem lại, xoá từng tấm rồi mới lưu. Thử Chromium giả lập, CHƯA thử iPhone thật."
     }
   ]
 }
