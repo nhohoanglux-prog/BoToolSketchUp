@@ -2,6 +2,10 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-30
+- DanGiay v1.0.0: [Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật.
+- Bộ Tool SketchUp v1.42.0: thêm tool "Dàn mặt ra giấy cắt" (nhóm In ấn).
+
 ## 2026-12-26
 - Quy trình (26.12.2026): [Phúc] chỉ dùng Sonnet, trừ khi Phúc tự chọn model khác.
 
