@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.51.0: thêm tool "Hiện hết vật bị ẩn" (nhóm Tiện ích).
+- HienTatCa v1.0.0: [Nho] ẩn xong bỏ ẩn khó lấy lại: một nút hiện mọi vật bị ẩn kể cả trong group/component và bật lại tag đang tắt, Ctrl+Z trả lại; nét ẩn trên mặt đang hiện thì hỏi trước. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì.
 - Bộ Tool SketchUp v1.50.0: sửa nút Ghi kích thước mái theo chẩn đoán trên model thật.
 - KichThuocMai v1.0.1: mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn.
