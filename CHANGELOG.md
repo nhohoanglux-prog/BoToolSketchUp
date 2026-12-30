@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì.
+- Bộ Tool SketchUp v1.50.0: sửa nút Ghi kích thước mái theo chẩn đoán trên model thật.
 - KichThuocMai v1.0.1: mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn.
 - Bộ Tool SketchUp v1.49.0: sửa nút Ghi kích thước mái.
 - KichThuocMai v1.0.0: nút mới "Ghi kích thước mái" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu.
