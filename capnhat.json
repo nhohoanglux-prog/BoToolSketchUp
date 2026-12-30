@@ -1,7 +1,7 @@
 {
-  "version": "1.44.0",
-  "date": "2026-12-30 09:37",
-  "notes": "Thêm tool \"Cầu nối Claude (MCP)\" (nhóm Kết nối).",
+  "version": "1.45.0",
+  "date": "2026-12-30 09:40",
+  "notes": "Cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -473,6 +473,10 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.45.0: cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude)."
+    },
+    {
+      "date": "2026-12-30",
       "text": "CauNoiMCP v1.0.0: [Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật."
     },
     {
@@ -482,10 +486,6 @@
     {
       "date": "2026-12-30",
       "text": "DanGiay v1.2.0: [Phúc] muốn dời nguyên miếng gỗ nằm lên mặt phẳng, giữ tên: kiểu \"Kích thước thật\" nay dời cả miếng (bề dày, vật liệu); chọn chữ cái đặt tên trong bảng, số tự nhảy (A01, A02…, mỗi chữ đếm riêng); tick \"Giữ lại miếng gốc\" nếu chỉ muốn chép. Ctrl+Z trả lại."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.44.0: cập nhật \"Dàn mặt ra giấy cắt\"."
     },
     {
       "date": "2026-12-30",
