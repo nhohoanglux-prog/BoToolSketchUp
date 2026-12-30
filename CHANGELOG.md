@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Thư viện ảnh cây nét mảnh, tán thoáng, bụi và cỏ ở ThuVien/cay-net/.
 - Bộ Tool SketchUp v1.54.0: "Thép I" đổi được thanh I thành thép hộp.
 - ThepI v1.1.0: [Nho] biến các thanh thép I thành thép hộp: tự tìm mọi thanh tool đã dựng, giữ cao, rộng, vết cắt chéo; chọn dày thành, tất cả hoặc chỉ thanh cánh; thanh cũ chỉ ẩn. Thử Ruby thuần, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.53.1: nút về như trước khi diễn họa nằm đầu bảng.
