@@ -1,7 +1,7 @@
 {
-  "version": "1.43.0",
-  "date": "2026-12-30 09:34",
-  "notes": "Cập nhật \"Dàn mặt ra giấy cắt\".",
+  "version": "1.44.0",
+  "date": "2026-12-30 09:37",
+  "notes": "Thêm tool \"Cầu nối Claude (MCP)\" (nhóm Kết nối).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -16,6 +16,13 @@
       "version": "1.0.0",
       "date": "2026-12-17",
       "notes": "[Phúc] muốn tool cắt chia khối chung cư thành 3 phần theo đường vẽ (ảnh đường cam: một đường chính + một nhánh chữ T). Chọn group/component, bấm tool, vẽ đường cắt trên mặt bằng (Enter xong đường, Enter lần nữa để cắt); cắt thẳng đứng trên BẢN SAO làm phẳng, mỗi phần một group *_PhanN, bản gốc chỉ ẩn, Ctrl+Z được. Vẽ đường chính trước, nhánh sau (nhánh chỉ cắt phần chứa nó). Không tạo khớp ghép; bịt mặt cắt là tuỳ chọn thử. Phần tính toán (plan.rb) đã thử bằng Ruby thường (ra đúng 3 phần), phần SketchUp CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "id": "CauNoiMCP",
+      "name": "Cầu nối Claude (MCP)",
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": "[Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "CayMoHinh",
@@ -308,6 +315,8 @@
     "phuc_botool/tools/CatMoHinh/icon.svg",
     "phuc_botool/tools/CatMoHinh/main.rb",
     "phuc_botool/tools/CatMoHinh/plan.rb",
+    "phuc_botool/tools/CauNoiMCP/icon.svg",
+    "phuc_botool/tools/CauNoiMCP/main.rb",
     "phuc_botool/tools/CayMoHinh/dialog.html",
     "phuc_botool/tools/CayMoHinh/icon.svg",
     "phuc_botool/tools/CayMoHinh/main.rb",
@@ -464,6 +473,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "CauNoiMCP v1.0.0: [Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.44.0: thêm tool \"Cầu nối Claude (MCP)\" (nhóm Kết nối)."
+    },
+    {
+      "date": "2026-12-30",
       "text": "DanGiay v1.1.0: [Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
     },
     {
@@ -493,14 +510,6 @@
     {
       "date": "2026-12-23",
       "text": "Web/chup-cong-trinh (23.12.2026): [Nho] chụp là tự giữ ảnh, chụp tiếp không hỏi (bỏ màn hình xem lại và câu hỏi thiếu GPS); lưu cả đợt vào Ảnh bằng một nút. Thử Chromium giả lập, CHƯA thử iPhone thật."
-    },
-    {
-      "date": "2026-12-23",
-      "text": "Web/chup-cong-trinh: trang chụp ảnh đóng dấu cho iPhone (chạy qua GitHub Pages, không thuộc bảng Bộ Tool). CHƯA thử trên iPhone thật."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "dien_tich_tuong.rb v4.2 + dat_ten_tuong.rb: [Phúc] 'TỰ KIỂM LẠI ĐI' (ảnh): B2 thật 10,02 m2 mà tool ra 18,23 (không đều, 400 mm). SUY LUẬN: 18,23 - 10,02 = 8,21 = đúng diện tích một tấm khác (?22/G1) => tấm đó là group chứa thêm tấm rời bên trong, tool cộng cả hai. Nay tách mặt thành KHỐI RỜI (liên thông qua cạnh chung trong cùng group), chỉ đo khối lớn nhất, cột mới 'Khối rời BỎ QUA' + cờ 'GỒM n KHỐI RỜI'. Chữ tên bị lật gương (det<0): trước đây chữ diện tích đọc đúng từ phía NGƯỢC với chữ tên (nhìn từ mặt sau thấy lật); nay giữ xa/ya và z'=xa x ya để cùng phía. Chữ 'X m2' to không kèm độ dày trên ảnh (A1, B2, B3, F1...) KHÔNG phải của v4: là chữ cũ (v1/v2 hoặc tự gõ), tool không xoá. Thử Ruby mock (2 khối rời ra 10,0 thay vì 26), CHƯA chạy trên SketchUp thật."
     }
   ]
 }

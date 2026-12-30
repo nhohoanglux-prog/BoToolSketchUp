@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- CauNoiMCP v1.0.0: [Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật.
+- Bộ Tool SketchUp v1.44.0: thêm tool "Cầu nối Claude (MCP)" (nhóm Kết nối).
 - DanGiay v1.1.0: [Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu "Kích thước thật" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được.
 - Bộ Tool SketchUp v1.43.0: cập nhật "Dàn mặt ra giấy cắt".
 - DanGiay v1.0.0: [Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật.

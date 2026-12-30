@@ -1,7 +1,7 @@
 # encoding: UTF-8
 # @name: Bộ Tool SketchUp
-# @version: 1.43.0
-# @date: 2026-12-30 09:34
+# @version: 1.44.0
+# @date: 2026-12-30 09:37
 #
 # Bảng tool giống panel Tool Launcher của Photoshop: quét tools/*/main.rb, đọc các dòng @name/@group/@desc/
 # @version/@date/@icon/@module ở đầu file, hiện danh sách có tìm kiếm (không dấu) và chia nhóm, bấm là chạy
@@ -470,6 +470,15 @@ module PhucBoTool
     Sketchup.add_observer(GiuThanh.new)
   end
 
+  def self.autostart_mcp
+    path = File.join(ROOT, 'tools', 'CauNoiMCP', 'main.rb')
+    return unless Sketchup.read_default('PhucCauNoiMCP', 'auto', false) == true && File.exist?(path)
+    load path
+    PhucBoTool::CauNoiMCP.start
+  rescue StandardError, ScriptError => e
+    puts "Bộ Tool: không bật được cầu nối Claude: #{e.message}"
+  end
+
   def self.autostart
     path = File.join(ROOT, 'tools', 'TuLuu', 'main.rb')
     return unless Sketchup.read_default('PhucTuLuu', 'on', false) == true && File.exist?(path)
@@ -500,6 +509,7 @@ module PhucBoTool
   end
   sync_pin_toolbar
   PhucBoTool.once(2) { autostart }
+  PhucBoTool.once(3) { autostart_mcp }
   giu_thanh
   PhucBoTool.once(5) { auto_update }
   PhucBoTool.once(2.5) { show_bar if Sketchup.read_default(PREF, 'baropen', false) == true }
