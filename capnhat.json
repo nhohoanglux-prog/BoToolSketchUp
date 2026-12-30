@@ -1,7 +1,7 @@
 {
-  "version": "1.53.1",
-  "date": "2026-12-30 17:22",
-  "notes": "Nút về như trước khi diễn họa nằm đầu bảng.",
+  "version": "1.54.0",
+  "date": "2026-12-30 17:24",
+  "notes": "\"Thép I\" đổi được thanh I thành thép hộp.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -285,10 +285,10 @@
     },
     {
       "id": "ThepI",
-      "name": "Thép I",
-      "version": "1.0.0",
-      "date": "2026-12-12",
-      "notes": "Tool mới \"Thép I\": chọn giàn rồi bấm, thay từng thanh bằng thép I 400×200 (xám trắng), giàn cũ chỉ ẩn. Nhận cả giàn dựng bằng dải phẳng. CHƯA chạy trên SketchUp thật."
+      "name": "Thép I, thép hộp",
+      "version": "1.1.0",
+      "date": "2026-12-30",
+      "notes": "[Nho] biến các thanh thép I thành thép hộp: tự tìm mọi thanh tool đã dựng, giữ cao, rộng, vết cắt chéo; chọn dày thành, tất cả hoặc chỉ thanh cánh; thanh cũ chỉ ẩn. Thử Ruby thuần, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "TinhGoTreo",
@@ -511,6 +511,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.54.0: \"Thép I\" đổi được thanh I thành thép hộp."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "ThepI v1.1.0: [Nho] biến các thanh thép I thành thép hộp: tự tìm mọi thanh tool đã dựng, giữ cao, rộng, vết cắt chéo; chọn dày thành, tất cả hoặc chỉ thanh cánh; thanh cũ chỉ ẩn. Thử Ruby thuần, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.53.1: nút về như trước khi diễn họa nằm đầu bảng."
     },
     {
@@ -540,14 +548,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.52.0: \"Diễn họa nét nhạt\" thêm góc trục đo và style chỉnh được."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "NetNhat v1.1.0: [Nho] thêm 6 góc nhìn không tụ (isometric, kiểu ảnh ref), chỉnh xoay và độ cao; 4 style (3 style theo ảnh ref), chỉnh màu mặt, nền, nét, viền, sáng tối; lưu style riêng. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.51.0: thêm tool \"Hiện hết vật bị ẩn\" (nhóm Tiện ích)."
     }
   ]
 }
