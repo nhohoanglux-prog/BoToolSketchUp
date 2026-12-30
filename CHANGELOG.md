@@ -3,6 +3,9 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- KichThuocMai v1.0.0: nút mới "Ghi kích thước mái" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu.
+- CauNoiMCP v1.0.1: sửa lỗi chạy lệnh mà không trả lời khi code đặt trùng tên biến bên trong cầu nối.
+- Bộ Tool SketchUp v1.48.0: thêm nút Ghi kích thước mái.
 - Bộ Tool SketchUp v1.47.0: cập nhật "Đánh dấu mái lên tường".
 - DauMaiTuong v1.1.0: [Nho] muốn chiếu qua mặt một bên tường: bấm vào mặt tường nào thì cạnh mái được chiếu ngang sang đúng mặt đó, kể cả chưa chạm, ghi cao độ và khoảng cách mái tới tường; Enter để tự tìm chỗ chạm như trước. Thử Ruby và SketchUp giả lập, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.46.0: thêm tool "Đánh dấu mái lên tường" (nhóm Mô hình).

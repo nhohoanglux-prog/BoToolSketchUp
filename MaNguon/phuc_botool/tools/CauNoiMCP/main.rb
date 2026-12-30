@@ -2,7 +2,7 @@
 # @name: Cầu nối Claude (MCP)
 # @group: Kết nối
 # @desc: Cho Claude Desktop chạy lệnh trên mô hình đang mở. Bấm để bật hoặc tắt.
-# @version: 1.0.0
+# @version: 1.0.1
 # @date: 2026-12-30
 # @icon: link
 # @module: PhucBoTool::CauNoiMCP
@@ -127,9 +127,14 @@ module PhucBoTool
       run(File.read(path, encoding: 'UTF-8'), args.is_a?(Hash) ? args : {}, name)
     end
 
+    # binding sạch: code của Claude đặt tên biến trùng (old, out, res...) không làm hỏng $stdout
+    def self.clean_binding
+      Object.new.instance_eval { binding }
+    end
+
     def self.run(code, args, label)
       model = Sketchup.active_model
-      b = Object.new.instance_eval { binding }
+      b = clean_binding
       b.local_variable_set(:args, args)
       b.local_variable_set(:model, model)
       old = $stdout
