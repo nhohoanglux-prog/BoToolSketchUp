@@ -1,7 +1,7 @@
 {
-  "version": "1.41.1",
-  "date": "2026-12-21 11:22",
-  "notes": "Gõ chữ không còn bị lật gương.",
+  "version": "1.42.0",
+  "date": "2026-12-30 09:27",
+  "notes": "Thêm tool \"Dàn mặt ra giấy cắt\" (nhóm In ấn).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -37,6 +37,13 @@
       "version": "1.0.0",
       "date": "2026-12-13",
       "notes": "Chép code rồi bấm là chạy trong Ruby Console, kết quả chép sẵn."
+    },
+    {
+      "id": "DanGiay",
+      "name": "Dàn mặt ra giấy cắt",
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": "[Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DayTreo",
@@ -309,6 +316,8 @@
     "phuc_botool/tools/ChayFileRb/main.rb",
     "phuc_botool/tools/DanChay/icon.svg",
     "phuc_botool/tools/DanChay/main.rb",
+    "phuc_botool/tools/DanGiay/icon.svg",
+    "phuc_botool/tools/DanGiay/main.rb",
     "phuc_botool/tools/DayTreo/icon.svg",
     "phuc_botool/tools/DayTreo/main.rb",
     "phuc_botool/tools/DoVatLieu/dialog.html",
@@ -454,44 +463,44 @@
   ],
   "news": [
     {
-      "date": "2026-12-21",
-      "text": "Bộ Tool SketchUp v1.41.1: Gõ chữ không còn bị lật gương."
+      "date": "2026-12-30",
+      "text": "DanGiay v1.0.0: [Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.42.0: thêm tool \"Dàn mặt ra giấy cắt\" (nhóm In ấn)."
+    },
+    {
+      "date": "2026-12-26",
+      "text": "Quy trình (26.12.2026): [Phúc] chỉ dùng Sonnet, trừ khi Phúc tự chọn model khác."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Web/chup-cong-trinh (25.12.2026): [Phúc] ảnh chụp thử cũ còn nằm trong trang, thêm nút nhỏ \"Làm mới\" bên trái nút Lưu, hỏi lại rồi xoá ảnh đang giữ trong trang; thêm \"Xem ảnh\" để xem lại, xoá từng tấm rồi mới lưu. Thử Chromium giả lập, CHƯA thử iPhone thật."
+    },
+    {
+      "date": "2026-12-25",
+      "text": "Quy trình: tool mới/tính năng lớn viết đặc tả trước (spec-kit bản gọn), xem CLAUDE.md."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Web/chup-cong-trinh (23.12.2026): [Nho] chụp là tự giữ ảnh, chụp tiếp không hỏi (bỏ màn hình xem lại và câu hỏi thiếu GPS); lưu cả đợt vào Ảnh bằng một nút. Thử Chromium giả lập, CHƯA thử iPhone thật."
+    },
+    {
+      "date": "2026-12-23",
+      "text": "Web/chup-cong-trinh: trang chụp ảnh đóng dấu cho iPhone (chạy qua GitHub Pages, không thuộc bảng Bộ Tool). CHƯA thử trên iPhone thật."
     },
     {
       "date": "2026-12-21",
-      "text": "GoChu v1.3.1: [Phúc] 'nó còn bị ngược nữa' (ảnh chữ C lật gương; hộp thoại trong ảnh chưa có ô Đặt lên mặt nên là bản cũ chưa cập nhật). Nguyên nhân (suy luận): \"Dựng đứng\" cũ chỉ xoay 90° quanh X nên mặt chữ luôn hướng -Y, nhìn từ phía +Y thì thấy ngược. Sửa: \"Dựng đứng\" không có mặt thì quay mặt chữ về phía người xem; khung chữ luôn (x, y, pháp tuyến) thuận tay phải với pháp tuyến hướng người xem. Đã kiểm bằng phép tính vector ở 5 hướng mặt (đứng, xiên, quay ngược): x × y = pháp tuyến, y hướng lên. CHƯA chạy trên SketchUp thật."
+      "text": "dien_tich_tuong.rb v4.2 + dat_ten_tuong.rb: [Phúc] 'TỰ KIỂM LẠI ĐI' (ảnh): B2 thật 10,02 m2 mà tool ra 18,23 (không đều, 400 mm). SUY LUẬN: 18,23 - 10,02 = 8,21 = đúng diện tích một tấm khác (?22/G1) => tấm đó là group chứa thêm tấm rời bên trong, tool cộng cả hai. Nay tách mặt thành KHỐI RỜI (liên thông qua cạnh chung trong cùng group), chỉ đo khối lớn nhất, cột mới 'Khối rời BỎ QUA' + cờ 'GỒM n KHỐI RỜI'. Chữ tên bị lật gương (det<0): trước đây chữ diện tích đọc đúng từ phía NGƯỢC với chữ tên (nhìn từ mặt sau thấy lật); nay giữ xa/ya và z'=xa x ya để cùng phía. Chữ 'X m2' to không kèm độ dày trên ảnh (A1, B2, B3, F1...) KHÔNG phải của v4: là chữ cũ (v1/v2 hoặc tự gõ), tool không xoá. Thử Ruby mock (2 khối rời ra 10,0 thay vì 26), CHƯA chạy trên SketchUp thật."
     },
     {
       "date": "2026-12-21",
-      "text": "Bộ Tool SketchUp v1.41.0: Gõ chữ đặt lên mặt xiên."
+      "text": "dien_tich_tuong.rb v4.1 + dat_ten_tuong.rb: [Phúc] tool đặt tên phóng tới kính bình thường (hỏi 0.00 m2). Bỏ mọi tấm không đo được diện tích hoặc < 0,3 m2 (nguyên nhân 0.00: tấm không có mặt để đo, SUY LUẬN); khi hỏi tên thì CHỌN (tô sáng) đúng tấm, trống = bỏ qua, Hủy = dừng vẫn giữ tên đã đặt. CHƯA chạy trên SketchUp thật."
     },
     {
       "date": "2026-12-21",
-      "text": "GoChu v1.3.0: [Phúc] 'font chữ đặt lên mặt phẳng xiên'. Thêm ô \"Đặt lên mặt (kể cả mặt xiên)\" (mặc định bật): rê chuột lên mặt bất kỳ (kể cả mặt trong group/component, mặt nghiêng), mặt được viền xanh, chữ nằm sát mặt đó: trục ngang = nằm ngang trên mặt (chữ đọc trái sang phải), trục dọc = dốc theo mặt, chiều dày đùn ra phía người xem; mặt nằm ngang thì theo phương ngang màn hình. Kéo scale đo theo phương trong mặt. Chữ phẳng (dày 0) nhích 0,1 mm khỏi mặt. Không trỏ vào mặt nào thì đặt tự do như cũ. Giới hạn (SUY LUẬN): chữ dựng theo toạ độ thế giới, nên khi đang mở sửa trong group đã dời/xoay thì vị trí có thể lệch. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật (InputPoint#face/#transformation cho mặt trong group chưa kiểm)."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "Bộ Tool SketchUp v1.40.0: tool đã ghim hiện thành nút icon trên THANH CÔNG CỤ thật của SketchUp (thanh \"Tool đã ghim (Bộ Tool)\", cùng hàng với thanh gốc). [Phúc] gửi ảnh khoanh đỏ hàng thanh công cụ: muốn các tool ghim nằm ra ngoài đó. Thanh dựng lúc mở SketchUp từ danh sách ghim; ghim thêm lúc đang chạy thì nút hiện ngay (thử), bỏ ghim thì nút xám và biến mất khi mở lại SketchUp (SUY LUẬN: UI::Toolbar không bớt nút lúc chạy). Icon = icon.svg của tool. Thanh nhỏ cũ (Thanh Tool) vẫn giữ. Kéo thanh tới hàng mong muốn một lần, SketchUp nhớ vị trí. Kiểm cú pháp Ruby 2.7; CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "Bộ Tool SketchUp v1.39.0: thêm tool Nhìn thẳng góc mặt."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "NhinThang v1.0.0: [Phúc] 'chọn mặt phẳng thì màn hình nhìn thẳng góc với mặt đó'. Bấm vào mặt (kể cả mặt trong group/component), camera quay tới điểm bấm, nhìn vuông góc mặt, từ phía người xem; giữ khoảng cách và kiểu chiếu (song song/phối cảnh) đang dùng; hướng lên = trục Z chiếu vào mặt (mặt nằm ngang thì theo hướng lên của camera hiện tại). Bấm tiếp mặt khác, Esc thoát; không đổi mô hình, không cần chọn trước. Phần tính camera đã thử bằng Ruby mock; CHƯA chạy trên SketchUp thật (PickHelper#transformation_at cho mặt trong group chưa kiểm). Không tự phóng vừa mặt (SUY LUẬN: chỉ cần hướng nhìn)."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.38.5: Giao cắt nâng cao sửa thẻ Khoét lỗ không bấm được."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "GiaoCatNangCao v1.3.3: [Phúc] 'tôi chọn cái đó ko đc'. NGUYÊN NHÂN (suy luận chắc từ mã): MODES/TITLES khai báo `unless defined?` nên cập nhật nóng giữ danh sách cũ không có 'hole', callback từ chối kiểu mới (cùng lỗi KhungGan v1.2.0). Đổi thành hàm modes/titles. Luôn mở với kiểu Khoét lỗ được chọn sẵn, thẻ to có viền xanh + nhãn KHUYÊN DÙNG, nút Xem trước/Áp dụng cố định ở đáy hộp thoại, 3 bước ghi ở đầu. Đã thử Playwright (bấm thẻ ra lệnh mode hole, mô tả đổi). CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-19",
-      "text": "Bộ Tool SketchUp v1.38.4: Giao cắt nâng cao báo kết quả rõ hơn."
+      "text": "LenhMoi/dien_tich_tuong.rb v4 + dat_ten_tuong.rb: [Phúc] chạy v3 nhận 39 tấm nhưng tên ra ?k. Thêm: tự nhận dạng chữ tên 3D (so tỉ lệ/số lỗ/độ đặc với chữ Montserrat, Arial do SketchUp tạo; không chắc thì ?k), ghép cặp tấm tách/tại chỗ theo diện tích + độ dày, tên đặt tay lưu ở thuộc tính MÔ HÌNH (không ghi vào tường), cột 'Kiểm riêng' cho tấm dày lạ. CHƯA chạy trên SketchUp thật; phần nhận dạng chữ chưa hiệu chỉnh với font thật."
     }
   ]
 }
