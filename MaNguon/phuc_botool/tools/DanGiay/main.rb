@@ -1,14 +1,14 @@
 # encoding: UTF-8
 # @name: Dàn mặt ra giấy cắt
 # @group: In ấn
-# @desc: Bấm 3 điểm chọn mặt đứng/xiên, bấm lên mặt phẳng muốn đặt, mặt được trải phẳng đúng kích thước thật (hoặc lên tờ giấy để in PDF).
+# @desc: Chọn chữ đặt tên, bấm 3 điểm chọn mặt đứng/xiên, bấm lên mặt phẳng muốn đặt, cả miếng được dời xuống nằm phẳng, đúng kích thước thật, có tên (hoặc trải lên tờ giấy để in PDF).
 # @keywords: trải phẳng, dàn mặt, bóc mặt, giấy cắt, in cắt, mô hình giấy, pdf, unfold, flatten, cut
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2026-12-30
 # @icon: scissors
 # @module: PhucBoTool::DanGiay
 #
-# Không sửa hình gốc: chỉ thêm nhóm mới (tờ giấy, mảnh đã dàn). File này chạy độc lập được (thả/`load` là chạy).
+# Kiểu giấy chỉ thêm nhóm mới; kiểu kích thước thật DỜI cả miếng (Ctrl+Z trả lại, hoặc tick giữ gốc). File này chạy độc lập được (thả/`load` là chạy).
 require 'json'
 
 module PhucBoTool
@@ -155,12 +155,14 @@ module PhucBoTool
 
     def self.open_dialog
       @dlg.close if @dlg && @dlg.visible?
-      @dlg = UI::HtmlDialog.new(dialog_title: 'Dàn mặt ra giấy cắt', width: 330, height: 330,
-                                preferences_key: 'PhucDanGiay', resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Dàn mặt ra giấy cắt', width: 340, height: 520,
+                                preferences_key: 'PhucDanGiay2', resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
       @dlg.set_html(html)
       @dlg.add_action_callback('ready') { |_| push }
       @dlg.add_action_callback('save') { |_, n, p| save_settings(n, p) }
       @dlg.add_action_callback('mode') { |_, m| save_mode(m) }
+      @dlg.add_action_callback('name') { |_, v| save_prefix(v) }
+      @dlg.add_action_callback('keep') { |_, v| save_keep(v) }
       @dlg.add_action_callback('pdf') { |_| export_pdf }
       @dlg.show
     end
@@ -168,7 +170,7 @@ module PhucBoTool
     def self.push
       return unless @dlg && @dlg.visible?
       n, paper = settings
-      @dlg.execute_script("init(#{num(n).to_json},#{paper.to_json},#{mode.to_json});")
+      @dlg.execute_script("init(#{num(n).to_json},#{paper.to_json},#{mode.to_json},#{keep?},#{prefix.to_json});")
       say(@tool.message) if @tool
     end
 
@@ -187,9 +189,13 @@ module PhucBoTool
         input,select{font:inherit;border:1px solid #d2d2d7;border-radius:8px;padding:5px 8px;width:170px;box-sizing:border-box}
         button{font:inherit;width:100%;padding:9px;border:0;border-radius:9px;background:#1d1d1f;color:#fff;cursor:pointer}
         #s{background:#f5f5f7;border-radius:9px;padding:9px;margin:10px 0;min-height:56px}
+        #abc{margin:0 0 10px}#abc i{display:inline-block;width:28px;line-height:26px;margin:0 3px 3px 0;text-align:center;font-style:normal;border:1px solid #d2d2d7;border-radius:7px;cursor:pointer}
+        #abc i.on{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
         small{color:#6e6e73;display:block;margin-top:8px}
         </style>
         <label>Đặt kiểu<select id="m" onchange="kieu()"><option value="that">Kích thước thật</option><option value="giay">Tờ giấy để in</option></select></label>
+        <div class="r"><label>Tên miếng<input id="pre" maxlength="16" onchange="ten(this.value)"></label><div id="abc"></div></div>
+        <label class="t">Giữ lại miếng gốc (chép)<input id="k" type="checkbox" style="width:auto" onchange="sketchup.keep(this.checked?'co':'khong')"></label>
         <div class="g">
         <label>Tỷ lệ in 1 /<input id="n" type="number" min="0.1" step="any" onchange="save()"></label>
         <label>Khổ giấy<select id="p" onchange="save()">#{opts}</select></label>
@@ -199,8 +205,11 @@ module PhucBoTool
         <small>← → xoay mảnh · Esc lùi một bước.</small>
         <small class="g">Enter tự xếp vào chỗ trống. Khi in PDF chọn <b>Actual size / 100%</b>, rồi đo thước 100 mm ở góc tờ.</small>
         <script>
-        function show(){var g=document.getElementById('m').value=='giay';[].forEach.call(document.querySelectorAll('.g'),function(e){e.style.display=g?'':'none'})}
-        function init(n,p,m){document.getElementById('n').value=n;document.getElementById('p').value=p;document.getElementById('m').value=m;show()}
+        function show(){var g=document.getElementById('m').value=='giay';[].forEach.call(document.querySelectorAll('.g'),function(e){e.style.display=g?'':'none'});document.querySelector('.r').style.display=g?'none':'';document.querySelector('.t').style.display=g?'none':''}
+        var abc=document.getElementById('abc');'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(c){var i=document.createElement('i');i.textContent=c;i.onclick=function(){ten(c)};abc.appendChild(i)});
+        function mark(v){[].forEach.call(abc.children,function(i){i.className=i.textContent==v?'on':''})}
+        function ten(v){document.getElementById('pre').value=v;mark(v);sketchup.name(v)}
+        function init(n,p,m,k,t){document.getElementById('pre').value=t;mark(t);document.getElementById('k').checked=k;document.getElementById('n').value=n;document.getElementById('p').value=p;document.getElementById('m').value=m;show()}
         function kieu(){show();sketchup.mode(document.getElementById('m').value)}
         function say(t){document.getElementById('s').textContent=t}
         function save(){sketchup.save(document.getElementById('n').value,document.getElementById('p').value)}
@@ -215,7 +224,7 @@ module PhucBoTool
 
     # Mọi mặt đang hiện nằm trên mặt phẳng (p0, n) và chứa ít nhất một điểm bấm.
     # Duyệt đệ quy, bỏ qua sớm nhóm có hộp bao không chạm điểm nào.
-    def self.find_faces(ents, tr, pts, n, out)
+    def self.find_faces(ents, tr, pts, n, out, path = [])
       tol = 1.0 * MM
       p0 = pts[0]
       ents.each do |e|
@@ -226,14 +235,14 @@ module PhucBoTool
           inv = tr.inverse
           mask = Sketchup::Face::PointInside | Sketchup::Face::PointOnEdge | Sketchup::Face::PointOnVertex
           hits = pts.count { |q| (e.classify_point(Geom::Point3d.new(*q).transform(inv)) & mask) != 0 }
-          out << [hits, e, tr] if hits > 0
+          out << [hits, e, tr, path] if hits > 0
         elsif e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
           next if e.get_attribute(DICT, 'type')
           t = tr * e.transformation
           bb = Geom::BoundingBox.new
           8.times { |i| bb.add(e.definition.bounds.corner(i).transform(t)) }
           near = pts.any? { |q| (0..2).all? { |k| q[k] >= bb.min.to_a[k] - tol && q[k] <= bb.max.to_a[k] + tol } }
-          find_faces(e.definition.entities, t, pts, n, out) if near
+          find_faces(e.definition.entities, t, pts, n, out, path + [e]) if near
         end
       end
       out
@@ -305,11 +314,11 @@ module PhucBoTool
       Geom::Point3d.new(*add(q, mul(cross(x, y), lift * n * MM)))
     end
 
-    def self.label(ents, text, fr, a, b, size)
+    def self.label(ents, text, fr, a, b, size, lift = 0.2)
       g = ents.add_group
       g.entities.add_3d_text(text, TextAlignLeft, 'Arial', false, false, size * fr[5] * MM, 0.0, 0.0, false, 0.0)
       _o, x, y, = fr
-      g.transform!(Geom::Transformation.axes(world(fr, a, b, 0.2), Geom::Vector3d.new(*x), Geom::Vector3d.new(*y), Geom::Vector3d.new(*cross(x, y))))
+      g.transform!(Geom::Transformation.axes(world(fr, a, b, lift), Geom::Vector3d.new(*x), Geom::Vector3d.new(*y), Geom::Vector3d.new(*cross(x, y))))
     end
 
     # Tạo tờ giấy mới, góc dưới-trái tại o (thế giới), trục x/y. Gọi trong một thao tác đang mở.
@@ -350,19 +359,147 @@ module PhucBoTool
       no
     end
 
-    # Đặt mảnh kích thước thật lên mặt đã bấm (không có tờ giấy). Gọi trong một thao tác đang mở.
-    def self.add_real(fr, segs, at)
+    def self.keep?; Sketchup.read_default('PhucBoTool', 'DanGiayGiu', 'khong').to_s == 'co'; end
+    def self.save_keep(v); Sketchup.write_default('PhucBoTool', 'DanGiayGiu', v.to_s == 'co' ? 'co' : 'khong'); end
+
+    def self.instance?(e)
+      e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
+    end
+
+    # Mọi đỉnh (toạ độ thế giới) của một tập hình, kể cả nhóm lồng bên trong.
+    def self.points(ents, tr, out = [])
+      ents.each do |e|
+        if e.is_a?(Sketchup::Edge)
+          out << e.start.position.transform(tr).to_a << e.end.position.transform(tr).to_a
+        elsif instance?(e)
+          points(e.definition.entities, tr * e.transformation, out)
+        end
+      end
+      out
+    end
+
+    # Có ra dáng một miếng ván của mặt đã bấm không (mỏng, không lan rộng quá mặt)?
+    # axes = [x, y, n]; size = [rộng, cao] của mặt (inch).
+    def self.board?(pts, axes, size)
+      ext = axes.map { |a| v = pts.map { |q| dot(q, a) }; v.max - v.min }
+      ext[0] <= size[0] * 1.5 + 1.0 && ext[1] <= size[1] * 1.5 + 1.0 && ext[2] <= size.max * 0.25 + 0.5
+    end
+
+    # Tách riêng các nhóm cha đang dùng chung, để dời/xoá không ảnh hưởng bản sao khác.
+    # Trả [nhóm cuối đã tách, entities của nó].
+    def self.unique_path(path)
+      ents = Sketchup.active_model.entities
+      # lấy chỉ số TRƯỚC khi tách: tách xong thì các đối tượng con là bản mới
+      idx = path.each_with_index.map { |e, k| (k.zero? ? ents : path[k - 1].definition.entities).to_a.index(e) }
+      at = nil
+      idx.each do |i|
+        at = ents.to_a[i]
+        at.make_unique if at.definition.instances.size > 1
+        ents = at.definition.entities
+      end
+      [at, ents]
+    end
+
+    # Chữ đầu của tên miếng do người dùng chọn; mỗi chữ đếm số riêng.
+    def self.prefix
+      t = Sketchup.read_default('PhucBoTool', 'DanGiayTen', 'A').to_s
+      t.empty? ? 'A' : t
+    end
+
+    def self.save_prefix(v)
+      t = v.to_s.gsub(/[|"\\]/, '').strip[0, 16]
+      return if t.empty?
+      Sketchup.write_default('PhucBoTool', 'DanGiayTen', t)
+      @tool.refresh if @tool
+    end
+
+    def self.next_no(pre = prefix)
+      same = groups('real').select { |g| (g.get_attribute(DICT, 'pre') || 'P') == pre }
+      (same.map { |g| g.get_attribute(DICT, 'no').to_i }.max || 0) + 1
+    end
+
+    def self.next_tag; format('%s%02d', prefix, next_no); end
+
+    # Dời (hoặc chép) cả miếng chứa mặt `face` nằm xuống mặt đích. Gọi trong một thao tác đang mở.
+    # path = các nhóm cha; axes = [x, y, n] của mặt gốc (n hướng về người xem); p0 = một điểm trên mặt;
+    # flat = viền mm (đã xoay); fr/at = khung đích. Trả số mảnh.
+    def self.move_board(face, path, p0, axes, flat_min, flat, fr, at)
       model = Sketchup.active_model
+      x, y, n = axes
+      b = bbox(flat)
+      size = [b[2] * MM, b[3] * MM]
+      keep = keep?
+      raise 'miếng này (hoặc nhóm chứa nó) đang bị khoá' if path.any? { |e| e.respond_to?(:locked?) && e.locked? }
+      mats = path.map { |e| e.material }.compact
+      tr = path.inject(Geom::Transformation.new) { |t, e| t * e.transformation }
+      inst = path.last
+      piece = nil
+      if inst && board?(points(inst.definition.entities, tr), axes, size)
+        parent = model.entities
+        src = inst
+        if path.size > 1
+          at_i = path[-2].definition.entities.to_a.index(inst)
+          parent = unique_path(path[0...-1])[1]
+          src = parent.to_a[at_i]
+        end
+        piece = model.entities.add_instance(src.definition, tr)
+        piece.name = src.name
+        piece.material = src.material || mats.last
+        piece.layer = src.layer
+        parent.erase_entities(src) unless keep
+      else
+        set = face.all_connected.select { |e| e.is_a?(Sketchup::Face) || e.is_a?(Sketchup::Edge) }
+        unless board?(set.grep(Sketchup::Edge).flat_map { |e| [e.start, e.end].map { |v| v.position.transform(tr).to_a } }, axes, size)
+          raise 'mặt này đang dính liền với khối lớn: group riêng miếng đó rồi bấm lại'
+        end
+        if inst
+          list = inst.definition.entities.to_a
+          ids = {}
+          set.each { |e| ids[list.index(e)] = true }
+          holder = unique_path(path)
+          piece = model.entities.add_instance(holder[0].definition, tr)
+          piece.make_unique
+          piece.material = holder[0].material || mats.last
+          other = piece.definition.entities.to_a.each_with_index.reject { |_, i| ids[i] }.map(&:first)
+          piece.definition.entities.erase_entities(other) unless other.empty?
+          holder[1].erase_entities(ids.keys.map { |i| holder[1].to_a[i] }) unless keep
+        else
+          piece = model.entities.add_group(set) # an toàn: đang ở ngoài cùng (đã close_active)
+          if keep
+            original = piece
+            piece = original.copy
+            original.explode
+          end
+        end
+      end
+
+      all = points(piece.definition.entities, piece.transformation)
+      low = all.map { |q| dot(sub(q, p0), n) }.min
+      thick = all.map { |q| dot(sub(q, p0), n) }.max - low
+      src_o = add(add(add(p0, mul(x, flat_min[0])), mul(y, flat_min[1])), mul(n, low))
+      dst_o = world(fr, at[0], at[1], 0.0).to_a
+      axes3 = lambda do |o, a, c, d|
+        Geom::Transformation.axes(Geom::Point3d.new(*o), Geom::Vector3d.new(*a), Geom::Vector3d.new(*c), Geom::Vector3d.new(*d))
+      end
+      move = axes3.call(dst_o, fr[1], fr[2], cross(fr[1], fr[2])) * axes3.call(src_o, x, y, n).inverse
+      piece.transform!(move)
+
+      pre = prefix
+      no = next_no(pre)
+      tag = format('%s%02d', pre, no)
+      old = piece.get_attribute(DICT, 'tag').to_s
+      rest = piece.name.to_s
+      rest = rest[old.size..-1].strip if !old.empty? && rest.start_with?(old)
+      piece.name = "#{tag} #{rest}".strip
+      piece.set_attribute(DICT, 'tag', tag)
       g = model.entities.add_group
-      segs.each { |a, b| g.entities.add_line(world(fr, at[0] + a[0], at[1] + a[1], 0.5), world(fr, at[0] + b[0], at[1] + b[1], 0.5)) }
-      no = (groups('real').map { |p| p.get_attribute(DICT, 'no').to_i }.max || 0) + 1
-      g.name = format('Mảnh thật %02d', no)
+      g.name = "Tên #{tag}"
       g.set_attribute(DICT, 'type', 'real')
       g.set_attribute(DICT, 'no', no)
-      b = bbox(segs)
-      size = [[b[2], b[3]].min * 0.08, 2.0].max
-      label(g.entities, format('P%02d', no), fr, at[0] + b[2] / 2 - size * 1.2, at[1] + b[3] / 2 - size / 2, size)
-      no
+      g.set_attribute(DICT, 'pre', pre)
+      h = [[b[2], b[3]].min * 0.08, 2.0].max
+      label(g.entities, tag, fr, at[0] + b[2] / 2 - h * 0.35 * tag.size, at[1] + b[3] / 2 - h / 2, h, thick / MM + 0.5)
+      tag
     end
 
     def self.export_pdf
@@ -410,10 +547,10 @@ module PhucBoTool
 
       def message
         return @note if @note
-        return "Bấm điểm #{@pts.size + 1}/3 trên mặt cần dàn (nên bấm vào các góc)." unless @flat
+        return "Bấm điểm #{@pts.size + 1}/3 trên mặt cần dàn (nên bấm vào các góc)." + (DanGiay.real? ? " Tên miếng này: #{DanGiay.next_tag}." : '') unless @flat
         w, h = size
         if DanGiay.real?
-          return "Mảnh thật: #{format('%.0f', w)} × #{format('%.0f', h)} mm. Bấm lên mặt phẳng muốn đặt (mảnh nằm giữa chỗ bấm)."
+          return "Miếng: #{format('%.0f', w)} × #{format('%.0f', h)} mm. Bấm lên mặt phẳng muốn đặt (miếng nằm giữa chỗ bấm)."
         end
         head = "Mảnh trên giấy: #{format('%.1f', w)} × #{format('%.1f', h)} mm. "
         return head + 'TO HƠN khổ giấy: đổi khổ lớn hơn, tăng số tỷ lệ, hoặc bấm ← → để xoay.' unless DanGiay.fits?(w, h, *paper_size)
@@ -499,6 +636,7 @@ module PhucBoTool
         @segs3d = DanGiay.outline(best[1], best[2], @pts[0], n)
         eye = view.camera.perspective? ? DanGiay.sub(view.camera.eye.to_a, @pts[0]) : view.camera.direction.reverse.to_a
         @n = DanGiay.dot(n, eye) < 0 ? DanGiay.mul(n, -1.0) : n
+        @best = best
         flatten
       end
 
@@ -510,9 +648,13 @@ module PhucBoTool
 
       def flatten
         x, y = DanGiay.basis(@n)
+        (@rot % 4).times { x, y = DanGiay.mul(y, -1.0), x }
+        @axes = [x, y, @n]
         k = DanGiay.ratio * MM
         segs = @segs3d.map { |s| s.map { |p| d = DanGiay.sub(p, @pts[0]); [DanGiay.dot(d, x) / k, DanGiay.dot(d, y) / k] } }
-        @flat = DanGiay.normalize(segs, @rot)
+        b = DanGiay.bbox(segs)
+        @flat_min = [b[0] * k, b[1] * k] # góc dưới-trái của viền, tính từ điểm bấm đầu
+        @flat = DanGiay.normalize(segs)
       end
 
       def size
@@ -633,15 +775,20 @@ module PhucBoTool
         model = Sketchup.active_model
         model.start_operation('Dàn mặt kích thước thật', true)
         begin
-          no = DanGiay.add_real(tg[:fr], @flat, tg[:at])
+          _h, face, _t, path = @best
+          raise 'mặt đã chọn không còn, bấm lại 3 điểm' unless face.valid? && path.all?(&:valid?)
+          tag = DanGiay.move_board(face, path, @pts[0], @axes, @flat_min, @flat, tg[:fr], tg[:at])
           model.commit_operation
           @faces_clicked = []
           reset
-          @note = format('Đã dàn mảnh P%02d', no) + '. Bấm điểm 1/3 cho mảnh tiếp theo.'
+          @note = "Đã dời miếng #{tag} xuống mặt phẳng. Bấm điểm 1/3 cho miếng #{DanGiay.next_tag}."
           tell
         rescue StandardError => e
           model.abort_operation
-          DanGiay.say("Lỗi khi dàn: #{e.message}")
+          @faces_clicked = []
+          reset
+          @note = "Không dời được: #{e.message}."
+          tell
         end
       end
 
