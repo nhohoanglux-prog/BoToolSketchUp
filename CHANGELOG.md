@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.47.0: cập nhật "Đánh dấu mái lên tường".
+- DauMaiTuong v1.1.0: [Nho] muốn chiếu qua mặt một bên tường: bấm vào mặt tường nào thì cạnh mái được chiếu ngang sang đúng mặt đó, kể cả chưa chạm, ghi cao độ và khoảng cách mái tới tường; Enter để tự tìm chỗ chạm như trước. Thử Ruby và SketchUp giả lập, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.46.0: thêm tool "Đánh dấu mái lên tường" (nhóm Mô hình).
 - DauMaiTuong v1.0.0: [Nho] muốn cạnh mái chạm tường thì có dấu trên tường: tự tìm mọi chỗ mái dốc chạm/hở ít/xuyên tường đứng, vạch nét đỏ và ghi cao độ hai đầu trong nhóm riêng, không sửa tường và mái. Thử Ruby thường và SketchUp giả lập, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.45.0: cập nhật "Dàn mặt ra giấy cắt" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude).
