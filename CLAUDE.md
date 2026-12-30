@@ -426,3 +426,5 @@ KichThuocMai v1.0.1 (30.12.2026): [Nho] báo nút "có vấn đề" (triệu ch�
 KichThuocMai v1.0.2 (30.12.2026): chạy find trên model thật của [Nho] (bản 1.48.0): khối bị gộp với bản copy làm tay, khối giả từ chi tiết công trình. Sửa copy?, khoá gộp, lọc cỡ hộp (Core.limits, theo cỡ mô hình đang làm).
 
 HienTatCa v1.0.0 (30.12.2026): [Nho] ẩn xong khó bỏ ẩn: một nút hiện mọi vật hidden (cả trong definition đang dùng) + bật tag và thư mục tag đang tắt. Nét ẩn nằm trên mặt đang hiện coi là nét giấu cố ý (suy luận) nên hỏi trước. Lưu ý: cũng hiện lại "bản cũ" mà tool khác đã ẩn thay vì xoá. CHƯA chạy trên SketchUp thật.
+
+NetNhat v1.1.0 (30.12.2026): [Nho] ảnh 1 = góc "tụ" kiểu isometric (camera song song, nhiều lựa chọn), ảnh 2-4 = style, tự chỉnh được, nằm chung trong Diễn họa nét nhạt. Đặc tả: dac-ta/dien-hoa-truc-do.md. CHƯA chạy trên SketchUp thật.

@@ -1,10 +1,10 @@
 # encoding: UTF-8
 # @name: Diễn họa nét nhạt
 # @group: Diễn họa
-# @keywords: đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
-# @desc: Nét mảnh xám nhạt, màu nhạt, mặt đặc không nhìn xuyên. Bật tắt bóng đổ.
-# @version: 1.0.1
-# @date: 2026-12-17
+# @keywords: isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
+# @desc: Góc trục đo (isometric) không tụ và các style diễn họa chỉnh được, lưu được style riêng.
+# @version: 1.1.0
+# @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::NetNhat
 require 'sketchup.rb'
@@ -12,11 +12,14 @@ require 'json'
 
 module PhucBoTool
   module NetNhat
-    TONES = { 'be' => [238, 226, 208], 'go' => [230, 207, 176], 'trang' => [248, 247, 244], 'xam' => [224, 224, 222] }.freeze unless defined?(TONES)
-    RO_KEYS = %w[RenderMode ModelTransparency FaceFrontColor FaceBackColor EdgeColorMode ForegroundColor DrawSilhouettes
-                 ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog].freeze unless defined?(RO_KEYS)
-    SH_KEYS = %w[DisplayShadows UseSunForAllShading Light Dark].freeze unless defined?(SH_KEYS)
     DICT = 'PhucNetNhat'.freeze unless defined?(DICT)
+    SH_KEYS = %w[DisplayShadows UseSunForAllShading Light Dark].freeze unless defined?(SH_KEYS)
+
+    # Là hàm (không phải hằng số) để cập nhật nóng trong SketchUp nhận danh sách mới.
+    def self.ro_keys
+      %w[RenderMode ModelTransparency FaceFrontColor FaceBackColor EdgeColorMode ForegroundColor DrawSilhouettes
+         SilhouetteWidth ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog]
+    end
 
     def self.pack(v)
       v.is_a?(Sketchup::Color) ? { 'c' => v.to_a } : v
@@ -31,7 +34,7 @@ module PhucBoTool
       return if model.get_attribute(DICT, 'old')
       ro = model.rendering_options
       sh = model.shadow_info
-      old = { 'ro' => RO_KEYS.map { |k| [k, pack(ro[k])] }, 'sh' => SH_KEYS.map { |k| [k, sh[k]] } }
+      old = { 'ro' => ro_keys.map { |k| [k, pack(ro[k])] }, 'sh' => SH_KEYS.map { |k| [k, sh[k]] } }
       model.set_attribute(DICT, 'old', JSON.generate(old))
     end
 
@@ -41,23 +44,90 @@ module PhucBoTool
       puts "NetNhat: không đặt được #{key}: #{e.message}"
     end
 
-    def self.apply(tone, line, shadow)
+    def self.color(hex, fallback)
+      h = hex.to_s =~ /\A#[0-9a-fA-F]{6}\z/ ? hex : fallback
+      Sketchup::Color.new(h[1, 2].to_i(16), h[3, 2].to_i(16), h[5, 2].to_i(16))
+    end
+
+    def self.clamp(v, lo, hi)
+      [[v.to_i, lo].max, hi].min
+    end
+
+    # p = thông số style lấy từ bảng: face, line, bg (mã #rrggbb), mode (mot/mau/van), prof, shadow, light, dark
+    def self.apply(p)
       model = Sketchup.active_model
       save_old(model)
       ro = model.rendering_options
-      face = Sketchup::Color.new(*TONES.fetch(tone, TONES['be']))
-      g = [[line.to_i, 60].max, 210].min
-      {
-        'RenderMode' => 5, 'ModelTransparency' => false, 'FaceFrontColor' => face, 'FaceBackColor' => face,
-        'EdgeColorMode' => 1, 'ForegroundColor' => Sketchup::Color.new(g, g, g), 'DrawSilhouettes' => false,
+      face = color(p['face'], '#eee2d0')
+      prof = clamp(p['prof'], 0, 6)
+      opts = {
+        'RenderMode' => { 'mau' => 2, 'van' => 3 }.fetch(p['mode'], 5), 'ModelTransparency' => false,
+        'FaceFrontColor' => face, 'FaceBackColor' => face,
+        'EdgeColorMode' => 1, 'ForegroundColor' => color(p['line'], '#8c8c8c'), 'DrawSilhouettes' => prof > 0,
         'ExtendLines' => false, 'DrawDepthQue' => false, 'DrawLineEnds' => false, 'JitterEdges' => false,
-        'BackgroundColor' => Sketchup::Color.new(255, 255, 255), 'DrawHorizon' => false, 'DrawGround' => false,
+        'BackgroundColor' => color(p['bg'], '#ffffff'), 'DrawHorizon' => false, 'DrawGround' => false,
         'DisplayFog' => false
-      }.each { |k, v| put(ro, k, v) }
+      }
+      opts['SilhouetteWidth'] = prof if prof > 0
+      opts.each { |k, v| put(ro, k, v) }
       sh = model.shadow_info
-      { 'UseSunForAllShading' => true, 'Light' => 35, 'Dark' => 70, 'DisplayShadows' => shadow ? true : false }
-        .each { |k, v| put(sh, k, v) }
+      { 'UseSunForAllShading' => true, 'Light' => clamp(p['light'], 0, 100), 'Dark' => clamp(p['dark'], 0, 100),
+        'DisplayShadows' => p['shadow'] ? true : false }.each { |k, v| put(sh, k, v) }
       model.active_view.invalidate
+    end
+
+    # Hướng nhìn trục đo: az = góc xoay quanh trục đứng, el = độ cao nhìn xuống (độ). Nét đứng luôn đứng.
+    def self.direction(az, el)
+      a = az * Math::PI / 180
+      e = el * Math::PI / 180
+      [-Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), -Math.sin(e)]
+    end
+
+    def self.save_cam(model)
+      return if model.get_attribute(DICT, 'cam')
+      c = model.active_view.camera
+      size = c.perspective? ? c.fov : c.height
+      model.set_attribute(DICT, 'cam', JSON.generate([c.eye.to_a, c.target.to_a, c.up.to_a, c.perspective?, size.to_f]))
+    end
+
+    def self.view_iso(az, el, fit)
+      model = Sketchup.active_model
+      view = model.active_view
+      save_cam(model)
+      bb = model.bounds
+      old = view.camera
+      target = bb.empty? ? old.target : bb.center
+      d = direction(az.to_f, [[el.to_f, 5.0].max, 89.0].min)
+      dist = bb.empty? ? 1000.0 : bb.diagonal.to_f * 2 + 100
+      eye = Geom::Point3d.new(target.x - d[0] * dist, target.y - d[1] * dist, target.z - d[2] * dist)
+      cam = Sketchup::Camera.new(eye, target, Geom::Vector3d.new(0, 0, 1), false)
+      cam.height = old.perspective? ? (bb.empty? ? 500.0 : bb.diagonal.to_f) : old.height
+      view.camera = cam
+      view.zoom_extents if fit
+      view.invalidate
+    end
+
+    def self.restore_cam(model)
+      raw = model.get_attribute(DICT, 'cam')
+      return false unless raw
+      eye, target, up, persp, size = JSON.parse(raw)
+      cam = Sketchup::Camera.new(Geom::Point3d.new(*eye), Geom::Point3d.new(*target), Geom::Vector3d.new(*up), persp)
+      persp ? cam.fov = size : cam.height = size
+      model.active_view.camera = cam
+      model.delete_attribute(DICT, 'cam')
+      true
+    end
+
+    # Style của người dùng: lưu base64 để dấu ngoặc kép không làm hỏng write_default.
+    def self.mine
+      raw = Sketchup.read_default(DICT, 'mine', '').to_s
+      raw.empty? ? {} : JSON.parse(raw.unpack1('m').force_encoding('UTF-8'))
+    rescue StandardError
+      {}
+    end
+
+    def self.save_mine(list)
+      Sketchup.write_default(DICT, 'mine', [JSON.generate(list)].pack('m0'))
     end
 
     def self.shadow(on)
@@ -69,8 +139,9 @@ module PhucBoTool
 
     def self.restore
       model = Sketchup.active_model
+      cam = restore_cam(model)
       raw = model.get_attribute(DICT, 'old')
-      return false unless raw
+      return cam unless raw
       old = JSON.parse(raw)
       old['ro'].each { |k, v| put(model.rendering_options, k, unpack(v)) }
       old['sh'].each { |k, v| put(model.shadow_info, k, v) }
@@ -79,21 +150,35 @@ module PhucBoTool
       true
     end
 
+    def self.send_mine
+      @dlg.execute_script("setMine(#{JSON.generate(mine)})")
+    end
+
     def self.show
       if @dlg && @dlg.visible?
         @dlg.bring_to_front
         return
       end
-      @dlg = UI::HtmlDialog.new(dialog_title: 'Diễn họa nét nhạt', preferences_key: 'PhucNetNhat',
-                                width: 300, height: 380, style: UI::HtmlDialog::STYLE_DIALOG)
+      @dlg = UI::HtmlDialog.new(dialog_title: 'Diễn họa nét nhạt', preferences_key: 'PhucNetNhat2',
+                                width: 340, height: 680, resizable: true, style: UI::HtmlDialog::STYLE_DIALOG)
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
-      @dlg.add_action_callback('apply') { |_, tone, line, shadow| apply(tone.to_s, line, shadow) }
+      @dlg.add_action_callback('apply') { |_, json| apply(JSON.parse(json.to_s)) }
+      @dlg.add_action_callback('iso') { |_, az, el, fit| view_iso(az, el, fit) }
       @dlg.add_action_callback('shadow') { |_, on| shadow(on) }
+      @dlg.add_action_callback('save') do |_, name, json|
+        save_mine(mine.merge(name.to_s => JSON.parse(json.to_s)))
+        send_mine
+      end
+      @dlg.add_action_callback('forget') do |_, name|
+        save_mine(mine.reject { |k, _| k == name.to_s })
+        send_mine
+      end
       @dlg.add_action_callback('restore') do |_|
         UI.messagebox('Chưa có gì để trả lại.') unless restore
       end
       @dlg.add_action_callback('ready') do |_|
         @dlg.execute_script("setShadow(#{Sketchup.active_model.shadow_info['DisplayShadows'] ? 'true' : 'false'})")
+        send_mine
       end
       @dlg.show
     end

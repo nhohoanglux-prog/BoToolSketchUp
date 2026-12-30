@@ -7,31 +7,142 @@ h4{margin:0 0 6px;font-size:12px;color:#777;font-weight:600}
 label{display:inline-block;margin:0 10px 6px 0;cursor:pointer}
 .sw{display:inline-block;width:12px;height:12px;border:1px solid #bbb;vertical-align:-1px;margin-right:3px}
 input[type=range]{width:100%}
-button{width:100%;padding:8px;margin-bottom:8px;border:1px solid #222;background:#fff;color:#222;border-radius:6px;cursor:pointer}
+input[type=color]{width:40px;height:22px;padding:0;border:1px solid #bbb;vertical-align:middle}
+input[type=text],select{padding:5px 6px;border:1px solid #bbb;border-radius:6px;font:inherit}
+button{width:100%;padding:8px;margin-bottom:8px;border:1px solid #222;background:#fff;color:#222;border-radius:6px;cursor:pointer;font:inherit}
 button.main{background:#222;color:#fff}
+.g button{width:48.5%;margin:0 1% 6px 0;padding:6px 4px;font-size:12px}
+.g.c4 button{width:23.5%}
+button.on{background:#222;color:#fff}
+.val{float:right;color:#777}
 </style></head><body>
+
+<div class="row"><h4>Góc trục đo (không tụ)</h4><div class="g" id="views"></div>
+<div>Xoay <span class="val" id="azv"></span></div><input type="range" id="az" min="0" max="360" value="45">
+<div>Độ cao nhìn xuống <span class="val" id="elv"></span></div><input type="range" id="el" min="10" max="89" value="35">
+<div class="g c4" id="turns"></div>
+<label><input type="checkbox" id="fit" checked> Thu vừa màn hình</label></div>
+
+<div class="row"><h4>Style</h4><div class="g" id="styles"></div></div>
+
 <div class="row"><h4>Màu mặt</h4>
-<label><input type="radio" name="tone" value="be" checked> <span class="sw" style="background:#eee2d0"></span>Be nhạt</label>
-<label><input type="radio" name="tone" value="go"> <span class="sw" style="background:#e6cfb0"></span>Gỗ nhạt</label>
-<label><input type="radio" name="tone" value="trang"> <span class="sw" style="background:#f8f7f4"></span>Trắng</label>
-<label><input type="radio" name="tone" value="xam"> <span class="sw" style="background:#e0e0de"></span>Xám nhạt</label></div>
-<div class="row"><h4>Nét: đậm ↔ mờ</h4><input type="range" id="line" min="60" max="210" value="140"></div>
+<label><input type="radio" name="tone" value="#eee2d0" checked> <span class="sw" style="background:#eee2d0"></span>Be nhạt</label>
+<label><input type="radio" name="tone" value="#e6cfb0"> <span class="sw" style="background:#e6cfb0"></span>Gỗ nhạt</label>
+<label><input type="radio" name="tone" value="#f8f7f4"> <span class="sw" style="background:#f8f7f4"></span>Trắng</label>
+<label><input type="radio" name="tone" value="#e0e0de"> <span class="sw" style="background:#e0e0de"></span>Xám nhạt</label>
+<div>Màu khác <input type="color" id="face" value="#eee2d0"> &nbsp;Nền <input type="color" id="bg" value="#ffffff"></div>
+<div style="margin-top:6px">Mặt lấy màu từ <select id="mode"><option value="mot">một màu chung</option>
+<option value="mau">màu vật liệu</option><option value="van">vân vật liệu</option></select></div></div>
+
+<div class="row"><h4>Nét: đậm ↔ mờ</h4><input type="range" id="line" min="20" max="210" value="140">
+<div>Viền ngoài đậm <span class="val" id="profv"></span></div><input type="range" id="prof" min="0" max="6" value="0">
+<div>Sáng của nắng <span class="val" id="lightv"></span></div><input type="range" id="light" min="0" max="100" value="35">
+<div>Sáng vùng tối <span class="val" id="darkv"></span></div><input type="range" id="dark" min="0" max="100" value="70"></div>
+
 <button class="main" onclick="apply()">Bật nét nhạt</button>
 <button id="sh" onclick="toggle()">Bóng đổ: Tắt</button>
 <button onclick="sketchup.restore()">Trả lại như cũ</button>
+
+<div class="row"><h4>Style của tôi</h4>
+<input type="text" id="name" placeholder="Đặt tên style" style="width:60%">
+<button style="width:36%;margin:0" onclick="save()">Lưu</button>
+<div id="mine" style="margin-top:8px"></div></div>
 <script>
-var shadow = false, on = false;
-function apply() {
-  on = true;
-  sketchup.apply(document.querySelector('input[name=tone]:checked').value, document.getElementById('line').value, shadow);
+var shadow = false, on = false, MINE = {};
+// [tên, xoay, độ cao] — số đo từ ảnh ref là ước lượng
+var VIEWS = [['Isometric 30°', 45, 35.3], ['Iso thấp (ảnh 3)', 45, 31], ['Iso cao', 45, 45],
+  ['Mặt bằng 45°', 45, 55], ['Tụ kiểu ảnh 1', 16, 55], ['Tụ kiểu ảnh 2', 15, 49]];
+var STYLES = [
+  ['Be nhạt (cũ)', {face:'#eee2d0', line:'#8c8c8c', bg:'#ffffff', mode:'mot', prof:0, shadow:false, light:35, dark:70}],
+  ['Nét xám (ảnh 2)', {face:'#ececec', line:'#8a8a8a', bg:'#ffffff', mode:'mot', prof:0, shadow:false, light:15, dark:85}],
+  ['Xám mềm (ảnh 3)', {face:'#dcdcdc', line:'#a0a0a0', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:45, dark:60}],
+  ['Trắng đen (ảnh 4)', {face:'#ffffff', line:'#333333', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:80, dark:30}]];
+function el(i) { return document.getElementById(i); }
+function hex2(n) { n = Number(n).toString(16); return n.length < 2 ? '0' + n : n; }
+function button(box, text, fn) {
+  var b = document.createElement('button');
+  b.textContent = text;
+  b.onclick = function () { fn(b); };
+  el(box).appendChild(b);
+  return b;
 }
+var line = '#8c8c8c';
+function params() {
+  return {face: el('face').value, line: line, bg: el('bg').value, mode: el('mode').value,
+    prof: Number(el('prof').value), shadow: shadow, light: Number(el('light').value), dark: Number(el('dark').value)};
+}
+function labels() {
+  var k = ['az', 'el', 'prof', 'light', 'dark'];
+  for (var i = 0; i < k.length; i++) el(k[i] + 'v').textContent = el(k[i]).value + (i < 2 ? '°' : '');
+}
+function apply() { on = true; sketchup.apply(JSON.stringify(params())); }
+function changed() { labels(); if (on) apply(); }
+function load(p) {
+  var keys = ['face', 'bg', 'mode', 'prof', 'light', 'dark'];
+  for (var i = 0; i < keys.length; i++) el(keys[i]).value = p[keys[i]];
+  line = p.line;
+  el('line').value = parseInt(p.line.substr(1, 2), 16);
+  setShadow(p.shadow);
+  tones();
+  labels();
+  apply();
+}
+function tones() {
+  var r = document.querySelectorAll('input[name=tone]');
+  for (var i = 0; i < r.length; i++) r[i].checked = r[i].value === el('face').value;
+}
+function iso() { labels(); sketchup.iso(Number(el('az').value), Number(el('el').value), el('fit').checked); }
 function setShadow(v) {
   shadow = v;
-  document.getElementById('sh').textContent = 'Bóng đổ: ' + (v ? 'Bật' : 'Tắt');
+  el('sh').textContent = 'Bóng đổ: ' + (v ? 'Bật' : 'Tắt');
 }
 function toggle() { setShadow(!shadow); sketchup.shadow(shadow); }
+function save() {
+  var n = el('name').value.trim();
+  if (!n) { el('name').focus(); return; }
+  sketchup.save(n, JSON.stringify(params()));
+  el('name').value = '';
+}
+function setMine(m) {
+  MINE = m;
+  el('mine').innerHTML = '';
+  Object.keys(m).forEach(function (n) {
+    var use = button('mine', n, function () { load(MINE[n]); });
+    use.style.cssText = 'width:80%;margin:0 2% 6px 0';
+    var del = button('mine', '×', function () {
+      if (del.textContent === '×') { del.textContent = 'Bỏ?'; return; }
+      sketchup.forget(n);
+    });
+    del.style.cssText = 'width:18%;margin:0 0 6px';
+  });
+}
+VIEWS.forEach(function (v) {
+  button('views', v[0], function (b) {
+    var all = el('views').children;
+    for (var i = 0; i < all.length; i++) all[i].className = '';
+    b.className = 'on';
+    el('az').value = v[1];
+    el('el').value = Math.round(v[2]);
+    labels();
+    sketchup.iso(v[1], v[2], el('fit').checked);
+  });
+});
+[['↺ 90°', -90], ['↻ 90°', 90], ['Đối xứng', 0]].forEach(function (t) {
+  button('turns', t[0], function () {
+    var a = Number(el('az').value);
+    el('az').value = t[1] ? (a + t[1] + 360) % 360 : (360 - a) % 360;
+    iso();
+  });
+});
+STYLES.forEach(function (s) { button('styles', s[0], function () { load(s[1]); }); });
 var i, r = document.querySelectorAll('input[name=tone]');
-for (i = 0; i < r.length; i++) r[i].onchange = function () { if (on) apply(); };
-document.getElementById('line').onchange = function () { if (on) apply(); };
+for (i = 0; i < r.length; i++) r[i].onchange = function () { el('face').value = this.value; changed(); };
+el('face').onchange = function () { tones(); changed(); };
+el('bg').onchange = el('mode').onchange = changed;
+el('prof').onchange = el('light').onchange = el('dark').onchange = changed;
+el('line').onchange = function () { var h = hex2(this.value); line = '#' + h + h + h; changed(); };
+el('az').onchange = el('el').onchange = iso;
+el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = labels;
+labels();
 window.onload = function () { sketchup.ready(); };
 </script></body></html>
