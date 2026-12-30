@@ -1,9 +1,9 @@
 # encoding: UTF-8
 # @name: Diễn họa nét nhạt
 # @group: Diễn họa
-# @keywords: isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
-# @desc: Góc trục đo (isometric) không tụ và các style diễn họa chỉnh được, lưu được style riêng.
-# @version: 1.1.3
+# @keywords: màu nét, độ dày nét, nét mảnh, nét đậm, isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
+# @desc: Góc trục đo (isometric), style diễn họa, đổi màu và độ dày nét cả mô hình.
+# @version: 1.2.0
 # @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::NetNhat
@@ -18,7 +18,7 @@ module PhucBoTool
     # Là hàm (không phải hằng số) để cập nhật nóng trong SketchUp nhận danh sách mới.
     def self.ro_keys
       %w[RenderMode ModelTransparency FaceFrontColor FaceBackColor EdgeColorMode ForegroundColor DrawSilhouettes
-         SilhouetteWidth ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog DisplaySketchAxes]
+         SilhouetteWidth ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog DisplaySketchAxes DepthQueWidth EdgeDisplayMode]
     end
 
     def self.pack(v)
@@ -54,22 +54,38 @@ module PhucBoTool
       [[v.to_i, lo].max, hi].min
     end
 
+    # Chỉ phần nét (màu, dày, viền), dùng cho mọi nét trong mô hình.
+    # SketchUp không có độ dày chung cho nét: dày hơn 1 thì dùng Depth cue (nét gần dày, xa mảnh dần).
+    def self.edge_options(p)
+      prof = clamp(p['prof'], 0, 6)
+      thick = clamp(p['thick'] || 1, 1, 8)
+      opts = { 'EdgeDisplayMode' => 1, 'EdgeColorMode' => 1, 'ForegroundColor' => color(p['line'], '#8c8c8c'),
+               'DrawSilhouettes' => prof > 0, 'DrawDepthQue' => thick > 1 }
+      opts['SilhouetteWidth'] = prof if prof > 0
+      opts['DepthQueWidth'] = thick if thick > 1
+      opts
+    end
+
+    def self.edges(p)
+      model = Sketchup.active_model
+      save_old(model)
+      edge_options(p).each { |k, v| put(model.rendering_options, k, v) }
+      model.active_view.invalidate
+    end
+
     # p = thông số style lấy từ bảng: face, line, bg (mã #rrggbb), mode (mot/mau/van), prof, shadow, light, dark
     def self.apply(p)
       model = Sketchup.active_model
       save_old(model)
       ro = model.rendering_options
       face = color(p['face'], '#eee2d0')
-      prof = clamp(p['prof'], 0, 6)
       opts = {
         'RenderMode' => { 'mau' => 2, 'van' => 3 }.fetch(p['mode'], 5), 'ModelTransparency' => false,
         'FaceFrontColor' => face, 'FaceBackColor' => face,
-        'EdgeColorMode' => 1, 'ForegroundColor' => color(p['line'], '#8c8c8c'), 'DrawSilhouettes' => prof > 0,
-        'ExtendLines' => false, 'DrawDepthQue' => false, 'DrawLineEnds' => false, 'JitterEdges' => false,
+        'ExtendLines' => false, 'DrawLineEnds' => false, 'JitterEdges' => false,
         'BackgroundColor' => color(p['bg'], '#ffffff'), 'DrawHorizon' => false, 'DrawGround' => false,
         'DisplayFog' => false, 'DisplaySketchAxes' => false
-      }
-      opts['SilhouetteWidth'] = prof if prof > 0
+      }.merge(edge_options(p))
       opts.each { |k, v| put(ro, k, v) }
       sh = model.shadow_info
       if p['hour']
@@ -145,13 +161,19 @@ module PhucBoTool
       view.invalidate
     end
 
-    def self.export
+    # line_scale: hệ số độ dày nét trên ảnh xuất (1 = mảnh nhất).
+    def self.export(line_scale = 2)
       path = UI.savepanel('Xuất ảnh diễn họa', '', 'dien_hoa.png')
       return unless path
       path += '.png' unless path.downcase.end_with?('.png')
       view = Sketchup.active_model.active_view
       height = (4000 * view.vpheight / view.vpwidth.to_f).round
-      view.write_image(filename: path, width: 4000, height: height, antialias: true)
+      opts = { filename: path, width: 4000, height: height, antialias: true }
+      begin
+        view.write_image(opts.merge(scale_factor: [[line_scale.to_f, 1.0].max, 6.0].min))
+      rescue StandardError
+        view.write_image(opts)
+      end
     end
 
     # model.delete_attribute không xoá được trên SU 2021 (thử thật) nên xoá khoá trong từ điển.
@@ -234,7 +256,8 @@ module PhucBoTool
       @dlg.add_action_callback('iso') { |_, az, el, fit| view_iso(az, el, fit) }
       @dlg.add_action_callback('preset') { |_, offset, el, fit| send_az(preset(offset, el, fit)) }
       @dlg.add_action_callback('turn') { |_, delta, el, fit| send_az(turn(delta, el, fit)) }
-      @dlg.add_action_callback('export') { |_| export }
+      @dlg.add_action_callback('export') { |_, scale| export(scale) }
+      @dlg.add_action_callback('edges') { |_, json| edges(JSON.parse(json.to_s)) }
       @dlg.add_action_callback('shadow') { |_, on| shadow(on) }
       @dlg.add_action_callback('save') do |_, name, json|
         save_mine(mine.merge(name.to_s => JSON.parse(json.to_s)))

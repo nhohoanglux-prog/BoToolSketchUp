@@ -437,3 +437,5 @@ ThepI v1.1.0 (30.12.2026): [Nho] ảnh giàn thép I, "biến toàn bộ thanh s
 CayNguoi v1.1.0 (30.12.2026): [Nho] chê người đen thui, cây đặc. Người = xám 82+0.63*L trên file GỐC; cây mặc định PNG nét mảnh (tools/CayNguoi/cay-net, bản gốc ThuVien/cay-net). File .skp sửa ngoài SketchUp (zip) mở không được trên SU 2021 (thử thật): muốn đổi màu thì đổi trong SketchUp sau khi nạp.
 
 CayNguoi v1.2.0 (30.12.2026): [Nho] 'cây lấy trên pin mà dùng, đừng tự tạo': không tự vẽ cây/ảnh thay cho ref. Tool nhận thư mục ảnh; bộ cay-net đã chuyển vào _to_delete. Ảnh Pinterest KHÔNG đưa vào kho công khai này.
+
+NetNhat v1.2.0 (30.12.2026): [Nho] chỉnh màu nét cả mô hình và độ dày mảnh. SketchUp không có độ dày chung cho nét: trên màn hình dùng Depth cue + Profiles, ảnh xuất dùng scale_factor. CHƯA chạy trên SketchUp thật.

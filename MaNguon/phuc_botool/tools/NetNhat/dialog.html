@@ -37,8 +37,12 @@ button.on{background:#222;color:#fff}
 <div style="margin-top:6px">Mặt lấy màu từ <select id="mode"><option value="mot">một màu chung</option>
 <option value="mau">màu vật liệu</option><option value="van">vân vật liệu</option></select></div></div>
 
-<div class="row"><h4>Nét: đậm ↔ mờ</h4><input type="range" id="line" min="20" max="210" value="140">
+<div class="row"><h4>Nét toàn mô hình (đổi ngay, không đụng mặt)</h4>
+<div>Màu nét <input type="color" id="ink" value="#8c8c8c"> <span id="inks"></span></div>
+<div style="margin-top:6px">Đậm ↔ mờ (xám)</div><input type="range" id="line" min="20" max="210" value="140">
+<div>Độ dày nét <span class="val" id="thickv"></span></div><input type="range" id="thick" min="1" max="8" value="1">
 <div>Viền ngoài đậm <span class="val" id="profv"></span></div><input type="range" id="prof" min="0" max="6" value="0">
+</div><div class="row"><h4>Nắng và bóng</h4>
 <div>Sáng của nắng <span class="val" id="lightv"></span></div><input type="range" id="light" min="0" max="100" value="35">
 <div>Sáng vùng tối <span class="val" id="darkv"></span></div><input type="range" id="dark" min="0" max="100" value="70">
 <div>Giờ nắng (hướng bóng) <span class="val" id="hourv"></span></div><input type="range" id="hour" min="6" max="18" step="0.5" value="10"></div>
@@ -46,7 +50,9 @@ button.on{background:#222;color:#fff}
 <button class="main" onclick="apply()">Bật nét nhạt</button>
 <button id="sh" onclick="toggle()">Bóng đổ: Tắt</button>
 
-<button onclick="sketchup.export()">Xuất ảnh PNG</button>
+<div style="margin-bottom:6px">Nét trên ảnh xuất <select id="exp"><option value="1">mảnh</option>
+<option value="2" selected>vừa</option><option value="4">dày</option></select></div>
+<button onclick="sketchup.export(el('exp').value)">Xuất ảnh PNG</button>
 
 <div class="row"><h4>Style của tôi</h4>
 <input type="text" id="name" placeholder="Đặt tên style" style="width:60%">
@@ -74,15 +80,18 @@ function button(box, text, fn) {
 var line = '#8c8c8c', hour = null;
 function params() {
   return {face: el('face').value, line: line, bg: el('bg').value, mode: el('mode').value,
-    prof: Number(el('prof').value), shadow: shadow, light: Number(el('light').value), dark: Number(el('dark').value), hour: hour};
+    prof: Number(el('prof').value), thick: Number(el('thick').value), shadow: shadow, light: Number(el('light').value), dark: Number(el('dark').value), hour: hour};
 }
 function labels() {
   var k = ['az', 'el', 'prof', 'light', 'dark'];
   for (var i = 0; i < k.length; i++) el(k[i] + 'v').textContent = el(k[i]).value + (i < 2 ? '°' : '');
   el('hourv').textContent = el('hour').value + 'h';
+  el('thickv').textContent = el('thick').value === '1' ? 'mảnh nhất' : el('thick').value;
 }
 function apply() { on = true; sketchup.apply(JSON.stringify(params())); }
 function changed() { labels(); if (on) apply(); }
+function edged() { labels(); if (on) apply(); else sketchup.edges(JSON.stringify(params())); }
+function ink(h) { line = h; el('ink').value = h; edged(); }
 function load(p) {
   var keys = ['face', 'bg', 'mode', 'prof', 'light', 'dark'];
   for (var i = 0; i < keys.length; i++) el(keys[i]).value = p[keys[i]];
@@ -90,6 +99,8 @@ function load(p) {
   hour = p.hour || null;
   if (hour) el('hour').value = hour;
   el('line').value = parseInt(p.line.substr(1, 2), 16);
+  el('ink').value = p.line;
+  el('thick').value = p.thick || 1;
   setShadow(p.shadow);
   tones();
   labels();
@@ -144,12 +155,22 @@ var i, r = document.querySelectorAll('input[name=tone]');
 for (i = 0; i < r.length; i++) r[i].onchange = function () { el('face').value = this.value; changed(); };
 el('face').onchange = function () { tones(); changed(); };
 el('bg').onchange = el('mode').onchange = changed;
-el('prof').onchange = el('light').onchange = el('dark').onchange = changed;
-el('line').onchange = function () { var h = hex2(this.value); line = '#' + h + h + h; changed(); };
+el('light').onchange = el('dark').onchange = changed;
+el('prof').onchange = el('thick').onchange = edged;
+el('ink').onchange = function () { ink(this.value); };
+[['#000000', 'Đen'], ['#8c8c8c', 'Xám'], ['#c4c4c4', 'Xám nhạt'], ['#7a5a3c', 'Nâu']].forEach(function (c) {
+  var a = document.createElement('span');
+  a.className = 'sw';
+  a.title = c[1];
+  a.style.cssText = 'background:' + c[0] + ';width:18px;height:18px;cursor:pointer';
+  a.onclick = function () { ink(c[0]); };
+  el('inks').appendChild(a);
+});
+el('line').onchange = function () { var h = hex2(this.value); ink('#' + h + h + h); };
 el('az').onchange = iso;
 el('el').onchange = tilt;
 el('hour').onchange = function () { hour = Number(this.value); changed(); };
-el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = el('hour').oninput = labels;
+el('thick').oninput = el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = el('hour').oninput = labels;
 labels();
 window.onload = function () { sketchup.ready(); };
 </script></body></html>

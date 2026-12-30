@@ -1,7 +1,7 @@
 {
-  "version": "1.56.0",
-  "date": "2026-12-30 17:44",
-  "notes": "Thay cây bằng ảnh cây bạn tải về (chọn thư mục).",
+  "version": "1.57.0",
+  "date": "2026-12-30 17:55",
+  "notes": "\"Diễn họa nét nhạt\" đổi được màu và độ dày nét cả mô hình.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -216,9 +216,9 @@
     {
       "id": "NetNhat",
       "name": "Diễn họa nét nhạt",
-      "version": "1.1.3",
+      "version": "1.2.0",
       "date": "2026-12-30",
-      "notes": "[Nho] một nút ở đầu bảng trả lại góc nhìn, style, bóng đổ, cây và người như trước khi diễn họa."
+      "notes": "[Nho] mục \"Nét toàn mô hình\": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "NhinThang",
@@ -511,6 +511,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.57.0: \"Diễn họa nét nhạt\" đổi được màu và độ dày nét cả mô hình."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "NetNhat v1.2.0: [Nho] mục \"Nét toàn mô hình\": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.56.0: thay cây bằng ảnh cây bạn tải về (chọn thư mục)."
     },
     {
@@ -540,14 +548,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.53.1: nút về như trước khi diễn họa nằm đầu bảng."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "NetNhat v1.1.3: [Nho] một nút ở đầu bảng trả lại góc nhìn, style, bóng đổ, cây và người như trước khi diễn họa."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.53.0: thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác."
     }
   ]
 }
