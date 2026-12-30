@@ -1,7 +1,7 @@
 {
-  "version": "1.47.0",
-  "date": "2026-12-30 10:16",
-  "notes": "Cập nhật \"Đánh dấu mái lên tường\".",
+  "version": "1.48.0",
+  "date": "2026-12-30 13:52",
+  "notes": "Thêm nút Ghi kích thước mái.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -20,9 +20,9 @@
     {
       "id": "CauNoiMCP",
       "name": "Cầu nối Claude (MCP)",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "date": "2026-12-30",
-      "notes": "[Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật."
+      "notes": "Sửa lỗi chạy lệnh mà không trả lời khi code đặt trùng tên biến bên trong cầu nối."
     },
     {
       "id": "CayMoHinh",
@@ -163,6 +163,13 @@
       "version": "1.5.0",
       "date": "2026-12-19",
       "notes": "[Phúc] muốn mỗi khung tool tạo ra là nguyên một Component để chỉnh hàng loạt (trước đây là group \"Chong n\", sửa phải làm từng cái). Nay dựng khung MỘT LẦN trong định nghĩa Component \"Khung chong <kiểu>_<thông số>_<cao mm>_<rộng mm>\" ở gốc, hướng +X, rồi đặt từng bản bằng xoay + dời tới chỗ bấm; các khung cùng kiểu, cùng cao, cùng rộng dùng CHUNG một định nghĩa (mở sửa một cái là cả loạt đổi theo), khác cao hoặc rộng thì sinh định nghĩa mới. Tên bản đặt vẫn \"Chong n\". Tự kiểm Ruby thường (giả lập Geom): khung trong Component trùng khít khung dựng trực tiếp ở 2 kiểu x 4 hướng, và 2 khung cùng cỡ dùng chung 1 định nghĩa; cú pháp Ruby 2.7 (gem parser) OK. LenhMoi/khung_day.rb chưa đổi. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "id": "KichThuocMai",
+      "name": "Ghi kích thước mái",
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": "Nút mới \"Ghi kích thước mái\" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu."
     },
     {
       "id": "LenhMoi",
@@ -382,6 +389,9 @@
     "phuc_botool/tools/KhungGan/dialog.html",
     "phuc_botool/tools/KhungGan/icon.svg",
     "phuc_botool/tools/KhungGan/main.rb",
+    "phuc_botool/tools/KichThuocMai/core.rb",
+    "phuc_botool/tools/KichThuocMai/icon.svg",
+    "phuc_botool/tools/KichThuocMai/main.rb",
     "phuc_botool/tools/LenhMoi/dialog.html",
     "phuc_botool/tools/LenhMoi/icon.svg",
     "phuc_botool/tools/LenhMoi/main.rb",
@@ -482,6 +492,18 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "KichThuocMai v1.0.0: nút mới \"Ghi kích thước mái\" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "CauNoiMCP v1.0.1: sửa lỗi chạy lệnh mà không trả lời khi code đặt trùng tên biến bên trong cầu nối."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.48.0: thêm nút Ghi kích thước mái."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.47.0: cập nhật \"Đánh dấu mái lên tường\"."
     },
     {
@@ -507,18 +529,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.44.0: thêm tool \"Cầu nối Claude (MCP)\" (nhóm Kết nối)."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "DanGiay v1.2.0: [Phúc] muốn dời nguyên miếng gỗ nằm lên mặt phẳng, giữ tên: kiểu \"Kích thước thật\" nay dời cả miếng (bề dày, vật liệu); chọn chữ cái đặt tên trong bảng, số tự nhảy (A01, A02…, mỗi chữ đếm riêng); tick \"Giữ lại miếng gốc\" nếu chỉ muốn chép. Ctrl+Z trả lại."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "DanGiay v1.1.0: [Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.43.0: cập nhật \"Dàn mặt ra giấy cắt\"."
     }
   ]
 }
