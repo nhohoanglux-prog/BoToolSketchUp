@@ -1,9 +1,10 @@
 # encoding: UTF-8
-# @name: Thép I
+# @name: Thép I, thép hộp
+# @keywords: sắt hộp, thép hộp, sắt i, giàn, đổi tiết diện
 # @group: Mô hình
-# @desc: Chọn giàn (hoặc bấm vào giàn): thay từng thanh bằng thép I 400×200, giàn cũ chỉ ẩn.
-# @version: 1.0.0
-# @date: 2026-12-12
+# @desc: Thay thanh giàn bằng thép I, hoặc đổi các thanh thép I đã dựng thành thép hộp. Bản cũ chỉ ẩn.
+# @version: 1.1.0
+# @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::ThepI
 # Nhận cả thanh có bề dày (hộp, khung liền khối) lẫn giàn dựng bằng dải phẳng / đường nét.
@@ -376,6 +377,119 @@ module PhucBoTool
       UI.messagebox(msg + "\nGiàn cũ đang ẩn (Edit > Unhide để hiện lại).")
     end
 
+    # ---------- Đổi thép I thành thép hộp ----------
+    # pts: mọi đỉnh của thanh I; dir: hướng trục; side: pháp tuyến một mặt bên. Hộp lấy đúng 4 cạnh dọc
+    # ngoài cùng của thanh I (giữ cao, rộng và vết cắt chéo hai đầu). Trả về danh sách [loại, 4 điểm].
+    def self.box_faces(pts, dir, side, wall)
+      d = unit(dir)
+      q = unit(add(side, d, -dot(side, d)))
+      pa = cross(q, d)
+      c = pts.map { |x| [dot(x, d), dot(x, pa), dot(x, q)] }
+      p0, p1 = c.map { |x| x[1] }.minmax
+      q0, q1 = c.map { |x| x[2] }.minmax
+      return nil if p1 - p0 <= 2 * wall || q1 - q0 <= 2 * wall
+      tol = 0.5 * MM
+      corners = [[p0, q0], [p1, q0], [p1, q1], [p0, q1]]
+      ends = corners.map do |cp, cq|
+        ts = c.select { |_, a, b| (a - cp).abs < tol && (b - cq).abs < tol }.map { |x| x[0] }
+        return nil if ts.size < 2
+        ts.minmax
+      end
+      inner = [[p0 + wall, q0 + wall], [p1 - wall, q0 + wall], [p1 - wall, q1 - wall], [p0 + wall, q1 - wall]]
+      # vết cắt là mặt phẳng nên chiều dài tại góc trong nội suy từ 3 góc ngoài
+      at = lambda do |k, cp, cq|
+        ends[0][k] + (ends[1][k] - ends[0][k]) * (cp - p0) / (p1 - p0) + (ends[3][k] - ends[0][k]) * (cq - q0) / (q1 - q0)
+      end
+      xyz = ->(t, cp, cq) { add(add(add([0.0, 0.0, 0.0], d, t), pa, cp), q, cq) }
+      o = [0, 1].map { |k| corners.each_with_index.map { |(cp, cq), i| xyz.call(ends[i][k], cp, cq) } }
+      n = [0, 1].map { |k| inner.map { |cp, cq| xyz.call(at.call(k, cp, cq), cp, cq) } }
+      faces = []
+      4.times do |i|
+        j = (i + 1) % 4
+        faces << [:outer, [o[0][i], o[0][j], o[1][j], o[1][i]]]
+        faces << [:inner, [n[0][i], n[0][j], n[1][j], n[1][i]]]
+        faces << [:start, [o[0][i], o[0][j], n[0][j], n[0][i]]]
+        faces << [:stop, [o[1][i], o[1][j], n[1][j], n[1][i]]]
+      end
+      faces
+    end
+
+    MEMBER = /\A(Cánh|Đứng|Xiên) - \d+/ unless defined?(MEMBER)
+
+    def self.members_in(model, only_chords)
+      lists = [model.entities] + model.definitions.reject(&:image?).map(&:entities)
+      lists.flat_map do |ents|
+        ents.grep(Sketchup::Group).select do |g|
+          !g.hidden? && g.name =~ MEMBER && (!only_chords || g.name.start_with?('Cánh'))
+        end
+      end
+    end
+
+    def self.build_box(old, wall, mat)
+      ents = old.definition.entities
+      edges = ents.grep(Sketchup::Edge)
+      faces = ents.grep(Sketchup::Face)
+      return nil if edges.empty? || faces.empty?
+      tr = old.transformation
+      world = ->(pt) { pt.transform(tr).to_a }
+      longest = edges.max_by(&:length)
+      dir = sub(world.call(longest.end.position), world.call(longest.start.position))
+      d = unit(dir)
+      sides = faces.map do |f|
+        pts = f.outer_loop.vertices.map { |v| world.call(v.position) }
+        area = (1...pts.size - 1).inject([0.0, 0.0, 0.0]) { |s, i| add(s, cross(sub(pts[i], pts[0]), sub(pts[i + 1], pts[0]))) }
+        [len(area), area]
+      end
+      side = sides.select { |l, a| l > 0 && dot(unit(a), d).abs < 0.01 }.max_by { |l, _| l }
+      return nil unless side
+      pts = edges.flat_map { |e| [e.start, e.end] }.uniq.map { |v| world.call(v.position) }
+      list = box_faces(pts, dir, side[1], wall)
+      return nil unless list
+      g = old.parent.entities.add_group
+      g.name = old.name
+      mid = list.select { |k, _| k == :outer }.flat_map { |_, f| f }
+      mid = mid.inject([0.0, 0.0, 0.0]) { |s, x| add(s, x) }.map { |x| x / mid.size }
+      list.each do |kind, corner|
+        face = g.entities.add_face(corner.map { |x| Geom::Point3d.new(*x) })
+        next unless face
+        centre = corner.inject([0.0, 0.0, 0.0]) { |s, x| add(s, x) }.map { |x| x / 4 }
+        out = sub(centre, mid)
+        out = add(out, d, -dot(out, d)) if kind == :outer || kind == :inner
+        out = out.map { |x| -x } if kind == :inner
+        out = d.map { |x| kind == :start ? -x : x } if kind == :start || kind == :stop
+        face.reverse! if dot(face.normal.to_a, out) < 0
+      end
+      seams = g.entities.grep(Sketchup::Edge).select do |e|
+        e.faces.size == 2 && e.faces[0].normal.parallel?(e.faces[1].normal)
+      end
+      g.entities.erase_entities(seams) unless seams.empty?
+      g.material = old.material || mat
+      g
+    end
+
+    def self.to_box
+      model = Sketchup.active_model
+      r = UI.inputbox(['Dày thành hộp (mm)', 'Đổi: 0 tất cả thanh, 1 chỉ thanh cánh (ngang dài)'], [8, 0], 'Đổi thép I thành thép hộp')
+      return unless r
+      wall = r[0].to_f * MM
+      return UI.messagebox('Dày thành phải lớn hơn 0.') unless wall > 0
+      old = members_in(model, r[1].to_i == 1)
+      return UI.messagebox('Không thấy thanh thép I nào do tool này dựng.') if old.empty?
+      model.start_operation('Thép I thành thép hộp', true)
+      done = 0
+      old.each do |g|
+        next unless build_box(g, wall, model.materials['Thép I xám trắng'])
+        g.hidden = true
+        done += 1
+      end
+      model.commit_operation
+      skip = old.size - done
+      UI.messagebox("Đã đổi #{done} thanh sang thép hộp. Thanh I cũ đang ẩn, Ctrl+Z trả lại." + (skip > 0 ? "\n#{skip} thanh không đọc được, giữ nguyên." : ''))
+    rescue StandardError => e
+      model.abort_operation if model
+      UI.messagebox("Lỗi, chưa đổi gì: #{e.message}")
+    end
+
     class Picker
       def activate
         Sketchup.status_text = 'Bấm vào giàn cần thay bằng thép I (Esc để thoát)'
@@ -394,6 +508,11 @@ module PhucBoTool
 
     def self.show
       model = Sketchup.active_model
+      unless members_in(model, false).empty?
+        answer = UI.messagebox("Mô hình đã có giàn thép I.\nCó: đổi các thanh I thành thép HỘP.\nKhông: thay một giàn khác bằng thép I.", MB_YESNOCANCEL)
+        return to_box if answer == IDYES
+        return unless answer == IDNO
+      end
       sel = model.selection.to_a
       sel.empty? ? model.select_tool(Picker.new) : replace(sel)
     end

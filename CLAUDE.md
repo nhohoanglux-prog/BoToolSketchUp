@@ -431,3 +431,5 @@ NetNhat v1.1.0 (30.12.2026): [Nho] ảnh 1 = góc "tụ" kiểu isometric (camer
 SU 2021: model.delete_attribute KHÔNG xoá được (thử thật), dùng model.attribute_dictionary(DICT).delete_key(k).
 
 CayNguoi v1.0.0 + NetNhat v1.1.2 (30.12.2026): [Nho] đổi góc KHÔNG được xoay công trình (mẫu cộng độ lệch vào hướng đang nhìn). Cây/người thay ngẫu nhiên từ file trắng đen: dac-ta/cay-nguoi.md. Chế độ "một màu chung" (Monochrome) không hiện ảnh cây: chọn "vân vật liệu". CHƯA chạy trên SketchUp thật.
+
+ThepI v1.1.0 (30.12.2026): [Nho] ảnh giàn thép I, "biến toàn bộ thanh sắt i này ngang dài qua thành từng thanh sắt hộp". HIỂU mặc định đổi tất cả thanh (chọn 1 nếu chỉ thanh cánh). Dày thành 8 mm là GIẢ ĐỊNH. CHƯA chạy trên SketchUp thật.
