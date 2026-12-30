@@ -3,7 +3,7 @@
 # @group: Diễn họa
 # @keywords: isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
 # @desc: Góc trục đo (isometric) không tụ và các style diễn họa chỉnh được, lưu được style riêng.
-# @version: 1.1.2
+# @version: 1.1.3
 # @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::NetNhat
@@ -190,9 +190,23 @@ module PhucBoTool
       model.active_view.invalidate
     end
 
+    # Trả cây, người đã thay bằng tool "Cây, người trắng đen" (bản mới xoá, bản cũ hiện lại).
+    def self.restore_people(model)
+      file = File.expand_path('../CayNguoi/main.rb', __dir__)
+      return 0 unless File.exist?(file)
+      load file unless defined?(PhucBoTool::CayNguoi)
+      model.start_operation('Trả lại cây, người', true)
+      n = PhucBoTool::CayNguoi.undo_own(model, 'cay') + PhucBoTool::CayNguoi.undo_own(model, 'nguoi')
+      model.commit_operation
+      n
+    end
+
+    # Về như trước khi diễn họa: góc nhìn, style, bóng đổ, cây và người.
     def self.restore
       model = Sketchup.active_model
-      cam = restore_cam(model)
+      swapped = restore_people(model) > 0
+      cam = restore_cam(model) || swapped
+      @last = nil
       raw = model.get_attribute(DICT, 'old')
       return cam unless raw
       old = JSON.parse(raw)
@@ -231,7 +245,7 @@ module PhucBoTool
         send_mine
       end
       @dlg.add_action_callback('restore') do |_|
-        UI.messagebox('Chưa có gì để trả lại.') unless restore
+        restore ? send_az(heading(Sketchup.active_model.active_view.camera)) : UI.messagebox('Chưa có gì để trả lại.')
       end
       @dlg.add_action_callback('ready') do |_|
         @dlg.execute_script("setShadow(#{Sketchup.active_model.shadow_info['DisplayShadows'] ? 'true' : 'false'})")
