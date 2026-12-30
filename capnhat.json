@@ -1,7 +1,7 @@
 {
-  "version": "1.42.0",
-  "date": "2026-12-30 09:27",
-  "notes": "Thêm tool \"Dàn mặt ra giấy cắt\" (nhóm In ấn).",
+  "version": "1.43.0",
+  "date": "2026-12-30 09:34",
+  "notes": "Cập nhật \"Dàn mặt ra giấy cắt\".",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -41,9 +41,9 @@
     {
       "id": "DanGiay",
       "name": "Dàn mặt ra giấy cắt",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-30",
-      "notes": "[Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật."
+      "notes": "[Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
     },
     {
       "id": "DayTreo",
@@ -464,6 +464,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "DanGiay v1.1.0: [Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.43.0: cập nhật \"Dàn mặt ra giấy cắt\"."
+    },
+    {
+      "date": "2026-12-30",
       "text": "DanGiay v1.0.0: [Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật."
     },
     {
@@ -493,14 +501,6 @@
     {
       "date": "2026-12-21",
       "text": "dien_tich_tuong.rb v4.2 + dat_ten_tuong.rb: [Phúc] 'TỰ KIỂM LẠI ĐI' (ảnh): B2 thật 10,02 m2 mà tool ra 18,23 (không đều, 400 mm). SUY LUẬN: 18,23 - 10,02 = 8,21 = đúng diện tích một tấm khác (?22/G1) => tấm đó là group chứa thêm tấm rời bên trong, tool cộng cả hai. Nay tách mặt thành KHỐI RỜI (liên thông qua cạnh chung trong cùng group), chỉ đo khối lớn nhất, cột mới 'Khối rời BỎ QUA' + cờ 'GỒM n KHỐI RỜI'. Chữ tên bị lật gương (det<0): trước đây chữ diện tích đọc đúng từ phía NGƯỢC với chữ tên (nhìn từ mặt sau thấy lật); nay giữ xa/ya và z'=xa x ya để cùng phía. Chữ 'X m2' to không kèm độ dày trên ảnh (A1, B2, B3, F1...) KHÔNG phải của v4: là chữ cũ (v1/v2 hoặc tự gõ), tool không xoá. Thử Ruby mock (2 khối rời ra 10,0 thay vì 26), CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "dien_tich_tuong.rb v4.1 + dat_ten_tuong.rb: [Phúc] tool đặt tên phóng tới kính bình thường (hỏi 0.00 m2). Bỏ mọi tấm không đo được diện tích hoặc < 0,3 m2 (nguyên nhân 0.00: tấm không có mặt để đo, SUY LUẬN); khi hỏi tên thì CHỌN (tô sáng) đúng tấm, trống = bỏ qua, Hủy = dừng vẫn giữ tên đã đặt. CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-21",
-      "text": "LenhMoi/dien_tich_tuong.rb v4 + dat_ten_tuong.rb: [Phúc] chạy v3 nhận 39 tấm nhưng tên ra ?k. Thêm: tự nhận dạng chữ tên 3D (so tỉ lệ/số lỗ/độ đặc với chữ Montserrat, Arial do SketchUp tạo; không chắc thì ?k), ghép cặp tấm tách/tại chỗ theo diện tích + độ dày, tên đặt tay lưu ở thuộc tính MÔ HÌNH (không ghi vào tường), cột 'Kiểm riêng' cho tấm dày lạ. CHƯA chạy trên SketchUp thật; phần nhận dạng chữ chưa hiệu chỉnh với font thật."
     }
   ]
 }

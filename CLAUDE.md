@@ -407,3 +407,5 @@ dien_tich_tuong.rb v4.2 (2026-12-21): [Phúc] 'tự kiểm lại': B2 ra 18,23 t
 Tool mới, tính năng nhiều bước, lỗi sửa mãi chưa xong: viết đặc tả trước theo kho KienThucKienTruc `He-thong/skills/spec-kit/SKILL.md`. Việc nhỏ thì không dùng. Kho này công khai: đặc tả không ghi thông tin riêng.
 
 DanGiay v1.0.0 (30.12.2026): [Phúc] "bấm 3 điểm để biết mặt, chọn mặt phẳng đặt lên, đặt lên mặt phẳng giấy chung". Đặc tả: dac-ta/dan-giay.md. Tờ giấy trong SU to bằng giấy thật x tỷ lệ; PDF tự ghi (không cần máy in của SketchUp). Mảnh đọc theo hình thật nên Move trong tờ vẫn đúng. Không dùng model.selection, không sửa hình gốc. CHƯA chạy trên SketchUp thật.
+
+DanGiay v1.1.0 (30.12.2026): [Phúc] "chỉ cần dùng kích thước thật đang có và dàn lên mp mới tạo". Kiểu mặc định = thật (1:1, đặt lên mặt bấm vào, nhóm type=real); kiểu giấy giữ làm tuỳ chọn. Tool trong Bộ Tool chỉ giao qua GitHub, không gửi .rb. Bản 1.0.0 Phúc đã mở được bảng trên SketchUp thật.

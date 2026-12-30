@@ -1,9 +1,9 @@
 # encoding: UTF-8
 # @name: Dàn mặt ra giấy cắt
 # @group: In ấn
-# @desc: Bấm 3 điểm chọn mặt đứng/xiên, bấm chỗ đặt, mặt được trải phẳng lên tờ giấy đúng tỷ lệ. Xuất PDF để in rồi cắt.
+# @desc: Bấm 3 điểm chọn mặt đứng/xiên, bấm lên mặt phẳng muốn đặt, mặt được trải phẳng đúng kích thước thật (hoặc lên tờ giấy để in PDF).
 # @keywords: trải phẳng, dàn mặt, bóc mặt, giấy cắt, in cắt, mô hình giấy, pdf, unfold, flatten, cut
-# @version: 1.0.0
+# @version: 1.1.0
 # @date: 2026-12-30
 # @icon: scissors
 # @module: PhucBoTool::DanGiay
@@ -130,6 +130,19 @@ module PhucBoTool
       @tool.refresh if @tool
     end
 
+    # 'that' = kích thước thật, đặt lên mặt bấm vào; 'giay' = tờ giấy theo tỷ lệ, xuất PDF.
+    def self.mode
+      Sketchup.read_default('PhucBoTool', 'DanGiayKieu', 'that').to_s == 'giay' ? 'giay' : 'that'
+    end
+
+    def self.real?; mode == 'that'; end
+    def self.ratio; real? ? 1.0 : settings[0]; end
+
+    def self.save_mode(m)
+      Sketchup.write_default('PhucBoTool', 'DanGiayKieu', m == 'giay' ? 'giay' : 'that')
+      @tool.refresh if @tool
+    end
+
     def self.num(v); v == v.round ? v.round.to_s : v.round(2).to_s; end
 
     def self.show
@@ -147,6 +160,7 @@ module PhucBoTool
       @dlg.set_html(html)
       @dlg.add_action_callback('ready') { |_| push }
       @dlg.add_action_callback('save') { |_, n, p| save_settings(n, p) }
+      @dlg.add_action_callback('mode') { |_, m| save_mode(m) }
       @dlg.add_action_callback('pdf') { |_| export_pdf }
       @dlg.show
     end
@@ -154,7 +168,7 @@ module PhucBoTool
     def self.push
       return unless @dlg && @dlg.visible?
       n, paper = settings
-      @dlg.execute_script("init(#{num(n).to_json},#{paper.to_json});")
+      @dlg.execute_script("init(#{num(n).to_json},#{paper.to_json},#{mode.to_json});")
       say(@tool.message) if @tool
     end
 
@@ -175,13 +189,19 @@ module PhucBoTool
         #s{background:#f5f5f7;border-radius:9px;padding:9px;margin:10px 0;min-height:56px}
         small{color:#6e6e73;display:block;margin-top:8px}
         </style>
+        <label>Đặt kiểu<select id="m" onchange="kieu()"><option value="that">Kích thước thật</option><option value="giay">Tờ giấy để in</option></select></label>
+        <div class="g">
         <label>Tỷ lệ in 1 /<input id="n" type="number" min="0.1" step="any" onchange="save()"></label>
         <label>Khổ giấy<select id="p" onchange="save()">#{opts}</select></label>
+        </div>
         <div id="s"></div>
-        <button onclick="sketchup.pdf()">Xuất PDF để in</button>
-        <small>← → xoay mảnh · Enter tự xếp vào chỗ trống · Esc lùi một bước.<br>Khi in PDF chọn <b>Actual size / 100%</b>, rồi đo thước 100 mm ở góc tờ.</small>
+        <button class="g" onclick="sketchup.pdf()">Xuất PDF để in</button>
+        <small>← → xoay mảnh · Esc lùi một bước.</small>
+        <small class="g">Enter tự xếp vào chỗ trống. Khi in PDF chọn <b>Actual size / 100%</b>, rồi đo thước 100 mm ở góc tờ.</small>
         <script>
-        function init(n,p){document.getElementById('n').value=n;document.getElementById('p').value=p}
+        function show(){var g=document.getElementById('m').value=='giay';[].forEach.call(document.querySelectorAll('.g'),function(e){e.style.display=g?'':'none'})}
+        function init(n,p,m){document.getElementById('n').value=n;document.getElementById('p').value=p;document.getElementById('m').value=m;show()}
+        function kieu(){show();sketchup.mode(document.getElementById('m').value)}
         function say(t){document.getElementById('s').textContent=t}
         function save(){sketchup.save(document.getElementById('n').value,document.getElementById('p').value)}
         window.onload=function(){sketchup.ready()}
@@ -330,6 +350,21 @@ module PhucBoTool
       no
     end
 
+    # Đặt mảnh kích thước thật lên mặt đã bấm (không có tờ giấy). Gọi trong một thao tác đang mở.
+    def self.add_real(fr, segs, at)
+      model = Sketchup.active_model
+      g = model.entities.add_group
+      segs.each { |a, b| g.entities.add_line(world(fr, at[0] + a[0], at[1] + a[1], 0.5), world(fr, at[0] + b[0], at[1] + b[1], 0.5)) }
+      no = (groups('real').map { |p| p.get_attribute(DICT, 'no').to_i }.max || 0) + 1
+      g.name = format('Mảnh thật %02d', no)
+      g.set_attribute(DICT, 'type', 'real')
+      g.set_attribute(DICT, 'no', no)
+      b = bbox(segs)
+      size = [[b[2], b[3]].min * 0.08, 2.0].max
+      label(g.entities, format('P%02d', no), fr, at[0] + b[2] / 2 - size * 1.2, at[1] + b[3] / 2 - size / 2, size)
+      no
+    end
+
     def self.export_pdf
       sheets = groups('sheet').reject(&:hidden?).sort_by { |s| s.get_attribute(DICT, 'no').to_i }
       return UI.messagebox('Chưa có tờ giấy nào. Hãy dàn ít nhất một mảnh trước.') if sheets.empty?
@@ -377,6 +412,9 @@ module PhucBoTool
         return @note if @note
         return "Bấm điểm #{@pts.size + 1}/3 trên mặt cần dàn (nên bấm vào các góc)." unless @flat
         w, h = size
+        if DanGiay.real?
+          return "Mảnh thật: #{format('%.0f', w)} × #{format('%.0f', h)} mm. Bấm lên mặt phẳng muốn đặt (mảnh nằm giữa chỗ bấm)."
+        end
         head = "Mảnh trên giấy: #{format('%.1f', w)} × #{format('%.1f', h)} mm. "
         return head + 'TO HƠN khổ giấy: đổi khổ lớn hơn, tăng số tỷ lệ, hoặc bấm ← → để xoay.' unless DanGiay.fits?(w, h, *paper_size)
         head + (DanGiay.groups('sheet').empty? ? 'Bấm vào mặt muốn đặt tờ giấy (góc dưới-trái tờ giấy ở chỗ bấm).' : 'Bấm lên tờ giấy để đặt, Enter để tự xếp. Bấm ngoài giấy là thêm tờ mới ở đó.')
@@ -427,7 +465,7 @@ module PhucBoTool
       end
 
       def onReturn(view)
-        return unless @flat
+        return unless @flat && !DanGiay.real?
         place(auto_target)
         view.invalidate
       end
@@ -472,7 +510,7 @@ module PhucBoTool
 
       def flatten
         x, y = DanGiay.basis(@n)
-        k = DanGiay.settings[0] * MM
+        k = DanGiay.ratio * MM
         segs = @segs3d.map { |s| s.map { |p| d = DanGiay.sub(p, @pts[0]); [DanGiay.dot(d, x) / k, DanGiay.dot(d, y) / k] } }
         @flat = DanGiay.normalize(segs, @rot)
       end
@@ -490,6 +528,7 @@ module PhucBoTool
         o = ray[0].to_a
         d = ray[1].to_a
         w, h = size
+        return new_target(view, x, y) if DanGiay.real?
         DanGiay.groups('sheet').reject(&:hidden?).each do |s|
           fr = DanGiay.frame(s)
           so, sx, sy, pw, ph, n = fr
@@ -531,6 +570,9 @@ module PhucBoTool
         end
         z = DanGiay.mul(z, -1.0) if DanGiay.dot(z, ray[1].to_a) > 0
         sx, sy = DanGiay.basis(z)
+        if DanGiay.real?
+          return { sheet: nil, fr: [p, sx, sy, *size, 1.0], at: size.map { |v| -v / 2 }, bad: false }
+        end
         n, = DanGiay.settings
         pw, ph = paper_size
         fr = [p, sx, sy, pw, ph, n]
@@ -562,6 +604,7 @@ module PhucBoTool
 
       def place(tg)
         return unless tg
+        return place_real(tg) if DanGiay.real?
         unless DanGiay.fits?(*size, tg[:fr][3], tg[:fr][4])
           tell
           return
@@ -586,13 +629,30 @@ module PhucBoTool
         end
       end
 
+      def place_real(tg)
+        model = Sketchup.active_model
+        model.start_operation('Dàn mặt kích thước thật', true)
+        begin
+          no = DanGiay.add_real(tg[:fr], @flat, tg[:at])
+          model.commit_operation
+          @faces_clicked = []
+          reset
+          @note = format('Đã dàn mảnh P%02d', no) + '. Bấm điểm 1/3 cho mảnh tiếp theo.'
+          tell
+        rescue StandardError => e
+          model.abort_operation
+          DanGiay.say("Lỗi khi dàn: #{e.message}")
+        end
+      end
+
       def getExtents
         bb = Sketchup.active_model.bounds
         box = Geom::BoundingBox.new
         box.add(bb.min, bb.max) unless bb.empty?
         if @ghost
           w, h = size
-          box.add(DanGiay.world(@ghost[:fr], 0, 0), DanGiay.world(@ghost[:fr], [@ghost[:fr][3], w].max, [@ghost[:fr][4], h].max))
+          at = @ghost[:at]
+          box.add(DanGiay.world(@ghost[:fr], [at[0], 0].min, [at[1], 0].min), DanGiay.world(@ghost[:fr], [@ghost[:fr][3], w].max, [@ghost[:fr][4], h].max))
         end
         box
       end
@@ -611,7 +671,7 @@ module PhucBoTool
         view.line_width = 2
         view.drawing_color = Sketchup::Color.new(@ghost[:bad] ? 230 : 30, 60, @ghost[:bad] ? 60 : 230)
         view.draw(GL_LINES, @flat.flatten(1).map { |a, b| DanGiay.world(fr, at[0] + a, at[1] + b, 0.4) })
-        return if @ghost[:sheet]
+        return if @ghost[:sheet] || DanGiay.real?
         view.line_width = 1
         view.drawing_color = Sketchup::Color.new(90, 90, 90)
         view.draw(GL_LINE_LOOP, [[0, 0], [fr[3], 0], [fr[3], fr[4]], [0, fr[4]]].map { |a, b| DanGiay.world(fr, a, b, 0.4) })
