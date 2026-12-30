@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.56.0: thay cây bằng ảnh cây bạn tải về (chọn thư mục).
+- CayNguoi v1.2.0: [Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.55.0: "Cây, người trắng đen" có sẵn cây nét mảnh; người xám nhiều sắc.
 - CayNguoi v1.1.0: [Nho] cây mặc định là cây nét mảnh, tán thoáng (không cần chọn file); chọn file cây thì bỏ màu rêu; người lấy từ file gốc, tự đổi xám nhiều sắc, không tô đen. Thử Ruby mock, bản trong tool CHƯA chạy trên SketchUp thật.
 - Thư viện ảnh cây nét mảnh, tán thoáng, bụi và cỏ ở ThuVien/cay-net/.

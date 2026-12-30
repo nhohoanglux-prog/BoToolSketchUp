@@ -2,13 +2,14 @@
 # @name: Cây, người trắng đen (thay ngẫu nhiên)
 # @group: Diễn họa
 # @keywords: người, con người, nhân vật, silhouette, cây, công viên, trắng đen, thay cây, random, ngẫu nhiên, bụi, cỏ, diễn họa
-# @desc: Thay cây và người đang có bằng cây, người lấy ngẫu nhiên từ file .skp của bạn.
-# @version: 1.1.0
+# @desc: Thay cây và người đang có bằng cây, người lấy ngẫu nhiên từ file hoặc thư mục ảnh của bạn.
+# @version: 1.2.0
 # @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::CayNguoi
 require 'sketchup.rb'
 require 'json'
+require 'fileutils'
 
 module PhucBoTool
   module CayNguoi
@@ -104,7 +105,8 @@ module PhucBoTool
           'img' => thumbnail(c['def'], "#{kind}_#{i}") }
       end
       lib = library_path(kind)
-      name = lib.empty? ? (kind == 'cay' ? 'Đang dùng: cây nét mảnh có sẵn' : '') : File.basename(lib)
+      name = lib.empty? ? '' : File.basename(lib)
+      name = "Thư mục #{name}: #{images(lib).size} ảnh" if !lib.empty? && File.directory?(lib)
       data = { 'kind' => kind, 'lib' => name, 'rows' => rows }
       @dlg.execute_script("state(#{JSON.generate(data)})")
     end
@@ -220,32 +222,83 @@ module PhucBoTool
       end
     end unless defined?(Source)
 
-    # Cây có sẵn: ảnh nét mảnh PNG, mỗi ảnh một component luôn quay về camera (chân ảnh là mặt đất).
-    def self.builtin_trees(model)
-      heights = { 'cay' => 7.5, 'bui' => 1.0, 'co' => 0.4 } # mét; tool phóng lại theo cây cũ
-      Dir[File.join(__dir__, 'cay-net', '*.png')].sort.map do |file|
-        base = File.basename(file, '.png')
-        kind = base[/\A[a-z]+/]
-        name = "PhucCN_#{base}"
+    # Ảnh cây (BGR/BGRA) -> BGRA xám nhạt, nền trắng thành trong suốt, cắt sát hình.
+    # Trả về [điểm ảnh, rộng, cao], nil nếu ảnh trống.
+    def self.cut_out(data, width, height, bpp, pad)
+      step = bpp / 8
+      return nil if step < 3
+      line = width * step + pad
+      has_alpha = step == 4 && (0...height).any? { |y| (0...width).any? { |x| data.getbyte(y * line + x * 4 + 3) < 16 } }
+      out = "\x00".b * (width * height * 4)
+      x0 = width
+      x1 = y0 = y1 = -1
+      height.times do |y|
+        width.times do |x|
+          at = y * line + x * step
+          lum = (29 * data.getbyte(at) + 150 * data.getbyte(at + 1) + 77 * data.getbyte(at + 2)) >> 8
+          next unless has_alpha ? data.getbyte(at + 3) >= 128 : lum < 235
+          to = (y * width + x) * 4
+          v = 110 + lum * 45 / 100
+          out.setbyte(to, v)
+          out.setbyte(to + 1, v)
+          out.setbyte(to + 2, v)
+          out.setbyte(to + 3, 255)
+          x0 = x if x < x0
+          x1 = x if x > x1
+          y0 = y if y0 < 0
+          y1 = y
+        end
+      end
+      return nil if x1 < 0
+      w = x1 - x0 + 1
+      rows = (y0..y1).map { |y| out.byteslice((y * width + x0) * 4, w * 4) }
+      [rows.join, w, y1 - y0 + 1]
+    end
+
+    def self.images(dir)
+      Dir.children(dir).select { |f| f =~ /\.(png|jpe?g)\z/i }.sort.map { |f| File.join(dir, f) }
+    end
+
+    def self.prepare_image(file)
+      out_dir = File.join(ENV['APPDATA'] || Sketchup.temp_dir, 'BoToolSketchUp', 'cay-anh')
+      FileUtils.mkdir_p(out_dir)
+      out = File.join(out_dir, "#{File.basename(file, '.*')}_#{File.size(file)}.png")
+      return out if File.exist?(out)
+      rep = Sketchup::ImageRep.new(file)
+      data, w, h = cut_out(rep.data, rep.width, rep.height, rep.bits_per_pixel, rep.row_padding)
+      return nil unless data
+      rep.set_data(w, h, 32, 0, data)
+      rep.save_file(out)
+      out
+    end
+
+    # Cây từ ảnh bạn tải về: mỗi ảnh một component luôn quay về camera (đáy hình là mặt đất).
+    def self.image_trees(model, dir)
+      images(dir).map do |file|
+        bush = File.basename(file) =~ /bui|bụi|bush|shrub|grass|cỏ/i ? true : false
+        name = "PhucCN_anh_#{File.basename(file, '.*')}_#{File.size(file)}"
         d = model.definitions[name]
         unless d && d.entities.grep(Sketchup::Face).any?
+          png = prepare_image(file)
+          next unless png
           d = model.definitions.add(name)
           mat = model.materials[name] || model.materials.add(name)
-          mat.texture = file
-          h = heights.fetch(kind, 1.0) / 0.0254
+          mat.texture = png
+          h = (bush ? 1.0 : 7.5) / 0.0254
           w = h * mat.texture.image_width / mat.texture.image_height.to_f
           pts = [[-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, 0, h], [-w / 2, 0, h]].map { |p| Geom::Point3d.new(*p) }
           face = d.entities.add_face(pts)
           uv = [[0, 0], [1, 0], [1, 1], [0, 1]]
-          face.position_material(mat, pts.zip(uv).flat_map { |p, q| [p, Geom::Point3d.new(q[0], q[1], 0)] }, true)
+          map = pts.zip(uv).flat_map { |p, q| [p, Geom::Point3d.new(q[0], q[1], 0)] }
+          face.position_material(mat, map, true)
           face.back_material = mat
-          face.position_material(mat, pts.zip(uv).flat_map { |p, q| [p, Geom::Point3d.new(q[0], q[1], 0)] }, false)
+          face.position_material(mat, map, false)
           face.edges.each { |e| e.hidden = true }
           d.behavior.always_face_camera = true
           d.behavior.shadows_face_sun = true
         end
-        Source.new(d, kind != 'cay', nil)
-      end
+        Source.new(d, bush, nil)
+      end.compact
     end
 
     # Đặt 1 bản từ thư viện: chân tại base, phóng theo scale, quay angle quanh trục đứng.
@@ -299,8 +352,8 @@ module PhucBoTool
 
     def self.replace(kind, picked, bush_percent, bw = true, rnd = Random.new)
       path = library_path(kind)
-      builtin = kind == 'cay' && path.empty?
-      return message('Hãy bấm "Chọn file" trước.') unless builtin || (!path.empty? && File.exist?(path))
+      return message(kind == 'cay' ? 'Hãy chọn thư mục ảnh cây hoặc file cây trước.' : 'Hãy bấm "Chọn file" trước.') if path.empty? || !File.exist?(path)
+      folder = File.directory?(path)
       list = (@lists || {})[kind].to_a
       chosen = picked.map { |i| list[i.to_i] }.compact.map { |c| c['def'] }.select(&:valid?)
       return message('Chưa tick cái nào cần thay.') if chosen.empty?
@@ -309,7 +362,7 @@ module PhucBoTool
       undo_own(model, kind)
       before = {}
       model.materials.each { |m| before[m] = true }
-      found = builtin ? builtin_trees(model) : plants(load_library(model, path))
+      found = folder ? image_trees(model, path) : plants(load_library(model, path))
       if found.empty?
         model.abort_operation
         return message('File này không có hình nào dùng được.')
@@ -317,7 +370,7 @@ module PhucBoTool
       skipped = 0
       if bw && kind == 'nguoi'
         skipped = gray_people(found, before)
-      elsif bw && !builtin
+      elsif bw && !folder
         seen = {}
         found.each do |p|
           p.material = nil if p.material && !p.material.texture
@@ -374,8 +427,10 @@ module PhucBoTool
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
       @dlg.add_action_callback('load') { |_, kind| send_state(kind.to_s) }
       @dlg.add_action_callback('lib') { |_, kind| pick_library(kind.to_s) }
-      @dlg.add_action_callback('builtin') do |_, kind|
-        Sketchup.write_default(DICT, "lib_#{kind}", '')
+      @dlg.add_action_callback('folder') do |_, kind|
+        dir = UI.select_directory(title: 'Chọn thư mục ảnh cây (PNG, JPG)')
+        next unless dir
+        Sketchup.write_default(DICT, "lib_#{kind}", [dir.encode('UTF-8')].pack('m0'))
         send_state(kind.to_s)
       end
       @dlg.add_action_callback('replace') { |_, kind, json, bush, bw| replace(kind.to_s, JSON.parse(json.to_s), bush, bw != false) }

@@ -1,7 +1,7 @@
 {
-  "version": "1.55.0",
-  "date": "2026-12-30 17:37",
-  "notes": "\"Cây, người trắng đen\" có sẵn cây nét mảnh; người xám nhiều sắc.",
+  "version": "1.56.0",
+  "date": "2026-12-30 17:44",
+  "notes": "Thay cây bằng ảnh cây bạn tải về (chọn thư mục).",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -34,9 +34,9 @@
     {
       "id": "CayNguoi",
       "name": "Cây, người trắng đen (thay ngẫu nhiên)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-30",
-      "notes": "[Nho] cây mặc định là cây nét mảnh, tán thoáng (không cần chọn file); chọn file cây thì bỏ màu rêu; người lấy từ file gốc, tự đổi xám nhiều sắc, không tô đen. Thử Ruby mock, bản trong tool CHƯA chạy trên SketchUp thật."
+      "notes": "[Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "ChayFileRb",
@@ -348,15 +348,6 @@
     "phuc_botool/tools/CayMoHinh/dialog.html",
     "phuc_botool/tools/CayMoHinh/icon.svg",
     "phuc_botool/tools/CayMoHinh/main.rb",
-    "phuc_botool/tools/CayNguoi/cay-net/bui-1.png",
-    "phuc_botool/tools/CayNguoi/cay-net/bui-2.png",
-    "phuc_botool/tools/CayNguoi/cay-net/cay-1.png",
-    "phuc_botool/tools/CayNguoi/cay-net/cay-2.png",
-    "phuc_botool/tools/CayNguoi/cay-net/cay-3.png",
-    "phuc_botool/tools/CayNguoi/cay-net/cay-4.png",
-    "phuc_botool/tools/CayNguoi/cay-net/cay-5.png",
-    "phuc_botool/tools/CayNguoi/cay-net/co-1.png",
-    "phuc_botool/tools/CayNguoi/cay-net/co-2.png",
     "phuc_botool/tools/CayNguoi/dialog.html",
     "phuc_botool/tools/CayNguoi/icon.svg",
     "phuc_botool/tools/CayNguoi/main.rb",
@@ -520,6 +511,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.56.0: thay cây bằng ảnh cây bạn tải về (chọn thư mục)."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "CayNguoi v1.2.0: [Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.55.0: \"Cây, người trắng đen\" có sẵn cây nét mảnh; người xám nhiều sắc."
     },
     {
@@ -549,14 +548,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.53.0: thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "CayNguoi v1.0.0: [Nho] thay cây và người đang có bằng bản lấy ngẫu nhiên từ file .skp đã chuyển trắng đen; tick chọn loại cần thay, bản cũ chỉ ẩn, có nút trả lại. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "NetNhat v1.1.2: [Nho] bấm góc khác giữ nguyên hướng đang nhìn (mẫu isometric chỉ đổi độ cao), xoay 90° tính từ hướng đang nhìn."
     }
   ]
 }
