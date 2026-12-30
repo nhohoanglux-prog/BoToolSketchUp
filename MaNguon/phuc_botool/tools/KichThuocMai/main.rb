@@ -2,7 +2,7 @@
 # @name: Ghi kích thước mái
 # @group: Làm mô hình
 # @desc: Tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu và ghi kích thước cùng màu.
-# @version: 1.0.0
+# @version: 1.0.1
 # @date: 2026-12-30
 # @icon: ruler
 # @module: PhucBoTool::KichThuocMai
@@ -39,7 +39,7 @@ module PhucBoTool
 
     # bản copy do tool tạo (kể cả bản làm thử có nhãn PhucKichThuoc pa=3) thì không quét
     def self.copy?(e)
-      e.get_attribute(DICT, 'key') || e.get_attribute('PhucKichThuoc', 'pa') == 3
+      e.get_attribute(DICT, 'key') || e.get_attribute('PhucKichThuoc', 'pa') == 3 || e.name.to_s.start_with?('Ban copy')
     end
 
     def self.shown?(e)
@@ -73,8 +73,12 @@ module PhucBoTool
       inst.make_unique
       ents = inst.definition.entities
       own = faces(ents, tr)
-      polys = Core.roof_polys(own.map { |_, p| p })
-      out << { faces: own.map { |f, _| f }, polys: polys } if polys
+      if Core.roof_polys(own.map { |_, p| p })
+        tilted = own.select { |_, p| Core.normal(p)[2].abs > 0.2 }
+        Core.components(tilted.map { |_, p| p }).each do |ids|
+          out << { faces: ids.map { |i| tilted[i][0] }, polys: ids.map { |i| tilted[i][1] } }
+        end
+      end
       ents.to_a.each { |e| roofs_in(e, tr * e.transformation, out) if group?(e) && shown?(e) }
     end
 

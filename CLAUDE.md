@@ -420,3 +420,5 @@ DauMaiTuong v1.0.0 (30.12.2026): [Nho] "cạnh mái chạm vô cạnh tường t
 DauMaiTuong v1.1.0 (30.12.2026): [Nho] "kiểu tôi muốn chiếu qua mặt 1 bên tường á". Mặc định: bấm mặt tường -> chiếu vuông góc các cạnh mái quay về tường lên mặt đó (không cần chạm; bỏ ram sát sàn, chỉ lớp mái gần nhất +1 m); bấm lại cùng mặt thì thay dấu mặt đó. Enter = cách tự tìm chỗ chạm cũ. HIỂU là chiếu ngang (suy luận). CHƯA chạy trên SketchUp thật.
 
 KichThuocMai v1.0.0 (30.12.2026): [Nho] muốn nút ghi kích thước định vị cho các phương án mái, copy ra kế bên, mỗi mái một màu trong suốt + số cùng màu, số dọc trùng điểm đo (offset 0.001 mm), số ngang xếp tầng, chữ không đè nhau. core.rb = Ruby thuần (nhận khối theo hai tường bên song song). Chỉ tường vuông theo trục. Đế chỉ ghi dài + rộng lọt lòng. Bản làm tay trên model thật Nho đã chốt; bản nút CHƯA chạy trên SketchUp thật.
+
+KichThuocMai v1.0.1 (30.12.2026): [Nho] báo nút "có vấn đề" (triệu chứng CHƯA rõ). Sửa theo lượt làm tay trên khối mái phẳng: tách mái theo cạnh dính, nới đỉnh chóp. Nguyên nhân là SUY LUẬN, CHƯA chạy trên SketchUp thật.

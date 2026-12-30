@@ -1,7 +1,7 @@
 {
-  "version": "1.48.0",
-  "date": "2026-12-30 13:52",
-  "notes": "Thêm nút Ghi kích thước mái.",
+  "version": "1.49.0",
+  "date": "2026-12-30 14:07",
+  "notes": "Sửa nút Ghi kích thước mái.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -167,9 +167,9 @@
     {
       "id": "KichThuocMai",
       "name": "Ghi kích thước mái",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "date": "2026-12-30",
-      "notes": "Nút mới \"Ghi kích thước mái\" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu."
+      "notes": "Mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn."
     },
     {
       "id": "LenhMoi",
@@ -492,6 +492,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "KichThuocMai v1.0.1: mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.49.0: sửa nút Ghi kích thước mái."
+    },
+    {
+      "date": "2026-12-30",
       "text": "KichThuocMai v1.0.0: nút mới \"Ghi kích thước mái\" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu."
     },
     {
@@ -521,14 +529,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.45.0: cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude)."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "CauNoiMCP v1.0.0: [Nho] MCP gọn cho Claude Desktop: 2 công cụ (chạy Ruby, gọi lệnh đã lưu), bật/tắt trong bảng; kèm file MCP/botool-sketchup.mcpb. Thử SketchUp giả lập, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.44.0: thêm tool \"Cầu nối Claude (MCP)\" (nhóm Kết nối)."
     }
   ]
 }
