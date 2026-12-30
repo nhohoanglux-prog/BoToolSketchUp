@@ -48,9 +48,9 @@
     {
       "id": "DanGiay",
       "name": "Dàn mặt ra giấy cắt",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2026-12-30",
-      "notes": "[Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
+      "notes": "[Phúc] muốn dời nguyên miếng gỗ nằm lên mặt phẳng, giữ tên: kiểu \"Kích thước thật\" nay dời cả miếng (bề dày, vật liệu); chọn chữ cái đặt tên trong bảng, số tự nhảy (A01, A02…, mỗi chữ đếm riêng); tick \"Giữ lại miếng gốc\" nếu chỉ muốn chép. Ctrl+Z trả lại."
     },
     {
       "id": "DayTreo",
@@ -481,6 +481,14 @@
     },
     {
       "date": "2026-12-30",
+      "text": "DanGiay v1.2.0: [Phúc] muốn dời nguyên miếng gỗ nằm lên mặt phẳng, giữ tên: kiểu \"Kích thước thật\" nay dời cả miếng (bề dày, vật liệu); chọn chữ cái đặt tên trong bảng, số tự nhảy (A01, A02…, mỗi chữ đếm riêng); tick \"Giữ lại miếng gốc\" nếu chỉ muốn chép. Ctrl+Z trả lại."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.44.0: cập nhật \"Dàn mặt ra giấy cắt\"."
+    },
+    {
+      "date": "2026-12-30",
       "text": "DanGiay v1.1.0: [Phúc] chỉ cần dùng kích thước thật và dàn lên mặt phẳng mới vẽ: thêm kiểu \"Kích thước thật\" (mặc định), bấm lên mặt nào đặt lên mặt đó, không giới hạn khổ giấy; kiểu tờ giấy + PDF vẫn chọn được."
     },
     {
@@ -502,14 +510,6 @@
     {
       "date": "2026-12-25",
       "text": "Web/chup-cong-trinh (25.12.2026): [Phúc] ảnh chụp thử cũ còn nằm trong trang, thêm nút nhỏ \"Làm mới\" bên trái nút Lưu, hỏi lại rồi xoá ảnh đang giữ trong trang; thêm \"Xem ảnh\" để xem lại, xoá từng tấm rồi mới lưu. Thử Chromium giả lập, CHƯA thử iPhone thật."
-    },
-    {
-      "date": "2026-12-25",
-      "text": "Quy trình: tool mới/tính năng lớn viết đặc tả trước (spec-kit bản gọn), xem CLAUDE.md."
-    },
-    {
-      "date": "2026-12-23",
-      "text": "Web/chup-cong-trinh (23.12.2026): [Nho] chụp là tự giữ ảnh, chụp tiếp không hỏi (bỏ màn hình xem lại và câu hỏi thiếu GPS); lưu cả đợt vào Ảnh bằng một nút. Thử Chromium giả lập, CHƯA thử iPhone thật."
     }
   ]
 }

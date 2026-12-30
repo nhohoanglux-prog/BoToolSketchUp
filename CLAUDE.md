@@ -412,3 +412,5 @@ DanGiay v1.1.0 (30.12.2026): [Phúc] "chỉ cần dùng kích thước thật đ
 
 ## Cầu nối Claude (MCP gọn) – tools/CauNoiMCP + MCP/ (2026-12-30)
 [Nho] muốn MCP tốn ít token hơn .rb: tự làm, chỉ 2 công cụ (`ruby` có save_as, `lenh`), server 127.0.0.1:9877 + token mới mỗi lần bật, lệnh lưu ở %APPDATA%/BoToolSketchUp/mcp/lenh (bản cũ vào _to_delete). Giữ mô tả công cụ NGẮN, không thêm công cụ nếu `ruby`/lệnh lưu làm được. Đổi MCP/claude-desktop thì tăng version trong manifest.json + index.mjs rồi đóng lại .mcpb. Đã thử: MCP SDK client + SketchUp giả lập; CHƯA chạy trên SketchUp/Claude Desktop thật. Đặc tả: dac-ta/cau-noi-mcp.md.
+
+DanGiay v1.2.0 (30.12.2026): [Phúc] "dịch chuyển nguyên cái miếng gỗ cho nó nằm lên mp, có tên thấy hay". Miếng = nhóm trong cùng chứa mặt (nếu ra dáng ván), không thì phần dính liền với mặt; tách riêng nhóm cha dùng chung trước khi xoá. Không gọi add_group(entities) ngoài active context (dễ sập). Tên: [Phúc] "đặt tên do mình tự chọn, để bảng chữ cái, tạo được cái nào thì nhảy số" -> nút A-Z + ô gõ, đếm riêng từng chữ. Chưa thử trên SketchUp thật phần dời.
