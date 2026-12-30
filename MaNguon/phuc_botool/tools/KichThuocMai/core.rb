@@ -66,6 +66,19 @@ module PhucBoTool
       end
 
       # hai tường bên song song ôm hai mép mái; trả nil nếu không phải hộp mô hình
+      def self.limits
+        { wide: 80.0..120.0, long: 100.0..200.0, deep: 30.0..80.0 } # cỡ hộp mô hình; ngoài khoảng là chi tiết công trình
+      end
+
+      # mặt ngoài của tường (tường có bề dày): mặt song song xa nhất trong 3 mm
+      def self.outer(walls, ax, coord, side, lo, hi)
+        near = walls.select do |w|
+          gap = (w[:coord] - coord) * side
+          w[:axis] == ax && gap >= 0 && gap <= 3.0 && [w[:max], hi].min - [w[:min], lo].max > 0
+        end
+        near.map { |w| w[:coord] }.max_by { |v| (v - coord) * side } || coord
+      end
+
       def self.sides(pts, walls)
         ztop = range(pts, 2)[1]
         [1, 0].each do |ax|
@@ -76,8 +89,13 @@ module PhucBoTool
           w0 = nearest_wall(walls, ax, lo, -1, a, b, ztop)
           w1 = nearest_wall(walls, ax, hi, 1, a, b, ztop)
           next unless w0 && w1
-          return { ax: ax, s0: w0[:coord], s1: w1[:coord], top: [w0[:zmax], w1[:zmax]].max,
-                   zmin: [w0[:zmin], w1[:zmin]].min, a: [w0[:min], w1[:min], a].min, b: [w0[:max], w1[:max], b].max }
+          box = { ax: ax, s0: w0[:coord], s1: w1[:coord], top: [w0[:zmax], w1[:zmax]].max,
+                  zmin: [w0[:zmin], w1[:zmin]].min, a: [w0[:min], w1[:min], a].min, b: [w0[:max], w1[:max], b].max }
+          next unless limits[:wide].cover?(box[:s1] - box[:s0]) && limits[:long].cover?(box[:b] - box[:a]) &&
+                      limits[:deep].cover?(box[:top] - box[:zmin])
+          box[:e0] = outer(walls, ax, box[:s0], -1, a, b)
+          box[:e1] = outer(walls, ax, box[:s1], 1, a, b)
+          return box
         end
         nil
       end
@@ -114,12 +132,16 @@ module PhucBoTool
           s = sides(pts, walls)
           next unless s
           key = [s[:ax], s[:s0].round, s[:s1].round, s[:top].round]
-          g = (groups[key] ||= s.merge(pts: []))
+          # cùng tường nhưng nằm cách nhau dọc theo hộp thì là hai hộp khác nhau
+          mid = range(pts, 1 - s[:ax]).sum / 2.0
+          list = (groups[key] ||= [])
+          g = list.find { |x| mid.between?(x[:a] - 2, x[:b] + 2) }
+          list << (g = s.merge(pts: [])) unless g
           g[:pts] += pts
           g[:a] = [g[:a], s[:a]].min
           g[:b] = [g[:b], s[:b]].max
         end
-        groups.values.map { |g| g.merge(back: back(g, g[:pts], walls)) }
+        groups.values.flatten(1).map { |g| g.merge(back: back(g, g[:pts], walls)) }
       end
 
       # vùng bao của hộp: [[x0, x1], [y0, y1], [z0, z1]]
@@ -219,9 +241,9 @@ module PhucBoTool
           end
         end
         # đế: dài và rộng lọt lòng
-        w = set(set([0.0, 0.0, box[:zmin]], ax, box[:s0]), o, box[:a])
+        w = set(set([0.0, 0.0, box[:zmin]], ax, box[:e0] || box[:s0]), o, box[:a])
         out << [w, set(w, o, box[:b]), unit.call(ax, -6.0), -1]
-        out << [w, set(w, ax, box[:s1]), unit.call(o, box[:back] > box[:a] + 1 ? -6.0 : 6.0), -1]
+        out << [w, set(w, ax, box[:e1] || box[:s1]), unit.call(o, box[:back] > box[:a] + 1 ? -6.0 : 6.0), -1]
         spread(out.reject { |a, b, _, _| dist(a, b) < 1 }.uniq { |a, b, _, _| [a, b].map { |p| p.map(&:round) }.sort }, ax)
       end
 

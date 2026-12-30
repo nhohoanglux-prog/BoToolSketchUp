@@ -2,7 +2,7 @@
 # @name: Ghi kích thước mái
 # @group: Làm mô hình
 # @desc: Tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu và ghi kích thước cùng màu.
-# @version: 1.0.1
+# @version: 1.0.2
 # @date: 2026-12-30
 # @icon: ruler
 # @module: PhucBoTool::KichThuocMai
@@ -39,7 +39,9 @@ module PhucBoTool
 
     # bản copy do tool tạo (kể cả bản làm thử có nhãn PhucKichThuoc pa=3) thì không quét
     def self.copy?(e)
-      e.get_attribute(DICT, 'key') || e.get_attribute('PhucKichThuoc', 'pa') == 3 || e.name.to_s.start_with?('Ban copy')
+      return true if e.get_attribute(DICT, 'key') || e.name.to_s.start_with?('Ban copy')
+      # bản copy làm tay (có hình khối) thì bỏ; nhóm chỉ chứa kích thước vẫn đọc để biết khối đã ghi
+      e.get_attribute('PhucKichThuoc', 'pa') && e.definition.entities.any? { |c| c.is_a?(Sketchup::Face) || group?(c) } ? true : false
     end
 
     def self.shown?(e)
@@ -115,7 +117,7 @@ module PhucBoTool
 
       moved = box.dup
       o = 1 - box[:ax]
-      [:s0, :s1].each { |k| moved[k] += vec[box[:ax]] }
+      [:s0, :s1, :e0, :e1].each { |k| moved[k] += vec[box[:ax]] }
       [:a, :b, :back].each { |k| moved[k] += vec[o] }
 
       holder = copy.entities.add_group

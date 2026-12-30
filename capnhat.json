@@ -1,7 +1,7 @@
 {
-  "version": "1.49.0",
-  "date": "2026-12-30 14:07",
-  "notes": "Sửa nút Ghi kích thước mái.",
+  "version": "1.50.0",
+  "date": "2026-12-30 14:08",
+  "notes": "Sửa nút Ghi kích thước mái theo chẩn đoán trên model thật.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -167,9 +167,9 @@
     {
       "id": "KichThuocMai",
       "name": "Ghi kích thước mái",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "date": "2026-12-30",
-      "notes": "Mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn."
+      "notes": "Bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì."
     },
     {
       "id": "LenhMoi",
@@ -492,6 +492,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.50.0: sửa nút Ghi kích thước mái theo chẩn đoán trên model thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "KichThuocMai v1.0.1: mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn."
     },
     {
@@ -521,14 +529,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.46.0: thêm tool \"Đánh dấu mái lên tường\" (nhóm Mô hình)."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "DauMaiTuong v1.0.0: [Nho] muốn cạnh mái chạm tường thì có dấu trên tường: tự tìm mọi chỗ mái dốc chạm/hở ít/xuyên tường đứng, vạch nét đỏ và ghi cao độ hai đầu trong nhóm riêng, không sửa tường và mái. Thử Ruby thường và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.45.0: cập nhật \"Dàn mặt ra giấy cắt\" (tăng số vì 1.44.0 đã dùng cho Cầu nối Claude)."
     }
   ]
 }
