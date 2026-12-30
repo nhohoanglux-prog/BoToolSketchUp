@@ -44,10 +44,22 @@ module PhucBoTool
         tilted.any? { |p| normal(p)[2].abs < 0.999 } ? tilted : nil
       end
 
+      # tách các mặt thành từng "mái": cụm mặt dính cạnh nhau. Trả danh sách nhóm số thứ tự.
+      def self.components(polys)
+        groups = []
+        polys.each_with_index do |p, i|
+          hit, rest = groups.partition do |g|
+            g.any? { |j| p.count { |v| polys[j].any? { |w| dist(v, w) < 0.3 } } >= 2 }
+          end
+          groups = rest << (hit.flatten(1) << i)
+        end
+        groups
+      end
+
       def self.nearest_wall(walls, ax, edge, side, lo, hi, ztop)
         ok = walls.select do |w|
           gap = (w[:coord] - edge) * side # side: -1 mép dưới, +1 mép trên
-          w[:axis] == ax && gap >= -0.6 && gap <= 3.0 && w[:zmax] >= ztop - 0.5 &&
+          w[:axis] == ax && gap >= -0.6 && gap <= 3.0 && w[:zmax] >= ztop - 15 && # đỉnh chóp được nhô cao hơn tường một chút
             [w[:max], hi].min - [w[:min], lo].max >= (hi - lo) * 0.5
         end
         ok.min_by { |w| (w[:coord] - edge).abs }
@@ -228,9 +240,9 @@ module PhucBoTool
             text = [nil, :end, :start][near % 3]
           elsif off.map(&:abs).max > 1.5 && off[2].abs < 0.5 && i >= 0
             len = dist(a, b)
-            n = edges.count { |m, l| (l - len).abs < 2 && dist(m, mid) < 6 }
+            n = edges.count { |m, l| dist(m, mid) < 3 || ((l - len).abs < 2 && dist(m, mid) < 6) }
             edges << [mid, len]
-            off = off.map { |v| v * (1 + 3 * n) }
+            off = off.map { |v| v * (1 + 2.5 * n) }
           end
           [a, b, off, i, text]
         end
