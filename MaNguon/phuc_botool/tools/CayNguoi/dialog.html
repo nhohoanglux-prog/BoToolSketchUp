@@ -17,11 +17,13 @@ input[type=range]{width:100%}
 <div class="tabs"><button id="t_cay" onclick="tab('cay')">Cây</button> <button id="t_nguoi" onclick="tab('nguoi')">Người</button></div>
 <h4 id="h1">1. File cây</h4>
 <button onclick="sketchup.lib(kind)">Chọn file (.skp)</button>
+<button id="own" onclick="sketchup.builtin(kind)">Dùng cây nét mảnh có sẵn</button>
 <div id="lib" style="margin:-2px 0 12px;color:#555">Chưa chọn</div>
 <h4>2. Tick cái cũ cần thay</h4>
 <div id="rows"></div>
 <div id="bushrow"><div>Thêm bụi quanh gốc: <span id="bv">25%</span></div>
 <input type="range" id="bush" min="0" max="100" step="5" value="25"></div>
+<div style="margin-bottom:8px"><label><input type="checkbox" id="bw" checked> Làm trắng đen (cây: bỏ màu; người: xám nhiều sắc)</label></div>
 <button class="main" onclick="go()">Thay ngẫu nhiên</button>
 <button onclick="sketchup.restore(kind)">Trả lại bản cũ</button>
 <div id="msg"></div>
@@ -47,6 +49,7 @@ function tab(k) {
   el('t_nguoi').className = k === 'nguoi' ? 'on' : '';
   el('h1').textContent = k === 'cay' ? '1. File cây' : '1. File người';
   el('bushrow').style.display = k === 'cay' ? '' : 'none';
+  el('own').style.display = k === 'cay' ? '' : 'none';
   el('rows').textContent = 'Đang đọc mô hình...';
   el('lib').textContent = '';
   say('');
@@ -77,7 +80,7 @@ function state(s) {
 function say(t) { el('msg').textContent = t; }
 function go() {
   say('Đang thay...');
-  setTimeout(function () { sketchup.replace(kind, JSON.stringify(picked()), el('bush').value); }, 50);
+  setTimeout(function () { sketchup.replace(kind, JSON.stringify(picked()), el('bush').value, el('bw').checked); }, 50);
 }
 el('bush').oninput = function () { el('bv').textContent = this.value + '%'; };
 window.onload = function () { tab('cay'); };
