@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.57.0: "Diễn họa nét nhạt" đổi được màu và độ dày nét cả mô hình.
+- NetNhat v1.2.0: [Nho] mục "Nét toàn mô hình": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.56.0: thay cây bằng ảnh cây bạn tải về (chọn thư mục).
 - CayNguoi v1.2.0: [Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.55.0: "Cây, người trắng đen" có sẵn cây nét mảnh; người xám nhiều sắc.
