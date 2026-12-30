@@ -3,7 +3,7 @@
 # @group: Diễn họa
 # @keywords: isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
 # @desc: Góc trục đo (isometric) không tụ và các style diễn họa chỉnh được, lưu được style riêng.
-# @version: 1.1.1
+# @version: 1.1.2
 # @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::NetNhat
@@ -96,13 +96,43 @@ module PhucBoTool
       model.set_attribute(DICT, 'cam', JSON.generate([c.eye.to_a, c.target.to_a, c.up.to_a, c.perspective?, size.to_f]))
     end
 
+    # Góc xoay hiện tại của camera (cùng quy ước với direction).
+    def self.heading(cam)
+      v = cam.direction
+      v = cam.up if v.x.abs < 0.001 && v.y.abs < 0.001
+      (Math.atan2(-v.x, v.y) * 180 / Math::PI) % 360
+    end
+
+    # Góc mẫu: lấy hướng bạn đang nhìn làm gốc, chỉ cộng độ lệch của mẫu (isometric lệch 0 nên không xoay).
+    # Bấm qua lại nhiều mẫu vẫn về đúng hướng gốc; tự xoay bằng chuột thì hướng mới thành gốc.
+    def self.preset(offset, el, fit)
+      now = heading(Sketchup.active_model.active_view.camera)
+      same = @last && ((now - @last[0] + 180) % 360 - 180).abs < 0.5
+      base = same ? @last[1] : now
+      az = (base + offset.to_f) % 360
+      @last = [az, base]
+      view_iso(az, el, fit)
+      az
+    end
+
+    def self.turn(delta, el, fit)
+      now = heading(Sketchup.active_model.active_view.camera)
+      az = delta.to_f == 0 ? (360 - now) % 360 : (now + delta.to_f) % 360
+      view_iso(az, el, fit)
+      az
+    end
+
+    def self.send_az(az)
+      @dlg.execute_script("setAz(#{az.round})")
+    end
+
     # Giữ nguyên chỗ đang xem và mức phóng (cách làm đã thử trên SU 2021); fit = thu cả mô hình vào màn hình.
     def self.view_iso(az, el, fit)
       model = Sketchup.active_model
       view = model.active_view
       save_cam(model)
       cam = view.camera
-      d = direction(az.to_f, [[el.to_f, 5.0].max, 89.0].min)
+      d = direction(az ? az.to_f : heading(cam), [[el.to_f, 5.0].max, 89.0].min)
       hit = model.raytest(view.pickray(view.vpwidth / 2, view.vpheight / 2))
       target = hit ? hit[0] : cam.eye.offset(cam.direction, cam.eye.distance(model.bounds.center))
       height = cam.perspective? ? 2 * cam.eye.distance(target) * Math.tan(cam.fov * Math::PI / 360) : cam.height
@@ -188,6 +218,8 @@ module PhucBoTool
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
       @dlg.add_action_callback('apply') { |_, json| apply(JSON.parse(json.to_s)) }
       @dlg.add_action_callback('iso') { |_, az, el, fit| view_iso(az, el, fit) }
+      @dlg.add_action_callback('preset') { |_, offset, el, fit| send_az(preset(offset, el, fit)) }
+      @dlg.add_action_callback('turn') { |_, delta, el, fit| send_az(turn(delta, el, fit)) }
       @dlg.add_action_callback('export') { |_| export }
       @dlg.add_action_callback('shadow') { |_, on| shadow(on) }
       @dlg.add_action_callback('save') do |_, name, json|
@@ -204,6 +236,7 @@ module PhucBoTool
       @dlg.add_action_callback('ready') do |_|
         @dlg.execute_script("setShadow(#{Sketchup.active_model.shadow_info['DisplayShadows'] ? 'true' : 'false'})")
         send_mine
+        send_az(heading(Sketchup.active_model.active_view.camera))
       end
       @dlg.show
     end

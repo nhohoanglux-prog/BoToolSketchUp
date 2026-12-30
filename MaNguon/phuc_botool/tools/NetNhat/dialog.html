@@ -17,7 +17,7 @@ button.on{background:#222;color:#fff}
 .val{float:right;color:#777}
 </style></head><body>
 
-<div class="row"><h4>Góc trục đo (không tụ)</h4><div class="g" id="views"></div>
+<div class="row"><h4>Góc trục đo (không tụ, giữ hướng đang nhìn)</h4><div class="g" id="views"></div>
 <div>Xoay <span class="val" id="azv"></span></div><input type="range" id="az" min="0" max="360" value="45">
 <div>Độ cao nhìn xuống <span class="val" id="elv"></span></div><input type="range" id="el" min="10" max="89" value="35">
 <div class="g c4" id="turns"></div>
@@ -98,6 +98,8 @@ function tones() {
   for (var i = 0; i < r.length; i++) r[i].checked = r[i].value === el('face').value;
 }
 function iso() { labels(); sketchup.iso(Number(el('az').value), Number(el('el').value), el('fit').checked); }
+function tilt() { labels(); sketchup.iso(null, Number(el('el').value), el('fit').checked); }
+function setAz(v) { el('az').value = v; labels(); }
 function setShadow(v) {
   shadow = v;
   el('sh').textContent = 'Bóng đổ: ' + (v ? 'Bật' : 'Tắt');
@@ -127,18 +129,13 @@ VIEWS.forEach(function (v) {
     var all = el('views').children;
     for (var i = 0; i < all.length; i++) all[i].className = '';
     b.className = 'on';
-    el('az').value = v[1];
     el('el').value = Math.round(v[2]);
     labels();
-    sketchup.iso(v[1], v[2], el('fit').checked);
+    sketchup.preset(v[1] - 45, v[2], el('fit').checked);
   });
 });
 [['↺ 90°', -90], ['↻ 90°', 90], ['Đối xứng', 0]].forEach(function (t) {
-  button('turns', t[0], function () {
-    var a = Number(el('az').value);
-    el('az').value = t[1] ? (a + t[1] + 360) % 360 : (360 - a) % 360;
-    iso();
-  });
+  button('turns', t[0], function () { sketchup.turn(t[1], Number(el('el').value), el('fit').checked); });
 });
 STYLES.forEach(function (s) { button('styles', s[0], function () { load(s[1]); }); });
 var i, r = document.querySelectorAll('input[name=tone]');
@@ -147,7 +144,8 @@ el('face').onchange = function () { tones(); changed(); };
 el('bg').onchange = el('mode').onchange = changed;
 el('prof').onchange = el('light').onchange = el('dark').onchange = changed;
 el('line').onchange = function () { var h = hex2(this.value); line = '#' + h + h + h; changed(); };
-el('az').onchange = el('el').onchange = iso;
+el('az').onchange = iso;
+el('el').onchange = tilt;
 el('hour').onchange = function () { hour = Number(this.value); changed(); };
 el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = el('hour').oninput = labels;
 labels();

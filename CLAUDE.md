@@ -429,3 +429,5 @@ HienTatCa v1.0.0 (30.12.2026): [Nho] ẩn xong khó bỏ ẩn: một nút hiện
 
 NetNhat v1.1.0 (30.12.2026): [Nho] ảnh 1 = góc "tụ" kiểu isometric (camera song song, nhiều lựa chọn), ảnh 2-4 = style, tự chỉnh được, nằm chung trong Diễn họa nét nhạt. Đặc tả: dac-ta/dien-hoa-truc-do.md. v1.1.1 ghép từ bản đã thử trên SU 2021 của luồng MCP (góc, style, Trả lại); bấm nút trong bảng, Xuất PNG, lưu style CHƯA thử.
 SU 2021: model.delete_attribute KHÔNG xoá được (thử thật), dùng model.attribute_dictionary(DICT).delete_key(k).
+
+CayNguoi v1.0.0 + NetNhat v1.1.2 (30.12.2026): [Nho] đổi góc KHÔNG được xoay công trình (mẫu cộng độ lệch vào hướng đang nhìn). Cây/người thay ngẫu nhiên từ file trắng đen: dac-ta/cay-nguoi.md. Chế độ "một màu chung" (Monochrome) không hiện ảnh cây: chọn "vân vật liệu". CHƯA chạy trên SketchUp thật.
