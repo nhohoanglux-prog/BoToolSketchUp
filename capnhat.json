@@ -1,7 +1,7 @@
 {
-  "version": "1.52.0",
-  "date": "2026-12-30 17:11",
-  "notes": "\"Diễn họa nét nhạt\" thêm góc trục đo và style chỉnh được.",
+  "version": "1.52.1",
+  "date": "2026-12-30 17:14",
+  "notes": "Cập nhật \"Diễn họa nét nhạt\".",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -209,9 +209,9 @@
     {
       "id": "NetNhat",
       "name": "Diễn họa nét nhạt",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "date": "2026-12-30",
-      "notes": "[Nho] thêm 6 góc nhìn không tụ (isometric, kiểu ảnh ref), chỉnh xoay và độ cao; 4 style (3 style theo ảnh ref), chỉnh màu mặt, nền, nét, viền, sáng tối; lưu style riêng. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
+      "notes": "Sửa \"Trả lại như cũ\" trên SU 2021; đổi góc giữ nguyên chỗ đang xem; thêm giờ nắng và Xuất ảnh PNG; 3 style ref lấy số đã thử trên SU 2021."
     },
     {
       "id": "NhinThang",
@@ -501,6 +501,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.52.1: cập nhật \"Diễn họa nét nhạt\"."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "NetNhat v1.1.1: sửa \"Trả lại như cũ\" trên SU 2021; đổi góc giữ nguyên chỗ đang xem; thêm giờ nắng và Xuất ảnh PNG; 3 style ref lấy số đã thử trên SU 2021."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.52.0: \"Diễn họa nét nhạt\" thêm góc trục đo và style chỉnh được."
     },
     {
@@ -530,14 +538,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.49.0: sửa nút Ghi kích thước mái."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "KichThuocMai v1.0.0: nút mới \"Ghi kích thước mái\" (nhóm Làm mô hình): tự tìm khối mái chưa ghi số, copy ra kế bên, tô mỗi mái một màu trong suốt, kích thước cùng màu."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "CauNoiMCP v1.0.1: sửa lỗi chạy lệnh mà không trả lời khi code đặt trùng tên biến bên trong cầu nối."
     }
   ]
 }

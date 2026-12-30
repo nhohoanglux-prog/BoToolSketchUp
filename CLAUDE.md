@@ -427,4 +427,5 @@ KichThuocMai v1.0.2 (30.12.2026): chạy find trên model thật của [Nho] (b�
 
 HienTatCa v1.0.0 (30.12.2026): [Nho] ẩn xong khó bỏ ẩn: một nút hiện mọi vật hidden (cả trong definition đang dùng) + bật tag và thư mục tag đang tắt. Nét ẩn nằm trên mặt đang hiện coi là nét giấu cố ý (suy luận) nên hỏi trước. Lưu ý: cũng hiện lại "bản cũ" mà tool khác đã ẩn thay vì xoá. CHƯA chạy trên SketchUp thật.
 
-NetNhat v1.1.0 (30.12.2026): [Nho] ảnh 1 = góc "tụ" kiểu isometric (camera song song, nhiều lựa chọn), ảnh 2-4 = style, tự chỉnh được, nằm chung trong Diễn họa nét nhạt. Đặc tả: dac-ta/dien-hoa-truc-do.md. CHƯA chạy trên SketchUp thật.
+NetNhat v1.1.0 (30.12.2026): [Nho] ảnh 1 = góc "tụ" kiểu isometric (camera song song, nhiều lựa chọn), ảnh 2-4 = style, tự chỉnh được, nằm chung trong Diễn họa nét nhạt. Đặc tả: dac-ta/dien-hoa-truc-do.md. v1.1.1 ghép từ bản đã thử trên SU 2021 của luồng MCP (góc, style, Trả lại); bấm nút trong bảng, Xuất PNG, lưu style CHƯA thử.
+SU 2021: model.delete_attribute KHÔNG xoá được (thử thật), dùng model.attribute_dictionary(DICT).delete_key(k).

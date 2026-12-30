@@ -3,7 +3,7 @@
 # @group: Diễn họa
 # @keywords: isometric, trục đo, điểm tụ, góc nhìn, phong cách, đẹp, tinh tế, x-ray, xray, mờ, mảnh, màu nhạt, thể hiện, bóng đổ, style
 # @desc: Góc trục đo (isometric) không tụ và các style diễn họa chỉnh được, lưu được style riêng.
-# @version: 1.1.0
+# @version: 1.1.1
 # @date: 2026-12-30
 # @icon: layers
 # @module: PhucBoTool::NetNhat
@@ -18,7 +18,7 @@ module PhucBoTool
     # Là hàm (không phải hằng số) để cập nhật nóng trong SketchUp nhận danh sách mới.
     def self.ro_keys
       %w[RenderMode ModelTransparency FaceFrontColor FaceBackColor EdgeColorMode ForegroundColor DrawSilhouettes
-         SilhouetteWidth ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog]
+         SilhouetteWidth ExtendLines DrawDepthQue DrawLineEnds JitterEdges BackgroundColor DrawHorizon DrawGround DisplayFog DisplaySketchAxes]
     end
 
     def self.pack(v)
@@ -34,7 +34,8 @@ module PhucBoTool
       return if model.get_attribute(DICT, 'old')
       ro = model.rendering_options
       sh = model.shadow_info
-      old = { 'ro' => ro_keys.map { |k| [k, pack(ro[k])] }, 'sh' => SH_KEYS.map { |k| [k, sh[k]] } }
+      old = { 'ro' => ro_keys.map { |k| [k, pack(ro[k])] }, 'sh' => SH_KEYS.map { |k| [k, sh[k]] },
+              'time' => sh['ShadowTime'].to_i }
       model.set_attribute(DICT, 'old', JSON.generate(old))
     end
 
@@ -66,11 +67,16 @@ module PhucBoTool
         'EdgeColorMode' => 1, 'ForegroundColor' => color(p['line'], '#8c8c8c'), 'DrawSilhouettes' => prof > 0,
         'ExtendLines' => false, 'DrawDepthQue' => false, 'DrawLineEnds' => false, 'JitterEdges' => false,
         'BackgroundColor' => color(p['bg'], '#ffffff'), 'DrawHorizon' => false, 'DrawGround' => false,
-        'DisplayFog' => false
+        'DisplayFog' => false, 'DisplaySketchAxes' => false
       }
       opts['SilhouetteWidth'] = prof if prof > 0
       opts.each { |k, v| put(ro, k, v) }
       sh = model.shadow_info
+      if p['hour']
+        t = sh['ShadowTime']
+        hour = [[p['hour'].to_f, 6].max, 18].min
+        put(sh, 'ShadowTime', Time.utc(t.year, t.month, t.day, hour.to_i, ((hour % 1) * 60).to_i))
+      end
       { 'UseSunForAllShading' => true, 'Light' => clamp(p['light'], 0, 100), 'Dark' => clamp(p['dark'], 0, 100),
         'DisplayShadows' => p['shadow'] ? true : false }.each { |k, v| put(sh, k, v) }
       model.active_view.invalidate
@@ -90,21 +96,38 @@ module PhucBoTool
       model.set_attribute(DICT, 'cam', JSON.generate([c.eye.to_a, c.target.to_a, c.up.to_a, c.perspective?, size.to_f]))
     end
 
+    # Giữ nguyên chỗ đang xem và mức phóng (cách làm đã thử trên SU 2021); fit = thu cả mô hình vào màn hình.
     def self.view_iso(az, el, fit)
       model = Sketchup.active_model
       view = model.active_view
       save_cam(model)
-      bb = model.bounds
-      old = view.camera
-      target = bb.empty? ? old.target : bb.center
+      cam = view.camera
       d = direction(az.to_f, [[el.to_f, 5.0].max, 89.0].min)
-      dist = bb.empty? ? 1000.0 : bb.diagonal.to_f * 2 + 100
+      hit = model.raytest(view.pickray(view.vpwidth / 2, view.vpheight / 2))
+      target = hit ? hit[0] : cam.eye.offset(cam.direction, cam.eye.distance(model.bounds.center))
+      height = cam.perspective? ? 2 * cam.eye.distance(target) * Math.tan(cam.fov * Math::PI / 360) : cam.height
+      dist = [model.bounds.diagonal.to_f * 1.5, 1000.0].max
       eye = Geom::Point3d.new(target.x - d[0] * dist, target.y - d[1] * dist, target.z - d[2] * dist)
-      cam = Sketchup::Camera.new(eye, target, Geom::Vector3d.new(0, 0, 1), false)
-      cam.height = old.perspective? ? (bb.empty? ? 500.0 : bb.diagonal.to_f) : old.height
-      view.camera = cam
+      fresh = Sketchup::Camera.new(eye, target, Geom::Vector3d.new(0, 0, 1), false)
+      fresh.height = height
+      view.camera = fresh
       view.zoom_extents if fit
       view.invalidate
+    end
+
+    def self.export
+      path = UI.savepanel('Xuất ảnh diễn họa', '', 'dien_hoa.png')
+      return unless path
+      path += '.png' unless path.downcase.end_with?('.png')
+      view = Sketchup.active_model.active_view
+      height = (4000 * view.vpheight / view.vpwidth.to_f).round
+      view.write_image(filename: path, width: 4000, height: height, antialias: true)
+    end
+
+    # model.delete_attribute không xoá được trên SU 2021 (thử thật) nên xoá khoá trong từ điển.
+    def self.forget_key(model, key)
+      dict = model.attribute_dictionary(DICT)
+      dict.delete_key(key) if dict
     end
 
     def self.restore_cam(model)
@@ -114,7 +137,7 @@ module PhucBoTool
       cam = Sketchup::Camera.new(Geom::Point3d.new(*eye), Geom::Point3d.new(*target), Geom::Vector3d.new(*up), persp)
       persp ? cam.fov = size : cam.height = size
       model.active_view.camera = cam
-      model.delete_attribute(DICT, 'cam')
+      forget_key(model, 'cam')
       true
     end
 
@@ -144,8 +167,9 @@ module PhucBoTool
       return cam unless raw
       old = JSON.parse(raw)
       old['ro'].each { |k, v| put(model.rendering_options, k, unpack(v)) }
+      put(model.shadow_info, 'ShadowTime', Time.at(old['time']).utc) if old['time']
       old['sh'].each { |k, v| put(model.shadow_info, k, v) }
-      model.delete_attribute(DICT, 'old')
+      forget_key(model, 'old')
       model.active_view.invalidate
       true
     end
@@ -164,6 +188,7 @@ module PhucBoTool
       @dlg.set_file(File.join(__dir__, 'dialog.html'))
       @dlg.add_action_callback('apply') { |_, json| apply(JSON.parse(json.to_s)) }
       @dlg.add_action_callback('iso') { |_, az, el, fit| view_iso(az, el, fit) }
+      @dlg.add_action_callback('export') { |_| export }
       @dlg.add_action_callback('shadow') { |_, on| shadow(on) }
       @dlg.add_action_callback('save') do |_, name, json|
         save_mine(mine.merge(name.to_s => JSON.parse(json.to_s)))
