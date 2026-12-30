@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.52.1: cập nhật "Diễn họa nét nhạt".
+- NetNhat v1.1.1: sửa "Trả lại như cũ" trên SU 2021; đổi góc giữ nguyên chỗ đang xem; thêm giờ nắng và Xuất ảnh PNG; 3 style ref lấy số đã thử trên SU 2021.
 - Bộ Tool SketchUp v1.52.0: "Diễn họa nét nhạt" thêm góc trục đo và style chỉnh được.
 - NetNhat v1.1.0: [Nho] thêm 6 góc nhìn không tụ (isometric, kiểu ảnh ref), chỉnh xoay và độ cao; 4 style (3 style theo ảnh ref), chỉnh màu mặt, nền, nét, viền, sáng tối; lưu style riêng. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.51.0: thêm tool "Hiện hết vật bị ẩn" (nhóm Tiện ích).

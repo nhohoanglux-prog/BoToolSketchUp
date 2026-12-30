@@ -21,7 +21,7 @@ button.on{background:#222;color:#fff}
 <div>Xoay <span class="val" id="azv"></span></div><input type="range" id="az" min="0" max="360" value="45">
 <div>Độ cao nhìn xuống <span class="val" id="elv"></span></div><input type="range" id="el" min="10" max="89" value="35">
 <div class="g c4" id="turns"></div>
-<label><input type="checkbox" id="fit" checked> Thu vừa màn hình</label></div>
+<label><input type="checkbox" id="fit"> Thu vừa màn hình</label></div>
 
 <div class="row"><h4>Style</h4><div class="g" id="styles"></div></div>
 
@@ -37,11 +37,14 @@ button.on{background:#222;color:#fff}
 <div class="row"><h4>Nét: đậm ↔ mờ</h4><input type="range" id="line" min="20" max="210" value="140">
 <div>Viền ngoài đậm <span class="val" id="profv"></span></div><input type="range" id="prof" min="0" max="6" value="0">
 <div>Sáng của nắng <span class="val" id="lightv"></span></div><input type="range" id="light" min="0" max="100" value="35">
-<div>Sáng vùng tối <span class="val" id="darkv"></span></div><input type="range" id="dark" min="0" max="100" value="70"></div>
+<div>Sáng vùng tối <span class="val" id="darkv"></span></div><input type="range" id="dark" min="0" max="100" value="70">
+<div>Giờ nắng (hướng bóng) <span class="val" id="hourv"></span></div><input type="range" id="hour" min="6" max="18" step="0.5" value="10"></div>
 
 <button class="main" onclick="apply()">Bật nét nhạt</button>
 <button id="sh" onclick="toggle()">Bóng đổ: Tắt</button>
 <button onclick="sketchup.restore()">Trả lại như cũ</button>
+
+<button onclick="sketchup.export()">Xuất ảnh PNG</button>
 
 <div class="row"><h4>Style của tôi</h4>
 <input type="text" id="name" placeholder="Đặt tên style" style="width:60%">
@@ -54,9 +57,9 @@ var VIEWS = [['Isometric 30°', 45, 35.3], ['Iso thấp (ảnh 3)', 45, 31], ['I
   ['Mặt bằng 45°', 45, 55], ['Tụ kiểu ảnh 1', 16, 55], ['Tụ kiểu ảnh 2', 15, 49]];
 var STYLES = [
   ['Be nhạt (cũ)', {face:'#eee2d0', line:'#8c8c8c', bg:'#ffffff', mode:'mot', prof:0, shadow:false, light:35, dark:70}],
-  ['Nét xám (ảnh 2)', {face:'#ececec', line:'#8a8a8a', bg:'#ffffff', mode:'mot', prof:0, shadow:false, light:15, dark:85}],
-  ['Xám mềm (ảnh 3)', {face:'#dcdcdc', line:'#a0a0a0', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:45, dark:60}],
-  ['Trắng đen (ảnh 4)', {face:'#ffffff', line:'#333333', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:80, dark:30}]];
+  ['Nét xám (ảnh 2)', {face:'#eeeeee', line:'#a0a0a0', bg:'#ffffff', mode:'mot', prof:0, shadow:false, light:30, dark:65, hour:10}],
+  ['Xám mềm (ảnh 3)', {face:'#ececea', line:'#b4b4b4', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:45, dark:55, hour:10}],
+  ['Trắng đen (ảnh 4)', {face:'#ffffff', line:'#4a4a4a', bg:'#ffffff', mode:'mot', prof:0, shadow:true, light:100, dark:38, hour:12.5}]];
 function el(i) { return document.getElementById(i); }
 function hex2(n) { n = Number(n).toString(16); return n.length < 2 ? '0' + n : n; }
 function button(box, text, fn) {
@@ -66,14 +69,15 @@ function button(box, text, fn) {
   el(box).appendChild(b);
   return b;
 }
-var line = '#8c8c8c';
+var line = '#8c8c8c', hour = null;
 function params() {
   return {face: el('face').value, line: line, bg: el('bg').value, mode: el('mode').value,
-    prof: Number(el('prof').value), shadow: shadow, light: Number(el('light').value), dark: Number(el('dark').value)};
+    prof: Number(el('prof').value), shadow: shadow, light: Number(el('light').value), dark: Number(el('dark').value), hour: hour};
 }
 function labels() {
   var k = ['az', 'el', 'prof', 'light', 'dark'];
   for (var i = 0; i < k.length; i++) el(k[i] + 'v').textContent = el(k[i]).value + (i < 2 ? '°' : '');
+  el('hourv').textContent = el('hour').value + 'h';
 }
 function apply() { on = true; sketchup.apply(JSON.stringify(params())); }
 function changed() { labels(); if (on) apply(); }
@@ -81,6 +85,8 @@ function load(p) {
   var keys = ['face', 'bg', 'mode', 'prof', 'light', 'dark'];
   for (var i = 0; i < keys.length; i++) el(keys[i]).value = p[keys[i]];
   line = p.line;
+  hour = p.hour || null;
+  if (hour) el('hour').value = hour;
   el('line').value = parseInt(p.line.substr(1, 2), 16);
   setShadow(p.shadow);
   tones();
@@ -142,7 +148,8 @@ el('bg').onchange = el('mode').onchange = changed;
 el('prof').onchange = el('light').onchange = el('dark').onchange = changed;
 el('line').onchange = function () { var h = hex2(this.value); line = '#' + h + h + h; changed(); };
 el('az').onchange = el('el').onchange = iso;
-el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = labels;
+el('hour').onchange = function () { hour = Number(this.value); changed(); };
+el('prof').oninput = el('light').oninput = el('dark').oninput = el('az').oninput = el('el').oninput = el('hour').oninput = labels;
 labels();
 window.onload = function () { sketchup.ready(); };
 </script></body></html>
