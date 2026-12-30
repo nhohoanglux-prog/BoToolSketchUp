@@ -1,7 +1,7 @@
 {
-  "version": "1.46.0",
-  "date": "2026-12-30 10:10",
-  "notes": "Thêm tool \"Đánh dấu mái lên tường\" (nhóm Mô hình).",
+  "version": "1.47.0",
+  "date": "2026-12-30 10:16",
+  "notes": "Cập nhật \"Đánh dấu mái lên tường\".",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -55,9 +55,9 @@
     {
       "id": "DauMaiTuong",
       "name": "Đánh dấu mái lên tường",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "date": "2026-12-30",
-      "notes": "[Nho] muốn cạnh mái chạm tường thì có dấu trên tường: tự tìm mọi chỗ mái dốc chạm/hở ít/xuyên tường đứng, vạch nét đỏ và ghi cao độ hai đầu trong nhóm riêng, không sửa tường và mái. Thử Ruby thường và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
+      "notes": "[Nho] muốn chiếu qua mặt một bên tường: bấm vào mặt tường nào thì cạnh mái được chiếu ngang sang đúng mặt đó, kể cả chưa chạm, ghi cao độ và khoảng cách mái tới tường; Enter để tự tìm chỗ chạm như trước. Thử Ruby và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "DayTreo",
@@ -482,6 +482,14 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.47.0: cập nhật \"Đánh dấu mái lên tường\"."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "DauMaiTuong v1.1.0: [Nho] muốn chiếu qua mặt một bên tường: bấm vào mặt tường nào thì cạnh mái được chiếu ngang sang đúng mặt đó, kể cả chưa chạm, ghi cao độ và khoảng cách mái tới tường; Enter để tự tìm chỗ chạm như trước. Thử Ruby và SketchUp giả lập, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.46.0: thêm tool \"Đánh dấu mái lên tường\" (nhóm Mô hình)."
     },
     {
@@ -511,14 +519,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.43.0: cập nhật \"Dàn mặt ra giấy cắt\"."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "DanGiay v1.0.0: [Phúc] cần dàn các mặt đứng/xiên ra giấy để in và cắt: bấm 3 điểm trên mặt, bấm chỗ đặt, mảnh được trải phẳng lên tờ giấy chung đúng tỷ lệ; xuất PDF đúng cỡ. Thử Ruby mock và xem PDF, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.42.0: thêm tool \"Dàn mặt ra giấy cắt\" (nhóm In ấn)."
     }
   ]
 }

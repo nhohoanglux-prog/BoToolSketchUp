@@ -1,9 +1,9 @@
 # encoding: UTF-8
 # @name: Đánh dấu mái lên tường
 # @group: Mô hình
-# @desc: Tự tìm chỗ mái chạm tường trong cả mô hình, vạch nét đỏ đúng vị trí đó lên tường và ghi cao độ hai đầu. Không sửa tường, mái.
-# @keywords: dấu mái, cạnh mái, giao mái tường, cao độ mái, vạch tường, roof wall mark
-# @version: 1.0.0
+# @desc: Bấm vào một mặt tường, cạnh mái được chiếu ngang sang đúng mặt đó thành nét đỏ, ghi cao độ (Enter: tự tìm chỗ mái chạm tường). Không sửa tường, mái.
+# @keywords: chiếu mái, dấu mái, cạnh mái, giao mái tường, cao độ mái, vạch tường, roof wall mark
+# @version: 1.1.0
 # @date: 2026-12-30
 # @icon: ruler
 # @module: PhucBoTool::DauMaiTuong
@@ -56,7 +56,7 @@ module PhucBoTool
     end
 
     # Hệ 2D trên tường: u ngang theo tường, v = Z.
-    def self.wall(loops)
+    def self.wall(loops, check = true)
       n = normal(loops[0])
       return nil unless n && kind(n) == :wall
       h = cross([0.0, 0.0, 1.0], n)
@@ -64,7 +64,7 @@ module PhucBoTool
       uv = loops.map { |l| l.map { |p| [dot(p, h), p[2]] } }
       us = uv[0].map { |p| p[0] }
       vs = uv[0].map { |p| p[1] }
-      return nil if us.max - us.min < min_wall_w * MM || vs.max - vs.min < min_wall_h * MM
+      return nil if check && (us.max - us.min < min_wall_w * MM || vs.max - vs.min < min_wall_h * MM)
       { n: n, h: h, o: loops[0][0], uv: uv, box: box(loops[0]) }
     end
 
@@ -171,6 +171,52 @@ module PhucBoTool
       out
     end
 
+    # Chiếu ngang (vuông góc mặt tường) các cạnh mái QUAY VỀ tường lên mặt tường, không cần chạm.
+    # side: phía mặt tường người dùng đang nhìn (+1/-1 theo pháp tuyến). Trả cùng dạng với marks.
+    def self.project(roofs, walls, side)
+      return [] if walls.empty?
+      n = walls[0][:n]
+      o = walls[0][:o]
+      toward = mul(n, -side.to_f)
+      floor = walls.map { |w| w[:box][0][2] }.min
+      segs = []
+      roofs.each do |loops|
+        pts = loops[0]
+        dist = pts.map { |p| dot(sub(p, o), n) * side }
+        next if dist.sum / dist.size < 0 # mái ở phía bên kia tường
+        next if pts.map { |p| p[2] }.max < floor + 500 * MM # mặt dốc sát sàn (ram), không phải mái
+        rn = normal(pts)
+        pts.each_with_index do |a, i|
+          b = pts[(i + 1) % pts.size]
+          d = sub(b, a)
+          out = cross(d, rn)
+          next if len(out) < 1e-9 || dot(out, toward) / len(out) < 0.3
+          a2 = sub(a, mul(n, dot(sub(a, o), n)))
+          b2 = sub(b, mul(n, dot(sub(b, o), n)))
+          gap = [(dist[i] + dist[(i + 1) % pts.size]) / 2.0, 0.0].max
+          walls.each do |w|
+            p = [dot(a2, w[:h]), a2[2]]
+            q = [dot(b2, w[:h]), b2[2]]
+            next if Math.hypot(q[0] - p[0], q[1] - p[1]) < min_len * MM
+            clip(p, q, w[:uv]).each do |t0, t1|
+              s = add(a2, mul(sub(b2, a2), t0))
+              e = add(a2, mul(sub(b2, a2), t1))
+              next if len(sub(e, s)) < min_len * MM
+              s, e = e, s if dot(s, w[:h]) * side > dot(e, w[:h]) * side
+              segs << [s, e, gap, side]
+            end
+          end
+        end
+      end
+      return [] if segs.empty?
+      near = segs.map { |m| m[2] }.min + 1000 * MM # chỉ lấy lớp mái gần tường nhất
+      res = []
+      segs.select { |m| m[2] <= near }.sort_by { |m| m[2] }.each do |m|
+        res << m unless res.any? { |r| len(sub(r[0], m[0])) < 2 * MM && len(sub(r[1], m[1])) < 2 * MM }
+      end
+      res
+    end
+
     # Cao độ so với gốc trục của mô hình, đơn vị mét: +2.450
     def self.level(z)
       v = (z * 25.4).round
@@ -232,9 +278,10 @@ module PhucBoTool
       g.material = mat
     end
 
-    def self.draw(model, res)
+    # key: chỉ thay dấu cũ của đúng mặt tường này (nil = thay tất cả).
+    def self.draw(model, res, key = nil)
       ents = model.entities
-      old = ents.grep(Sketchup::Group).select { |g| g.get_attribute(DICT, 'dau') }
+      old = ents.grep(Sketchup::Group).select { |g| g.get_attribute(DICT, 'dau') && (!key || g.get_attribute(DICT, 'tuong') == key) }
       ents.erase_entities(old) unless old.empty?
       return if res.empty?
       mat = model.materials['Phuc dau mai'] || model.materials.add('Phuc dau mai')
@@ -242,6 +289,7 @@ module PhucBoTool
       top = ents.add_group
       top.name = 'Dấu mái trên tường'
       top.set_attribute(DICT, 'dau', true)
+      top.set_attribute(DICT, 'tuong', key) if key
       top.layer = model.layers['Dau mai'] || model.layers.add('Dau mai')
       done = []
       res.each do |(a, b, _gap, side), w|
@@ -280,27 +328,107 @@ module PhucBoTool
       "Đã đánh dấu #{res.size} đoạn lên tường (nhóm \"Dấu mái trên tường\", Ctrl+Z để bỏ).\nCao độ tính bằng mét so với gốc trục:\n#{lines.join("\n")}#{more}"
     end
 
-    def self.show
-      model = Sketchup.active_model
+    # Vẽ trong một bước undo. Trả true nếu xong.
+    def self.commit(model, res, key = nil)
+      open = false
+      model.start_operation('Đánh dấu mái lên tường', true)
+      open = true
+      draw(model, res, key)
+      model.commit_operation
+      true
+    rescue StandardError => e
+      model.abort_operation if open
+      UI.messagebox("Lỗi khi đánh dấu: #{e.message}")
+      false
+    end
+
+    # Cách cũ: tự tìm mọi chỗ mái chạm tường trong cả mô hình.
+    def self.auto(model)
       last = Sketchup.read_default('PhucDauMai', 'tol', 30.0).to_f
-      ans = UI.inputbox(['Khe hở tối đa vẫn coi là chạm (mm)', 'Tính cả mái bằng (1 = có, 0 = không)'], [last, 0], 'Đánh dấu mái lên tường')
+      ans = UI.inputbox(['Khe hở tối đa vẫn coi là chạm (mm)', 'Tính cả mái bằng (1 = có, 0 = không)'], [last, 0], 'Tự tìm chỗ mái chạm tường')
       return unless ans
       tol_mm = [ans[0].to_f.abs, 1.0].max
       Sketchup.write_default('PhucDauMai', 'tol', tol_mm)
-      nil while model.active_path && model.close_active
       res, nw, nr = find(collect(model.entities, Geom::Transformation.new, []), tol_mm * MM, ans[1].to_i == 1)
-      open = false
-      begin
-        model.start_operation('Đánh dấu mái lên tường', true)
-        open = true
-        draw(model, res)
-        model.commit_operation
-        open = false
-      rescue StandardError => e
-        model.abort_operation if open
-        return UI.messagebox("Lỗi khi đánh dấu: #{e.message}")
+      UI.messagebox(report(res, nw, nr, tol_mm), MB_OK) if commit(model, res)
+    end
+
+    # Chiếu mái lên mặt tường vừa bấm (face, tr = vị trí của nhóm chứa nó, eye = mắt nhìn).
+    def self.on_wall(model, face, tr, eye)
+      world = lambda do |f|
+        loops = [f.outer_loop] + f.loops.reject { |l| l == f.outer_loop }
+        loops.map { |l| l.vertices.map { |v| p = v.position.transform(tr); [p.x.to_f, p.y.to_f, p.z.to_f] } }
       end
-      UI.messagebox(report(res, nw, nr, tol_mm), MB_OK)
+      clicked = wall(world.call(face), false)
+      return UI.messagebox('Chỗ bấm không phải mặt tường đứng. Bấm vào mặt tường cần chiếu mái sang.') unless clicked
+      # gộp các mảnh cùng mặt phẳng trong cùng nhóm (tường bị đường nét chia đôi)
+      walls = [clicked]
+      face.parent.entities.grep(Sketchup::Face).each do |f|
+        next if f == face || f.hidden?
+        w = wall(world.call(f), false)
+        walls << w if w && dot(w[:n], clicked[:n]).abs > 0.9999 && dot(sub(w[:o], clicked[:o]), clicked[:n]).abs < 1 * MM
+      end
+      side = dot(sub(eye, clicked[:o]), clicked[:n]) < 0 ? -1 : 1
+      roofs = collect(model.entities, Geom::Transformation.new, []).select do |loops|
+        n = normal(loops[0])
+        n && kind(n) == :roof && area(loops[0]) >= min_roof_m2 * (1000 * MM)**2
+      end
+      marks = project(roofs, walls, side)
+      if marks.empty?
+        return UI.messagebox("Không chiếu được nét nào lên mặt này.\nĐã xét #{roofs.size} mặt mái dốc. Mái phải nằm phía bạn đang nhìn mặt tường và thấp hơn đầu tường.")
+      end
+      key = (clicked[:n].map { |v| (v.abs * 100).round } + [(dot(clicked[:o], clicked[:n]).abs * 25.4).round, side]).join(',')
+      res = marks.map { |m| [m, clicked] }
+      return unless commit(model, res, key)
+      lines = marks.first(20).each_with_index.map do |(a, b, gap, _), i|
+        g = (gap * 25.4).round
+        "#{i + 1}. #{level(a[2])} → #{level(b[2])}, dài #{(len(sub(b, a)) * 25.4).round} mm#{g > 1 ? ", mái cách tường #{g} mm" : ''}"
+      end
+      UI.messagebox("Đã chiếu #{marks.size} đoạn lên mặt tường vừa bấm (Ctrl+Z để bỏ).\nCao độ tính bằng mét so với gốc trục:\n#{lines.join("\n")}", MB_OK)
+    end
+
+    class Picker
+      def activate
+        model = Sketchup.active_model
+        nil while model.active_path && model.close_active
+        status
+      end
+
+      def status
+        Sketchup.status_text = 'Bấm vào MẶT TƯỜNG cần chiếu mái sang (Enter: tự tìm chỗ mái chạm tường, Esc: thoát)'
+      end
+
+      def resume(_view)
+        status
+      end
+
+      def onCancel(_reason, _view)
+        Sketchup.active_model.select_tool(nil)
+      end
+
+      def onReturn(_view)
+        DauMaiTuong.auto(Sketchup.active_model)
+      end
+
+      def onLButtonDown(_flags, x, y, view)
+        ph = view.pick_helper
+        ph.do_pick(x, y)
+        face = ph.picked_face
+        i = face && (0...ph.count).find { |k| ph.leaf_at(k) == face }
+        unless i
+          UI.messagebox('Chỗ đó không phải mặt. Bấm vào mặt tường cần chiếu mái sang.')
+          return
+        end
+        e = view.camera.eye
+        DauMaiTuong.on_wall(view.model, face, ph.transformation_at(i), [e.x.to_f, e.y.to_f, e.z.to_f])
+        status
+      rescue StandardError => e
+        UI.messagebox("Không chiếu được: #{e.message}")
+      end
+    end
+
+    def self.show
+      Sketchup.active_model.select_tool(Picker.new)
     end
   end
 end
