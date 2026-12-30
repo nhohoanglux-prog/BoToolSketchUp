@@ -3,6 +3,8 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.52.0: "Diễn họa nét nhạt" thêm góc trục đo và style chỉnh được.
+- NetNhat v1.1.0: [Nho] thêm 6 góc nhìn không tụ (isometric, kiểu ảnh ref), chỉnh xoay và độ cao; 4 style (3 style theo ảnh ref), chỉnh màu mặt, nền, nét, viền, sáng tối; lưu style riêng. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - Bộ Tool SketchUp v1.51.0: thêm tool "Hiện hết vật bị ẩn" (nhóm Tiện ích).
 - HienTatCa v1.0.0: [Nho] ẩn xong bỏ ẩn khó lấy lại: một nút hiện mọi vật bị ẩn kể cả trong group/component và bật lại tag đang tắt, Ctrl+Z trả lại; nét ẩn trên mặt đang hiện thì hỏi trước. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
 - KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì.
