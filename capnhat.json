@@ -1,7 +1,7 @@
 {
-  "version": "1.52.1",
-  "date": "2026-12-30 17:14",
-  "notes": "Cập nhật \"Diễn họa nét nhạt\".",
+  "version": "1.53.0",
+  "date": "2026-12-30 17:21",
+  "notes": "Thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -30,6 +30,13 @@
       "version": "1.2.0",
       "date": "2026-12-09",
       "notes": "4 tông màu (xanh non, xanh đậm, trắng nhạt, trắng hoàn toàn) và nút đổi tông cây đã đặt. CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "id": "CayNguoi",
+      "name": "Cây, người trắng đen (thay ngẫu nhiên)",
+      "version": "1.0.0",
+      "date": "2026-12-30",
+      "notes": "[Nho] thay cây và người đang có bằng bản lấy ngẫu nhiên từ file .skp đã chuyển trắng đen; tick chọn loại cần thay, bản cũ chỉ ẩn, có nút trả lại. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
     },
     {
       "id": "ChayFileRb",
@@ -209,9 +216,9 @@
     {
       "id": "NetNhat",
       "name": "Diễn họa nét nhạt",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "date": "2026-12-30",
-      "notes": "Sửa \"Trả lại như cũ\" trên SU 2021; đổi góc giữ nguyên chỗ đang xem; thêm giờ nắng và Xuất ảnh PNG; 3 style ref lấy số đã thử trên SU 2021."
+      "notes": "[Nho] bấm góc khác giữ nguyên hướng đang nhìn (mẫu isometric chỉ đổi độ cao), xoay 90° tính từ hướng đang nhìn."
     },
     {
       "id": "NhinThang",
@@ -341,6 +348,9 @@
     "phuc_botool/tools/CayMoHinh/dialog.html",
     "phuc_botool/tools/CayMoHinh/icon.svg",
     "phuc_botool/tools/CayMoHinh/main.rb",
+    "phuc_botool/tools/CayNguoi/dialog.html",
+    "phuc_botool/tools/CayNguoi/icon.svg",
+    "phuc_botool/tools/CayNguoi/main.rb",
     "phuc_botool/tools/ChayFileRb/dialog.html",
     "phuc_botool/tools/ChayFileRb/icon.svg",
     "phuc_botool/tools/ChayFileRb/main.rb",
@@ -501,6 +511,18 @@
   "news": [
     {
       "date": "2026-12-30",
+      "text": "Bộ Tool SketchUp v1.53.0: thêm tool \"Cây, người trắng đen (thay ngẫu nhiên)\"; sửa đổi góc trục đo làm công trình quay hướng khác."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "CayNguoi v1.0.0: [Nho] thay cây và người đang có bằng bản lấy ngẫu nhiên từ file .skp đã chuyển trắng đen; tick chọn loại cần thay, bản cũ chỉ ẩn, có nút trả lại. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
+    },
+    {
+      "date": "2026-12-30",
+      "text": "NetNhat v1.1.2: [Nho] bấm góc khác giữ nguyên hướng đang nhìn (mẫu isometric chỉ đổi độ cao), xoay 90° tính từ hướng đang nhìn."
+    },
+    {
+      "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.52.1: cập nhật \"Diễn họa nét nhạt\"."
     },
     {
@@ -526,18 +548,6 @@
     {
       "date": "2026-12-30",
       "text": "KichThuocMai v1.0.2: bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.50.0: sửa nút Ghi kích thước mái theo chẩn đoán trên model thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "KichThuocMai v1.0.1: mái vẽ phẳng trong một nhóm thì tách từng mái theo cạnh dính nhau; đỉnh chóp cao hơn tường một chút vẫn nhận; bỏ qua các bản copy làm tay; tách số đè nhau kỹ hơn."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.49.0: sửa nút Ghi kích thước mái."
     }
   ]
 }

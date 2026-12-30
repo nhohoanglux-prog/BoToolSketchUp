@@ -3,6 +3,9 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2026-12-30
+- Bộ Tool SketchUp v1.53.0: thêm tool "Cây, người trắng đen (thay ngẫu nhiên)"; sửa đổi góc trục đo làm công trình quay hướng khác.
+- CayNguoi v1.0.0: [Nho] thay cây và người đang có bằng bản lấy ngẫu nhiên từ file .skp đã chuyển trắng đen; tick chọn loại cần thay, bản cũ chỉ ẩn, có nút trả lại. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
+- NetNhat v1.1.2: [Nho] bấm góc khác giữ nguyên hướng đang nhìn (mẫu isometric chỉ đổi độ cao), xoay 90° tính từ hướng đang nhìn.
 - Bộ Tool SketchUp v1.52.1: cập nhật "Diễn họa nét nhạt".
 - NetNhat v1.1.1: sửa "Trả lại như cũ" trên SU 2021; đổi góc giữ nguyên chỗ đang xem; thêm giờ nắng và Xuất ảnh PNG; 3 style ref lấy số đã thử trên SU 2021.
 - Bộ Tool SketchUp v1.52.0: "Diễn họa nét nhạt" thêm góc trục đo và style chỉnh được.

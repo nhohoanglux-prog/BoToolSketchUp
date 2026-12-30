@@ -89,6 +89,7 @@ I['GoChu'] = box(-17, -12, -12, 34, 24, 5, C['gray']) + shape('M14 9 H34 V15 H27
 I['DauMaiTuong'] = poly([(8, 8), (20, 3), (20, 38), (8, 45)], lite(C['gray']), deep(C['gray']), 1.4) + poly([(20, 14), (44, 27), (32, 34), (8, 20)], lite(C['orange']), deep(C['orange']), 1.4) + arrow(8, 20, 20, 13, C['red'], 3.0) + dot(8, 20, 3, C['red']) + dot(20, 13, 3, C['red'])
 I['KichThuocMai'] = poly([(4, 30), (24, 14), (30, 22), (10, 38)], lite(C['red']), deep(C['red']), 1.4) + poly([(24, 14), (44, 24), (48, 34), (30, 22)], lite(C['blue']), deep(C['blue']), 1.4) + arrow(8, 8, 42, 8, C['dark'], 2.4) + line('M8 4 V28 M42 4 V20', C['dark'], 1.6)
 I['HienTatCa'] = shape('M4 24 C12 9 36 9 44 24 C36 39 12 39 4 24 Z', C['white']) + dot(24, 24, 10, C['blue']) + dot(24, 24, 4, C['dark']) + dot(27, 21, 2, C['white']) + line('M35 39 L39 43 L46 33', C['green'])
+I['CayNguoi'] = shape('M15 4 C27 4 30 18 22 25 C18 29 10 28 7 24 C1 17 4 4 15 4 Z', C['green']) + line('M15 24 V44', C['wood'], 3) + dot(35, 17, 5.5, C['gray']) + shape('M29 25 H41 L39 36 H37 V45 H33 V36 H31 Z', C['dark'])
 
 if __name__ == '__main__':
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'MaNguon/phuc_botool/tools')

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Cây, người trắng đen</title>
+<style>
+body{font:13px "Segoe UI",sans-serif;margin:0;padding:14px;background:#fff;color:#222}
+h4{margin:0 0 6px;font-size:12px;color:#777;font-weight:600}
+button{width:100%;padding:8px;margin-bottom:8px;border:1px solid #222;background:#fff;color:#222;border-radius:6px;cursor:pointer;font:inherit}
+button.main{background:#222;color:#fff}
+.tabs button{width:49%}
+.tabs button.on{background:#222;color:#fff}
+#rows{height:300px;overflow:auto;border:1px solid #ddd;border-radius:6px;margin-bottom:10px}
+#rows label{display:block;padding:4px 8px;border-bottom:1px solid #f0f0f0;cursor:pointer}
+#rows img{width:40px;height:40px;vertical-align:middle;margin:0 8px}
+#rows small{color:#777}
+input[type=range]{width:100%}
+#msg{color:#555;margin-top:4px}
+</style></head><body>
+<div class="tabs"><button id="t_cay" onclick="tab('cay')">Cây</button> <button id="t_nguoi" onclick="tab('nguoi')">Người</button></div>
+<h4 id="h1">1. File cây</h4>
+<button onclick="sketchup.lib(kind)">Chọn file (.skp)</button>
+<div id="lib" style="margin:-2px 0 12px;color:#555">Chưa chọn</div>
+<h4>2. Tick cái cũ cần thay</h4>
+<div id="rows"></div>
+<div id="bushrow"><div>Thêm bụi quanh gốc: <span id="bv">25%</span></div>
+<input type="range" id="bush" min="0" max="100" step="5" value="25"></div>
+<button class="main" onclick="go()">Thay ngẫu nhiên</button>
+<button onclick="sketchup.restore(kind)">Trả lại bản cũ</button>
+<div id="msg"></div>
+<script>
+var kind = 'cay', ticks = {cay: null, nguoi: null}, shown = null;
+function el(i) { return document.getElementById(i); }
+function picked() {
+  var c = el('rows').querySelectorAll('input'), out = [], i;
+  for (i = 0; i < c.length; i++) if (c[i].checked) out.push(i);
+  return out;
+}
+function remember() {
+  if (!shown) return;
+  var keep = {};
+  Array.prototype.forEach.call(el('rows').querySelectorAll('label'), function (l) { keep[l.title] = l.firstChild.checked; });
+  ticks[shown] = keep;
+}
+function tab(k) {
+  remember();
+  shown = null;
+  kind = k;
+  el('t_cay').className = k === 'cay' ? 'on' : '';
+  el('t_nguoi').className = k === 'nguoi' ? 'on' : '';
+  el('h1').textContent = k === 'cay' ? '1. File cây' : '1. File người';
+  el('bushrow').style.display = k === 'cay' ? '' : 'none';
+  el('rows').textContent = 'Đang đọc mô hình...';
+  el('lib').textContent = '';
+  say('');
+  sketchup.load(k);
+}
+function state(s) {
+  if (s.kind !== kind) return;
+  remember();
+  shown = s.kind;
+  el('lib').textContent = s.lib || 'Chưa chọn';
+  var box = el('rows'), keep = ticks[kind];
+  box.innerHTML = '';
+  s.rows.forEach(function (r) {
+    var l = document.createElement('label'), c = document.createElement('input'), img = document.createElement('img');
+    l.title = r.name;
+    c.type = 'checkbox';
+    c.checked = keep && r.name in keep ? keep[r.name] : r.guess;
+    img.src = r.img;
+    var t = document.createElement('span');
+    t.textContent = r.name + ' ';
+    var n = document.createElement('small');
+    n.textContent = '× ' + r.count + ', cao ' + r.tall + ' m';
+    l.appendChild(c); l.appendChild(img); l.appendChild(t); l.appendChild(n);
+    box.appendChild(l);
+  });
+  if (!s.rows.length) box.textContent = 'Mô hình chưa có thành phần (component) phù hợp.';
+}
+function say(t) { el('msg').textContent = t; }
+function go() {
+  say('Đang thay...');
+  setTimeout(function () { sketchup.replace(kind, JSON.stringify(picked()), el('bush').value); }, 50);
+}
+el('bush').oninput = function () { el('bv').textContent = this.value + '%'; };
+window.onload = function () { tab('cay'); };
+</script></body></html>
