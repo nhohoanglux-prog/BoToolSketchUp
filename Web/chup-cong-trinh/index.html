@@ -90,7 +90,7 @@ a{color:#06c}
   <div class="row"><button id="maps">Kiểm tra trên Google Maps</button><button class="main" id="closeSet">Xong</button></div>
   <div class="row"><button id="resave" hidden></button></div>
   <p><small>Chụp là ảnh được giữ ngay trong trang. Bấm <b>Lưu vào Ảnh</b> (nút trắng) rồi chọn <b>Lưu hình ảnh</b> để đưa cả đợt vào album, nên lưu trong ngày.</small></p>
-  <p><small>Địa chỉ lấy từ © OpenStreetMap, có thể khác Google Maps. Sai thì sửa ở ô Địa chỉ, khi sang công trình khác nhớ xoá trống.</small></p>
+  <p><small>Địa chỉ lấy từ © OpenStreetMap (dự phòng: BigDataCloud), có thể khác Google Maps. Sai thì sửa ở ô Địa chỉ, khi sang công trình khác nhớ xoá trống.</small></p>
 </div>
 
 <script>
@@ -283,21 +283,44 @@ $('closeSet').onclick=()=>{$('set').classList.remove('on');draw()};
 $('maps').onclick=()=>fix?window.open(`https://www.google.com/maps?q=${fix.latitude},${fix.longitude}`):alert('Chưa có toạ độ.');
 
 const meters=(a,b)=>Math.hypot(a.latitude-b.latitude,(a.longitude-b.longitude)*Math.cos(a.latitude*Math.PI/180))*111320;
+// Hỏi địa chỉ lần lượt 3 dịch vụ: dịch vụ trước lỗi hay bị chặn thì sang dịch vụ sau
+const join=a=>a.filter((v,i)=>v&&a.indexOf(v)===i).join(', ');
+const GEO=[
+  {url:(a,o)=>`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=vi&lat=${a}&lon=${o}`,
+   read:j=>j.display_name},
+  {url:(a,o)=>`https://photon.komoot.io/reverse?lat=${a}&lon=${o}`,
+   read:j=>{const p=j.features&&j.features[0]&&j.features[0].properties;
+     return p&&join([p.street?join([p.housenumber,p.street]).replace(', ',' '):p.name,p.district,p.city,p.country])}},
+  {url:(a,o)=>`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${a}&longitude=${o}&localityLanguage=vi`,
+   read:j=>j.locality&&join([j.locality,j.city,j.countryName]),rough:true} // chỉ tới phường
+];
+async function getJSON(url){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),8000); // không để một lần hỏi treo mãi
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('lỗi '+r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+let geoErr='',rough=false;
 async function address(){
   if(geoBusy||!fix||(geoAt&&meters(geoAt,fix)<30))return;
-  geoBusy=true; const at=fix;
+  geoBusy=true; const at=fix, errs=[];
   if(geoAt&&meters(geoAt,at)>100)auto='';
-  try{
-    const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=vi&lat=${at.latitude}&lon=${at.longitude}`);
-    if(r.ok){auto=(await r.json()).display_name||'';geoAt=at}
-  }catch(e){}
-  setTimeout(()=>geoBusy=false,5000); // OpenStreetMap giới hạn số lần hỏi
+  for(const s of GEO){
+    try{
+      const found=s.read(await getJSON(s.url(at.latitude,at.longitude)));
+      if(!found){errs.push('không có kết quả');continue}
+      if(!s.rough||!auto||rough){auto=found;rough=!!s.rough}
+      if(!s.rough)geoAt=at; // mới có tên phường thì lát nữa hỏi lại cho rõ
+      break;
+    }catch(e){errs.push(e.message.startsWith('lỗi ')?e.message:'không kết nối được')}
+  }
+  geoErr=auto?'':errs.join(' / ');
+  setTimeout(()=>geoBusy=false,geoAt===at?5000:20000); // OpenStreetMap giới hạn số lần hỏi
   showStatus(); draw();
 }
 function showStatus(){
   if(!fix)return;
   $('status').className='ok';
-  $('status').textContent=`GPS ±${Math.round(fix.accuracy)} m · ${$('addr').value.trim()||auto||'chưa có địa chỉ (cần mạng)'}`;
+  $('status').textContent=`GPS ±${Math.round(fix.accuracy)} m · ${$('addr').value.trim()||auto||(geoErr?`chưa lấy được địa chỉ (${geoErr}), gõ tay ở Cài đặt`:'đang lấy địa chỉ…')}`;
 }
 navigator.geolocation.watchPosition(
   p=>{fix=p.coords;showStatus();address();draw()},

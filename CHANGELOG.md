@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2026-12-31
+- Web chụp công trình: địa chỉ có dịch vụ dự phòng (Photon, BigDataCloud) khi OpenStreetMap lỗi, giới hạn chờ 8 giây, hiện rõ mã lỗi thay cho "cần mạng".
+
 ## 2026-12-30
 - Bộ Tool SketchUp v1.57.0: "Diễn họa nét nhạt" đổi được màu và độ dày nét cả mô hình.
 - NetNhat v1.2.0: [Nho] mục "Nét toàn mô hình": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật.
