@@ -1,7 +1,7 @@
 {
-  "version": "1.59.0",
-  "date": "2027-01-01 13:59",
-  "notes": "Cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop.",
+  "version": "1.60.0",
+  "date": "2027-01-02 01:03",
+  "notes": "Giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -522,6 +522,14 @@
   ],
   "news": [
     {
+      "date": "2027-01-02",
+      "text": "Bộ Tool SketchUp v1.60.0: giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số."
+    },
+    {
+      "date": "2027-01-01",
+      "text": "Gói MCP đổi tên file cài thành MCP/botool-mcp.mcpb (nội dung giữ nguyên)."
+    },
+    {
       "date": "2027-01-01",
       "text": "Bộ Tool SketchUp v1.59.0: cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop."
     },
@@ -552,14 +560,6 @@
     {
       "date": "2026-12-30",
       "text": "NetNhat v1.2.0: [Nho] mục \"Nét toàn mô hình\": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.56.0: thay cây bằng ảnh cây bạn tải về (chọn thư mục)."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "CayNguoi v1.2.0: [Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
     }
   ]
 }

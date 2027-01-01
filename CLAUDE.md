@@ -443,3 +443,5 @@ NetNhat v1.2.0 (30.12.2026): [Nho] chỉnh màu nét cả mô hình và độ d�
 MCP 2.0 (01.01.2027): [Nho] chốt A+B. Một .mcpb cho SU + Revit (công cụ `chay`, `lenh`), Revit ở KienThucKienTruc Cong-cu/Revit/BoTool.extension (pyRevit). Lệnh có sẵn: tools/CauNoiMCP/lenh_san/. Tool LenhDaLuu = lệnh thành nút. CHƯA chạy trên SU/Revit thật.
 
 MCP 3.0 (01.01.2027): [Nho] muốn rẻ nhất, cả AutoCAD và Photoshop. MỘT công cụ `bim(app, v, code, save_as)`, lệnh tắt mỗi dòng một việc (SU: CauNoiMCP/viec.rb, Revit: lib/viec.py, cùng cú pháp). AutoCAD/Photoshop qua COM (MCP/claude-desktop/server/com.mjs), Photoshop lấy từ kho BoToolPhotoshop MCP/photoshop.jsx; đóng gói bằng MCP/dong_goi_mcp.sh. Giữ mô tả công cụ NGẮN (hiện ~1000 ký tự); cú pháp AutoCAD/Photoshop chỉ gửi khi gọi v="?".
+
+Giao diện bộ v1.60.0 (02.01.2027): giống trang Tải bộ tool trên web (Playfair nhúng base64 trong launcher.html, nhóm đánh số). CHƯA chạy trên SketchUp thật.
