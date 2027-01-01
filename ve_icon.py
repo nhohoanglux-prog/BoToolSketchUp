@@ -48,6 +48,7 @@ I['CatMoHinh'] = box(-17, -10, -14, 16, 20, 20, C['wood']) + box(1, -10, -14, 16
 I['ChayFileRb'] = shape('M9 5 H29 L39 15 V43 H9 Z', C['white']) + shape('M29 5 V15 H39 Z', C['gray']) + shape('M19 20 L34 29 L19 38 Z', C['red'])
 I['DungBoiCanh'] = box(-18, -18, -16, 36, 36, 5, C['green']) + box(-13, -12, -11, 10, 10, 13, C['white']) + box(2, -4, -11, 10, 10, 20, C['orange']) + line('M9 33 Q20 36 24 42', C['blue'], 2.6)
 I['DoVatLieu'] = box(-13, -13, -20, 26, 26, 5, C['blue']) + shape('M11 17 L25 7 L38 21 L24 31 Z', C['gray']) + shape('M11 17 L25 7 L29 11 L15 21 Z', C['white']) + line('M17 13 C13 3 25 0 27 9', C['dark'], 1.8) + shape('M38 21 C44 28 45 36 40 36 C35 36 35 28 38 21 Z', C['orange'])
+I['LenhDaLuu'] = box(-16, -12, -16, 32, 24, 6, C['gray']) + box(-13, -9, -10, 26, 18, 6, C['blue']) + shape('M19 8 L35 17 L19 26 Z', C['green'])
 I['DoiTyLe'] = cube(C['blue'], 22, 20, 18) + cube(C['orange'], 11, 34, 37) + arrow(28, 8, 41, 23, C['red'], 2.6)
 I['DucLoTuong'] = box(-17, -3, -14, 34, 6, 28, C['wood']) + poly([P(-8, 3, -7), P(7, 3, -7), P(7, 3, 8), P(-8, 3, 8)], C['dark'], deep(C['wood'], .6), 1.4) + arrow(5, 43, 19, 29, C['red'])
 I['GhiChu'] = shape('M7 9 H41 V32 H24 L15 41 V32 H7 Z', C['yellow']) + line('M14 17 H34 M14 24 H28', C['dark'], 1.8)

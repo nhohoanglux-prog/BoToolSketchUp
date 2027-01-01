@@ -439,3 +439,5 @@ CayNguoi v1.1.0 (30.12.2026): [Nho] chê người đen thui, cây đặc. Ngư�
 CayNguoi v1.2.0 (30.12.2026): [Nho] 'cây lấy trên pin mà dùng, đừng tự tạo': không tự vẽ cây/ảnh thay cho ref. Tool nhận thư mục ảnh; bộ cay-net đã chuyển vào _to_delete. Ảnh Pinterest KHÔNG đưa vào kho công khai này.
 
 NetNhat v1.2.0 (30.12.2026): [Nho] chỉnh màu nét cả mô hình và độ dày mảnh. SketchUp không có độ dày chung cho nét: trên màn hình dùng Depth cue + Profiles, ảnh xuất dùng scale_factor. CHƯA chạy trên SketchUp thật.
+
+MCP 2.0 (01.01.2027): [Nho] chốt A+B. Một .mcpb cho SU + Revit (công cụ `chay`, `lenh`), Revit ở KienThucKienTruc Cong-cu/Revit/BoTool.extension (pyRevit). Lệnh có sẵn: tools/CauNoiMCP/lenh_san/. Tool LenhDaLuu = lệnh thành nút. AutoCAD, Photoshop: thêm đầu cắm sau. CHƯA chạy trên SU/Revit thật.
