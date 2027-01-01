@@ -14,3 +14,10 @@ Xong khi: bật trong bảng Bộ Tool, Claude Desktop chạy được đoạn R
 
 ## Việc
 - [x] Cầu nối Ruby  - [x] Máy chủ MCP + .mcpb  - [x] Thử với SketchUp giả lập  - [ ] Thử trên SketchUp thật (Nho)
+
+## 2.0 (01.01.2027): thêm Revit và lệnh thành nút
+- Vì sao: Nho muốn nhắn lời để dựng từ con số không tới hoàn thiện trong SU và Revit 2021+, ít token.
+- Xong khi: một gói .mcpb điều khiển cả hai; lệnh đã lưu bấm chạy được; đọc mô hình bằng chữ (tom_tat, dang_chon).
+- Revit: pyRevit (máy chủ Routes riêng, cổng 9878, chỉ 127.0.0.1, token, tắt mặc định). Mã ở kho riêng KienThucKienTruc `Cong-cu/Revit/`.
+- Giữ nguyên: giao thức cầu nối SketchUp.
+- [x] Gói MCP 2 phần mềm  - [x] Đầu cắm Revit  - [x] Nút lệnh đã lưu  - [x] Thử giả lập  - [ ] Thử trên Revit, SketchUp thật (Nho)

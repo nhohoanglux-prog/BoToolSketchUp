@@ -2,6 +2,11 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2027-01-01
+- Bộ Tool SketchUp v1.58.0: cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới "Lệnh đã lưu" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit.
+- CauNoiMCP v1.1.0: có sẵn lệnh tom_tat, dang_chon.
+- LenhDaLuu v1.0.0: lệnh Claude đã lưu thành nút bấm.
+
 ## 2026-12-31
 - Web chụp công trình: địa chỉ có dịch vụ dự phòng (Photon, BigDataCloud) khi OpenStreetMap lỗi, giới hạn chờ 8 giây, hiện rõ mã lỗi thay cho "cần mạng".
 

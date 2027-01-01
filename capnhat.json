@@ -1,7 +1,7 @@
 {
-  "version": "1.57.0",
-  "date": "2026-12-30 17:55",
-  "notes": "\"Diễn họa nét nhạt\" đổi được màu và độ dày nét cả mô hình.",
+  "version": "1.58.0",
+  "date": "2027-01-01 13:24",
+  "notes": "Cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới \"Lệnh đã lưu\" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -20,9 +20,9 @@
     {
       "id": "CauNoiMCP",
       "name": "Cầu nối Claude (MCP)",
-      "version": "1.0.1",
-      "date": "2026-12-30",
-      "notes": "Sửa lỗi chạy lệnh mà không trả lời khi code đặt trùng tên biến bên trong cầu nối."
+      "version": "1.1.0",
+      "date": "2027-01-01",
+      "notes": "Có sẵn lệnh tom_tat, dang_chon."
     },
     {
       "id": "CayMoHinh",
@@ -186,6 +186,13 @@
       "notes": "Bỏ qua bản copy làm tay; hộp chung đường tường nhưng cách nhau không bị gộp; chỉ nhận hộp cỡ mô hình (rộng 80–120, dài 100–200, sâu 30–80 mm); đế ghi rộng phủ bì."
     },
     {
+      "id": "LenhDaLuu",
+      "name": "Lệnh đã lưu",
+      "version": "1.0.0",
+      "date": "2027-01-01",
+      "notes": "Lệnh Claude đã lưu thành nút bấm."
+    },
+    {
       "id": "LenhMoi",
       "name": "Chạy lệnh mới của Claude",
       "version": "1.1.0",
@@ -344,6 +351,8 @@
     "phuc_botool/tools/CatMoHinh/main.rb",
     "phuc_botool/tools/CatMoHinh/plan.rb",
     "phuc_botool/tools/CauNoiMCP/icon.svg",
+    "phuc_botool/tools/CauNoiMCP/lenh_san/dang_chon.rb",
+    "phuc_botool/tools/CauNoiMCP/lenh_san/tom_tat.rb",
     "phuc_botool/tools/CauNoiMCP/main.rb",
     "phuc_botool/tools/CayMoHinh/dialog.html",
     "phuc_botool/tools/CayMoHinh/icon.svg",
@@ -411,6 +420,8 @@
     "phuc_botool/tools/KichThuocMai/core.rb",
     "phuc_botool/tools/KichThuocMai/icon.svg",
     "phuc_botool/tools/KichThuocMai/main.rb",
+    "phuc_botool/tools/LenhDaLuu/icon.svg",
+    "phuc_botool/tools/LenhDaLuu/main.rb",
     "phuc_botool/tools/LenhMoi/dialog.html",
     "phuc_botool/tools/LenhMoi/icon.svg",
     "phuc_botool/tools/LenhMoi/main.rb",
@@ -510,6 +521,22 @@
   ],
   "news": [
     {
+      "date": "2027-01-01",
+      "text": "Bộ Tool SketchUp v1.58.0: cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới \"Lệnh đã lưu\" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit."
+    },
+    {
+      "date": "2027-01-01",
+      "text": "CauNoiMCP v1.1.0: có sẵn lệnh tom_tat, dang_chon."
+    },
+    {
+      "date": "2027-01-01",
+      "text": "LenhDaLuu v1.0.0: lệnh Claude đã lưu thành nút bấm."
+    },
+    {
+      "date": "2026-12-31",
+      "text": "Web chụp công trình: địa chỉ có dịch vụ dự phòng (Photon, BigDataCloud) khi OpenStreetMap lỗi, giới hạn chờ 8 giây, hiện rõ mã lỗi thay cho \"cần mạng\"."
+    },
+    {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.57.0: \"Diễn họa nét nhạt\" đổi được màu và độ dày nét cả mô hình."
     },
@@ -532,22 +559,6 @@
     {
       "date": "2026-12-30",
       "text": "CayNguoi v1.1.0: [Nho] cây mặc định là cây nét mảnh, tán thoáng (không cần chọn file); chọn file cây thì bỏ màu rêu; người lấy từ file gốc, tự đổi xám nhiều sắc, không tô đen. Thử Ruby mock, bản trong tool CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Thư viện ảnh cây nét mảnh, tán thoáng, bụi và cỏ ở ThuVien/cay-net/."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.54.0: \"Thép I\" đổi được thanh I thành thép hộp."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "ThepI v1.1.0: [Nho] biến các thanh thép I thành thép hộp: tự tìm mọi thanh tool đã dựng, giữ cao, rộng, vết cắt chéo; chọn dày thành, tất cả hoặc chỉ thanh cánh; thanh cũ chỉ ẩn. Thử Ruby thuần, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.53.1: nút về như trước khi diễn họa nằm đầu bảng."
     }
   ]
 }

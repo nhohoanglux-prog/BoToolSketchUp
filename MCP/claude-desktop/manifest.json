@@ -1,17 +1,30 @@
 {
   "manifest_version": "0.3",
   "name": "botool-sketchup",
-  "display_name": "Bộ Tool SketchUp (MCP gọn)",
-  "version": "1.0.0",
-  "description": "Claude làm việc trên mô hình SketchUp đang mở, 2 công cụ, ít token.",
-  "author": { "name": "BoToolSketchUp" },
+  "display_name": "Bộ Tool MCP (SketchUp + Revit)",
+  "version": "2.0.0",
+  "description": "Claude làm việc trên mô hình SketchUp và Revit đang mở, 2 công cụ, ít token.",
+  "author": {
+    "name": "BoToolSketchUp"
+  },
   "server": {
     "type": "node",
     "entry_point": "server/index.mjs",
-    "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.mjs"] }
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.mjs"
+      ]
+    }
   },
   "tools": [
-    { "name": "ruby", "description": "Chạy Ruby trong SketchUp" },
-    { "name": "lenh", "description": "Liệt kê hoặc gọi lệnh đã lưu" }
+    {
+      "name": "chay",
+      "description": "Chạy mã trong SketchUp hoặc Revit"
+    },
+    {
+      "name": "lenh",
+      "description": "Liệt kê hoặc gọi lệnh đã lưu"
+    }
   ]
 }

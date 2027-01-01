@@ -2,8 +2,8 @@
 # @name: Cầu nối Claude (MCP)
 # @group: Kết nối
 # @desc: Cho Claude Desktop chạy lệnh trên mô hình đang mở. Bấm để bật hoặc tắt.
-# @version: 1.0.1
-# @date: 2026-12-30
+# @version: 1.1.0
+# @date: 2027-01-01
 # @icon: link
 # @module: PhucBoTool::CauNoiMCP
 # @keywords: mcp, claude, ket noi, cau noi, ai
@@ -25,6 +25,20 @@ module PhucBoTool
     end
 
     def self.cmd_dir; File.join(dir, 'lenh'); end
+    def self.builtin_dir; File.join(__dir__, 'lenh_san'); end
+
+    # lệnh có sẵn trong Bộ Tool + lệnh đã lưu (lệnh đã lưu trùng tên thì được ưu tiên)
+    def self.commands
+      h = {}
+      [builtin_dir, cmd_dir].each do |d|
+        Dir.glob('*.rb', base: d).sort.each { |f| h[f.sub(/\.rb\z/, '')] = File.join(d, f) } if Dir.exist?(d)
+      end
+      h
+    end
+
+    def self.describe(path)
+      File.open(path, 'r:UTF-8', &:gets).to_s.sub(/\A#\s*/, '').strip
+    end
     def self.running?; !@server.nil?; end
 
     def self.start
@@ -116,14 +130,11 @@ module PhucBoTool
 
     def self.saved(name, args)
       if name.to_s.empty?
-        list = Dir.children(cmd_dir).grep(/\.rb\z/).sort.map do |f|
-          first = File.open(File.join(cmd_dir, f), 'r:UTF-8', &:gets).to_s
-          "#{f.sub(/\.rb\z/, '')}: #{first.sub(/\A#\s*/, '').strip}"
-        end
+        list = commands.map { |n, f| "#{n}: #{describe(f)}" }
         return { 'ok' => true, 'text' => list.empty? ? 'Chưa có lệnh nào.' : list.join("\n") }
       end
-      path = cmd_path(name)
-      return { 'ok' => false, 'text' => "Không có lệnh #{name}." } unless path && File.exist?(path)
+      path = commands[name.to_s]
+      return { 'ok' => false, 'text' => "Không có lệnh #{name}." } unless path
       run(File.read(path, encoding: 'UTF-8'), args.is_a?(Hash) ? args : {}, name)
     end
 
@@ -163,6 +174,7 @@ module PhucBoTool
     end
 
     def self.log(label, code, res)
+      FileUtils.mkdir_p(dir)
       File.open(File.join(dir, 'nhat_ky.txt'), 'a:UTF-8') do |f|
         f.puts "--- #{Time.now} #{label} #{res['ok'] ? 'OK' : 'LỖI'}", code, res['text'][0, 300]
       end
