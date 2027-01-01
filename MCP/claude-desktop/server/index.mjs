@@ -5,31 +5,31 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
+import { com } from './com.mjs';
 
 const TIMEOUT = 60000;
 const BASE = path.join(process.env.APPDATA || os.homedir(), 'BoToolSketchUp', 'mcp');
 
-// Mỗi phần mềm một "đầu cắm": thêm AutoCAD, Photoshop sau này chỉ thêm một dòng ở đây.
+// Mỗi phần mềm một "đầu cắm". SketchUp, Revit nói chuyện qua cổng trong máy; AutoCAD, Photoshop qua COM (com.mjs).
 const APPS = {
   su: { name: 'SketchUp', port: 9877, token: path.join(BASE, 'token.txt'), off: 'Chưa bật "Cầu nối Claude (MCP)" trong Bộ Tool SketchUp.' },
   revit: { name: 'Revit', port: 9878, http: true, token: path.join(BASE, 'revit', 'token.txt'), off: 'Chưa bật cầu nối: trong Revit mở tab BoTool, bấm "Cầu nối Claude".' },
+  ac: { name: 'AutoCAD', com: true },
+  ps: { name: 'Photoshop', com: true },
 };
 
-const app = { type: 'string', enum: Object.keys(APPS) };
+// Một công cụ duy nhất, mô tả ngắn: đây là phần bị tính token lại ở MỌI lượt nhắn.
 const TOOLS = [
   {
-    name: 'chay',
-    description: 'Run code on the open model; one undo step. su: Ruby 2.7, locals model,args; lengths 100.mm. ' +
-      'revit: IronPython 2.7, locals doc,uidoc,DB,args,mm(),eid(); print() or set ket_qua. ' +
-      'Add beside originals unless asked to change them. Keep output short. ' +
-      'Repeatable job: pass save_as (parameters from args, with defaults).',
-    inputSchema: { type: 'object', properties: { app, code: { type: 'string' }, save_as: { type: 'string' }, desc: { type: 'string' } }, required: ['app', 'code'] },
-  },
-  {
-    name: 'lenh',
-    description: 'Saved commands. No name: list. With name: run with args. Check before writing code. ' +
-      'tom_tat = model summary, dang_chon = what the user selected ("this one"). No screenshots.',
-    inputSchema: { type: 'object', properties: { app, name: { type: 'string' }, args: { type: 'object' } }, required: ['app'] },
+    name: 'bim',
+    description: 'Edit the open model/file. su=SketchUp revit ac=AutoCAD ps=Photoshop. For ac/ps send v="?" once to get their commands.\n' +
+      'su/revit v: one command per line, mm, one undo. Points x,y[,z].\n' +
+      'tuong p p.. day=200 cao=3000 z=0 | cot p.. c=200x200 cao= z= | san p p p.. day=150 z= | dam p p c=200x400 z=\n' +
+      'lo ID pos width height be=sill (opening in wall) | doi ID dx,dy,dz | chep ID dx,dy,dz n=1 | xoay ID deg | co ID c= day= cao= size=WxDxH | xoa ID\n' +
+      'ID: #123,#124 (returned on create) or sel (user selection, for "this one"). tom=model summary, chon=describe selection, ds=saved, @name k=v run saved.\n' +
+      'save_as stores v or code for reuse ({k:default} placeholders). code only if no command fits: su Ruby 2.7 (model), revit IronPython (doc,uidoc,DB,mm(); print). ' +
+      'No screenshots. Batch all lines in one call. Reply to the user in one short line.',
+    inputSchema: { type: 'object', properties: { app: { type: 'string', enum: Object.keys(APPS) }, v: { type: 'string' }, code: { type: 'string' }, save_as: { type: 'string' } }, required: ['app'] },
   },
 ];
 
@@ -80,16 +80,15 @@ const send = (msg) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m
 async function handle({ id, method, params = {} }) {
   if (id === undefined) return; // notification
   if (method === 'initialize') {
-    return send({ id, result: { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'botool-sketchup', version: '2.0.0' } } });
+    return send({ id, result: { protocolVersion: params.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'botool-sketchup', version: '3.0.0' } } });
   }
   if (method === 'ping') return send({ id, result: {} });
   if (method === 'tools/list') return send({ id, result: { tools: TOOLS } });
   if (method === 'tools/call') {
     const { name, arguments: a = {} } = params;
     if (!TOOLS.some((t) => t.name === name)) return send({ id, error: { code: -32602, message: `Unknown tool ${name}` } });
-    // SketchUp giữ giao thức cũ (cmd 'ruby') nên không phải cập nhật cầu nối bên SketchUp mới dùng được
-    const run = a.app === 'su' ? 'ruby' : 'chay';
-    const r = await ask(a.app, name === 'chay' ? { cmd: run, code: a.code, save_as: a.save_as, desc: a.desc } : { cmd: 'lenh', name: a.name, args: a.args });
+    const body = a.code ? { cmd: a.app === 'su' ? 'ruby' : 'chay', code: a.code, save_as: a.save_as } : { cmd: 'viec', v: a.v || 'ds', save_as: a.save_as };
+    const r = APPS[a.app]?.com ? await com(a.app, a, BASE) : await ask(a.app, body);
     return send({ id, result: { content: [{ type: 'text', text: r.text }], isError: !r.ok } });
   }
   send({ id, error: { code: -32601, message: `Method not found: ${method}` } });

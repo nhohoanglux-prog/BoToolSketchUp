@@ -1,20 +1,28 @@
-# MCP gọn cho SketchUp và Revit (2.0, 01.01.2027)
+# MCP gọn cho SketchUp, Revit, AutoCAD, Photoshop (3.0, 01.01.2027)
 
-Claude Desktop làm việc trên mô hình đang mở, chỉ 2 công cụ (`chay`, `lenh`) nên tốn ít token. Mỗi phần mềm một "đầu cắm" (bảng `APPS` trong
-`claude-desktop/server/index.mjs`); AutoCAD, Photoshop sau này thêm một dòng ở đó và viết phần trong phần mềm.
+Claude Desktop làm việc trên file đang mở bằng MỘT công cụ (`bim`) và lệnh tắt, mỗi việc một dòng, nên tốn rất ít token.
 
 ## Cài
-1. SketchUp: mở Bộ Tool, "Cập nhật ngay", bấm tool "Cầu nối Claude (MCP)" để bật.
-2. Revit 2021 trở lên: làm theo `Cong-cu/Revit/README.md` trong kho Kiến thức kiến trúc (phần Revit nằm ở đó).
-3. Claude Desktop: Settings > Extensions, cài `botool-sketchup.mcpb` (bản 2.0 thay bản cũ), khởi động lại app.
-4. Mở chat mới, gõ: "tóm tắt mô hình đang mở trong SketchUp". Cho phép từng lần. Làm trên bản sao.
+1. Claude Desktop (Windows): Settings > Extensions, cài `botool-sketchup.mcpb` bản 3.0 (thay bản cũ), khởi động lại.
+2. SketchUp: Bộ Tool > "Cập nhật ngay" > bật "Cầu nối Claude (MCP)" (đang bật thì tắt rồi bật lại).
+3. Revit 2021+: xem `Cong-cu/Revit/README.md` ở kho Kiến thức kiến trúc.
+4. AutoCAD (bản đầy đủ, không phải LT) và Photoshop: không cài gì thêm, chỉ cần mở phần mềm và file.
+5. Làm trên bản sao. Cho phép từng lần khi Claude hỏi.
 
-## Dùng
-- Nhắn bằng tiếng Việt. Muốn sửa "cái này, cột kia": chọn nó trong phần mềm rồi nhắn "cái đang chọn".
-- Việc hay lặp thì thêm "lưu thành lệnh"; lần sau bấm tool "Lệnh đã lưu" (SketchUp) hoặc nút cùng tên (Revit), không tốn token.
-- Mỗi lệnh lùi bằng một lần Ctrl+Z. Mỗi việc mở một chat mới cho đỡ token.
-- Điện thoại: dùng Claude Cowork, máy ở nhà phải mở Claude Desktop và phần mềm (chưa thử).
-- Lệnh đã lưu và nhật ký: `%APPDATA%\BoToolSketchUp\mcp\` (Revit: thư mục con `revit`).
+## Nhắn thế nào
+"SketchUp: dựng phòng 6x4 m, tường 200 cao 3300, 4 cột 220, sàn mái". "AutoCAD: vẽ lưới trục 6000". "Photoshop: đổi tên layer đang chọn thành Nền".
+Muốn sửa "cái này": chọn nó rồi nhắn "cái đang chọn". Việc hay lặp thì thêm "lưu thành lệnh tên ...".
 
-Đóng lại file cài: `npx @anthropic-ai/mcpb pack MCP/claude-desktop MCP/botool-sketchup.mcpb`.
-Đã thử: máy chủ MCP + SketchUp/Revit giả lập. Bản 2.0 CHƯA thử trên máy thật.
+## Để rẻ nhất
+- Mỗi việc một chat mới (lịch sử chat bị tính lại ở mỗi lượt).
+- Trong chat làm việc, tắt các connector khác (Gmail, Drive...): mô tả của chúng cũng bị tính token.
+- Dùng Sonnet, tắt extended thinking.
+- Gộp nhiều việc vào một tin nhắn.
+- Việc lặp: bấm nút "Lệnh đã lưu" trong SketchUp/Revit, 0 token.
+
+## Giới hạn
+- `lo` (khoét cửa) trong SketchUp chỉ áp cho tường dựng bằng lệnh `tuong`; Revit áp cho tường bất kỳ.
+- AutoCAD/Photoshop chỉ chạy trên Windows; chưa có nút lệnh đã lưu trong phần mềm (gọi `@tên` qua chat).
+- Đã thử bằng phần mềm giả lập. CHƯA chạy trên phần mềm thật.
+
+Đóng lại file cài: `sh MCP/dong_goi_mcp.sh` (cần kho BoToolPhotoshop đặt cạnh kho này).
