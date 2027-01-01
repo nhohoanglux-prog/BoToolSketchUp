@@ -1,7 +1,7 @@
 {
-  "version": "1.60.0",
-  "date": "2027-01-02 01:03",
-  "notes": "Giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số.",
+  "version": "1.61.0",
+  "date": "2027-01-02 01:06",
+  "notes": "Trả về bố cục cũ, chỉ giữ tên SketchUp và phông chữ mới.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -523,6 +523,10 @@
   "news": [
     {
       "date": "2027-01-02",
+      "text": "Bộ Tool SketchUp v1.61.0: trả về bố cục cũ, chỉ giữ tên SketchUp và phông chữ mới."
+    },
+    {
+      "date": "2027-01-02",
       "text": "Bộ Tool SketchUp v1.60.0: giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số."
     },
     {
@@ -556,10 +560,6 @@
     {
       "date": "2026-12-30",
       "text": "Bộ Tool SketchUp v1.57.0: \"Diễn họa nét nhạt\" đổi được màu và độ dày nét cả mô hình."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "NetNhat v1.2.0: [Nho] mục \"Nét toàn mô hình\": chọn màu nét bất kỳ, độ dày 1–8 (dùng Depth cue), viền ngoài; chỉnh nét không đổi mặt; chọn độ dày nét cho ảnh xuất. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
     }
   ]
 }

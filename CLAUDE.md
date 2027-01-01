@@ -444,4 +444,4 @@ MCP 2.0 (01.01.2027): [Nho] chốt A+B. Một .mcpb cho SU + Revit (công cụ `
 
 MCP 3.0 (01.01.2027): [Nho] muốn rẻ nhất, cả AutoCAD và Photoshop. MỘT công cụ `bim(app, v, code, save_as)`, lệnh tắt mỗi dòng một việc (SU: CauNoiMCP/viec.rb, Revit: lib/viec.py, cùng cú pháp). AutoCAD/Photoshop qua COM (MCP/claude-desktop/server/com.mjs), Photoshop lấy từ kho BoToolPhotoshop MCP/photoshop.jsx; đóng gói bằng MCP/dong_goi_mcp.sh. Giữ mô tả công cụ NGẮN (hiện ~1000 ký tự); cú pháp AutoCAD/Photoshop chỉ gửi khi gọi v="?".
 
-Giao diện bộ v1.60.0 (02.01.2027): giống trang Tải bộ tool trên web (Playfair nhúng base64 trong launcher.html, nhóm đánh số). CHƯA chạy trên SketchUp thật.
+Giao diện bộ v1.60.0 (02.01.2027): giống trang Tải bộ tool trên web (Playfair nhúng base64 trong launcher.html); v1.61.0 Phúc: giữ bố cục, màu, icon cũ, CHỈ đổi tên và phông, không đánh số nhóm, không cỡ chữ lớn. CHƯA chạy trên SketchUp thật.
