@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2027-01-01
+- Gói MCP đổi tên file cài thành MCP/botool-mcp.mcpb (nội dung giữ nguyên).
 - Bộ Tool SketchUp v1.59.0: cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop.
 - CauNoiMCP v1.2.0: lệnh tắt tuong, cot, san, dam, lo, doi, chep, xoay, co, xoa.
 - Bộ Tool SketchUp v1.58.0: cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới "Lệnh đã lưu" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit.

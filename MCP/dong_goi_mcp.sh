@@ -3,4 +3,4 @@
 set -e
 cd "$(dirname "$0")"
 cp "${1:-../../botoolphotoshop/MCP/photoshop.jsx}" claude-desktop/server/photoshop.jsx
-npx -y @anthropic-ai/mcpb pack claude-desktop botool-sketchup.mcpb
+npx -y @anthropic-ai/mcpb pack claude-desktop botool-mcp.mcpb
