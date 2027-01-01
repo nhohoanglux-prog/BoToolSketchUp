@@ -2,6 +2,9 @@
 
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
+## 2027-01-02
+- Bộ Tool SketchUp v1.60.0: giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số.
+
 ## 2027-01-01
 - Gói MCP đổi tên file cài thành MCP/botool-mcp.mcpb (nội dung giữ nguyên).
 - Bộ Tool SketchUp v1.59.0: cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop.
