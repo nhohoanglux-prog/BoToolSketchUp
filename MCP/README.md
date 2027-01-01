@@ -3,7 +3,7 @@
 Claude Desktop làm việc trên file đang mở bằng MỘT công cụ (`bim`) và lệnh tắt, mỗi việc một dòng, nên tốn rất ít token.
 
 ## Cài
-1. Claude Desktop (Windows): Settings > Extensions, cài `botool-sketchup.mcpb` bản 3.0 (thay bản cũ), khởi động lại.
+1. Claude Desktop (Windows): Settings > Extensions, cài `botool-mcp.mcpb` bản 3.0 (thay bản cũ), khởi động lại.
 2. SketchUp: Bộ Tool > "Cập nhật ngay" > bật "Cầu nối Claude (MCP)" (đang bật thì tắt rồi bật lại).
 3. Revit 2021+: xem `Cong-cu/Revit/README.md` ở kho Kiến thức kiến trúc.
 4. AutoCAD (bản đầy đủ, không phải LT) và Photoshop: không cài gì thêm, chỉ cần mở phần mềm và file.
