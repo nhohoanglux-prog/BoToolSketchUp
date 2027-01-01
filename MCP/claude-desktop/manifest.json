@@ -1,9 +1,9 @@
 {
   "manifest_version": "0.3",
   "name": "botool-sketchup",
-  "display_name": "Bộ Tool MCP (SketchUp + Revit)",
-  "version": "2.0.0",
-  "description": "Claude làm việc trên mô hình SketchUp và Revit đang mở, 2 công cụ, ít token.",
+  "display_name": "Bộ Tool MCP (SketchUp, Revit, AutoCAD, Photoshop)",
+  "version": "3.0.0",
+  "description": "Claude làm việc trên SketchUp, Revit, AutoCAD, Photoshop đang mở bằng lệnh tắt, ít token.",
   "author": {
     "name": "BoToolSketchUp"
   },
@@ -19,12 +19,8 @@
   },
   "tools": [
     {
-      "name": "chay",
-      "description": "Chạy mã trong SketchUp hoặc Revit"
-    },
-    {
-      "name": "lenh",
-      "description": "Liệt kê hoặc gọi lệnh đã lưu"
+      "name": "bim",
+      "description": "Lệnh tắt cho 4 phần mềm"
     }
   ]
 }

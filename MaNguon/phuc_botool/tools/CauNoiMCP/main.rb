@@ -2,7 +2,7 @@
 # @name: Cầu nối Claude (MCP)
 # @group: Kết nối
 # @desc: Cho Claude Desktop chạy lệnh trên mô hình đang mở. Bấm để bật hoặc tắt.
-# @version: 1.1.0
+# @version: 1.2.0
 # @date: 2027-01-01
 # @icon: link
 # @module: PhucBoTool::CauNoiMCP
@@ -98,7 +98,11 @@ module PhucBoTool
       req = JSON.parse(line)
       return { 'ok' => false, 'text' => 'Sai token: tắt rồi bật lại cầu nối trong SketchUp.' } unless @token && req['token'] == @token
       return { 'ok' => false, 'text' => 'Lệnh quá hạn, không chạy.' } if req['expires'] && Time.now.to_f * 1000 > req['expires']
-      req['cmd'] == 'lenh' ? saved(req['name'], req['args']) : ruby(req['code'].to_s, req['save_as'], req['desc'])
+      case req['cmd']
+      when 'viec' then viec(req['v'].to_s, req['save_as'])
+      when 'lenh' then saved(req['name'], req['args'])
+      else ruby(req['code'].to_s, req['save_as'], req['desc'])
+      end
     rescue JSON::ParserError
       { 'ok' => false, 'text' => 'Yêu cầu không đọc được.' }
     end
@@ -115,6 +119,12 @@ module PhucBoTool
         res['text'] += "\nĐã lưu lệnh: #{save_as}"
       end
       res
+    end
+
+    # lệnh tắt được gói thành mã Ruby để nút "Lệnh đã lưu" chạy lại được y như lệnh thường
+    def self.viec(text, save_as)
+      load File.join(__dir__, 'viec.rb')
+      ruby("PhucBoTool::CauNoiMCP::Viec.lines(model, <<'VIEC', args)\n#{text}\nVIEC\n", save_as, text.lines.first.to_s.strip)
     end
 
     def self.save(name, desc, code)
@@ -145,6 +155,7 @@ module PhucBoTool
 
     def self.run(code, args, label)
       model = Sketchup.active_model
+      load File.join(__dir__, 'viec.rb') if code.include?('CauNoiMCP::Viec')
       b = clean_binding
       b.local_variable_set(:args, args)
       b.local_variable_set(:model, model)
@@ -156,7 +167,9 @@ module PhucBoTool
         open = model.start_operation("MCP: #{label}", true)
         value = eval(code, b, 'mcp', 1) # rubocop:disable Security/Eval
         model.commit_operation if open
-        res = { 'ok' => true, 'text' => clip("#{out.string}=> #{value.inspect}") }
+        shown = value.is_a?(String) ? value : ("=> #{value.inspect}" unless value.nil?)
+        text = "#{out.string}#{shown}"
+        res = { 'ok' => true, 'text' => clip(text.empty? ? 'ok' : text) }
       rescue Exception => e # rubocop:disable Lint/RescueException (lỗi cú pháp, exit... đều phải trả về Claude)
         model.abort_operation if open
         at = Array(e.backtrace).grep(/\Amcp:/).first.to_s[/\Amcp:\d+/]

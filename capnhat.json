@@ -1,7 +1,7 @@
 {
-  "version": "1.58.0",
-  "date": "2027-01-01 13:24",
-  "notes": "Cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới \"Lệnh đã lưu\" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit.",
+  "version": "1.59.0",
+  "date": "2027-01-01 13:59",
+  "notes": "Cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop.",
   "tools": [
     {
       "id": "BaoCaoVatLieu",
@@ -20,9 +20,9 @@
     {
       "id": "CauNoiMCP",
       "name": "Cầu nối Claude (MCP)",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "date": "2027-01-01",
-      "notes": "Có sẵn lệnh tom_tat, dang_chon."
+      "notes": "Lệnh tắt tuong, cot, san, dam, lo, doi, chep, xoay, co, xoa."
     },
     {
       "id": "CayMoHinh",
@@ -354,6 +354,7 @@
     "phuc_botool/tools/CauNoiMCP/lenh_san/dang_chon.rb",
     "phuc_botool/tools/CauNoiMCP/lenh_san/tom_tat.rb",
     "phuc_botool/tools/CauNoiMCP/main.rb",
+    "phuc_botool/tools/CauNoiMCP/viec.rb",
     "phuc_botool/tools/CayMoHinh/dialog.html",
     "phuc_botool/tools/CayMoHinh/icon.svg",
     "phuc_botool/tools/CayMoHinh/main.rb",
@@ -522,6 +523,14 @@
   "news": [
     {
       "date": "2027-01-01",
+      "text": "Bộ Tool SketchUp v1.59.0: cầu nối Claude hiểu lệnh tắt (mỗi việc một dòng), ít token hơn nhiều. Gói MCP 3.0 thêm AutoCAD và Photoshop."
+    },
+    {
+      "date": "2027-01-01",
+      "text": "CauNoiMCP v1.2.0: lệnh tắt tuong, cot, san, dam, lo, doi, chep, xoay, co, xoa."
+    },
+    {
+      "date": "2027-01-01",
       "text": "Bộ Tool SketchUp v1.58.0: cầu nối Claude thêm lệnh tóm tắt mô hình, vật đang chọn; tool mới \"Lệnh đã lưu\" (bấm chạy, không tốn token). Gói MCP 2.0 dùng chung cho SketchUp và Revit."
     },
     {
@@ -551,14 +560,6 @@
     {
       "date": "2026-12-30",
       "text": "CayNguoi v1.2.0: [Nho] cây lấy từ Pinterest, không tự vẽ: chọn thư mục ảnh PNG/JPG, tool bỏ nền trắng, đổi xám nhạt; bỏ cây tự vẽ. Thử Ruby mock, CHƯA chạy trên SketchUp thật."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "Bộ Tool SketchUp v1.55.0: \"Cây, người trắng đen\" có sẵn cây nét mảnh; người xám nhiều sắc."
-    },
-    {
-      "date": "2026-12-30",
-      "text": "CayNguoi v1.1.0: [Nho] cây mặc định là cây nét mảnh, tán thoáng (không cần chọn file); chọn file cây thì bỏ màu rêu; người lấy từ file gốc, tự đổi xám nhiều sắc, không tô đen. Thử Ruby mock, bản trong tool CHƯA chạy trên SketchUp thật."
     }
   ]
 }
