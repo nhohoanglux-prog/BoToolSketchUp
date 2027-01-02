@@ -1,0 +1,3 @@
+# DungBoiCanh – lịch sử, quyết định (tách từ CLAUDE.md, cũ ở trên, mới ở dưới)
+
+DungBoiCanh v1.0.0 (2026-12-14): đúc từ việc dựng map UIA Yongding. Online: Overpass (nhà, đường, nước, cỏ) + SRTM30m (opentopodata, 100 điểm/lượt), lọc trung vị 5x5, ô "đất bằng"; lưu JSON vào Documents/BoiCanh và dựng lại được từ file (thêm nhà thiếu vào "elements"). Offline: Delaunay từ đường/điểm chọn hoặc CSV. core.rb là Ruby thuần. Đã thử SketchUp mock với OSM + cao độ thật (TP.HCM; OSM lấy từ api.openstreetmap.org đổi sang dạng out geom, Overpass chưa gọi thật), CHƯA chạy trên SketchUp thật. Chưa làm: ảnh vệ tinh, mái nhà, cầu, lỗ trong khối nhà. Quy trình: kho KienThucKienTruc Cong-cu/Dung-boi-canh-dia-hinh/.
