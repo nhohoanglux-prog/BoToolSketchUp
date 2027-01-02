@@ -5,11 +5,11 @@ if (-not $node) { Write-Host 'Chưa có Node.js. Cài từ https://nodejs.org r�
 
 $dich = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BoToolMCP\ai-phu'
 New-Item -ItemType Directory -Force -Path $dich | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ai.mjs') -Destination $dich -Force
+if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($dich)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ai.mjs') -Destination $dich -Force }
 
 $khoaDir = Join-Path $env:APPDATA 'BoTool\khoa'
 New-Item -ItemType Directory -Force -Path $khoaDir | Out-Null
-foreach ($h in @(@('groq','https://console.groq.com/keys'), @('gemini','https://aistudio.google.com/apikey'), @('anthropic','https://console.anthropic.com/settings/keys (API tính tiền riêng, không phải gói Claude)'))) {
+foreach ($h in @(@('groq','https://console.groq.com/keys'), @('gemini','https://aistudio.google.com/apikey'), @('openrouter','https://openrouter.ai/keys'), @('anthropic','https://console.anthropic.com/settings/keys (API tính tiền riêng, không phải gói Claude)'))) {
   $tep = Join-Path $khoaDir ($h[0] + '.txt')
   if (Test-Path -LiteralPath $tep) { Write-Host ($h[0] + ': đã có khóa.'); continue }
   Write-Host ($h[0] + ': chưa có khóa. Lấy ở ' + $h[1])

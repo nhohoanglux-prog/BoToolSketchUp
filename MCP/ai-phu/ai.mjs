@@ -1,4 +1,4 @@
-// MCP "ai-phu": Antigravity hỏi Groq / Gemini bằng khóa đã lưu ở %APPDATA%\BoTool\khoa. Mỗi hãng một khóa.
+// MCP "ai-phu": Antigravity hỏi Groq / Gemini / OpenRouter free bằng khóa đã lưu ở %APPDATA%\BoTool\khoa. Mỗi hãng một khóa.
 // shortcut: chỉ hỏi-đáp chữ, không gửi file/ảnh; cần thì thêm sau.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 const HANG = [
   { id: 'groq', models: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'] },
   { id: 'gemini', models: ['gemini-flash-latest', 'gemini-3.5-flash-lite'] },
+  { id: 'openrouter', models: ['openrouter/free'] }, // chỉ model free; có model ghi lại câu hỏi
   { id: 'anthropic', models: ['claude-sonnet-5-6'], rieng: true }, // tính tiền theo lượt: chỉ gọi khi được chọn đích danh
 ];
 
@@ -28,6 +29,8 @@ function goi(id, model, cau, k) {
     { model, max_tokens: 4096, messages: [{ role: 'user', content: cau }] },
     (d) => d.content?.filter((p) => p.type === 'text').map((p) => p.text).join('')];
   if (id === 'groq') return ['https://api.groq.com/openai/v1/chat/completions', { Authorization: 'Bearer ' + k },
+    { model, messages: [{ role: 'user', content: cau }] }, (d) => d.choices?.[0]?.message?.content];
+  if (id === 'openrouter') return ['https://openrouter.ai/api/v1/chat/completions', { Authorization: 'Bearer ' + k },
     { model, messages: [{ role: 'user', content: cau }] }, (d) => d.choices?.[0]?.message?.content];
   return [`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { 'x-goog-api-key': k },
     { contents: [{ role: 'user', parts: [{ text: cau }] }] },
@@ -55,8 +58,8 @@ export async function hoi(cau, chon, layKhoa = khoa, tai = fetch) {
 
 const CONG_CU = [{
   name: 'hoi',
-  description: 'Ask a side AI: Groq, Gemini (free), or Anthropic Claude (PAID, only when the user asks for Claude). Use for summarising, translating, drafting. Its links may be invented: verify. Never send private or internship (324 Praxis) material.',
-  inputSchema: { type: 'object', properties: { cau: { type: 'string', description: 'Full question with context' }, hang: { type: 'string', enum: ['groq', 'gemini', 'anthropic'], description: 'Optional; default Groq then Gemini. anthropic costs money' } }, required: ['cau'] },
+  description: 'Ask a side AI: Groq, Gemini, OpenRouter (free), or Anthropic Claude (PAID, only when the user asks for Claude). Use for summarising, translating, drafting. Its links may be invented: verify. Never send private or internship (324 Praxis) material.',
+  inputSchema: { type: 'object', properties: { cau: { type: 'string', description: 'Full question with context' }, hang: { type: 'string', enum: ['groq', 'gemini', 'openrouter', 'anthropic'], description: 'Optional; default Groq, Gemini, OpenRouter. anthropic costs money' } }, required: ['cau'] },
 }];
 
 const gui = (m) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\n');
@@ -78,6 +81,7 @@ if (process.argv[2] === '--kiem') { // tự kiểm, không cần mạng
     : { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'được' }] } }] }) };
   assert.match((await hoi('x', undefined, () => 'k', tai)).text, /^\[gemini .*\]\nđược$/);
   assert.equal((await hoi('x', undefined, () => '', tai)).ok, false);
+  assert.match((await hoi('x', 'openrouter', () => 'k', async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) }))).text, /openrouter/);
   const goiDi = [];
   await hoi('x', undefined, () => 'k', async (u) => { goiDi.push(u); return { ok: false, status: 429 }; });
   assert.ok(!goiDi.some((u) => u.includes('anthropic'))); // không tự gọi loại tính tiền
