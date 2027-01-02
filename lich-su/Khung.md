@@ -1,0 +1,19 @@
+# Khung – lịch sử, quyết định (tách từ CLAUDE.md, cũ ở trên, mới ở dưới)
+
+Khung v1.3.0 (2026-12-05): người dùng yêu cầu mỗi tool tự có icon đại diện -> tools/<Id>/icon.svg, launcher hiện bằng img data URI.
+
+Khung v1.4.0 (2026-12-05): người dùng thấy bảng chật, muốn bấm Sửa rồi xoá tool. Làm dạng ẩn (default PhucBoTool/hidden, id cách nhau dấu phẩy), cập nhật không làm hiện lại, có "Lấy lại". Quy ước mới: việc làm được bằng tool đang có thì chỉ cách dùng/thêm nút, tránh tạo tool thừa. Đã đề xuất gộp 3 tool kích thước, người dùng chưa chọn. Người dùng thêm: thùng rác giữ ~30 tool, quá thì "xoá luôn" -> làm: chuyển thư mục vào phuc_botool/_to_delete (giữ quy tắc không xoá), ghi default gone để cập nhật không tải lại. CHƯA chạy trên SketchUp thật.
+
+Khung v1.5.0 (2026-12-07): người dùng báo Ctrl+Z không hoàn tác được sau khi đổ vật liệu, yêu cầu thêm nút undo cho tất cả tool. Làm chung ở phuc_botool/nut_hoan_tac.rb (prepend UI::HtmlDialog: set_file mở file trong ROOT thì đăng ký callback phucUndo, show thì sau 0,7/1,5/3/6 giây execute_script chèn nút ↩ Hoàn tác + ↪ ở góc trên phải; Sketchup.undo / send_action editRedo:). Không sửa từng tool; bảng plugin khác không bị gắn. Nguyên nhân Ctrl+Z hỏng là SUY LUẬN (bảng đang focus nuốt phím). Nút có thể che góc trên phải của bảng. Đã thử Ruby mock, CHƯA chạy trên SketchUp thật; bảng đang mở trước khi cập nhật phải mở lại mới có nút.
+
+Khung v1.6.0 (2026-12-07): người dùng thấy phải tắt 2 cửa sổ (bảng + tool) sau mỗi lần dùng, hỏi có kéo tool ra vùng trắng (thanh công cụ) được không, chê vị trí nút Hoàn tác (che ô tìm). Làm: pin_ids (default PhucBoTool/pins), show_bar = HtmlDialog nhỏ bar.html chỉ icon tool đã ghim (UI::Toolbar KHÔNG thêm/bớt nút lúc đang chạy được nên dùng cửa sổ nhỏ; không dock được vào thanh của SketchUp), nhớ mở lại bằng default baropen; autohide mặc định bật, đóng bảng 0,3 s sau khi tool mở (bấm từ thanh nhỏ thì không đóng gì); nut_hoan_tac chuyển sang dải 26 px ở mép trên + paddingTop body, bỏ qua bar.html. CHƯA chạy trên SketchUp thật; cửa sổ tool vẫn do người dùng đóng (chưa tự đóng sau khi chạy xong).
+
+Khung v1.7.0 (2026-12-07): người dùng muốn 'bấm cập nhật thì cập nhật đồng thời cả SU lẫn trên GitHub', hỏi lại thì chọn 'Tự cập nhật, khỏi bấm' (đồng thời tick luôn 'gửi bộ giao diện + cài đặt tool lên GitHub'). Đã làm tự cập nhật (auto_update, @auto_done chống lặp, default PhucBoTool/autoupdate, do_update(true) không hộp thoại, ghi default autonote hiện khi mở bảng). CHƯA làm gửi ngược lên GitHub: cần token trong plugin (vi phạm quy tắc an toàn tài khoản) và kho CÔNG KHAI nên sẽ lộ cài đặt; đề xuất sao lưu qua thư mục OneDrive/Drive đồng bộ. Bản 1.6.0 trở về trước phải bấm cập nhật tay 1 lần để có tính năng này. CHƯA chạy trên SketchUp thật.
+
+Khung v1.7.1 + LuuGiaoDien v1.2.1 (2026-12-07): người dùng bảo 'nhớ thêm 1 chỗ các tool đã xoá'. HIỂU: chỗ xem tool đã xoá phải luôn thấy: thùng rác (hidden, tối đa 30) luôn hiện cuối bảng kể cả trống; file xuất cho Claude liệt kê hidden_ids + gone_ids. Chưa hỏi lại. CHƯA chạy trên SketchUp thật.
+
+Khung v1.8.0 (2026-12-09): người dùng muốn tool đã ghim nằm trên đầu bảng. Nhóm '📌 Đã ghim' (PINGRP trong launcher.html) đứng đầu, thứ tự theo pinAt; tool ghim không lặp lại ở nhóm cũ (HIỂU như vậy, chưa hỏi lại). Thử node, CHƯA chạy trên SketchUp thật.
+
+Khung v1.40.0 (2026-12-21): [Phúc] gửi ảnh khoanh đỏ thanh công cụ SketchUp, muốn tool ghim nằm ra đó. sync_pin_toolbar trong launcher.rb: UI::Toolbar thật 'Tool đã ghim (Bộ Tool)', mỗi tool ghim một UI::Command (icon.svg của tool, validation proc xám khi bỏ ghim). Bớt nút chỉ có hiệu lực khi mở lại SketchUp (suy luận); thêm nút lúc chạy là thử. CHƯA chạy trên SketchUp thật.
+
+Giao diện bộ v1.60.0 (02.01.2027): giống trang Tải bộ tool trên web (Playfair nhúng base64 trong launcher.html); v1.61.0 Phúc: giữ bố cục, màu, icon cũ, CHỈ đổi tên và phông, không đánh số nhóm, không cỡ chữ lớn. CHƯA chạy trên SketchUp thật.

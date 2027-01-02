@@ -1,0 +1,3 @@
+# BaoCaoVatLieu – lịch sử, quyết định (tách từ CLAUDE.md, cũ ở trên, mới ở dưới)
+
+BaoCaoVatLieu v1.0.0 (2026-12-07): người dùng bị đổ vật liệu đá nâu xám lên viền 5 phương án nền (ảnh 1 gốc: viền cam đất/trắng/trắng/trắng/cam đất/trắng theo vị trí, suy đoán), Ctrl+Z không ăn, file .skp/.skb đều đã dính; muốn đối chiếu bản gốc với bản lỗi -> tool chỉ đọc xuất txt/json (id mặt persistent_id, vật liệu mặt trước/sau, diện tích). Ý định tiếp: chế độ "Thay vật liệu cũ bằng mới" trong DoVatLieu và/hoặc khôi phục vật liệu theo persistent_id từ báo cáo bản gốc (CHƯA làm, chờ người dùng gửi 2 file báo cáo; entity make_unique sẽ có id mới nên chỉ khôi phục được phần đã tồn tại từ trước). Đã thử Ruby mock, CHƯA chạy trên SketchUp thật.
