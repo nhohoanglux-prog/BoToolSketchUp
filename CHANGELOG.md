@@ -3,6 +3,7 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2027-01-02
+- MCP ai-phu: thêm ai-phu.zip để tải từ web (/tai-bo/ai-phu).
 - MCP/ai-phu 1.0.0: Antigravity hỏi Groq, Gemini (free) và Claude (API trả phí, chỉ khi chọn) bằng khóa trong %APPDATA%\BoTool\khoa.
 
 ## 2027-01-02
