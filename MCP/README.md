@@ -36,3 +36,6 @@ Nguồn: https://www.antigravity.google/docs/cli/mcp
 4. Mở SketchUp, bật "Cầu nối Claude (MCP)", mở `agy` (hoặc file `Ve SketchUp.bat` trên Desktop), gõ: "dùng botool, dựng phòng 6x4 m". Khi agy xin phép thì bấm đồng ý; không dùng cờ tự duyệt.
 
 Bản cập nhật gói `.mcpb` mới thì giải nén lại vào `Documents\BoToolMCP`. Mới thử lệnh đọc, chưa thử cho agy vẽ.
+
+## ai-phu: Antigravity hỏi thêm Groq, Gemini, Claude (02.01.2027)
+Giải nén, bấm đúp `ai-phu/CaiDat.bat`, mở lại Antigravity, gõ: `hỏi ai-phu ...`. Khóa mã hóa ở `%APPDATA%\BoTool\khoa` (mỗi hãng một khóa). Claude là API tính tiền, không tự gọi. Mới tự kiểm bằng giả lập, CHƯA chạy trên Windows.
