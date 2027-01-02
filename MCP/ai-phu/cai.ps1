@@ -3,7 +3,10 @@ $ErrorActionPreference = 'Stop'
 $node = (Get-Command node -ErrorAction SilentlyContinue).Source
 if (-not $node) { Write-Host 'Chưa có Node.js. Cài từ https://nodejs.org rồi chạy lại.'; exit 1 }
 
-$dich = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BoToolMCP\ai-phu'
+# Máy đã gom MCP vào Desktop\CLAUDE\BoToolMCP thì cài ở đó, không thì ở Documents.
+$goc = Join-Path ([Environment]::GetFolderPath('Desktop')) 'CLAUDE\BoToolMCP'
+if (-not (Test-Path -LiteralPath $goc)) { $goc = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'BoToolMCP' }
+$dich = Join-Path $goc 'ai-phu'
 New-Item -ItemType Directory -Force -Path $dich | Out-Null
 if ([IO.Path]::GetFullPath($PSScriptRoot) -ne [IO.Path]::GetFullPath($dich)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ai.mjs') -Destination $dich -Force }
 
