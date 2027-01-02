@@ -150,13 +150,12 @@ LỖI ĐÃ MẮC (v1.16.0–1.16.2): ẩn tool khỏi `tools` làm `diff` tưở
 
 [Phúc] 2026-12-13: cuối bảng phải hiện GIỜ cập nhật (v1.16.5; dong_goi.py tự ghi giờ VN vào @date khi phiên bản bộ đổi).
 
-## [Phúc 2026-12-14] KHÔNG BẮT PHÚC TẢI FILE
-Mỗi script .rb làm riêng cho Phúc: thêm file `LenhMoi/<ten_khong_dau>.rb` và chèn một mục vào ĐẦU `LenhMoi/danh_sach.json` ({file, ten, ngay}), giữ tối đa 6 mục (mục cũ rời danh sách), đẩy lên main; Phúc bấm tool "Chạy lệnh mới của Claude" rồi bấm Chạy (không cần cập nhật bộ). Script phải chạy lại được sau khi hoàn tác. Kho CÔNG KHAI: không đưa dữ liệu riêng vào script. Vẫn viết Ruby 2.7, chạy ruby -c.
+Script .rb riêng: cách giao theo mục "CHỈ GIAO FILE .rb TẢI ĐƯỢC" (21.12) bên dưới; bản lưu ở `LenhMoi/` (+ `danh_sach.json`, tối đa 6 mục) phải chạy lại được sau khi hoàn tác. Kho CÔNG KHAI: không đưa dữ liệu riêng vào script. Ruby 2.7, chạy ruby -c.
 
-## 🔴 CHỌN MODEL (Phúc, 26.12.2026, thay bản 14.12)
-- **Chỉ dùng Sonnet** (kể cả khi mở luồng mới hay giao việc cho subagent). Không dùng Opus, Haiku hay model khác.
-- Ngoại lệ duy nhất: chính Phúc tự chọn hoặc yêu cầu model khác.
-- AI không tự đổi được model của đoạn chat: chat đang chạy model khác mà Phúc không chọn thì nhắc 1 dòng để đổi.
+
+## 🔴 CHỌN MODEL (Phúc, 26.12.2026)
+Chỉ dùng Sonnet (cả luồng mới, subagent), không Opus/Haiku/model khác, trừ khi chính Phúc chọn hoặc yêu cầu. AI không tự đổi được model: chat đang chạy model khác mà Phúc không chọn thì nhắc 1 dòng.
+- 🎯 (02.01.2027, Phúc) Mỗi việc chỉ chọn và đọc 2–3 skill, repo, plugin, connector tốt nhất trong kho (được kết hợp), không nạp cả đống. Quy tắc bắt buộc (luật đỏ, an toàn, file lỗi) vẫn đọc đủ.
 
 Từ khoá tìm tool (2026-12-17): [Phúc] hay quên tên tool. Đầu main.rb có thể thêm dòng @keywords (từ gợi nhớ, cách nhau dấu phẩy), ô tìm đọc cả dòng này. Tool mới nên có.
 
