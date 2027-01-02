@@ -3,6 +3,9 @@
 Dòng dạng `- Bộ Tool SketchUp v<phiên bản>: ...` (bảng) hoặc `- <TênThưMụcTool> v<phiên bản>: ...` (tool); bảng hiện dòng này trong khung "Có bản mới".
 
 ## 2027-01-02
+- MCP/README.md: cách nối Antigravity CLI với cầu nối SketchUp.
+
+## 2027-01-02
 - Bộ Tool SketchUp v1.61.0: trả về bố cục cũ, chỉ giữ tên SketchUp và phông chữ mới.
 - Bộ Tool SketchUp v1.60.0: giao diện mới giống trang tải trên web: nền trắng, chữ Playfair, nhóm đánh số.
 

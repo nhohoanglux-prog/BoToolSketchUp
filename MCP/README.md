@@ -26,3 +26,13 @@ Muốn sửa "cái này": chọn nó rồi nhắn "cái đang chọn". Việc ha
 - Đã thử bằng phần mềm giả lập. CHƯA chạy trên phần mềm thật.
 
 Đóng lại file cài: `sh MCP/dong_goi_mcp.sh` (cần kho BoToolPhotoshop đặt cạnh kho này).
+
+## Dùng với Antigravity CLI (agy), không tốn token Claude (02.01.2027)
+Nguồn: https://www.antigravity.google/docs/cli/mcp
+1. Cần Node và `agy` đã đăng nhập. Giải nén `botool-mcp.mcpb` (là file zip) vào `Documents\BoToolMCP`.
+2. Sao lưu rồi GỘP mục này vào `%USERPROFILE%\.gemini\config\mcp_config.json` (đổi đường dẫn theo máy):
+   `{"mcpServers":{"botool":{"command":"C:\\Program Files\\nodejs\\node.exe","args":["C:\\Users\\<tên>\\Documents\\BoToolMCP\\server\\index.mjs"]}}}`
+3. Kiểm: `agy mcp list` thấy `botool`.
+4. Mở SketchUp, bật "Cầu nối Claude (MCP)", mở `agy` (hoặc file `Ve SketchUp.bat` trên Desktop), gõ: "dùng botool, dựng phòng 6x4 m". Khi agy xin phép thì bấm đồng ý; không dùng cờ tự duyệt.
+
+Bản cập nhật gói `.mcpb` mới thì giải nén lại vào `Documents\BoToolMCP`. Mới thử lệnh đọc, chưa thử cho agy vẽ.
